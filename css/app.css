@@ -3363,3 +3363,12 @@ body.briefing-v2 .briefing-data-dock :is(.briefing-select__add-slides, .briefing
 .app-dialog--fullwindow .infographic-editor { height: 100%; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 24px; }
 .app-dialog--fullwindow .infographic-editor__inspector, .app-dialog--fullwindow .infographic-editor__preview { max-height: 100%; min-height: 0; overflow-y: auto; padding-right: 6px; align-content: start; }
 .app-dialog--fullwindow .infographic-editor__canvas svg { width: auto; max-width: 100%; max-height: calc(100dvh - var(--fullwindow-top, 0px) - 230px); }
+.infographic-editor__views { display: inline-flex; flex-wrap: wrap; gap: 0; justify-self: start; border: 1px solid var(--line); border-radius: var(--ui-radius-small, 6px); overflow: hidden; }
+.infographic-editor__views button { min-height: 32px; padding: 6px 14px; border: 0; border-right: 1px solid var(--line); color: var(--ink); background: var(--surface); font: 600 12px/1.2 var(--ui-font, sans-serif); cursor: pointer; }
+.infographic-editor__views button:last-child { border-right: 0; }
+.infographic-editor__views button[aria-pressed="true"] { color: var(--on-accent, #fff); background: var(--green); }
+.infographic-editor__views button:disabled { color: var(--muted); cursor: not-allowed; opacity: .55; }
+.infographic-editor__check { display: flex; gap: 8px; align-items: flex-start; grid-column: 1 / -1; }
+.infographic-editor__check input { width: auto; height: auto; min-height: 0; margin: 3px 0 0; flex: none; }
+.infographic-editor__check span { display: grid; gap: 2px; font-size: 13px; }
+.infographic-editor__check small { color: var(--muted); font-size: 11px; }

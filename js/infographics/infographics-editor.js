@@ -10,6 +10,8 @@ import { TABLE_FILE_ACCEPT, addUserTable, demoTables, isTableSource, readTableFi
 import { EXCLUSION_REASONS, FLOW_MAP_MAX_LINKS, LOCAL_ROW_LIMIT, MAX_ANNOTATIONS, buildFlowMapModel, endpointExtent, normalizeFlowRecipe, suggestFlowBindings } from "./flow-map.js";
 import { escapeXml as escape, flowDetail, flowLabel, formatValue, renderFlowMapSvg, scopeLabel } from "./flow-map-svg.js";
 import { BOUNDARY_CREDIT, flowMapGeo, loadGeoModules } from "./infographics-geo.js";
+import { loadD3 } from "./d3-loader.js";
+import { VIEW_LABELS } from "./flow-views.js";
 import { flowReportFileStem, flowReportPdf } from "./flow-map-pdf.js";
 import { dataUrlBytes, loadBrandLogo, printPalette } from "../pdf-document.js?v=0.83.0-infographics";
 
@@ -79,7 +81,10 @@ export async function openInfographicsEditor(host, { layerUid = null } = {}) {
 
   // ---- geography (lazy)
   $("[data-ig-status]").textContent = "Loading map projection and boundaries…";
-  loadGeoModules().then((modules) => { state.geoModules = modules; if (alive()) render(); }).catch((error) => { state.geoError = error; if (alive()) render(); });
+  // D3 draws every view; the boundaries are only needed for the map.
+  loadD3().then((d3) => { state.d3 = d3; if (alive() && state.model) render(); }).catch((error) => { state.d3Error = error; if (alive() && state.model) render(); });
+  loadGeoModules().then((modules) => { state.geoModules = modules; if (alive() && state.model) render(); }).catch((error) => { state.geoError = error; if (alive() && state.model) render(); });
+  host.dialog.addEventListener("close", () => stopParticles(), { once: true });
 
   // ---- data
   async function loadSource() {
@@ -209,7 +214,15 @@ export async function openInfographicsEditor(host, { layerUid = null } = {}) {
         categoryField: value("category") || null,
         periodField: value("period") || null,
       },
-      design: { layout: value("layout"), theme: value("theme"), projection: value("projection"), topN: value("top-n") === "" ? previous.design.topN : Number(value("top-n")), hiddenCategories: hidden },
+      design: {
+        ...previous.design,
+        layout: value("layout"), theme: value("theme"), projection: value("projection"),
+        topN: value("top-n") === "" ? previous.design.topN : Number(value("top-n")), hiddenCategories: hidden,
+        sankeyLayout: value("sankey-layout") || previous.design.sankeyLayout,
+        particles: root.querySelector('[data-ig="particles"]')?.checked ?? previous.design.particles,
+        // A table of names has no map: move to a view that can draw it.
+        view: mode === "names" && previous.design.view === "map" ? "sankey" : previous.design.view,
+      },
       annotations: annotations.filter((note) => note.anchor.key && note.text),
     });
   }
@@ -266,18 +279,94 @@ export async function openInfographicsEditor(host, { layerUid = null } = {}) {
     const { resolved, ranking } = model;
     const geo = state.geoModules ? flowMapGeo(state.geoModules, state.recipe.design.projection) : null;
     if (state.selectedKey && !ranking.displayed.some((flow) => flow.key === state.selectedKey)) state.selectedKey = null;
-    const { svg } = renderFlowMapSvg(model, { geo, selectedKey: state.selectedKey, animate: true });
+    stopParticles();
+    const { svg } = renderFlowMapSvg(model, { geo, d3: state.d3, selectedKey: state.selectedKey, animate: true });
     $("[data-ig-canvas]").innerHTML = svg;
+    syncViewSwitch(model);
+    const view = state.recipe.design.view;
     const parts = [];
-    if (state.geoError) parts.push(`Map boundaries could not load (${state.geoError.message}); flows are listed without the map.`);
-    else if (!state.geoModules) parts.push("Loading map projection and boundaries…");
+    if (state.d3Error) parts.push(`D3 could not load (${state.d3Error.message}).`);
+    else if (view !== "map" && !state.d3) parts.push("Loading D3…");
+    if (view === "map" && model.geographic) {
+      if (state.geoError) parts.push(`Map boundaries could not load (${state.geoError.message}); flows are listed without the map.`);
+      else if (!state.geoModules) parts.push("Loading map projection and boundaries…");
+    }
     if (resolved.blocking) parts.push(resolved.blocking.message);
     else parts.push(`${scopeLabel(state.recipe.query.scope.type)} · ${state.coverage.label} · ${resolved.summary.inputRows.toLocaleString("en")} rows → ${ranking.resolvedCount} flow${ranking.resolvedCount === 1 ? "" : "s"}, ${ranking.displayedCount} shown${ranking.hiddenCategories.length ? ` (${ranking.hiddenCategories.join(", ")} hidden)` : ""}.`);
     if (resolved.summary.excludedRows) parts.push(`${resolved.summary.excludedRows} row${resolved.summary.excludedRows === 1 ? "" : "s"} excluded; see Diagnostics.`);
-    setStatus(parts.join(" "), Boolean(resolved.blocking || state.geoError));
+    setStatus(parts.join(" "), Boolean(resolved.blocking || state.geoError || state.d3Error));
     renderSelection();
     renderTable();
     renderDiagnostics();
+    startParticles();
+  }
+
+  /** The view buttons above the preview; the map is unavailable for a table of names. */
+  function syncViewSwitch(model) {
+    root.querySelectorAll("[data-ig-view]").forEach((button) => {
+      const unavailable = button.dataset.igView === "map" && model.geographic === false;
+      button.disabled = unavailable;
+      button.title = unavailable ? "This table has names but no locations" : "";
+      button.setAttribute("aria-pressed", String(state.recipe.design.view === button.dataset.igView));
+    });
+    root.querySelectorAll("[data-ig-for-view]").forEach((element) => { element.hidden = !element.dataset.igForView.split(" ").includes(state.recipe.design.view); });
+  }
+
+  // ---- particles: dots travelling along the map's ribbons (preview only)
+  function stopParticles() {
+    state.particleTimer?.stop();
+    state.particleTimer = null;
+  }
+
+  function startParticles() {
+    const { design } = state.recipe;
+    if (!state.d3 || design.view !== "map" || !design.particles || !state.model?.geographic || !state.model.ranking.displayed.length) return;
+    if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setStatus(`${$("[data-ig-status]").textContent} Particles are off because reduced motion is on.`); return; }
+    const svg = $("[data-ig-canvas] svg");
+    const flowsGroup = svg?.querySelector(".flow-map__flows");
+    if (!flowsGroup) return;
+    const NS = "http://www.w3.org/2000/svg";
+    const weights = new Map(state.model.ranking.displayed.map((flow) => [flow.key, flow.weight]));
+    const max = Math.max(...weights.values(), 1);
+    const layer = document.createElementNS(NS, "g");
+    layer.setAttribute("class", "flow-particles");
+    layer.setAttribute("pointer-events", "none");
+    flowsGroup.after(layer);
+    const tracks = [...flowsGroup.querySelectorAll(".flow")].map((group) => {
+      const paths = [...group.querySelectorAll("path:not(.flow__head)")];
+      const lengths = paths.map((path) => path.getTotalLength());
+      const total = lengths.reduce((sum, length) => sum + length, 0);
+      const share = (weights.get(group.dataset.flowKey) || 0) / max;
+      // Bigger flows carry more, larger dots; every flow moves at the same speed.
+      const count = 1 + Math.round(share * 6);
+      const holder = document.createElementNS(NS, "g");
+      holder.setAttribute("class", "flow");
+      holder.dataset.flowKey = group.dataset.flowKey;
+      if (group.classList.contains("is-selected")) holder.classList.add("is-selected");
+      const dots = Array.from({ length: count }, () => {
+        const dot = document.createElementNS(NS, "circle");
+        dot.setAttribute("r", String(1.4 + share * 2.6));
+        dot.setAttribute("fill", "#fffdf8");
+        dot.setAttribute("fill-opacity", "0.92");
+        holder.append(dot);
+        return dot;
+      });
+      layer.append(holder);
+      return { paths, lengths, total, dots };
+    }).filter((track) => track.total > 0);
+    const speed = 0.07; // viewBox units per millisecond
+    state.particleTimer = state.d3.timer((elapsed) => {
+      for (const track of tracks) {
+        track.dots.forEach((dot, index) => {
+          let distance = ((elapsed * speed) / track.total + index / track.dots.length) % 1 * track.total;
+          let segment = 0;
+          while (segment < track.lengths.length - 1 && distance > track.lengths[segment]) { distance -= track.lengths[segment]; segment += 1; }
+          const point = track.paths[segment].getPointAtLength(distance);
+          dot.setAttribute("cx", point.x.toFixed(1));
+          dot.setAttribute("cy", point.y.toFixed(1));
+        });
+      }
+    });
   }
 
   function selectedFlow() {
@@ -288,7 +377,7 @@ export async function openInfographicsEditor(host, { layerUid = null } = {}) {
     const flow = selectedFlow();
     $("[data-ig-detail]").textContent = flow ? flowDetail(flow, state.model.resolved.unit) : "Select a ribbon or a row to see its details.";
     $("[data-ig-clear]").disabled = !flow;
-    $("[data-ig-zoom]").disabled = !flow || !mapController?.setView;
+    $("[data-ig-zoom]").disabled = !flow || !mapController?.setView || state.model?.geographic === false;
     const svg = $("[data-ig-canvas] svg");
     if (!svg) return;
     svg.classList.toggle("has-selection", Boolean(flow));
@@ -324,7 +413,7 @@ export async function openInfographicsEditor(host, { layerUid = null } = {}) {
   // ---- actions
   function standaloneSvg() {
     const geo = state.geoModules ? flowMapGeo(state.geoModules, state.recipe.design.projection) : null;
-    const { svg, width, height } = renderFlowMapSvg(state.model, { geo, selectedKey: null });
+    const { svg, width, height } = renderFlowMapSvg(state.model, { geo, d3: state.d3, selectedKey: null });
     return { svg: `<?xml version="1.0" encoding="UTF-8"?>\n${svg}`, width, height };
   }
 
@@ -449,6 +538,8 @@ export async function openInfographicsEditor(host, { layerUid = null } = {}) {
     if (mark) { select(mark.dataset.flowKey === state.selectedKey ? null : mark.dataset.flowKey); return; }
     const page = event.target.closest("[data-ig-page]");
     if (page) { state.page += Number(page.dataset.igPage); renderTable(); return; }
+    const viewButton = event.target.closest("[data-ig-view]");
+    if (viewButton && !viewButton.disabled) { state.recipe = normalizeFlowRecipe({ ...state.recipe, design: { ...state.recipe.design, view: viewButton.dataset.igView } }); render(); return; }
     if (event.target.closest("[data-ig-clear]")) { select(null); return; }
     if (event.target.closest("[data-ig-zoom]")) { zoomToEndpoints(); return; }
     if (event.target.closest("[data-ig-refresh]")) { void queryRows(); return; }
@@ -531,6 +622,7 @@ function shellMarkup(mapController, source) {
       <details><summary>Annotations</summary><p class="form-note">Up to three notes, each attached to one flow by its key, so a changed rank cannot move a note.</p><div data-ig-annotations></div></details>
     </aside>
     <section class="infographic-editor__preview" aria-label="Preview">
+      <div class="infographic-editor__views" role="group" aria-label="View">${Object.entries(VIEW_LABELS).map(([id, label]) => `<button type="button" data-ig-view="${id}" aria-pressed="false">${label}</button>`).join("")}</div>
       <p class="infographic-editor__status" data-ig-status role="status"></p>
       <div class="infographic-editor__canvas" data-ig-canvas></div>
       <div class="infographic-editor__selection"><p data-ig-detail aria-live="polite"></p><div><button type="button" data-ig-clear disabled>Clear selection</button><button type="button" data-ig-zoom disabled>Zoom map to endpoints</button></div></div>
@@ -553,11 +645,11 @@ function dataMarkup(state) {
   const scopes = isTable ? [["all", "All rows"], ["extent", "Map extent"]] : [["all", "All records"], ["filtered", "Current filters"], ["extent", "Map extent"], ["selected", "Selected records"]];
   return `<div class="field-grid">
     <label class="field"><span>Scope</span><select data-ig="scope">${scopes.map(([id, label]) => `<option value="${id}"${query.scope.type === id ? " selected" : ""}${id === "selected" ? " disabled" : ""}>${label}${id === "selected" ? " (not yet)" : ""}</option>`).join("")}</select><small>Map extent keeps a flow when either endpoint is in view. <button type="button" class="link-button" data-ig-refresh>Refresh</button></small></label>
-    <fieldset class="field infographic-editor__mode"><legend>Endpoints from</legend><label><input type="radio" name="ig-mode" value="ids"${bindings.mode === "ids" ? " checked" : ""}> Country codes</label><label><input type="radio" name="ig-mode" value="coordinates"${bindings.mode === "coordinates" ? " checked" : ""}> Coordinates</label></fieldset>
+    <fieldset class="field infographic-editor__mode"><legend>Endpoints from</legend><label><input type="radio" name="ig-mode" value="ids"${bindings.mode === "ids" ? " checked" : ""}> Country codes</label><label><input type="radio" name="ig-mode" value="coordinates"${bindings.mode === "coordinates" ? " checked" : ""}> Coordinates</label><label><input type="radio" name="ig-mode" value="names"${bindings.mode === "names" ? " checked" : ""}> Names only (no map)</label></fieldset>
   </div>
   <div class="field-grid">
-    <label class="field"><span><span data-ig-for-mode="ids">Origin ID</span><span data-ig-for-mode="coordinates">Origin name (optional)</span></span><select data-ig="origin-id">${fieldOptions(fields, bindings.origin.idField, { allowNone: bindings.mode === "coordinates" })}</select></label>
-    <label class="field"><span><span data-ig-for-mode="ids">Destination ID</span><span data-ig-for-mode="coordinates">Destination name (optional)</span></span><select data-ig="destination-id">${fieldOptions(fields, bindings.destination.idField, { allowNone: bindings.mode === "coordinates" })}</select></label>
+    <label class="field"><span><span data-ig-for-mode="ids">Origin ID</span><span data-ig-for-mode="coordinates">Origin name (optional)</span><span data-ig-for-mode="names">From</span></span><select data-ig="origin-id">${fieldOptions(fields, bindings.origin.idField, { allowNone: bindings.mode === "coordinates" })}</select></label>
+    <label class="field"><span><span data-ig-for-mode="ids">Destination ID</span><span data-ig-for-mode="coordinates">Destination name (optional)</span><span data-ig-for-mode="names">To</span></span><select data-ig="destination-id">${fieldOptions(fields, bindings.destination.idField, { allowNone: bindings.mode === "coordinates" })}</select></label>
   </div>
   <p class="form-note" data-ig-for-mode="ids">IDs resolve against <strong>Country points v1</strong>: ISO 3166-1 alpha-3 codes for about 165 countries, one approximate representative point each. It does not cover every code (most small territories are missing); unmatched codes are listed in Diagnostics.</p>
   <div class="field-grid" data-ig-for-mode="coordinates">
@@ -585,6 +677,8 @@ function designMarkup(recipe) {
     <label class="field"><span>Layout</span><select data-ig="layout">${option("wide", "Wide (16:9)", design.layout)}${option("square", "Square", design.layout)}${option("portrait", "Portrait", design.layout)}</select></label>
     <label class="field"><span>Theme</span><select data-ig="theme">${option("editorial-light", "Editorial light", design.theme)}${option("editorial-dark", "Editorial dark", design.theme)}</select></label>
     <label class="field"><span>Projection</span><select data-ig="projection">${option("world", "World (Equal Earth)", design.projection)}${option("regional", "Regional (Mercator, fitted)", design.projection)}</select></label>
+    <label class="field" data-ig-for-view="sankey"><span>Sankey arrangement</span><select data-ig="sankey-layout">${option("auto", "Automatic", design.sankeyLayout)}${option("bipartite", "Origins left, destinations right", design.sankeyLayout)}${option("network", "Stages (shared nodes)", design.sankeyLayout)}</select><small>Stages need data without cycles.</small></label>
+    <label class="field infographic-editor__check" data-ig-for-view="map"><input type="checkbox" data-ig="particles"${design.particles ? " checked" : ""}> <span>Animate particles along the ribbons<small>Preview only; exports are still frames. Off when reduced motion is on.</small></span></label>
     <label class="field"><span>Top flows</span><input type="number" data-ig="top-n" min="1" max="${FLOW_MAP_MAX_LINKS}" value="${design.topN}"><small>At most ${FLOW_MAP_MAX_LINKS} ribbons.</small></label>
   </div>`;
 }

@@ -6,6 +6,15 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- Flow Map: four views of one flow table, drawn with D3. A switch above the preview chooses **Map**, **Sankey**, **Chord diagram** or **Matrix**. All four share the data, selection, notes, ranking, footer and every export (SVG, PNG and PDF report).
+  - **Sankey** (d3-sankey). Bands are proportional to weight. In Automatic arrangement, multi-stage tables read as stages with shared nodes, and trade with reciprocal pairs puts origins left and destinations right. A cycle falls back to that layout and says so. Bands take category colours, or their source's colour when there are no categories.
+  - **Chord diagram** (d3-chord, directed with arrow ribbons). Each place's arc is its outgoing plus incoming weight, and ribbons run both ways for two-way pairs, categories combined. It shows the 30 busiest places at most, and says when places are left out.
+  - **Matrix** (d3-scale with d3-scale-chromatic). Origins are rows and destinations columns. Cell colour is weight from zero, YlOrBr in light and Magma in dark, with a ramp legend. Blank cells have no flow. It shows at most 25 origins and 25 destinations.
+  - **Names only (no map)** is a third way to read endpoints, for tables such as energy source → sector with no locations. These tables open as a Sankey; the map view and **Zoom map to endpoints** are unavailable.
+  - **Animate particles along the ribbons**: dots travel along the map's links, more and larger for bigger flows. Preview only: exports stay still frames. It is off when reduced motion is on.
+  - Three new illustrative demos: **Global migration** (country codes; opens as a chord diagram), **Container shipping** (port coordinates and trade lanes; map with particles) and **Energy flows** (names only; staged Sankey).
+  - D3 7.9.0 and d3-sankey 0.12.3 are now vendored in `js/vendor/` with their licences and load only when the editor opens, so D3 no longer comes from a CDN. The topojson-client library and the world-atlas boundaries still load from jsdelivr.
+
 - Flow Map: more datasets and a full-window editor.
   - **Add a file…** reads a CSV, TSV, Excel (.xlsx), OpenDocument (.ods), JSON or GeoJSON table of flows on this device. No coordinates are needed: country codes are enough. **From a link…** reads a CSV or JSON link or a public Google Sheet.
   - Column types are inferred, with empty cells kept as missing and codes such as "004" kept as text. Fields are suggested for you to confirm, and the unit is still yours to enter. Tables are capped at 30 MB and 50,000 rows, with the cap disclosed as Partial coverage. Added tables are listed under "Your tables (this device)" for the session; they are not uploaded or saved with the project.

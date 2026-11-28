@@ -3,8 +3,8 @@
 // with no graphic downloads none of it.
 
 import { endpointExtent } from "./flow-map.js";
+import { loadD3 } from "./d3-loader.js";
 
-export const D3_GEO_URL = "https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/+esm";
 export const TOPOJSON_URL = "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm";
 export const BOUNDARY_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json";
 export const BOUNDARY_REVISION = "world-atlas@2.0.2/countries-110m";
@@ -12,9 +12,9 @@ export const BOUNDARY_CREDIT = "Boundaries: Natural Earth 1:110m via world-atlas
 
 let loading = null;
 
-/** d3-geo plus land and border geometry, fetched once per page. */
-export function loadGeoModules({ importModule = (url) => import(url), fetchJson = (url) => fetch(url).then((response) => { if (!response.ok) throw new Error(`Boundaries could not load (${response.status}).`); return response.json(); }) } = {}) {
-  loading ||= Promise.all([importModule(D3_GEO_URL), importModule(TOPOJSON_URL), fetchJson(BOUNDARY_URL)]).then(([d3, topojson, world]) => ({
+/** D3 (vendored, with d3-geo) plus land and border geometry, fetched once per page. */
+export function loadGeoModules({ importModule = (url) => import(url), loadD3Module = () => loadD3(), fetchJson = (url) => fetch(url).then((response) => { if (!response.ok) throw new Error(`Boundaries could not load (${response.status}).`); return response.json(); }) } = {}) {
+  loading ||= Promise.all([loadD3Module(), importModule(TOPOJSON_URL), fetchJson(BOUNDARY_URL)]).then(([d3, topojson, world]) => ({
     d3,
     land: topojson.feature(world, world.objects.land),
     borders: topojson.mesh(world, world.objects.countries, (a, b) => a !== b),

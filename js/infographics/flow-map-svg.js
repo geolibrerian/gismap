@@ -5,6 +5,7 @@
 // this module writes: no scripts, external fonts or links.
 
 import { flowGeometry, formatCoordinate } from "./flow-map.js";
+import { VIEW_LABELS, flowViewFootnote, renderFlowView } from "./flow-views.js";
 
 export const LAYOUT_SIZES = Object.freeze({ wide: { width: 1200, height: 675 }, square: { width: 1080, height: 1080 }, portrait: { width: 1080, height: 1350 } });
 
@@ -169,8 +170,12 @@ export function projectFlow(flow, project, { width, offset = 0 } = {}) {
  * sphere, land, borders (SVG path data or null), credit }. The browser builds
  * it from d3-geo; tests pass a plain projection.
  */
-export function renderFlowMapSvg(model, { geo, selectedKey = null, generatedAt = new Date(), animate = false } = {}) {
+export function renderFlowMapSvg(model, { geo, d3 = null, selectedKey = null, generatedAt = new Date(), animate = false } = {}) {
   const { recipe, resolved, ranking, scale, annotations, coverage } = model;
+  // Names-only data has no map; it can still be a Sankey, chord or matrix.
+  const view = recipe.design.view || "map";
+  const isMap = view === "map";
+  const mapless = isMap && model.geographic === false;
   const tokens = themeTokens(recipe.design.theme);
   const layout = recipe.design.layout;
   const { width: totalWidth } = LAYOUT_SIZES[layout] || LAYOUT_SIZES.wide;
@@ -196,8 +201,10 @@ export function renderFlowMapSvg(model, { geo, selectedKey = null, generatedAt =
   const footerParagraphs = [
     ...notes.map((note) => `(${note.number}) ${note.text}`),
     `Source: ${sourceName}. ${scopeLabel(recipe.query.scope.type)} · ${coverage.label || (coverage.complete === false ? "Partial" : "Complete")}${periodText ? ` · ${periodText}` : ""} · Units: ${unit}.`,
-    `Showing ${ranking.displayedCount} of ${ranking.resolvedCount} flows${shareText}${hiddenText}${excludedText}. Ribbon width is proportional to weight from zero.`,
-    `Connections are schematic: great-circle lines between representative points, not routes. ${[geo?.credit, model.lookupCredit].filter(Boolean).join(". ")}.`,
+    `Showing ${ranking.displayedCount} of ${ranking.resolvedCount} flows${shareText}${hiddenText}${excludedText}.${isMap ? " Ribbon width is proportional to weight from zero." : ""}`,
+    isMap
+      ? `Connections are schematic: great-circle lines between representative points, not routes. ${[geo?.credit, model.lookupCredit].filter(Boolean).join(". ")}.`
+      : [flowViewFootnote(view, model), model.lookupCredit ? `${model.lookupCredit}.` : ""].filter(Boolean).join(" "),
     `Made with GISMap Online · ${localDate(generatedAt)}`,
   ];
   const footerLines = footerParagraphs.map((paragraph) => wrapText(paragraph, footerWidth, footerSize, 3));
@@ -205,15 +212,18 @@ export function renderFlowMapSvg(model, { geo, selectedKey = null, generatedAt =
   const boxes = layoutBoxes(layout, headerHeight, footerHeight);
   const { width, height } = boxes;
 
-  // ---- map
+  // ---- map, or another view in the same box
   const map = boxes.map;
-  const projected = geo?.create ? geo.create(map, ranking.displayed) : null;
+  const viewOut = isMap ? null : renderFlowView(view, model, map, { d3, tokens, colors, colorOf, selectedKey, unit });
+  const projected = isMap && !mapless && geo?.create ? geo.create(map, ranking.displayed) : null;
   const project = projected?.project || (() => null);
   const drawOrder = [...ranking.displayed].sort((a, b) => b.weight - a.weight || (a.key < b.key ? -1 : 1));
   if (selectedKey) drawOrder.sort((a, b) => (a.key === selectedKey) - (b.key === selectedKey));
   const flowMarks = [];
   const annotationMarks = [];
-  for (const flow of drawOrder) {
+  const badge = (note, point) => `<g class="annotation" data-annotation="${escapeXml(note.id)}"><circle cx="${round(point[0])}" cy="${round(point[1])}" r="10" fill="${tokens.text}" stroke="${tokens.halo}" stroke-width="2"/><text x="${round(point[0])}" y="${round(point[1] + 4)}" font-size="12" font-weight="700" fill="${tokens.background}" text-anchor="middle">${note.number}</text></g>`;
+  if (viewOut) for (const note of notes) { const point = viewOut.anchors?.get(note.anchor.key); if (point) annotationMarks.push(badge(note, point)); }
+  for (const flow of isMap && !mapless ? drawOrder : []) {
     const strokeWidth = Math.max(0.6, scale(flow.weight));
     const offset = flow.reverseDisplayed ? strokeWidth / 2 + 1.5 : 0;
     const shape = projectFlow(flow, project, { width: strokeWidth, offset });
@@ -222,12 +232,12 @@ export function renderFlowMapSvg(model, { geo, selectedKey = null, generatedAt =
     const label = `${flowLabel(flow)}: ${formatValue(flow.weight, unit)}${flow.category ? `, ${flow.category}` : ""}`;
     flowMarks.push(`<g class="flow${flow.key === selectedKey ? " is-selected" : ""}" data-flow-key="${escapeXml(flow.key)}" data-category="${escapeXml(flow.category)}" style="--flow-order:${flow.rank}"><title>${escapeXml(label)}</title>${paths}</g>`);
     const note = notes.find((item) => item.anchor.key === flow.key);
-    if (note && shape.middle) annotationMarks.push(`<g class="annotation" data-annotation="${escapeXml(note.id)}"><circle cx="${round(shape.middle[0])}" cy="${round(shape.middle[1])}" r="10" fill="${tokens.text}" stroke="${tokens.halo}" stroke-width="2"/><text x="${round(shape.middle[0])}" y="${round(shape.middle[1] + 4)}" font-size="12" font-weight="700" fill="${tokens.background}" text-anchor="middle">${note.number}</text></g>`);
+    if (note && shape.middle) annotationMarks.push(badge(note, shape.middle));
   }
 
   // Endpoints: hollow origins, filled destinations; label the busiest places and the selection.
   const places = new Map();
-  for (const flow of ranking.displayed) {
+  for (const flow of isMap && !mapless ? ranking.displayed : []) {
     for (const [end, role] of [[flow.origin, "origin"], [flow.destination, "destination"]]) {
       const place = places.get(end.id) || { ...end, total: 0, roles: new Set() };
       place.total += flow.weight;
@@ -254,18 +264,18 @@ export function renderFlowMapSvg(model, { geo, selectedKey = null, generatedAt =
     if (labelled.has(place.id) && fits) placeLabels.push(`<text class="place-label" x="${round(point[0] + 6)}" y="${round(point[1] - 6)}" font-size="11.5" font-weight="${isSelectedEnd ? 700 : 500}" fill="${tokens.text}" stroke="${tokens.halo}" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${escapeXml(place.name)}</text>`);
   }
 
-  const base = projected ? [
+  const base = !isMap || mapless ? "" : projected ? [
     projected.sphere ? `<path d="${projected.sphere}" fill="${tokens.sphere}"/>` : "",
     projected.land ? `<path d="${projected.land}" fill="${tokens.land}"/>` : "",
     projected.borders ? `<path d="${projected.borders}" fill="none" stroke="${tokens.border}" stroke-width="0.6"/>` : "",
   ].join("") : `<text x="${map.x + map.width / 2}" y="${map.y + map.height / 2}" font-size="14" fill="${tokens.muted}" text-anchor="middle">Map unavailable</text>`;
-  const empty = !ranking.displayed.length ? `<text x="${map.x + map.width / 2}" y="${map.y + map.height / 2}" font-size="15" fill="${tokens.muted}" text-anchor="middle">${escapeXml(resolved.blocking?.message || "No flows to draw in this scope.")}</text>` : "";
+  const empty = mapless ? `<text x="${map.x + map.width / 2}" y="${map.y + map.height / 2}" font-size="15" fill="${tokens.muted}" text-anchor="middle">This table names its places but has no locations. Choose the Sankey, chord or matrix view.</text>` : isMap && !ranking.displayed.length ? `<text x="${map.x + map.width / 2}" y="${map.y + map.height / 2}" font-size="15" fill="${tokens.muted}" text-anchor="middle">${escapeXml(resolved.blocking?.message || "No flows to draw in this scope.")}</text>` : "";
 
   // ---- legend
   const legend = boxes.legend;
   const legendParts = [];
   let legendY = legend.y;
-  if (resolved.categories.length) {
+  if (resolved.categories.length && (isMap || view === "sankey")) {
     const visible = resolved.categories.filter((category) => !recipe.design.hiddenCategories.includes(category.name));
     if (legend.inline) {
       let x = legend.x;
@@ -286,18 +296,23 @@ export function renderFlowMapSvg(model, { geo, selectedKey = null, generatedAt =
       legendY += 10;
     }
   }
-  // Width legend: the same zero-based scale the ribbons use.
+  // Width legend (map): the same zero-based scale the ribbons use. Matrix: its colour ramp.
   const widthLegendX = legend.inline ? legend.x + Math.min(520, legend.width / 2) : legend.x;
   let widthY = legend.inline ? legend.y : legendY;
-  legendParts.push(`<text x="${widthLegendX}" y="${widthY + 12}" font-size="11" font-weight="700" fill="${tokens.muted}" letter-spacing="0.06em">WIDTH · ${escapeXml(unit.toUpperCase())}</text>`);
+  if (view === "matrix" && viewOut?.rampMax) {
+    const barWidth = legend.inline ? 260 : Math.min(220, legend.width - 10);
+    legendParts.push(`<text x="${widthLegendX}" y="${widthY + 12}" font-size="11" font-weight="700" fill="${tokens.muted}" letter-spacing="0.06em">WEIGHT · ${escapeXml(unit.toUpperCase())}</text><rect x="${widthLegendX}" y="${widthY + 22}" width="${barWidth}" height="12" rx="2" fill="url(#flow-matrix-ramp)"/><text x="${widthLegendX}" y="${widthY + 50}" font-size="12" fill="${tokens.text}">0</text><text x="${widthLegendX + barWidth}" y="${widthY + 50}" font-size="12" fill="${tokens.text}" text-anchor="end">${escapeXml(formatValue(viewOut.rampMax, unit))}</text>`);
+    if (!legend.inline) legendY = widthY + 70;
+  }
+  if (isMap && !mapless) legendParts.push(`<text x="${widthLegendX}" y="${widthY + 12}" font-size="11" font-weight="700" fill="${tokens.muted}" letter-spacing="0.06em">WIDTH · ${escapeXml(unit.toUpperCase())}</text>`);
   widthY += 24;
-  scale.legend.forEach((step, index) => {
+  (isMap && !mapless ? scale.legend : []).forEach((step, index) => {
     const x = legend.inline ? widthLegendX + index * 120 : widthLegendX;
     const y = legend.inline ? widthY + 8 : widthY + 8;
     legendParts.push(`<line x1="${x}" y1="${y}" x2="${x + 44}" y2="${y}" stroke="${tokens.muted}" stroke-width="${round(Math.max(0.6, step.width))}"/><text x="${x + 52}" y="${y + 4}" font-size="12.5" fill="${tokens.text}">${escapeXml(formatValue(step.value, unit))}</text>`);
     if (!legend.inline) widthY += Math.max(18, step.width + 8);
   });
-  if (!legend.inline) legendY = widthY + 14;
+  if (!legend.inline && isMap && !mapless) legendY = widthY + 14;
 
   // ---- ranking
   const rankingBox = boxes.ranking;
@@ -332,17 +347,17 @@ export function renderFlowMapSvg(model, { geo, selectedKey = null, generatedAt =
 
   const largest = ranking.displayed[0];
   const description = ranking.displayed.length
-    ? `Flow map of ${ranking.displayedCount} of ${ranking.resolvedCount} directional flows in ${unit}. Largest: ${flowLabel(largest)}, ${formatValue(largest.weight, unit)}${largest.category ? ` (${largest.category})` : ""}. ${scopeLabel(recipe.query.scope.type)}, ${coverage.label || "Complete"}. Connections are schematic.`
+    ? `${isMap ? "Flow map" : `${VIEW_LABELS[view]} of flows`} showing ${ranking.displayedCount} of ${ranking.resolvedCount} directional flows in ${unit}. Largest: ${flowLabel(largest)}, ${formatValue(largest.weight, unit)}${largest.category ? ` (${largest.category})` : ""}. ${scopeLabel(recipe.query.scope.type)}, ${coverage.label || "Complete"}.${isMap ? " Connections are schematic." : ""}`
     : `Flow map with no drawable flows. ${resolved.blocking?.message || ""}`.trim();
   const clipId = `flow-clip-${escapeXml(recipe.id)}`;
   const style = `.flow,.endpoint,.place-label,.rank{transition:opacity .15s}.has-selection .flow:not(.is-selected),.has-selection .rank:not(.is-selected){opacity:.2}.has-selection .endpoint:not(.is-selected){opacity:.35}${animate ? "@keyframes flow-in{from{opacity:0}to{opacity:1}}.is-playing .flow{animation:flow-in .45s ease-out both;animation-delay:calc(var(--flow-order) * 90ms)}@media (prefers-reduced-motion: reduce){.is-playing .flow{animation:none}}" : ""}`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-labelledby="${clipId}-title ${clipId}-desc" font-family="${escapeXml(FONT)}" class="flow-map${selectedKey ? " has-selection" : ""}"><title id="${clipId}-title">${escapeXml(recipe.title || "Flow map")}</title><desc id="${clipId}-desc">${escapeXml(description)}</desc><style>${style}</style><defs><clipPath id="${clipId}"><rect x="${map.x}" y="${map.y}" width="${map.width}" height="${map.height}"/></clipPath></defs><rect width="${width}" height="${height}" fill="${tokens.background}"/><g class="flow-map__header">${headerParts.join("")}</g><g class="flow-map__map" clip-path="url(#${clipId})">${base}<g class="flow-map__flows">${flowMarks.join("")}</g>${endpointMarks.join("")}${placeLabels.join("")}${annotationMarks.join("")}${empty}</g><g class="flow-map__legend">${legendParts.join("")}</g><g class="flow-map__ranking">${rankingParts.join("")}</g><g class="flow-map__footer">${footerParts.join("")}</g></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-labelledby="${clipId}-title ${clipId}-desc" font-family="${escapeXml(FONT)}" class="flow-map${selectedKey ? " has-selection" : ""}"><title id="${clipId}-title">${escapeXml(recipe.title || "Flow map")}</title><desc id="${clipId}-desc">${escapeXml(description)}</desc><style>${style}</style><defs>${viewOut?.defs || ""}<clipPath id="${clipId}"><rect x="${map.x}" y="${map.y}" width="${map.width}" height="${map.height}"/></clipPath></defs><rect width="${width}" height="${height}" fill="${tokens.background}"/><g class="flow-map__header">${headerParts.join("")}</g><g class="flow-map__map" clip-path="url(#${clipId})">${base}${viewOut ? viewOut.marks : `<g class="flow-map__flows">${flowMarks.join("")}</g>`}${endpointMarks.join("")}${placeLabels.join("")}${annotationMarks.join("")}${empty}</g><g class="flow-map__legend">${legendParts.join("")}</g><g class="flow-map__ranking">${rankingParts.join("")}</g><g class="flow-map__footer">${footerParts.join("")}</g></svg>`;
   return { svg, width, height, description, mapBox: map };
 }
 
 /** The detail line for a selected flow, shared by the preview and the table. */
 export function flowDetail(flow, unit) {
   if (!flow) return "";
-  const at = (point) => `${point.name} (${formatCoordinate(point.lon, point.lat)})`;
+  const at = (point) => (Number.isFinite(point.lon) && Number.isFinite(point.lat) ? `${point.name} (${formatCoordinate(point.lon, point.lat)})` : point.name);
   return `${at(flow.origin)} → ${at(flow.destination)} · ${formatValue(flow.weight, unit)}${flow.category ? ` · ${flow.category}` : ""}${flow.period ? ` · ${flow.period}` : ""} · ${flow.rowCount} source row${flow.rowCount === 1 ? "" : "s"}`;
 }

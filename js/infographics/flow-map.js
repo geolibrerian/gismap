@@ -14,6 +14,10 @@ export const LOCAL_ROW_LIMIT = 50000;
 export const LAYOUTS = ["wide", "square", "portrait"];
 export const THEMES = ["editorial-light", "editorial-dark"];
 export const PROJECTIONS = ["world", "regional"];
+/** The views of one resolved flow table. Only the map needs locations. */
+export const VIEWS = ["map", "sankey", "chord", "matrix"];
+export const ENDPOINT_MODES = ["ids", "coordinates", "names"];
+export const SANKEY_LAYOUTS = ["auto", "bipartite", "network"];
 export const SCOPES = ["all", "filtered", "extent", "selected"];
 
 /** Why a row is left out of the ribbons, in the order the diagnostics table lists them. */
@@ -118,7 +122,7 @@ export function normalizeFlowRecipe(input = {}) {
       aggregatePeriods: input.query?.aggregatePeriods === true,
     },
     bindings: {
-      mode: oneOf(bindings.mode, ["ids", "coordinates"], "ids"),
+      mode: oneOf(bindings.mode, ENDPOINT_MODES, "ids"),
       origin: end(bindings.origin),
       destination: end(bindings.destination),
       lookup: bindings.lookup?.id ? { id: String(bindings.lookup.id), revision: bindings.lookup.revision || null } : null,
@@ -130,6 +134,10 @@ export function normalizeFlowRecipe(input = {}) {
       layout: oneOf(design.layout, LAYOUTS, "wide"),
       theme: oneOf(design.theme, THEMES, "editorial-light"),
       projection: oneOf(design.projection, PROJECTIONS, "world"),
+      // Names-only data has no map, so it opens as a Sankey.
+      view: oneOf(design.view, VIEWS, bindings.mode === "names" ? "sankey" : "map"),
+      sankeyLayout: oneOf(design.sankeyLayout, SANKEY_LAYOUTS, "auto"),
+      particles: design.particles === true,
       topN: clampInt(design.topN, 1, FLOW_MAP_MAX_LINKS, FLOW_MAP_DEFAULT_TOP_N),
       hiddenCategories: Array.isArray(design.hiddenCategories) ? design.hiddenCategories.map(String) : [],
     },
@@ -150,6 +158,9 @@ export function validateFlowRecipe(recipe) {
     for (const [end, label] of [["origin", "Origin"], ["destination", "Destination"]]) {
       if (!bindings[end]?.lonField || !bindings[end]?.latField) errors.push({ path: `bindings.${end}`, message: `${label} needs a longitude and a latitude field.` });
     }
+  } else if (bindings.mode === "names") {
+    if (!bindings.origin?.idField) errors.push({ path: "bindings.origin", message: "Choose the field that names each flow's start." });
+    if (!bindings.destination?.idField) errors.push({ path: "bindings.destination", message: "Choose the field that names each flow's end." });
   } else {
     if (!bindings.origin?.idField) errors.push({ path: "bindings.origin", message: "Choose the origin ID field." });
     if (!bindings.destination?.idField) errors.push({ path: "bindings.destination", message: "Choose the destination ID field." });
@@ -171,6 +182,12 @@ const parseNumber = (value) => {
 };
 
 function resolveEnd(row, binding, mode, lookup, role) {
+  if (mode === "names") {
+    // Names only: nodes such as "Coal" or "Industry", with no place on a map.
+    const raw = row[binding.idField];
+    if (isBlank(raw)) return { reason: `missing-${role}` };
+    return { point: { id: text(raw), name: text(raw), lon: null, lat: null } };
+  }
   if (mode === "coordinates") {
     const lon = parseNumber(row[binding.lonField]);
     const lat = parseNumber(row[binding.latField]);
@@ -253,8 +270,9 @@ export function resolveFlows(rows, recipeInput, { lookup = null, extent = null }
     if (weight < 0) return exclude("negative-weight", names);
     if (origin.reason) return exclude(origin.reason, names);
     if (destination.reason) return exclude(destination.reason, names);
-    if (origin.point.id === destination.point.id || (origin.point.lon === destination.point.lon && origin.point.lat === destination.point.lat)) return exclude("same-location", names);
-    if (extent && !pointInExtent(origin.point, extent) && !pointInExtent(destination.point, extent)) return exclude("outside-extent", names);
+    const located = Number.isFinite(origin.point.lon) && Number.isFinite(destination.point.lon);
+    if (origin.point.id === destination.point.id || (located && origin.point.lon === destination.point.lon && origin.point.lat === destination.point.lat)) return exclude("same-location", names);
+    if (extent && located && !pointInExtent(origin.point, extent) && !pointInExtent(destination.point, extent)) return exclude("outside-extent", names);
     if (weight === 0) { zeroRows += 1; return exclude("zero-weight", names); }
     const key = flowKey(origin.point.id, destination.point.id, category);
     const group = groups.get(key) || { key, origin: origin.point, destination: destination.point, category, weight: 0, rowCount: 0, periods: new Set() };
@@ -478,5 +496,5 @@ export function buildFlowMapModel(rows, recipeInput, { lookup = null, extent = n
     number: index + 1,
     status: displayedKeys.has(note.anchor.key) ? "shown" : resolvedKeys.has(note.anchor.key) ? "hidden-by-design" : "outside-result",
   }));
-  return { recipe, resolved, ranking, scale, annotations, coverage, lookupCredit: lookup?.credit || null };
+  return { recipe, resolved, ranking, scale, annotations, coverage, lookupCredit: recipe.bindings.mode === "ids" ? lookup?.credit || null : null, geographic: recipe.bindings.mode !== "names" };
 }
