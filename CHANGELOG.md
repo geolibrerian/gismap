@@ -6,6 +6,12 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Data › Add data from a link…** One field for every remote source. Paste a link and GISMap works out what it is, says why, and uses the loader it already has for that type.
+  - **Recognised from the link alone:** ArcGIS services and services directories, WMS, WFS, OGC API Features, GeoJSON, GeoParquet, vector tiles (XYZ or TileJSON), PMTiles, CSV files and Google Sheets. Links that look like ArcGIS are confirmed by asking the server (`?f=json`), which also lists a service's layers. The check sends no credentials, and a slow or superseded check is cancelled.
+  - **Tidied links:** a missing `https://` is added, and `s3://`, GitHub file pages and Source Cooperative pages are rewritten to their direct addresses.
+  - **Open as:** overrides the guess, and a card names any other types the link could be. Unrecognised links and raster XYZ tiles, which GISMap cannot add as a layer yet, wait for a choice.
+  - **Where each type goes:** a FeatureServer opens its layer chooser, a directory opens the services browser, OGC API opens collection browsing, and PMTiles opens the archive inspector. A CSV without coordinates points to the Flow Map instead of failing.
+  - The type-specific entries stay in the Data menu under **Specific service types**.
 - Flow Map: four views of one flow table, drawn with D3. A switch above the preview chooses **Map**, **Sankey**, **Chord diagram** or **Matrix**. All four share the data, selection, notes, ranking, footer and every export (SVG, PNG and PDF report).
   - **Sankey** (d3-sankey). Bands are proportional to weight. In Automatic arrangement, multi-stage tables read as stages with shared nodes, and trade with reciprocal pairs puts origins left and destinations right. A cycle falls back to that layout and says so. Bands take category colours, or their source's colour when there are no categories.
   - **Chord diagram** (d3-chord, directed with arrow ribbons). Each place's arc is its outgoing plus incoming weight, and ribbons run both ways for two-way pairs, categories combined. It shows the 30 busiest places at most, and says when places are left out.

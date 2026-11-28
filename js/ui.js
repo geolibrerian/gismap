@@ -2050,6 +2050,9 @@ export class UIController {
         case "data-file":
           document.querySelector("#data-file-input").click();
           break;
+        case "data-link":
+          void this.#openLinkLoader();
+          break;
         case "data-arcgis":
           this.#serviceDialog("arcgis-auto");
           break;
@@ -4561,6 +4564,64 @@ export class UIController {
     const shared = parseShareParameters(`?example=${encodeURIComponent(slug)}`, POPULAR_SERVICES);
     await this.mapSpec.load(mapSpecFromShareParameters(shared), { replace: false }).ready;
     return this.mapController.getLayers().find((layer) => !before.has(layer.uid)) || null;
+  }
+
+  /** Data › Add data from a link: detect the link's type, then use the loader GISMap has for it. */
+  async #openLinkLoader(prefill = "") {
+    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.84.0-onebox");
+    const fillAndRun = (url) => {
+      const field = this.dialog.querySelector("[data-connection-url]");
+      if (!field) return;
+      field.value = url;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      this.dialog.querySelector("[data-connection-test]")?.click();
+    };
+    openLinkLoader(this, {
+      addService: (config) => this.#addServiceOrBrowse(config),
+      afterAdd: (layer) => this.mapController.goToLayerOnInitialLoad(layer).catch(() => {}),
+      addGeoParquet: async (url, title) => {
+        const { addGeoParquetLayer } = await import("./geoparquet-layer.js?v=0.54.0-queryui1");
+        const result = await addGeoParquetLayer(this, { url, title });
+        if (result.tableOnly) {
+          const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.57.0-spatial2");
+          openDuckdbQueryWorkspace(this, this.applicationRuntime.duckdb, { selectedRelation: result.relation, message: "This Parquet file has no recognized GeoParquet geometry metadata. It was loaded as a table, not a map layer." });
+          return;
+        }
+        this.dialog.close();
+        this.toast(result.truncated ? `Showing the first ${result.limit} features; SQL can query the full source.` : `${result.layer.title} added from the remote GeoParquet source.`);
+        await this.mapController.goToLayerOnInitialLoad(result.layer).catch(() => {});
+      },
+      // CSV and Google Sheets become points when the table has coordinates; the check comes first,
+      // so an origin–destination table gets a pointer to the Flow Map instead of a failed import.
+      addCsv: async (url, name) => {
+        const csvUrl = googleSheetCsvUrl(url) || url;
+        const response = await fetch(csvUrl, { credentials: "omit" }).catch(() => null);
+        if (!response) return { message: "The link could not be read. Its server may not allow other sites to read it (CORS); download the file and use Add local file instead." };
+        if (!response.ok) return { message: `The link answered ${response.status}.${[401, 403].includes(response.status) ? " For a Google Sheet, set sharing to Anyone with the link can view." : ""}` };
+        const text = await response.text();
+        if (/^\s*<(!doctype|html)/i.test(text)) return { message: "The link returned a web page, not a table. For a Google Sheet, set sharing to Anyone with the link can view." };
+        const file = new File([text], `${String(name || "table").replace(/[\\/:*?"<>|]+/g, " ").trim() || "table"}.csv`, { type: "text/csv" });
+        const { headers } = await readSpreadsheet(file);
+        if (!detectCoordinateColumns(headers)) return { message: "This table has no latitude and longitude columns, so it can't be mapped as points. For flows between places, open Tools › Infographics › Flow Map and use From a link." };
+        await this.#addFiles({ target: { files: [file], value: "" } });
+        return null;
+      },
+      browseArcGisDirectory: async (url) => {
+        const rootUrl = normalizeArcGisDirectoryUrl(url);
+        await this.#enterpriseCatalogDialog({ id: "external-directory", title: `${new URL(rootUrl).hostname} services`, rootUrl, version: "Live ArcGIS server directory" });
+      },
+      openOgcApi: async (url) => {
+        const { openPostgisPanel } = await import("./data-connections-panel.js?v=0.65.0-paths");
+        // OGC API landing page: strip /collections… so the panel discovers every collection.
+        openPostgisPanel(this);
+        fillAndRun(url.replace(/\/collections(\/.*)?$/i, ""));
+      },
+      openPmtiles: async (url) => {
+        const { openPmtilesPanel } = await import("./data-connections-panel.js?v=0.65.0-paths");
+        openPmtilesPanel(this, this.mapController, (engine) => this.#switchEngine(engine));
+        fillAndRun(url);
+      },
+    }, { prefill });
   }
 
   async #addServiceOrBrowse(config) {
