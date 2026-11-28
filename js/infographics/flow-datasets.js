@@ -136,7 +136,82 @@ const PACIFIC_FLIGHTS = [
   ["San Francisco", "Seoul", 650], ["Auckland", "Los Angeles", 500], ["San Francisco", "Sydney", 450], ["Vancouver", "Seoul", 300], ["Honolulu", "Sydney", 250],
 ];
 
+const MIGRATION_ID = "demo:migration";
+const SHIPPING_ID = "demo:container-shipping";
+const ENERGY_ID = "demo:energy-flows";
+
+// [origin, destination, region of origin, thousand people]
+const MIGRATION = [
+  ["MEX", "USA", "Latin America", 10700], ["USA", "MEX", "North America", 800], ["IND", "ARE", "Asia", 3500], ["IND", "USA", "Asia", 2700], ["IND", "SAU", "Asia", 2500],
+  ["CHN", "USA", "Asia", 2900], ["PHL", "USA", "Asia", 2000], ["BGD", "IND", "Asia", 1800], ["PAK", "SAU", "Asia", 1500], ["AFG", "IRN", "Asia", 2300], ["AFG", "PAK", "Asia", 1600],
+  ["MMR", "THA", "Asia", 1900], ["IDN", "MYS", "Asia", 1200], ["KAZ", "RUS", "Asia", 2500], ["RUS", "KAZ", "Europe", 1200], ["UKR", "RUS", "Europe", 3300], ["RUS", "UKR", "Europe", 3100],
+  ["UKR", "POL", "Europe", 1500], ["POL", "DEU", "Europe", 1600], ["POL", "GBR", "Europe", 900], ["TUR", "DEU", "Europe", 1500], ["ROU", "ITA", "Europe", 1000], ["SYR", "TUR", "Middle East", 3500],
+  ["EGY", "SAU", "Africa", 1000], ["DZA", "FRA", "Africa", 1600], ["MAR", "FRA", "Africa", 1000], ["MAR", "ESP", "Africa", 800], ["VEN", "COL", "Latin America", 2500], ["COL", "VEN", "Latin America", 900],
+  ["GBR", "AUS", "Europe", 1300], ["NZL", "AUS", "Oceania", 600], ["AUS", "NZL", "Oceania", 80], ["IND", "GBR", "Asia", 900],
+];
+
+const PORTS = { Shanghai: [121.5, 31.23], Ningbo: [121.55, 29.87], Shenzhen: [114.1, 22.5], Busan: [129.04, 35.1], Singapore: [103.84, 1.26], Rotterdam: [4.1, 51.95], Antwerp: [4.4, 51.25], Hamburg: [9.97, 53.54], "Los Angeles": [-118.27, 33.74], "Long Beach": [-118.2, 33.75], "New York": [-74.05, 40.67], "Jebel Ali": [55.03, 25.0], Santos: [-46.3, -23.96], Colón: [-79.9, 9.36] };
+// [from port, to port, trade lane, thousand TEU]
+const SHIPPING = [
+  ["Shanghai", "Los Angeles", "Transpacific", 2400], ["Los Angeles", "Shanghai", "Transpacific", 900], ["Ningbo", "Long Beach", "Transpacific", 1300], ["Shenzhen", "Los Angeles", "Transpacific", 1500], ["Busan", "Los Angeles", "Transpacific", 800],
+  ["Shanghai", "Rotterdam", "Asia–Europe", 1800], ["Rotterdam", "Shanghai", "Asia–Europe", 900], ["Ningbo", "Antwerp", "Asia–Europe", 1000], ["Singapore", "Rotterdam", "Asia–Europe", 1100], ["Shenzhen", "Hamburg", "Asia–Europe", 900],
+  ["Shanghai", "Singapore", "Intra-Asia", 1500], ["Busan", "Shanghai", "Intra-Asia", 700], ["Shanghai", "Jebel Ali", "Asia–Middle East", 900], ["Singapore", "Jebel Ali", "Asia–Middle East", 700],
+  ["Rotterdam", "New York", "Transatlantic", 600], ["New York", "Rotterdam", "Transatlantic", 450], ["Antwerp", "New York", "Transatlantic", 400],
+  ["Santos", "Rotterdam", "South America", 300], ["Shanghai", "Santos", "South America", 350], ["Colón", "New York", "Americas", 250],
+];
+
+// [from, to, petajoules]: primary sources → electricity → end-use sectors, with losses.
+const ENERGY = [
+  ["Coal", "Electricity", 9000], ["Natural gas", "Electricity", 6500], ["Nuclear", "Electricity", 4500], ["Renewables", "Electricity", 5000],
+  ["Natural gas", "Buildings", 5000], ["Natural gas", "Industry", 4000], ["Oil", "Transport", 14000], ["Oil", "Industry", 3000], ["Coal", "Industry", 1500], ["Renewables", "Buildings", 800],
+  ["Electricity", "Buildings", 7000], ["Electricity", "Industry", 5000], ["Electricity", "Transport", 400], ["Electricity", "Conversion losses", 12600],
+];
+
 const field = (name, alias, type) => ({ name, alias, type });
+
+function migrationTable() {
+  return {
+    id: MIGRATION_ID, name: "Global migration demo (illustrative)", credit: ILLUSTRATIVE, kind: "demo",
+    fields: [field("origin_iso3", "Country of birth (ISO3)", "string"), field("destination_iso3", "Country of residence (ISO3)", "string"), field("origin_region", "Region of birth", "string"), field("migrants_k", "Migrants (thousands)", "integer"), field("year", "Year", "integer")],
+    rows: MIGRATION.map(([origin, destination, region, people]) => ({ origin_iso3: origin, destination_iso3: destination, origin_region: region, migrants_k: people, year: 2020 })),
+    recipe: {
+      title: "Where people move",
+      subtitle: "International migrant populations by country of birth and of residence, in thousands. Illustrative demo data.",
+      bindings: { mode: "ids", origin: { idField: "origin_iso3" }, destination: { idField: "destination_iso3" }, lookup: { id: "country-points", revision: "v1" }, weight: { field: "migrants_k", unit: "k people" }, categoryField: "origin_region", periodField: "year" },
+      design: { layout: "wide", theme: "editorial-light", projection: "world", view: "chord", topN: 40 },
+      annotations: [{ id: "note-1", anchor: { type: "flow", key: "UKR>RUS|Europe" }, text: "Two-way corridors, such as Ukraine and Russia, show as ribbons in both directions." }],
+    },
+  };
+}
+
+function shippingTable() {
+  return {
+    id: SHIPPING_ID, name: "Container shipping demo (illustrative)", credit: ILLUSTRATIVE, kind: "demo",
+    fields: [field("from_port", "From port", "string"), field("from_lon", "From longitude", "double"), field("from_lat", "From latitude", "double"), field("to_port", "To port", "string"), field("to_lon", "To longitude", "double"), field("to_lat", "To latitude", "double"), field("trade_lane", "Trade lane", "string"), field("teu_k", "Containers (thousand TEU)", "integer")],
+    rows: SHIPPING.map(([from, to, lane, teu]) => ({ from_port: from, from_lon: PORTS[from][0], from_lat: PORTS[from][1], to_port: to, to_lon: PORTS[to][0], to_lat: PORTS[to][1], trade_lane: lane, teu_k: teu })),
+    recipe: {
+      title: "The world's container lanes",
+      subtitle: "Containers between major ports by trade lane, in thousand TEU. Illustrative demo data.",
+      bindings: { mode: "coordinates", origin: { idField: "from_port", lonField: "from_lon", latField: "from_lat" }, destination: { idField: "to_port", lonField: "to_lon", latField: "to_lat" }, weight: { field: "teu_k", unit: "k TEU" }, categoryField: "trade_lane" },
+      design: { layout: "wide", theme: "editorial-light", projection: "world", view: "map", particles: true, topN: 30 },
+    },
+  };
+}
+
+function energyTable() {
+  return {
+    id: ENERGY_ID, name: "Energy flows demo (illustrative, no map)", credit: ILLUSTRATIVE, kind: "demo",
+    fields: [field("from", "From", "string"), field("to", "To", "string"), field("energy_pj", "Energy (PJ)", "integer")],
+    rows: ENERGY.map(([from, to, pj]) => ({ from, to, energy_pj: pj })),
+    recipe: {
+      title: "Where a country's energy goes",
+      subtitle: "Primary energy through electricity to end uses, in petajoules. Illustrative demo data with no locations, so it has no map view.",
+      bindings: { mode: "names", origin: { idField: "from" }, destination: { idField: "to" }, weight: { field: "energy_pj", unit: "PJ" } },
+      design: { layout: "wide", theme: "editorial-light", view: "sankey", sankeyLayout: "network", topN: 30 },
+      annotations: [{ id: "note-1", anchor: { type: "flow", key: "Electricity>Conversion losses" }, text: "About half the energy entering power stations is lost as heat." }],
+    },
+  };
+}
 
 function commuteTable() {
   const rows = COMMUTES.map(([origin, destination, mode, trips]) => ({
@@ -180,7 +255,7 @@ function beverageTable() {
   return { id: BEVERAGE_FIXTURE_ID, name: BEVERAGE_FIXTURE_NAME, credit: BEVERAGE_FIXTURE_CREDIT, kind: "demo", fields: BEVERAGE_FIXTURE_FIELDS.slice(), rows: beverageFixtureRows(), recipe: beverageFixtureRecipe() };
 }
 
-const DEMOS = [beverageTable, commuteTable, pacificTable];
+const DEMOS = [beverageTable, migrationTable, shippingTable, commuteTable, pacificTable, energyTable];
 
 /** Fresh copies of the bundled demos. */
 export const demoTables = () => DEMOS.map((build) => build());

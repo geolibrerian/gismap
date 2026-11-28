@@ -83,20 +83,20 @@ test("added tables are listed newest first and found by id", () => {
   assert.equal(tableById("table:one"), first);
 });
 
-test("the three demos render: country codes, coordinates in a region, and two periods across the Pacific", () => {
+test("the demos render: country codes, coordinates in a region, and two periods across the Pacific", () => {
   const demos = demoTables();
-  assert.deepEqual(demos.map((table) => table.id), ["fixture:beverage-trade", "demo:randstad-commutes", "demo:pacific-air"]);
+  const byId = (id) => demos.find((table) => table.id === id);
   for (const table of demos) {
     assert.ok(/illustrative/i.test(table.name) && /not real/i.test(table.credit), `${table.id} is labelled illustrative`);
     const model = buildFlowMapModel(table.rows, normalizeFlowRecipe(table.recipe), { lookup });
     assert.equal(model.resolved.blocking, null, `${table.id} renders`);
     assert.ok(model.ranking.displayedCount > 10);
   }
-  const commutes = buildFlowMapModel(demos[1].rows, demos[1].recipe, { lookup });
+  const commutes = buildFlowMapModel(byId("demo:randstad-commutes").rows, byId("demo:randstad-commutes").recipe, { lookup });
   assert.equal(commutes.resolved.flows.find((flow) => flow.key === "Almere>Amsterdam|rail").weight, 21000);
   assert.equal(commutes.annotations[0].status, "shown");
   assert.equal(commutes.recipe.design.projection, "regional");
-  const pacific = demos[2];
+  const pacific = byId("demo:pacific-air");
   const all = buildFlowMapModel(pacific.rows, { ...pacific.recipe, query: {} }, { lookup });
   assert.equal(all.resolved.blocking.code, "choose-period", "two years ask for a choice");
   const chosen = buildFlowMapModel(pacific.rows, pacific.recipe, { lookup });

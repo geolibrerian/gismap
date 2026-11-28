@@ -8,6 +8,7 @@
 import { PDF_COLORS, PdfDocument, pdfColor, printPalette } from "../pdf-document.js?v=0.83.0-infographics";
 import { EXCLUSION_REASONS } from "./flow-map.js";
 import { flowLabel, formatValue, scopeLabel } from "./flow-map-svg.js";
+import { VIEW_LABELS } from "./flow-views.js";
 
 const LANDSCAPE = { width: 792, height: 612 };
 const PORTRAIT = { width: 612, height: 792 };
@@ -50,7 +51,9 @@ export function flowReportSections(model, { boundaryCredit = null, generatedAt =
   const periods = resolved.periods;
   const period = !periods.length ? "No period field" : recipe.query.aggregatePeriods ? `${periods[0]}-${periods[periods.length - 1]}, summed across ${periods.length} periods` : String(recipe.query.period ?? periods[0]);
   const bindings = recipe.bindings;
-  const endpoints = bindings.mode === "coordinates"
+  const endpoints = bindings.mode === "names"
+    ? `Names: from ${bindings.origin.idField} to ${bindings.destination.idField}`
+    : bindings.mode === "coordinates"
     ? `WGS84 coordinates: origin ${bindings.origin.lonField}, ${bindings.origin.latField}; destination ${bindings.destination.lonField}, ${bindings.destination.latField}`
     : `IDs: origin ${bindings.origin.idField}, destination ${bindings.destination.idField}, resolved against ${bindings.lookup?.id || "lookup"} ${bindings.lookup?.revision || ""}`.trim();
   const facts = [
@@ -68,8 +71,10 @@ export function flowReportSections(model, { boundaryCredit = null, generatedAt =
     ["Excluded rows", summary.excludedRows ? `${summary.excludedRows}${summary.excludedWeight > 0 ? `, carrying ${summary.excludedWeightComplete ? "" : "at least "}${formatValue(summary.excludedWeight, unit)}` : ""}` : "None"],
     ["Zero-weight rows", String(summary.zeroRows)],
     ["Out-of-scope rows", String(summary.outOfScopeRows || 0)],
-    ["Map", `${recipe.design.projection === "regional" ? "Mercator fitted to the drawn endpoints" : "Equal Earth world"}${boundaryCredit ? `. ${boundaryCredit}` : ""}`],
-    ["Locations", model.lookupCredit || "Coordinates from the source"],
+    (recipe.design.view || "map") === "map"
+      ? ["Map", `${recipe.design.projection === "regional" ? "Mercator fitted to the drawn endpoints" : "Equal Earth world"}${boundaryCredit ? `. ${boundaryCredit}` : ""}`]
+      : ["View", `${VIEW_LABELS[recipe.design.view]}, drawn with D3`],
+    ["Locations", bindings.mode === "names" ? "Names only; the table has no locations" : model.lookupCredit || "Coordinates from the source"],
     ["Generated", generatedAt.toISOString().replace("T", " ").slice(0, 16) + " UTC"],
   ];
   const method = [
