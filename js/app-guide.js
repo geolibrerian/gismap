@@ -35,6 +35,7 @@ export const APP_GUIDE = Object.freeze([
   // Data menu
   { path: "Data → Add local spatial file", keywords: "file upload kml kmz shapefile shp geojson local", text: "Adds a file from this computer." },
   { path: "Data → Add local spatial file or spreadsheet", keywords: "csv tsv excel xlsx ods spreadsheet latitude longitude x y", text: "Adds a spreadsheet as points. Coordinate columns are recognized by name, or you choose them." },
+  { path: "Data → Add data from a link…", keywords: "url link paste address detect automatic arcgis featureserver mapserver wms wfs ogc api geojson geoparquet parquet pmtiles vector tiles tilejson google sheet csv service feed", text: "Paste a link to a service, feed or file. GISMap works out whether it is ArcGIS, WMS, WFS, OGC API, GeoJSON, GeoParquet, vector tiles, PMTiles, a CSV or a Google Sheet, explains why, and uses the matching loader. Open as overrides the guess." },
   { path: "Data → Add Google Sheet", keywords: "google sheets spreadsheet public", text: "Reads a sheet that anyone with the link can view, once, as a local layer." },
   { path: "Data → Add Geo URL", keywords: "geojson url feed", text: "Adds supported GeoJSON or GeoParquet from a web address." },
   { path: "Data → Add ArcGIS REST service", keywords: "arcgis rest featureserver mapserver imageserver service url layer add", text: "Adds an ArcGIS FeatureServer, MapServer or ImageServer layer by URL." },

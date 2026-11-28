@@ -87,7 +87,7 @@
     <link rel="preconnect" href="https://js.arcgis.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="./css/app.css?v=0.83.0-infographics" />
+    <link rel="stylesheet" href="./css/app.css?v=0.84.0-onebox" />
     <link rel="stylesheet" href="./css/fieldwork.css?v=0.66.1-finish2" />
     <link rel="stylesheet" href="./css/si-maps.css?v=0.72.0-si-maps" />
     <!-- three.js for point clouds, models and 3D animation; loaded only when a 3D layer is added. -->
@@ -158,6 +158,9 @@
             <button class="menu__trigger" aria-expanded="false">Data</button>
             <div class="menu__content" role="menu">
               <button data-action="data-file">Add local spatial file or spreadsheet</button>
+              <button data-action="data-link">Add data from a link…</button>
+              <hr />
+              <span class="menu__label">Specific service types</span>
               <button data-action="data-google-sheet">Add Google Sheet</button>
               <button data-action="data-geojson">Add Geo URL</button>
               <button data-action="data-arcgis">Add ArcGIS REST service</button>
@@ -165,6 +168,7 @@
               <button data-action="data-wfs">Add WFS service</button>
               <button data-action="data-vector-tiles">Add vector tiles (MVT)</button>
               <button data-action="data-pmtiles">Add PMTiles</button>
+              <hr />
               <button data-action="data-export">Share &amp; export…</button>
               <button data-action="data-popular">Popular data services</button>
             </div>
@@ -572,6 +576,6 @@
     </section>
     <noscript>GISMap Online is a geospatial application and needs JavaScript. Without it, a map can still be described as a link: see <a href="./llms.txt">/llms.txt</a> and the <a href="./guides/ai-agents/">guide for AI agents</a>.</noscript>
 <script src="./installation-config.js"></script>
-<script type="module" src="./js/app.js?v=0.83.0-infographics"></script>
+<script type="module" src="./js/app.js?v=0.84.0-onebox"></script>
   </body>
 </html>

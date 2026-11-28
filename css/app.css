@@ -3372,3 +3372,17 @@ body.briefing-v2 .briefing-data-dock :is(.briefing-select__add-slides, .briefing
 .infographic-editor__check input { width: auto; height: auto; min-height: 0; margin: 3px 0 0; flex: none; }
 .infographic-editor__check span { display: grid; gap: 2px; font-size: 13px; }
 .infographic-editor__check small { color: var(--muted); font-size: 11px; }
+
+/* Data › Add data from a link */
+.link-loader { display: grid; gap: 10px; }
+.link-loader .field { margin-bottom: 0; }
+.link-loader__card:empty { display: none; }
+.link-loader__result { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--ui-radius-small, 6px); background: var(--surface); color: var(--ink); }
+.link-loader__result.is-verified { border-color: var(--green-2); }
+.link-loader__result p { margin: 0; font-size: 13px; line-height: 1.5; }
+.link-loader__kind { font: 700 11px/1.3 var(--ui-font, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: var(--green-2); }
+.link-loader__result.is-unknown .link-loader__kind { color: var(--muted); }
+.link-loader__confidence { font-weight: 700; }
+.link-loader__layers { margin: 0; padding-left: 18px; font-size: 13px; columns: 2; column-gap: 18px; }
+.link-loader__layers small, .link-loader__alternatives { color: var(--muted); }
+.link-loader .is-error, [data-link-status].is-error { color: var(--danger, #b42318); }
