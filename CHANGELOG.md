@@ -6,6 +6,10 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- Flow Map: make flows from your own data.
+  - **Your own places.** Under **Places from**, choose any layer on the map, such as stores, depots, ports, stations or zones, and the field to match on. Each row's From and To are matched to that layer's places. Case, accents and punctuation are ignored, duplicate names are reported as ambiguous instead of guessed, and lines and polygons use the centre of their extent. ArcGIS results in Web Mercator are converted. The editor says how many places it read and how many it skipped. Choosing a layer switches to regional framing, and the PDF report and footer credit the layer and field.
+  - **Country names.** The built-in countries now match English names and common aliases ("Brazil", "Côte d'Ivoire", "UK", "Türkiye") as well as ISO alpha-3 codes.
+  - **Type or paste a table.** **Type or paste…** opens a From, To, Weight and Category grid, with a table name and unit. Rows pasted from Excel or Google Sheets fill the grid from the cell you paste into: a header row is dropped and thousands separators are removed. Enter moves down a row, and rows are checked before use. The table appears under "Your tables (this device)", and **Type or paste…** reopens it to edit while keeping the design.
 - Flow Map: **Show on map** puts the editor's flows on the live map as 3D arcs, drawn with three.js inside MapLibre on the shared 3D layer. The data, colours, Top N, hidden categories and selection are the same as the graphic's.
   - **Arcs:** great-circle arcs rise with distance, and tube width is proportional to weight from zero, with a small visible floor for the thinnest flows. Pulses run from origin to destination. Destinations are filled discs, and places that only send are rings.
   - **Hand-off:** the editor closes and the map flies to fit the flows, tilted 50° so the height reads. The arcs grow out of their origins. A network is centred across its widest empty stretch of longitude, so a Pacific network stays in one piece and a world network is framed once. With reduced motion on, the arcs appear complete and still.

@@ -9,6 +9,8 @@ import { BEVERAGE_FIXTURE_ID } from "./flow-fixtures.js";
 import { TABLE_FILE_ACCEPT, addUserTable, demoTables, isTableSource, readTableFile, readTableUrl, tableById, userTables } from "./flow-datasets.js";
 import { EXCLUSION_REASONS, FLOW_MAP_MAX_LINKS, LOCAL_ROW_LIMIT, MAX_ANNOTATIONS, buildFlowMapModel, endpointExtent, normalizeFlowRecipe, suggestFlowBindings } from "./flow-map.js";
 import { categoryColors, escapeXml as escape, flowDetail, flowLabel, formatValue, renderFlowMapSvg, scopeLabel, themeTokens } from "./flow-map-svg.js";
+import { GRID_COLUMNS, checkGridRows, parsePastedRows, typedFlowTable } from "./flow-table-grid.js?v=0.86.0-owndata";
+import { placeKeyFields, placeLayerUid, placeLayers, placeLookupId, readPlaceLookup } from "./flow-places.js?v=0.86.0-owndata";
 import { FLOW_OVERLAY_ID, buildFlowArcsItem, flowArcsModel } from "./flow-map-3d.js?v=0.85.2-flow3d";
 import { BOUNDARY_CREDIT, flowMapGeo, loadGeoModules } from "./infographics-geo.js";
 import { loadD3 } from "./d3-loader.js";
@@ -41,7 +43,6 @@ export function extentToWgs84(extent) {
  */
 export async function openInfographicsEditor(host, { layerUid = null, restore = null } = {}) {
   const { mapController } = host;
-  const lookup = countryPointLookup();
   const layers = (mapController?.getLayers?.() || []).filter((layer) => layer.queryable);
   // Reopening from the map card returns to the same data and design, when that data is still here.
   const restorable = restore && (isTableSource(restore.source) ? Boolean(tableById(restore.source)) : layers.some((layer) => layer.uid === restore.source)) ? restore : null;
@@ -190,10 +191,12 @@ export async function openInfographicsEditor(host, { layerUid = null, restore = 
 
   // ---- inspector
   function renderInspector() {
+    state.placeOptions = placeLayers(mapController).map((layer) => ({ uid: layer.uid, title: layer.title || layer.uid, fields: placeKeyFields(layer.fields || []) }));
     $("[data-ig-data]").innerHTML = dataMarkup(state);
     $("[data-ig-design]").innerHTML = designMarkup(state.recipe);
     state.signatures = {};
     syncModeVisibility();
+    syncPlacesNote();
   }
 
   function syncModeVisibility() {
@@ -217,7 +220,7 @@ export async function openInfographicsEditor(host, { layerUid = null, restore = 
         mode,
         origin: { idField: value("origin-id") || null, lonField: value("origin-lon") || null, latField: value("origin-lat") || null },
         destination: { idField: value("destination-id") || null, lonField: value("destination-lon") || null, latField: value("destination-lat") || null },
-        lookup: mode === "ids" ? { id: COUNTRY_POINTS_ID, revision: COUNTRY_POINTS_REVISION } : null,
+        lookup: mode === "ids" ? lookupBinding(value("places"), value("places-key")) : null,
         weight: { field: value("weight") || null, unit: value("unit") },
         categoryField: value("category") || null,
         periodField: value("period") || null,
@@ -272,6 +275,134 @@ export async function openInfographicsEditor(host, { layerUid = null, restore = 
     });
   }
 
+  // ---- a table typed or pasted into the editor
+  root.addEventListener("paste", (event) => {
+    const cellInput = event.target.closest?.("[data-ig-grid-body] input");
+    if (!cellInput) return;
+    const text = event.clipboardData?.getData("text/plain") || "";
+    // A single value pastes normally; rows or columns from a spreadsheet fill the grid from this cell.
+    if (!/[\t\n,;]/.test(text.trim())) return;
+    event.preventDefault();
+    const rows = parsePastedRows(text);
+    const startRow = [...cellInput.closest("tbody").children].indexOf(cellInput.closest("tr"));
+    const startColumn = [...cellInput.closest("tr").children].indexOf(cellInput.closest("td"));
+    rows.forEach((cells, offset) => {
+      while ($("[data-ig-grid-body]").children.length <= startRow + offset) appendGridRow();
+      const row = $("[data-ig-grid-body]").children[startRow + offset];
+      cells.slice(0, GRID_COLUMNS.length - startColumn).forEach((value, index) => { const input = row.children[startColumn + index]?.querySelector("input"); if (input) input.value = value; });
+    });
+    gridStatus(`Pasted ${rows.length} row${rows.length === 1 ? "" : "s"}.`);
+  });
+
+  const gridRowMarkup = (cells = []) => `<tr>${GRID_COLUMNS.map((column, index) => `<td><input type="text" aria-label="${column.label}" value="${escape(cells[index] ?? "")}"${column.key === "weight" ? ' inputmode="decimal"' : ""} autocomplete="off"></td>`).join("")}<td><button type="button" class="infographic-editor__grid-remove" data-ig-grid-remove aria-label="Remove this row">×</button></td></tr>`;
+  function appendGridRow(cells = []) { $("[data-ig-grid-body]").insertAdjacentHTML("beforeend", gridRowMarkup(cells)); }
+  function gridStatus(message, isError = false) { const line = $("[data-ig-grid-status]"); line.textContent = message; line.classList.toggle("is-error", isError); }
+
+  /** Open the grid: the current typed table to edit, or an empty one. */
+  function toggleGrid() {
+    const panel = $("[data-ig-grid-panel]");
+    if (!panel.hidden) { panel.hidden = true; return; }
+    const editing = tableById(state.source)?.kind === "typed" ? tableById(state.source) : null;
+    const grid = editing?.grid || { name: "My flows", unit: "", rows: [] };
+    panel.dataset.editing = editing ? editing.id : "";
+    panel.innerHTML = `<div class="field-grid">
+        <label class="field"><span>Table name</span><input type="text" data-ig-grid-name maxlength="80" value="${escape(grid.name)}"></label>
+        <label class="field"><span>Unit of weight</span><input type="text" data-ig-grid-unit maxlength="40" value="${escape(grid.unit)}" placeholder="t, trips, people"></label>
+      </div>
+      <div class="infographic-editor__table-scroll"><table class="infographic-editor__grid-table"><thead><tr>${GRID_COLUMNS.map((column) => `<th scope="col">${column.label}${column.key === "category" ? " <small>optional</small>" : ""}</th>`).join("")}<th><span class="visually-hidden">Remove</span></th></tr></thead><tbody data-ig-grid-body></tbody></table></div>
+      <div class="infographic-editor__grid-actions"><button type="button" data-ig-grid-add-row>Add row</button><span class="form-note">Paste rows from Excel or Google Sheets into any cell. Name places by country (Brazil or BRA), or by a field of a layer you choose under Places from.</span></div>
+      <p class="form-note" data-ig-grid-status aria-live="polite"></p>
+      <div class="infographic-editor__grid-actions"><button type="button" class="button--primary" data-ig-grid-use>${editing ? "Update table" : "Use this table"}</button><button type="button" data-ig-grid-cancel>Cancel</button></div>`;
+    const rows = grid.rows.length ? grid.rows : [];
+    rows.forEach((cells) => appendGridRow(cells));
+    for (let i = rows.length; i < Math.max(5, rows.length + 1); i += 1) appendGridRow();
+    panel.hidden = false;
+    $("[data-ig-grid-body] input")?.focus();
+  }
+
+  async function useGridTable() {
+    const panel = $("[data-ig-grid-panel]");
+    const rows = [...$("[data-ig-grid-body]").children].map((row) => [...row.querySelectorAll("input")].map((input) => input.value));
+    const { filled, problems } = checkGridRows(rows);
+    if (!filled.length) { gridStatus("Add at least one row with a From and a To.", true); return; }
+    if (problems.length) { gridStatus(problems.slice(0, 3).join(" "), true); return; }
+    const editing = panel.dataset.editing || null;
+    const table = typedFlowTable({ id: editing || `table:typed:${Date.now()}`, name: $("[data-ig-grid-name]").value, unit: $("[data-ig-grid-unit]").value, rows: filled });
+    addUserTable(table);
+    // Editing the table keeps the design; its unit and category follow the grid.
+    if (editing && state.source === editing) {
+      state.restoreRecipe = { ...state.recipe, bindings: { ...state.recipe.bindings, weight: { field: "weight", unit: table.recipe.bindings.weight.unit }, categoryField: table.recipe.bindings.categoryField } };
+    }
+    $("[data-ig-source]").innerHTML = sourceOptions(mapController, table.id);
+    panel.hidden = true;
+    $("[data-ig-add-status]").textContent = `${table.name}: ${table.rows.length} flow row${table.rows.length === 1 ? "" : "s"}.${table.recipe.bindings.weight.unit ? "" : " Enter the unit of weight to draw it."}`;
+    state.source = table.id;
+    await loadSource();
+  }
+
+  // ---- your own places: a layer on the map as the location lookup
+  const countries = countryPointLookup();
+
+  /** The recipe's lookup binding for the Places controls. */
+  function lookupBinding(places, keyField) {
+    if (!places || places === "countries") return { id: COUNTRY_POINTS_ID, revision: COUNTRY_POINTS_REVISION };
+    return { id: placeLookupId(places), revision: null, keyField: keyField || null };
+  }
+
+  const placeKey = () => {
+    const binding = state.recipe.bindings.lookup;
+    const uid = placeLayerUid(binding?.id);
+    return uid && binding.keyField ? `${uid}|${binding.keyField}` : null;
+  };
+
+  /** The lookup to resolve IDs with now: countries, a loaded layer lookup, or null while it loads. */
+  function currentLookup() {
+    const key = placeKey();
+    if (!placeLayerUid(state.recipe.bindings.lookup?.id)) return countries;
+    return key && state.places?.key === key ? state.places.lookup : null;
+  }
+
+  /** Start reading a places layer when needed. Returns a status line while it is not ready, else "". */
+  function ensurePlaceLookup() {
+    if (state.recipe.bindings.mode !== "ids") return "";
+    const uid = placeLayerUid(state.recipe.bindings.lookup?.id);
+    if (!uid) return "";
+    const key = placeKey();
+    if (!key) return "Choose the field that names each place.";
+    if (state.places?.key === key) return state.places.error ? `Places could not be read: ${state.places.error}` : "";
+    if (state.placesLoading !== key) {
+      state.placesLoading = key;
+      const keyField = state.recipe.bindings.lookup.keyField;
+      readPlaceLookup(mapController, uid, keyField)
+        .then((result) => { state.places = { key, ...result }; })
+        .catch((error) => { state.places = { key, error: error.message || "the layer could not be read" }; })
+        .finally(() => { if (state.placesLoading === key) state.placesLoading = null; if (alive()) { syncPlacesNote(); render(); } });
+    }
+    return `Reading places from ${mapController.getLayer(uid)?.title || "the layer"}…`;
+  }
+
+  /** The Match on field options follow the chosen places layer. */
+  function syncPlaceKeyField() {
+    const places = root.querySelector('[data-ig="places"]')?.value || "countries";
+    const field = root.querySelector("[data-ig-places-key-field]");
+    const select = root.querySelector('[data-ig="places-key"]');
+    if (!field || !select) return;
+    field.hidden = places === "countries";
+    if (places === "countries") return;
+    const fields = placeKeyFields(mapController.getLayer(places)?.fields || []);
+    select.innerHTML = fields.map((item) => `<option value="${escape(item.name)}">${escape(item.alias && item.alias !== item.name ? `${item.alias} (${item.name})` : item.name)}</option>`).join("");
+    syncPlacesNote();
+  }
+
+  function syncPlacesNote() {
+    const note = root.querySelector("[data-ig-places-note]");
+    if (!note) return;
+    const uid = placeLayerUid(state.recipe.bindings.lookup?.id);
+    if (!uid) { note.innerHTML = COUNTRIES_NOTE; return; }
+    const loaded = state.places?.key === placeKey() && !state.places.error ? state.places : null;
+    note.textContent = `Each ID is matched to a place in ${mapController.getLayer(uid)?.title || "the layer"} by ${state.recipe.bindings.lookup.keyField || "the chosen field"}; case, accents and punctuation are ignored. Lines and polygons use the centre of their extent.${loaded ? ` ${loaded.count.toLocaleString("en")} places read${loaded.skipped ? `, ${loaded.skipped} without a name or location skipped` : ""}${loaded.partial ? " (the layer returned only part of its features)" : ""}.` : ""}`;
+  }
+
   // ---- render
   function setStatus(message, isError = false) {
     const status = $("[data-ig-status]");
@@ -281,7 +412,8 @@ export async function openInfographicsEditor(host, { layerUid = null, restore = 
 
   function render() {
     if (!alive()) return;
-    const model = buildFlowMapModel(state.rows, state.recipe, { lookup, extent: state.extent, coverage: state.coverage });
+    const placeStatus = ensurePlaceLookup();
+    const model = buildFlowMapModel(state.rows, state.recipe, { lookup: currentLookup(), extent: state.extent, coverage: state.coverage });
     state.model = model;
     syncDynamicInspector(model);
     const { resolved, ranking } = model;
@@ -299,7 +431,8 @@ export async function openInfographicsEditor(host, { layerUid = null, restore = 
       if (state.geoError) parts.push(`Map boundaries could not load (${state.geoError.message}); flows are listed without the map.`);
       else if (!state.geoModules) parts.push("Loading map projection and boundaries…");
     }
-    if (resolved.blocking) parts.push(resolved.blocking.message);
+    if (placeStatus) parts.push(placeStatus);
+    else if (resolved.blocking) parts.push(resolved.blocking.message);
     else parts.push(`${scopeLabel(state.recipe.query.scope.type)} · ${state.coverage.label} · ${resolved.summary.inputRows.toLocaleString("en")} rows → ${ranking.resolvedCount} flow${ranking.resolvedCount === 1 ? "" : "s"}, ${ranking.displayedCount} shown${ranking.hiddenCategories.length ? ` (${ranking.hiddenCategories.join(", ")} hidden)` : ""}.`);
     if (resolved.summary.excludedRows) parts.push(`${resolved.summary.excludedRows} row${resolved.summary.excludedRows === 1 ? "" : "s"} excluded; see Diagnostics.`);
     setStatus(parts.join(" "), Boolean(resolved.blocking || state.geoError || state.d3Error));
@@ -532,6 +665,16 @@ export async function openInfographicsEditor(host, { layerUid = null, restore = 
     const target = event.target;
     if (target.matches("[data-ig-source]")) return;
     if (target.matches('[name="ig-mode"]')) { readInspector(); syncModeVisibility(); if (isTableSource(state.source)) render(); else void queryRows(); return; }
+    if (target.dataset.ig === "places") {
+      syncPlaceKeyField();
+      // Your own places are usually local: frame them regionally (the Projection setting can change it back).
+      const projection = root.querySelector('[data-ig="projection"]');
+      if (target.value !== "countries" && projection) projection.value = "regional";
+      readInspector();
+      render();
+      return;
+    }
+    if (target.dataset.ig === "places-key") { readInspector(); render(); return; }
     const queried = ["scope", "origin-id", "destination-id", "origin-lon", "origin-lat", "destination-lon", "destination-lat", "weight", "category", "period"].includes(target.dataset.ig);
     // Tables re-read only when the scope changes; layers re-query for new fields too.
     schedule(queried && (!isTableSource(state.source) || target.dataset.ig === "scope"));
@@ -554,6 +697,12 @@ export async function openInfographicsEditor(host, { layerUid = null, restore = 
     if (event.target.closest("[data-ig-zoom]")) { zoomToEndpoints(); return; }
     if (event.target.closest("[data-ig-refresh]")) { void queryRows(); return; }
     if (event.target.closest("[data-ig-add-file]")) { $("[data-ig-file]").click(); return; }
+    if (event.target.closest("[data-ig-add-grid]")) { toggleGrid(); return; }
+    if (event.target.closest("[data-ig-grid-add-row]")) { appendGridRow(); $("[data-ig-grid-body] tr:last-child input")?.focus(); return; }
+    const removeRow = event.target.closest("[data-ig-grid-remove]");
+    if (removeRow) { removeRow.closest("tr").remove(); if (!$("[data-ig-grid-body] tr")) appendGridRow(); return; }
+    if (event.target.closest("[data-ig-grid-use]")) { useGridTable(); return; }
+    if (event.target.closest("[data-ig-grid-cancel]")) { $("[data-ig-grid-panel]").hidden = true; return; }
     if (event.target.closest("[data-ig-add-link]")) { const panel = $("[data-ig-link-panel]"); panel.hidden = !panel.hidden; if (!panel.hidden) $("[data-ig-link]").focus(); return; }
     if (event.target.closest("[data-ig-link-load]")) { loadLink(); }
   });
@@ -586,6 +735,15 @@ export async function openInfographicsEditor(host, { layerUid = null, restore = 
   }
   root.addEventListener("keydown", (event) => {
     // The app dialog is a method="dialog" form: Enter in a text field would close the editor.
+    if (event.key === "Enter" && event.target.matches("[data-ig-grid-body] input")) {
+      // Enter in a cell moves down a row, adding one at the end, as in a spreadsheet.
+      event.preventDefault();
+      const cell = event.target.closest("td"), row = cell.closest("tr");
+      const column = [...row.children].indexOf(cell);
+      if (!row.nextElementSibling) appendGridRow();
+      row.nextElementSibling.children[column]?.querySelector("input")?.focus();
+      return;
+    }
     if (event.key === "Enter" && event.target.matches("input:not([type=checkbox]):not([type=radio]):not([type=file])")) {
       event.preventDefault();
       if (event.target.matches("[data-ig-link]")) loadLink();
@@ -681,12 +839,14 @@ function shellMarkup(mapController, source) {
       <div class="infographic-editor__add">
         <button type="button" data-ig-add-file>Add a file…</button>
         <button type="button" data-ig-add-link aria-controls="ig-link-panel">From a link…</button>
+        <button type="button" data-ig-add-grid aria-controls="ig-grid-panel">Type or paste…</button>
         <input type="file" data-ig-file accept="${TABLE_FILE_ACCEPT}" hidden>
       </div>
       <div class="infographic-editor__link" id="ig-link-panel" data-ig-link-panel hidden>
         <label class="field"><span>CSV or JSON link, or a public Google Sheet</span><input type="url" data-ig-link placeholder="https://…" autocomplete="off"></label>
         <button type="button" data-ig-link-load>Load table</button>
       </div>
+      <div class="infographic-editor__grid" id="ig-grid-panel" data-ig-grid-panel hidden></div>
       <p class="form-note" data-ig-add-status aria-live="polite">Add a CSV, Excel, OpenDocument, JSON or GeoJSON table of flows: one row per origin–destination pair, with country codes or coordinates for each end. Files are read on this device and are not uploaded or saved with the project.</p>
       <label class="field"><span>Template</span><select data-ig-template><option value="flow-map" selected>Flow Map</option><option disabled>Ranked Geography (coming next)</option></select></label>
       <details open><summary>Data</summary><div data-ig-data></div><div data-ig-period-choice hidden></div></details>
@@ -717,13 +877,13 @@ function dataMarkup(state) {
   const scopes = isTable ? [["all", "All rows"], ["extent", "Map extent"]] : [["all", "All records"], ["filtered", "Current filters"], ["extent", "Map extent"], ["selected", "Selected records"]];
   return `<div class="field-grid">
     <label class="field"><span>Scope</span><select data-ig="scope">${scopes.map(([id, label]) => `<option value="${id}"${query.scope.type === id ? " selected" : ""}${id === "selected" ? " disabled" : ""}>${label}${id === "selected" ? " (not yet)" : ""}</option>`).join("")}</select><small>Map extent keeps a flow when either endpoint is in view. <button type="button" class="link-button" data-ig-refresh>Refresh</button></small></label>
-    <fieldset class="field infographic-editor__mode"><legend>Endpoints from</legend><label><input type="radio" name="ig-mode" value="ids"${bindings.mode === "ids" ? " checked" : ""}> Country codes</label><label><input type="radio" name="ig-mode" value="coordinates"${bindings.mode === "coordinates" ? " checked" : ""}> Coordinates</label><label><input type="radio" name="ig-mode" value="names"${bindings.mode === "names" ? " checked" : ""}> Names only (no map)</label></fieldset>
+    <fieldset class="field infographic-editor__mode"><legend>Endpoints from</legend><label><input type="radio" name="ig-mode" value="ids"${bindings.mode === "ids" ? " checked" : ""}> Place IDs or names</label><label><input type="radio" name="ig-mode" value="coordinates"${bindings.mode === "coordinates" ? " checked" : ""}> Coordinates</label><label><input type="radio" name="ig-mode" value="names"${bindings.mode === "names" ? " checked" : ""}> Names only (no map)</label></fieldset>
   </div>
   <div class="field-grid">
     <label class="field"><span><span data-ig-for-mode="ids">Origin ID</span><span data-ig-for-mode="coordinates">Origin name (optional)</span><span data-ig-for-mode="names">From</span></span><select data-ig="origin-id">${fieldOptions(fields, bindings.origin.idField, { allowNone: bindings.mode === "coordinates" })}</select></label>
     <label class="field"><span><span data-ig-for-mode="ids">Destination ID</span><span data-ig-for-mode="coordinates">Destination name (optional)</span><span data-ig-for-mode="names">To</span></span><select data-ig="destination-id">${fieldOptions(fields, bindings.destination.idField, { allowNone: bindings.mode === "coordinates" })}</select></label>
   </div>
-  <p class="form-note" data-ig-for-mode="ids">IDs resolve against <strong>Country points v1</strong>: ISO 3166-1 alpha-3 codes for about 165 countries, one approximate representative point each. It does not cover every code (most small territories are missing); unmatched codes are listed in Diagnostics.</p>
+  ${placesMarkup(state)}
   <div class="field-grid" data-ig-for-mode="coordinates">
     <label class="field"><span>Origin longitude</span><select data-ig="origin-lon">${fieldOptions(fields, bindings.origin.lonField, { numeric: true })}</select></label>
     <label class="field"><span>Origin latitude</span><select data-ig="origin-lat">${fieldOptions(fields, bindings.origin.latField, { numeric: true })}</select></label>
@@ -829,4 +989,19 @@ function enterFullWindow(host) {
     dialog.classList.remove("app-dialog--fullwindow");
     globalThis.removeEventListener("resize", place);
   }, { once: true });
+}
+
+const COUNTRIES_NOTE = "IDs resolve against <strong>Country points v1</strong>: ISO 3166-1 alpha-3 codes or English country names for about 165 countries, one approximate representative point each. Small territories are mostly missing; unmatched IDs are listed in Diagnostics. For your own places (stores, ports, stations, zones), choose a layer under <b>Places from</b>.";
+
+/** Places from: the built-in countries, or a layer on the map matched on one of its fields. */
+function placesMarkup(state) {
+  const binding = state.recipe.bindings.lookup;
+  const uid = binding?.id?.startsWith("layer:") ? binding.id.slice(6) : null;
+  const options = state.placeOptions || [];
+  const chosen = options.find((option) => option.uid === uid);
+  return `<div class="field-grid" data-ig-for-mode="ids">
+    <label class="field"><span>Places from</span><select data-ig="places"><option value="countries"${uid ? "" : " selected"}>Countries (built in)</option>${options.length ? `<optgroup label="Layers on the map">${options.map((option) => `<option value="${escape(option.uid)}"${option.uid === uid ? " selected" : ""}>${escape(option.title)}</option>`).join("")}</optgroup>` : ""}</select></label>
+    <label class="field" data-ig-places-key-field${uid ? "" : " hidden"}><span>Match on field</span><select data-ig="places-key">${(chosen?.fields || []).map((field) => `<option value="${escape(field.name)}"${field.name === binding?.keyField ? " selected" : ""}>${escape(field.alias && field.alias !== field.name ? `${field.alias} (${field.name})` : field.name)}</option>`).join("")}</select></label>
+  </div>
+  <p class="form-note" data-ig-for-mode="ids" data-ig-places-note>${uid ? "" : COUNTRIES_NOTE}</p>`;
 }
