@@ -125,7 +125,8 @@ export function normalizeFlowRecipe(input = {}) {
       mode: oneOf(bindings.mode, ENDPOINT_MODES, "ids"),
       origin: end(bindings.origin),
       destination: end(bindings.destination),
-      lookup: bindings.lookup?.id ? { id: String(bindings.lookup.id), revision: bindings.lookup.revision || null } : null,
+      // Countries are built in; "layer:<uid>" uses a layer on the map, matched on keyField.
+      lookup: bindings.lookup?.id ? { id: String(bindings.lookup.id), revision: bindings.lookup.revision || null, ...(bindings.lookup.keyField ? { keyField: String(bindings.lookup.keyField) } : {}) } : null,
       weight: { field: bindings.weight?.field || null, unit: cleanText(bindings.weight?.unit, 40).trim() },
       categoryField: bindings.categoryField || null,
       periodField: bindings.periodField || null,

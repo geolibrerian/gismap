@@ -170,7 +170,20 @@ export function openLinkLoader(ui, loaders, { prefill = "", fetchImpl = globalTh
       if (info.loader === "geoparquet") { await loaders.addGeoParquet(url, title); return; }
       if (info.loader === "csv") {
         const outcome = await loaders.addCsv(url, title || (type === "google-sheet" ? "Google Sheet" : titleFromLink(url)));
-        if (outcome?.message && alive()) { status(outcome.message, true); return; }
+        if (outcome?.message && alive()) {
+          status(outcome.message, !outcome.action);
+          // A follow-up the loader offers, such as opening a flow table in the Flow Map.
+          if (outcome.action) {
+            const followUp = document.createElement("button");
+            followUp.type = "button";
+            followUp.className = "link-button";
+            followUp.textContent = outcome.action.label;
+            followUp.addEventListener("click", () => { void Promise.resolve(outcome.action.run()).catch((error) => status(error.message, true)); });
+            const line = $("[data-link-status]");
+            line.append(" ", followUp);
+          }
+          return;
+        }
         if (alive()) ui.dialog.close();
         return;
       }
