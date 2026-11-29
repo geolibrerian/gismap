@@ -3386,3 +3386,25 @@ body.briefing-v2 .briefing-data-dock :is(.briefing-select__add-slides, .briefing
 .link-loader__layers { margin: 0; padding-left: 18px; font-size: 13px; columns: 2; column-gap: 18px; }
 .link-loader__layers small, .link-loader__alternatives { color: var(--muted); }
 .link-loader .is-error, [data-link-status].is-error { color: var(--danger, #b42318); }
+
+/* Flow Map on the live map: legend and controls for the 3D arcs */
+.flow-map-card { position: absolute; left: max(14px, env(safe-area-inset-left, 0px)); bottom: 36px; z-index: 6; width: min(290px, calc(100% - 28px)); max-height: min(58%, 420px); overflow-y: auto; display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: var(--ui-radius, 10px); background: var(--surface); color: var(--ink); box-shadow: var(--ui-panel-shadow, 0 12px 30px rgb(0 0 0 / 18%)); font: 13px/1.45 var(--ui-font, sans-serif); }
+.flow-map-card header { display: grid; gap: 2px; }
+.flow-map-card header strong { font: 700 15px/1.25 var(--ui-heading, var(--ui-font, sans-serif)); }
+.flow-map-card__eyebrow { font: 700 10.5px/1.2 var(--ui-font, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: var(--green-2); }
+.flow-map-card__legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; }
+.flow-map-card__legend li { display: inline-flex; align-items: center; gap: 6px; }
+.flow-map-card i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.flow-map-card__note { margin: 0; color: var(--muted); font-size: 12px; }
+.flow-map-card__flows { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.flow-map-card__flows button { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; padding: 5px 6px; border: 0; border-radius: var(--ui-radius-small, 6px); color: var(--ink); background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.flow-map-card__flows button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flow-map-card__flows button b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.flow-map-card__flows button:hover, .flow-map-card__flows button[aria-pressed="true"] { background: var(--surface-2); }
+.flow-map-card__flows button:focus-visible, .flow-map-card__actions button:focus-visible { outline: 2px solid var(--green-2); outline-offset: 1px; }
+.flow-map-card__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.flow-map-card__actions button { min-height: 32px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--ui-radius-small, 6px); color: var(--ink); background: var(--surface); font: 600 12px/1.2 var(--ui-font, sans-serif); cursor: pointer; }
+.flow-map-card__actions button:first-child { color: var(--on-accent, #fff); background: var(--green); border-color: var(--green); }
+.flow-map-card header { position: relative; padding-right: 30px; }
+.flow-map-card__toggle { position: absolute; top: -4px; right: -4px; width: 28px; height: 28px; border: 1px solid var(--line); border-radius: var(--ui-radius-small, 6px); color: var(--ink); background: var(--surface); font: 700 15px/1 var(--ui-font, sans-serif); cursor: pointer; }
+.flow-map-card.is-collapsed :is(.flow-map-card__legend, .flow-map-card__note, .flow-map-card__flows) { display: none; }

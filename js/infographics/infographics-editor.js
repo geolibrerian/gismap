@@ -8,7 +8,8 @@ import { COUNTRY_POINTS_ID, COUNTRY_POINTS_REVISION, countryPointLookup } from "
 import { BEVERAGE_FIXTURE_ID } from "./flow-fixtures.js";
 import { TABLE_FILE_ACCEPT, addUserTable, demoTables, isTableSource, readTableFile, readTableUrl, tableById, userTables } from "./flow-datasets.js";
 import { EXCLUSION_REASONS, FLOW_MAP_MAX_LINKS, LOCAL_ROW_LIMIT, MAX_ANNOTATIONS, buildFlowMapModel, endpointExtent, normalizeFlowRecipe, suggestFlowBindings } from "./flow-map.js";
-import { escapeXml as escape, flowDetail, flowLabel, formatValue, renderFlowMapSvg, scopeLabel } from "./flow-map-svg.js";
+import { categoryColors, escapeXml as escape, flowDetail, flowLabel, formatValue, renderFlowMapSvg, scopeLabel, themeTokens } from "./flow-map-svg.js";
+import { FLOW_OVERLAY_ID, buildFlowArcsItem, flowArcsModel } from "./flow-map-3d.js?v=0.85.2-flow3d";
 import { BOUNDARY_CREDIT, flowMapGeo, loadGeoModules } from "./infographics-geo.js";
 import { loadD3 } from "./d3-loader.js";
 import { VIEW_LABELS } from "./flow-views.js";
@@ -38,18 +39,21 @@ export function extentToWgs84(extent) {
  * Open the editor in the app dialog.
  * host: { openDialog, dialog, mapController, toast, error, activeLayerId }
  */
-export async function openInfographicsEditor(host, { layerUid = null } = {}) {
+export async function openInfographicsEditor(host, { layerUid = null, restore = null } = {}) {
   const { mapController } = host;
   const lookup = countryPointLookup();
   const layers = (mapController?.getLayers?.() || []).filter((layer) => layer.queryable);
-  const initialSource = layerUid && layers.some((layer) => layer.uid === layerUid) ? layerUid : BEVERAGE_FIXTURE_ID;
+  // Reopening from the map card returns to the same data and design, when that data is still here.
+  const restorable = restore && (isTableSource(restore.source) ? Boolean(tableById(restore.source)) : layers.some((layer) => layer.uid === restore.source)) ? restore : null;
+  const initialSource = restorable?.source || (layerUid && layers.some((layer) => layer.uid === layerUid) ? layerUid : BEVERAGE_FIXTURE_ID);
   const state = {
     source: initialSource,
     fields: [],
     rows: [],
     coverage: { complete: true, label: "Complete" },
     extent: null,
-    recipe: normalizeFlowRecipe(tableById(BEVERAGE_FIXTURE_ID).recipe),
+    recipe: normalizeFlowRecipe(restorable?.recipe || tableById(BEVERAGE_FIXTURE_ID).recipe),
+    restoreRecipe: restorable?.recipe || null,
     model: null,
     selectedKey: null,
     page: 1,
@@ -66,6 +70,7 @@ export async function openInfographicsEditor(host, { layerUid = null } = {}) {
     title: "Flow Map",
     content: shellMarkup(mapController, state.source),
     actions: [
+      { label: mapOverlay ? "Update map" : "Show on map", handler: () => void showOnMap() },
       { label: "Play", handler: () => play() },
       { label: "Copy recipe", handler: () => copyRecipe() },
       { label: "Export SVG", handler: () => exportSvg() },
@@ -96,7 +101,10 @@ export async function openInfographicsEditor(host, { layerUid = null } = {}) {
       if (!table) { setStatus("This table is no longer available. Add it again.", true); return; }
       state.fields = table.fields.slice();
       const source = { layerId: table.id, name: table.name, credit: table.credit };
-      if (table.recipe) {
+      if (state.restoreRecipe) {
+        state.recipe = normalizeFlowRecipe(state.restoreRecipe);
+        state.restoreRecipe = null;
+      } else if (table.recipe) {
         state.recipe = normalizeFlowRecipe({ ...table.recipe, id: state.recipe.id, source, query: { ...table.recipe.query, scope: { type: "all" } } });
       } else {
         // An added table: suggested bindings for the author to confirm, and no unit until they type one.
@@ -299,6 +307,7 @@ export async function openInfographicsEditor(host, { layerUid = null } = {}) {
     renderTable();
     renderDiagnostics();
     startParticles();
+    syncMapButton();
   }
 
   /** The view buttons above the preview; the map is unavailable for a table of names. */
@@ -385,6 +394,7 @@ export async function openInfographicsEditor(host, { layerUid = null } = {}) {
   }
 
   function select(key) {
+    if (mapOverlay?.recipeId === state.recipe.id) highlightOnMap(key);
     const changed = state.selectedKey !== key;
     state.selectedKey = key;
     // Re-render so the selected ribbon draws on top and its endpoints are labelled.
@@ -584,6 +594,68 @@ export async function openInfographicsEditor(host, { layerUid = null } = {}) {
     if (event.key === "Escape" && state.selectedKey) { event.stopPropagation(); event.preventDefault(); select(null); }
   });
 
+  // ---- hand-off to the live map: the same flows as 3D arcs (MapLibre + three.js)
+  function mapButton() {
+    return [...host.dialog.querySelectorAll("#dialog-actions button")].find((button) => /^(Show on map|Update map)$/.test(button.textContent));
+  }
+
+  function mapUnavailable() {
+    if (!mapController?.getCapabilities?.().includes("three-3d")) return "3D flows on the map need the MapLibre engine (Map › Map engine).";
+    if (state.model?.geographic === false) return "This table has names but no locations, so it can't go on the map.";
+    if (!state.model?.ranking.displayed.length) return "There are no flows to put on the map.";
+    return "";
+  }
+
+  function syncMapButton() {
+    const button = mapButton();
+    if (!button) return;
+    const reason = mapUnavailable();
+    button.disabled = Boolean(reason);
+    button.title = reason || "Draw these flows as 3D arcs on the map";
+  }
+
+  async function showOnMap() {
+    const reason = mapUnavailable();
+    if (reason) { host.error(reason); return; }
+    const model = state.model;
+    const theme = model.recipe.design.theme;
+    const colors = categoryColors(model.resolved.categories, theme);
+    const fallback = themeTokens(theme).palette[0];
+    const colorOf = (flow) => colors.get(flow.category) || fallback;
+    const arcs = flowArcsModel(model.ranking.displayed, { colorOf });
+    const reducedMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+    try {
+      const item = await mapController.setThreeOverlay(FLOW_OVERLAY_ID, (THREE) => buildFlowArcsItem(THREE, arcs, { reducedMotion }));
+      if (!item) throw new Error("The flows could not be drawn on the map.");
+      lastSession = { source: state.source, recipe: structuredClone(state.recipe) };
+      mapOverlay = {
+        item, recipeId: state.recipe.id, title: state.recipe.title || "Flows", unit: model.resolved.unit,
+        categories: model.resolved.categories.filter((category) => !state.recipe.design.hiddenCategories.includes(category.name)).map((category) => ({ name: category.name, color: colors.get(category.name) })),
+        flows: model.ranking.displayed.slice(0, 6).map((flow) => ({ key: flow.key, label: flowLabel(flow), value: formatValue(flow.weight, model.resolved.unit), color: colorOf(flow) })),
+        count: model.ranking.displayedCount, selectedKey: state.selectedKey,
+      };
+      item.setSelected(state.selectedKey);
+      host.dialog.close();
+      renderMapCard(host);
+      // Fit the arcs, tilted so their height reads; the bounds already take the short way across the Pacific.
+      const [west, south, east, north] = arcs.bounds;
+      // Leave room for the card on the left when the map is wide enough to have it beside the arcs.
+      const card = document.querySelector("[data-flow-map-card]")?.getBoundingClientRect();
+      const mapBox = document.querySelector(".map-workspace")?.getBoundingClientRect();
+      const beside = card && mapBox && mapBox.width > 720;
+      const padding = beside ? { top: 70, right: 70, bottom: 70, left: Math.round(card.right - mapBox.left + 30) } : 70;
+      await Promise.resolve(mapController.setView({ bounds: [west, south, east, north], tilt: 50 }, { padding })).catch(() => {});
+    } catch (error) {
+      host.error(error.message || "The flows could not be drawn on the map.");
+    }
+  }
+
+  function highlightOnMap(key) {
+    mapOverlay.selectedKey = key;
+    mapOverlay.item.setSelected(key);
+    mapController.requestEffectFrame?.();
+  }
+
   await loadSource();
   return { state, render };
 }
@@ -681,6 +753,59 @@ function designMarkup(recipe) {
     <label class="field infographic-editor__check" data-ig-for-view="map"><input type="checkbox" data-ig="particles"${design.particles ? " checked" : ""}> <span>Animate particles along the ribbons<small>Preview only; exports are still frames. Off when reduced motion is on.</small></span></label>
     <label class="field"><span>Top flows</span><input type="number" data-ig="top-n" min="1" max="${FLOW_MAP_MAX_LINKS}" value="${design.topN}"><small>At most ${FLOW_MAP_MAX_LINKS} ribbons.</small></label>
   </div>`;
+}
+
+// ---------------------------------------------------------------- the map card
+
+// The flows on the live map (one overlay at a time) and the editor state to reopen with.
+let mapOverlay = null;
+let lastSession = null;
+
+/** A small card over the map: legend, the largest flows (click to highlight), edit and remove. */
+function renderMapCard(host) {
+  const container = document.querySelector(".map-workspace");
+  if (!container || !mapOverlay) return;
+  document.querySelector("[data-flow-map-card]")?.remove();
+  const card = document.createElement("section");
+  card.className = "flow-map-card";
+  card.dataset.flowMapCard = "";
+  card.setAttribute("aria-label", "Flows on the map");
+  const overlay = mapOverlay;
+  card.innerHTML = `<header><span class="flow-map-card__eyebrow">Flows on the map · 3D</span><strong>${escape(overlay.title)}</strong><button type="button" class="flow-map-card__toggle" data-flow-card-toggle aria-expanded="true" aria-label="Hide the flow list">–</button></header>
+    ${overlay.categories.length ? `<ul class="flow-map-card__legend">${overlay.categories.map((category) => `<li><i style="background:${escape(category.color)}"></i>${escape(category.name)}</li>`).join("")}</ul>` : ""}
+    <p class="flow-map-card__note">${overlay.count} flow${overlay.count === 1 ? "" : "s"}. Tube width is proportional to weight in ${escape(overlay.unit)}; pulses run from origin to destination.</p>
+    <ol class="flow-map-card__flows">${overlay.flows.map((flow) => `<li><button type="button" data-flow-card-key="${escape(flow.key)}" aria-pressed="${flow.key === overlay.selectedKey}"><i style="background:${escape(flow.color)}"></i><span>${escape(flow.label)}</span><b>${escape(flow.value)}</b></button></li>`).join("")}</ol>
+    <div class="flow-map-card__actions"><button type="button" data-flow-card-edit>Edit graphic</button><button type="button" data-flow-card-remove>Remove from map</button></div>`;
+  card.addEventListener("click", (event) => {
+    const toggle = event.target.closest("[data-flow-card-toggle]");
+    if (toggle) {
+      const collapsed = card.classList.toggle("is-collapsed");
+      toggle.setAttribute("aria-expanded", String(!collapsed));
+      toggle.setAttribute("aria-label", collapsed ? "Show the flow list" : "Hide the flow list");
+      toggle.textContent = collapsed ? "+" : "–";
+      return;
+    }
+    const flowButton = event.target.closest("[data-flow-card-key]");
+    if (flowButton) {
+      const key = flowButton.dataset.flowCardKey === overlay.selectedKey ? null : flowButton.dataset.flowCardKey;
+      overlay.selectedKey = key;
+      overlay.item.setSelected(key);
+      host.mapController.requestEffectFrame?.();
+      card.querySelectorAll("[data-flow-card-key]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.flowCardKey === key)));
+      return;
+    }
+    if (event.target.closest("[data-flow-card-edit]")) {
+      void openInfographicsEditor(host, { restore: lastSession ? { ...lastSession, recipe: lastSession.recipe } : null }).catch((error) => host.error(error.message));
+      return;
+    }
+    if (event.target.closest("[data-flow-card-remove]")) {
+      host.mapController.clearThreeOverlay?.(FLOW_OVERLAY_ID);
+      mapOverlay = null;
+      card.remove();
+      host.toast("Flows removed from the map.");
+    }
+  });
+  container.append(card);
 }
 
 /**
