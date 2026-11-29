@@ -6,6 +6,12 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- Flow Map: **Show on map** puts the editor's flows on the live map as 3D arcs, drawn with three.js inside MapLibre on the shared 3D layer. The data, colours, Top N, hidden categories and selection are the same as the graphic's.
+  - **Arcs:** great-circle arcs rise with distance, and tube width is proportional to weight from zero, with a small visible floor for the thinnest flows. Pulses run from origin to destination. Destinations are filled discs, and places that only send are rings.
+  - **Hand-off:** the editor closes and the map flies to fit the flows, tilted 50° so the height reads. The arcs grow out of their origins. A network is centred across its widest empty stretch of longitude, so a Pacific network stays in one piece and a world network is framed once. With reduced motion on, the arcs appear complete and still.
+  - **Map card:** shows the legend and the largest flows; clicking one highlights its arc. **Edit graphic** reopens the editor on the same data and design, where **Update map** replaces the arcs. **Remove from map** clears them. The card can be collapsed.
+  - **Limits:** this needs the MapLibre engine; the button explains this on ArcGIS and for names-only tables. The arcs belong to the session and are not saved with the project or share links.
+  - **API:** the map controller gains `setThreeOverlay(id, build)` and `clearThreeOverlay(id)` under the `three-3d` capability, for any caller-built three.js overlay.
 - **Data › Add data from a link…** One field for every remote source. Paste a link and GISMap works out what it is, says why, and uses the loader it already has for that type.
   - **Recognised from the link alone:** ArcGIS services and services directories, WMS, WFS, OGC API Features, GeoJSON, GeoParquet, vector tiles (XYZ or TileJSON), PMTiles, CSV files and Google Sheets. Links that look like ArcGIS are confirmed by asking the server (`?f=json`), which also lists a service's layers. The check sends no credentials, and a slow or superseded check is cancelled.
   - **Tidied links:** a missing `https://` is added, and `s3://`, GitHub file pages and Source Cooperative pages are rewritten to their direct addresses.

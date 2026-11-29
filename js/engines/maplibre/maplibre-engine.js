@@ -17,7 +17,7 @@ import { tourChapterPoint, tourMarkerDataUrl } from "../tour-markers.js?v=0.65.9
 import { madeWithForPage, madeWithHtml } from "../../made-with.js?v=0.65.8-made-with";
 import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.54.0-vector1";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
-import { unsupported } from "../engine-interface.js?v=0.78.4-progress";
+import { unsupported } from "../engine-interface.js?v=0.85.0-flow3d";
 import { openBasemapFor, withUsgsImagery } from "./basemaps.js?v=0.53.0-gallery1";
 import { mountBasemapGallery } from "./basemap-gallery.js?v=0.53.0-gallery1";
 import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0.53.0-gallery1";
@@ -361,6 +361,25 @@ export class MaplibreEngine {
   requestEffectFrame() {
     this.map?.triggerRepaint?.();
     this.#runNativeEffects(true);
+  }
+
+  /**
+   * A three.js overlay built by the caller, such as a Flow Map's 3D arcs, on the shared
+   * ThreeHost. `build(THREE)` returns a ThreeHost item (or null to clear). Returns the item.
+   */
+  async setThreeOverlay(id, build) {
+    const key = String(id || "");
+    if (!key || typeof build !== "function") return null;
+    const THREE = await loadThree();
+    this.three ??= new ThreeHost({ map: this.map, THREE, notify: (message) => this.events.publish("app:error", { message }) });
+    const item = await build(THREE);
+    if (!item) { this.three.remove(key); return null; }
+    this.three.add(key, item);
+    return item;
+  }
+
+  clearThreeOverlay(id) {
+    this.three?.remove(String(id || ""));
   }
 
   clearCinematicEffect(uid) {
