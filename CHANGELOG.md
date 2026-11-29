@@ -6,6 +6,11 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- Flow Map: draw flows on the map, and open data in the Flow Map from where it is.
+  - **Draw on map…** closes the editor and lets you click an origin, click a destination and type a weight, with an optional category. Clicking near a place you already added reuses it, and Escape cancels only the click in progress.
+  - A card over the map lists the flows and places, lets you rename places and remove flows, and sets the table name and unit. A preview of curved arrows, sized by weight, follows the map as you pan. This works on MapLibre and ArcGIS.
+  - **Open in Flow Map** loads the drawing as a coordinates table, framed regionally. **Download CSV** saves it with names, coordinates, weights and categories, and the CSV reopens in the editor with its columns recognised. **Draw on map…** on a drawn table carries on drawing it.
+  - **Shortcuts:** every queryable layer's card has a **Flow graphic** button that opens the editor on that layer. In **Add data from a link**, a CSV without coordinates that looks like a flow table now offers **Open in Flow Map**, which opens it there with its fields bound.
 - Flow Map: make flows from your own data.
   - **Your own places.** Under **Places from**, choose any layer on the map, such as stores, depots, ports, stations or zones, and the field to match on. Each row's From and To are matched to that layer's places. Case, accents and punctuation are ignored, duplicate names are reported as ambiguous instead of guessed, and lines and polygons use the centre of their extent. ArcGIS results in Web Mercator are converted. The editor says how many places it read and how many it skipped. Choosing a layer switches to regional framing, and the PDF report and footer credit the layer and field.
   - **Country names.** The built-in countries now match English names and common aliases ("Brazil", "Côte d'Ivoire", "UK", "Türkiye") as well as ISO alpha-3 codes.
