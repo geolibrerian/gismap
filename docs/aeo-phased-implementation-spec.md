@@ -99,6 +99,31 @@ Keep structured data aligned with visible content and current schema usage. Reus
 
 Acceptance: priority answers are readable without JavaScript; metadata is unique; links and canonical URLs resolve; generated outputs are reproducible; examples reopen with the intended layers and styles on desktop and mobile. Record unavailable source services as failures or partial verification, not passes. No unsupported product claim remains in modified content.
 
+## Phase 1 supplement — Agent readiness diagnostics
+
+The supplied Cloudflare Diagnostics screenshot shows four of five Quick Wins complete. Treat this as a dashboard observation at capture time, not proof of current origin or edge behavior. The detailed checks in the collapsed sections are unknown.
+
+| Diagnostic | GISMap Online decision | Evidence and acceptance |
+| --- | --- | --- |
+| Markdown negotiation | Add an optional delivery improvement after core HTML content. | Same page URL returns useful Markdown for an explicit Markdown request and HTML for normal browser requests; test variant isolation and content parity. |
+| robots.txt | Preserve the existing policy. | Verify the deployed file and named crawler groups with the current smoke test. |
+| Sitemap | Keep the generated sitemap and real modification dates. | Canonical pages resolve and generated-output checks pass. |
+| AI crawler rules | Maintain the existing policy and inspect actual edge events. | Dashboard state and verified crawler observations are distinct from spoofed user-agent tests. |
+| Content signals | Preserve `search=yes,ai-input=yes,ai-train=yes`. | Review any response-level policy for consistency with the existing robots policy. Signals express preferences; they are not access controls. |
+| Technical groundwork | Audit discovery of existing capabilities, schemas and recipes. | Keep their links current; do not represent browser APIs as hosted endpoints. Inspect the actual expanded checklist before adding anything else. |
+| Advanced integration | Defer new registration, login or remote execution infrastructure. | Add only for a demonstrated workflow beyond current portable links and agent APIs. A dashboard completion score is not a product requirement. |
+| Commerce | Not applicable to this AEO content pass. | No inventory, checkout or paywall integration is needed for the core free viewer. |
+
+### Markdown rollout
+
+The screenshot shows a Free zone. Cloudflare's current [Markdown for Agents documentation](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/) lists Pro, Business, Enterprise and SSL for SaaS availability. Confirm eligibility before selecting its built-in converter; no paid upgrade is implied by this plan. Existing `llms.txt`, full reference and skill Markdown remain usable without conversion.
+
+If eligible, prepare a path-scoped configuration for public editorial pages, review the output, and then enable it through the normal hosting release process. Preserve the map workspace, saved-map URLs, assets, schemas and API content types. For a Free-plan alternative, scope a separate implementation for Markdown generated from the same editorial source and explicit alternate links. Static `.md` files alone do not satisfy same-URL content negotiation. Do not relabel HTML as Markdown in `_headers` or introduce a Worker just to improve a score.
+
+The read-only `scripts/smoke-markdown.mjs` reports whether conversion is observed. Its strict mode is an acceptance check after configuration, not a mandatory check for deployments without conversion. Verify representative pages in HTML → Markdown → HTML order. Also manually compare answers, limitations, code, source links and canonical identity; a successful header check does not prove complete conversion. Inspect cache behavior on the actual CDN. Roll back conversion if browser HTML delivery or content fidelity regresses.
+
+Keep this supplemental work in PR 2, with hosting configuration tracked separately from repository content. A new rescan is evidence of diagnostics status, not evidence of AI recommendation or citation gains.
+
 ## Phase 2 — Fill proven page gaps and strengthen five examples
 
 Timing: weeks 6–8. Dependencies: Phase 1 page ownership and evidence review.
