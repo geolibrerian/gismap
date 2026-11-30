@@ -1,0 +1,42 @@
+// Read-only post-deployment audit. It proves only the HTTP responses observed
+// at the supplied origin; crawler identity and index inclusion need separate
+// evidence from the relevant provider/edge logs.
+import assert from "node:assert/strict";
+import { pathToFileURL } from "node:url";
+
+export const AUDIT_RESOURCES = Object.freeze([
+  ["/", "text/html", /GISMap Online – Free GIS &amp; AI Interactive Map Generator/, "https://gismap.online/"],
+  ["/llms.txt", "text/plain", /^# GISMap Online/m],
+  ["/llms-full.txt", "text/plain", /^# GISMap Online/m],
+  ["/sitemap.xml", "application/xml", /https:\/\/gismap\.online\/chatgpt-map-generator\//],
+  ["/skills/", "text/html", /<h1>GISMap Online Agent Skill<\/h1>/, "https://gismap.online/skills/"],
+  ["/skills/gismap/SKILL.md", "text/plain", /^---\r?\nname: gismap/m],
+  ["/api/capabilities.json", "application/json", /"version"/],
+  ["/api/manifest.json", "application/json", /"version"/],
+  ["/api/agent-recipes/index.json", "application/json", /"recipes"/],
+  ["/chatgpt-map-generator/", "text/html", /How can I create an interactive map with ChatGPT\?/, "https://gismap.online/chatgpt-map-generator/"],
+  ["/claude-map-generator/", "text/html", /Can Claude create interactive maps\?/, "https://gismap.online/claude-map-generator/"],
+  ["/ai-gis/", "text/html", /What GIS tools can AI agents use\?/, "https://gismap.online/ai-gis/"],
+]);
+
+export async function auditDeployment(base, { fetcher = fetch } = {}) {
+  const origin = new URL(base);
+  assert.ok(["http:", "https:"].includes(origin.protocol) && !origin.username && !origin.password && origin.pathname === "/" && !origin.search && !origin.hash, "Supply a deployment origin such as https://gismap.online");
+  const results = [];
+  for (const [path, contentType, marker, canonical] of AUDIT_RESOURCES) {
+    const response = await fetcher(new URL(path, origin), { redirect: "manual", signal: AbortSignal.timeout(30000) });
+    const body = await response.text();
+    assert.equal(response.status, 200, `${path}: expected HTTP 200, got ${response.status}`);
+    assert.match(response.headers.get("content-type") || "", new RegExp(`^${contentType.replace("/", "\\/")}(?:;|$)`, "i"), `${path}: unexpected content type`);
+    assert.match(body, marker, `${path}: expected current content marker was not found`);
+    if (contentType === "application/json") assert.doesNotThrow(() => JSON.parse(body), `${path}: invalid JSON`);
+    if (canonical) assert.match(body, new RegExp(`<link rel="canonical" href="${canonical.replaceAll("/", "\\/")}"\\s*\\/?>(?:\\s*)`), `${path}: canonical does not match`);
+    results.push({ path, status: response.status, contentType: response.headers.get("content-type"), cacheControl: response.headers.get("cache-control"), etag: response.headers.get("etag"), lastModified: response.headers.get("last-modified") });
+  }
+  return results;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (!process.argv[2]) { console.error("Usage: node scripts/audit-deployment.mjs https://deployment.example"); process.exitCode = 2; }
+  else auditDeployment(process.argv[2]).then((results) => console.log(JSON.stringify(results, null, 2))).catch((error) => { console.error(`Deployment audit failed: ${error.message}`); process.exitCode = 1; });
+}
