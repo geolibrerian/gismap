@@ -11,6 +11,7 @@ export const CINEMATIC_EFFECTS = Object.freeze({
   fire: { label: "Flames", category: "Hazards & weather", color: "#ff6a1a", note: "Flames and embers decorate the observed edge; they do not model fire behaviour or spread." },
   quake: { label: "Earthquake glow", category: "Hazards & weather", color: "#ffa23a", note: "Each observed quake glows on the ground where it struck, sized by magnitude on a display scale; the glow is not a shaking or damage footprint." },
   pulse: { label: "Seismic pulse", category: "Hazards & weather", color: "#ff3b2f", note: "Rings pulse out from observed points; ring size follows the magnitude field when there is one." },
+  "air-quality": { label: "Air-quality pulse", category: "Hazards & weather", color: "#187b87", note: "A soft expanding halo marks monitoring stations. The pulse is decorative, not changing concentration or pollutant transport." },
   wind: { label: "Wind", category: "Hazards & weather", color: "#2f8fdc", note: "Streaks blow along the observed direction field; without one they are decorative only." },
   snow: { label: "Falling snow", category: "Hazards & weather", color: "#e7f7ff", note: "Snowfall is a looping decorative field at observed features; it is not measured precipitation." },
   lightning: { label: "Lightning", category: "Hazards & weather", color: "#d9d6ff", note: "Lightning flashes at observed points; its timing and path are illustrative." },

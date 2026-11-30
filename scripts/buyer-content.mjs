@@ -81,7 +81,7 @@ export const EXAMPLE_CONTEXT = {
   },
   "air-quality-pm25": {
     question: "Which PM2.5 observations are available near a place?",
-    method: "Open the service's observation layer and inspect each location's value, unit, provider and lastUpdated field. The catalog uses uniform point markers; their color is not an air-quality category. Compare observations only after checking their units and timing.",
+    method: "The example opens a linked Charting Tools box plot of PM2.5 by provider, alongside a light basemap and teal station markers. The map and chart include only nonnegative concentrations reported in µg/m³. Boxes show quartiles and the median; whiskers show the minimum and maximum, including extreme values. Click a box to filter the map to that provider. Soft expanding Three.js halos pulse around steady station markers on supported maps. Pulse size and speed are decorative, not changing concentrations or pollutant transport; marker colour is not an air-quality category. Inspect each station’s lastUpdated field before comparing observations.",
     currency: "The service publishes latest results, but each observation has its own reported time. The map does not supply a measurement averaging period. Check individual timestamps rather than treating the page-load time as the measurement time.",
     limitations: "Observation points do not establish conditions between monitors. The browser may show fewer records than the full service. This example does not convert concentrations into an air-quality index or supply health guidance.",
     related: [["/arcgis-feature-service-viewer/", "Inspect and style a feature layer"], ["/3d-gis-viewer/", "Add terrain as geographic context"]],

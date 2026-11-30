@@ -91,9 +91,10 @@ export function parseShareParameters(search, catalog = [], options = {}) {
   const camera = parseCameraParameters(params);
   // An example with its own view (a 3D chart seen at an angle) opens there unless the link says otherwise.
   const entry = example ? catalog.find((item) => (item.slug || item.id) === example) : null;
+  const charts = entry?.charts?.length ? structuredClone(entry.charts).map((chart) => ({ ...chart, layer: typeof chart.layer === "number" ? chart.layer + layers.length - (entry.layers?.length || 1) : chart.layer })) : [];
   const linkCamera = ["zoom", "center", "scale", "level"].some((key) => params.has(key));
-  if (entry?.camera?.center && !linkCamera) return { layers, basemap, example, camera: { zoom: "none", center: [...entry.camera.center], scale: null, level: entry.camera.zoom ?? 10, heading: entry.camera.heading ?? 0, tilt: entry.camera.tilt ?? 0 } };
-  return { layers, basemap, example, camera };
+  if (entry?.camera?.center && !linkCamera) return { layers, basemap, example, ...(charts.length ? { charts } : {}), camera: { zoom: "none", center: [...entry.camera.center], scale: null, level: entry.camera.zoom ?? 10, heading: entry.camera.heading ?? 0, tilt: entry.camera.tilt ?? 0 } };
+  return { layers, basemap, example, ...(charts.length ? { charts } : {}), camera };
 }
 
 /**

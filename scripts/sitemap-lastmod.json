@@ -52,8 +52,8 @@
     "lastmod": "2026-11-02"
   },
   "/examples/": {
-    "hash": "538a35560dca1646",
-    "lastmod": "2026-11-08"
+    "hash": "809367f1c889840e",
+    "lastmod": "2026-11-30"
   },
   "/examples/data-connections/local-postgis/": {
     "hash": "5e88d704404ad446",
@@ -132,7 +132,7 @@
     "lastmod": "2026-11-02"
   },
   "/examples/air-quality-pm25/": {
-    "hash": "fb5dec837a1a6762",
+    "hash": "0c25ca4cec538393",
     "lastmod": "2026-11-30"
   },
   "/examples/california-fire-perimeters/": {
@@ -288,15 +288,15 @@
     "lastmod": "2026-11-02"
   },
   "/llms.txt": {
-    "hash": "1a94f04b68af2293",
-    "lastmod": "2026-11-21"
+    "hash": "cab943e8c73a0a2a",
+    "lastmod": "2026-11-30"
   },
   "/llms-full.txt": {
-    "hash": "5c8f1b993496b129",
-    "lastmod": "2026-11-28"
+    "hash": "a9b116456f427fa2",
+    "lastmod": "2026-11-30"
   },
   "/api/catalog.json": {
-    "hash": "72bbe98360fa3a0d",
-    "lastmod": "2026-11-08"
+    "hash": "a8574e593ac4a509",
+    "lastmod": "2026-11-30"
   }
 }

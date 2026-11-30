@@ -93,3 +93,28 @@ test("example cinematic effects reach the launch map specification", () => {
   assert.equal(spec.layers[0].animatedEffect.type, "fire");
   assert.equal(spec.layers[1].animatedEffect, undefined);
 });
+
+
+test("PM2.5 launches a unit-consistent linked chart and decorative air-quality pulses", () => {
+  const shared = parseShareParameters("?example=air-quality-pm25", POPULAR_SERVICES);
+  const { valid, issues, spec } = validateMapSpec(mapSpecFromShareParameters(shared));
+  assert.ok(valid, JSON.stringify(issues));
+  assert.deepEqual(issues, []);
+  assert.equal(spec.layers[0].where, "unit = 'µg/m³' AND value >= 0");
+  assert.equal(spec.layers[0].animatedEffect.type, "air-quality");
+  assert.equal(spec.charts[0].type, "boxplot");
+  assert.equal(spec.charts[0].dimension, "provider_name");
+  assert.equal(spec.charts[0].measure.field, "value");
+  assert.equal(spec.charts[0].style.topN, 0);
+  assert.equal(POPULAR_SERVICES.find((item) => item.slug === "air-quality-pm25").presentation, undefined);
+});
+
+test("example charts bind to example layers when a link also supplies other layers", () => {
+  const shared = parseShareParameters("?layer=https://example.org/data.geojson&layerType=geojson&example=air-quality-pm25", POPULAR_SERVICES);
+  assert.equal(shared.charts[0].layer, 1);
+  const { spec, issues } = validateMapSpec(mapSpecFromShareParameters(shared));
+  assert.deepEqual(issues, []);
+  assert.equal(spec.charts[0].layer, 1);
+  shared.charts[0].measure.field = "changed";
+  assert.equal(POPULAR_SERVICES.find((item) => item.slug === "air-quality-pm25").charts[0].measure.field, "value");
+});

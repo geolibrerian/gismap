@@ -68,7 +68,7 @@
                     "type": "object",
                     "description": "Decorative animation drawn on observed geometry; never data. 'auto' picks one from the layer title, geometry and fields.",
                     "properties": {
-                      "type": { "enum": ["auto", "none", "glow", "fire", "quake", "pulse", "wind", "snow", "rain", "fog", "lightning", "tornado", "hurricane", "storm", "lava", "water", "water-flow", "flow", "electricity", "traffic", "trains", "sailboats", "ships", "walkers", "birds", "drones", "airplanes", "helicopters", "extrude", "reveal"] },
+                      "type": { "enum": ["auto", "none", "glow", "fire", "quake", "pulse", "wind", "air-quality", "snow", "rain", "fog", "lightning", "tornado", "hurricane", "storm", "lava", "water", "water-flow", "flow", "electricity", "traffic", "trains", "sailboats", "ships", "walkers", "birds", "drones", "airplanes", "helicopters", "extrude", "reveal"] },
                       "color": { "type": ["string", "null"], "pattern": "^#[0-9a-fA-F]{6}$" },
                       "intensity": { "type": "number", "minimum": 0.25, "maximum": 2 },
                       "opacity": { "type": "number", "minimum": 0.05, "maximum": 1 },

@@ -78,12 +78,12 @@
     },
     {
       "slug": "air-quality-pm25",
-      "title": "PM2.5 Data",
+      "title": "PM2.5 observations",
       "url": "https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/Air_Quality_PM25_Latest_Results/FeatureServer",
       "type": "feature",
       "category": "Environment",
       "provider": "Esri Disaster Response",
-      "description": "Latest particulate matter air-quality observations and results.",
+      "description": "Explore reported fine-particle concentrations and compare their distributions by data provider.",
       "tags": [
         "PM2.5",
         "air quality",

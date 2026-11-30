@@ -246,6 +246,9 @@ export class ApplicationRuntime {
     applicationChange("application.chart.create", "Create chart", (config, input) => {
       const activeSkin = String(input.skin || this.document.documentElement.dataset.skin || "").trim();
       if (activeSkin) config.skin = activeSkin;
+      // The first bottom chart honors the requested height; later panels share
+      // the dock without overwriting the height the user has already chosen.
+      if (input.region === "bottom" && Number.isFinite(input.size?.height) && !config.panels.some((panel) => panel.placement?.region === "bottom")) config.layout.bottomHeight = input.size.height;
       config.panels.push({ instanceId: input.instanceId || `charts-${config.panels.filter((item) => item.type === "charts").length + 1}`, type: "charts", title: input.title || "Chart", placement: { region: input.region || "right", order: config.panels.length, ...(input.size ? { size: input.size } : {}), ...(input.position ? { position: input.position } : {}) }, binding: input.binding || { followActiveLayer: true }, settings: input.settings || {}, audienceVisible: true });
       return config;
     });

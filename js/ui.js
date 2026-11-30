@@ -4559,7 +4559,7 @@ export class UIController {
    */
   async #addCatalogService(service) {
     const slug = service.slug || service.id;
-    if (!this.mapSpec || !slug || !["where", "spatialChart", "basemap", "camera"].some((key) => service[key])) return this.#addServiceOrBrowse(service);
+    if (!this.mapSpec || !slug || !["where", "spatialChart", "basemap", "camera", "charts"].some((key) => service[key])) return this.#addServiceOrBrowse(service);
     const before = new Set(this.mapController.getLayers().map((layer) => layer.uid));
     const shared = parseShareParameters(`?example=${encodeURIComponent(slug)}`, POPULAR_SERVICES);
     await this.mapSpec.load(mapSpecFromShareParameters(shared), { replace: false }).ready;

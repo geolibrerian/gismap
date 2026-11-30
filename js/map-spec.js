@@ -440,6 +440,7 @@ export async function prepareMapVerification(input, { baseUrl = "https://gismap.
 export function mapSpecFromShareParameters(shared) {
   const spec = { version: MAP_SPEC_VERSION, layers: [] };
   if (shared.basemap) spec.basemap = shared.basemap;
+  if (shared.charts?.length) spec.charts = structuredClone(shared.charts);
   const camera = shared.camera || {};
   spec.camera = camera.center
     ? { center: camera.center, ...(camera.scale ? { scale: camera.scale } : { zoom: camera.level ?? 10 }), heading: camera.heading ?? 0, tilt: camera.tilt ?? 0 }
