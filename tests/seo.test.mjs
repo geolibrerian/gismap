@@ -6,9 +6,10 @@ const ui = await readFile(new URL("../js/ui.js", import.meta.url), "utf8");
 const robots = await readFile(new URL("../robots.txt", import.meta.url), "utf8");
 const sitemap = await readFile(new URL("../sitemap.xml", import.meta.url), "utf8");
 
-assert.match(html, /<title>GISMap Online: Free Geospatial Application<\/title>/);
-assert.match(html, /property="og:title" content="GISMap Online: Free Geospatial Application"/);
-assert.match(html, /name="twitter:title" content="GISMap Online: Free Geospatial Application"/);
+assert.match(html, /<title>GISMap Online – Free GIS &amp; AI Interactive Map Generator<\/title>/);
+assert.match(html, /property="og:title" content="GISMap Online – Free GIS &amp; AI Interactive Map Generator"/);
+assert.match(html, /name="twitter:title" content="GISMap Online – Free GIS &amp; AI Interactive Map Generator"/);
+assert.match(html, /ChatGPT, Claude and other AI agents/);
 assert.doesNotMatch(html, /Free 3D ArcGIS REST &amp; GeoJSON Viewer/);
 assert.match(html, /<link rel="canonical" href="https:\/\/gismap\.online\/" \/>/);
 assert.match(html, /property="og:image"/);
