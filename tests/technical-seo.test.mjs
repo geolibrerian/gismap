@@ -13,7 +13,8 @@ const pages = [
   "examples/california-fire-perimeters/index.html",
   "examples/ai/philadelphia-police-divisions/index.html",
   "examples/field-tasks/opening-day-wayfinding/index.html",
-  "ai-arcgis-map-generator/index.html", "guides/ai-agents/index.html",
+  "ai-arcgis-map-generator/index.html", "ai-map-generator/index.html",
+  "online-gis/index.html", "share-embed-gis-map/index.html", "guides/ai-agents/index.html",
   "arcgis-rest-service-viewer/index.html", "arcgis-feature-service-viewer/index.html",
   "arcgis-map-service-viewer/index.html", "geojson-viewer/index.html", "3d-gis-viewer/index.html", "ai-connection-guide/index.html",
 ];

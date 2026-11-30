@@ -1,6 +1,54 @@
 // Editorial additions to existing guides and examples. Rendered by site-outputs;
 // product contracts remain in the capabilities, recipes and reference docs.
 export const BUYER_GUIDES = {
+  "online-gis": {
+    fit: "For people who need to open, inspect, style or share geographic data in a browser instead of installing desktop GIS. Start with a public service or a file you control, then choose the workflow that matches the data and result you need.",
+    steps: [
+      "Open GISMap Online and add a public ArcGIS REST service, a public GeoJSON URL, or a supported file from your device.",
+      "Inspect the fields, geometry, source terms and coverage before filtering or choosing a thematic style.",
+      "Frame the map for the question you are answering, then use the table, style, workflow or briefing tools that fit the result.",
+      "For public sources, share a link and reopen it in a fresh tab. For local data, choose an export or project package appropriate for the recipient.",
+    ],
+    alternative: "Use desktop GIS when you need detailed data editing, specialized analysis, or a workflow that must run without browser limits. Use a hosted platform when you need organizational access control, a managed data service, or a public application with its own persistent backend.",
+    faqs: [
+      ["Can I use online GIS without installing software?", "Yes. GISMap Online runs in a modern browser. The source, browser and renderer still determine what can load and which operations are available."],
+      ["Can I share what I make?", "A share link can reproduce supported map configuration with public resources. It does not copy remote data, bypass access controls or include a local file's contents."],
+      ["Which sources work best?", "Start with public, browser-accessible ArcGIS REST services and GeoJSON. Check a source's metadata and browser access before planning a map around it."],
+    ],
+    related: [["/arcgis-feature-service-viewer/", "Open a public FeatureServer"], ["/geojson-viewer/", "Open a GeoJSON file or URL"], ["/examples/", "Browse public data examples"]],
+  },
+  "ai-map-generator": {
+    fit: "For people who want an assistant to prepare a GISMap Online configuration from a public dataset, and for developers choosing between a text-only assistant, a code-running agent, or the optional in-app Map assistant.",
+    steps: [
+      "Give the assistant a public source URL and the geographic question, then ask it to inspect source metadata before choosing fields or styles.",
+      "Ask for a supported map specification and share link, with source attribution and an explicit account of what the assistant did and did not verify.",
+      "Open the result in GISMap Online and check source access, fields, filters, legend, camera and rendering before sharing it.",
+      "Use the in-app assistant only after configuring a provider you trust; its provider account, policy and charges are separate from GISMap Online.",
+    ],
+    alternative: "Use the normal viewer controls when you can configure the map faster by hand. Use a code-running or browser-driving agent when the task needs source inspection or rendering checks that a text-only assistant cannot perform.",
+    faqs: [
+      ["Does GISMap Online provide an AI model?", "No. An external assistant can write a supported link without connecting a provider to GISMap Online. The optional in-app assistant uses a provider you configure."],
+      ["Does AI make the map correct?", "No. A valid specification is not proof that the live source loaded, that its data is current, or that the rendered result answers the question. Verify those parts before reporting success."],
+      ["Can an assistant create more than a map?", "Supported agent recipes cover maps, briefings, tours, field tasks and other artifacts. Each recipe identifies its inputs, interfaces, verification steps and limits."],
+    ],
+    related: [["/ai-arcgis-map-generator/", "Follow the FeatureServer walkthrough"], ["/guides/ai-agents/", "Choose an agent authoring interface"], ["/agent-recipes/", "Browse supported agent recipes"]],
+  },
+  "share-embed-gis-map": {
+    fit: "For people deciding how to hand off an interactive map: a public link, QR code, website embed, project package, PDF or Smart map image. Choose the format based on the recipient and whether the data must remain local or public.",
+    steps: [
+      "Confirm that every source in a public map is accessible to recipients and contains no credentials, private URLs or restricted data.",
+      "Use Share & export to create a link or QR code for a public map; reopen it in a fresh browser before sending it.",
+      "For a website, create the iframe embed and test it in the destination site for resize behavior, keyboard access and the site's iframe policy.",
+      "Use a .gisx package when local data must travel with the project. Use a PDF or Smart map image when a static deliverable or attachment is more appropriate, and test imports or links after transfer.",
+    ],
+    alternative: "Use a hosted platform when recipients need managed permissions, collaborative editing or a service that GISMap Online does not host. A public link is not access control, and an embed is a live reference rather than a copied dataset.",
+    faqs: [
+      ["What does a public map link contain?", "It contains configuration for supported map state and public references. It does not copy a publisher's remote data or make a protected service public."],
+      ["Can I embed a map on my website?", "Yes, for shareable public resources. The destination site's iframe policy and the availability of every referenced source still apply."],
+      ["Which format keeps local data?", "Use a project package (.gisx) when the recipient needs the project and local datasets. Do not assume a normal share URL, QR code, or embed carries a local file."],
+    ],
+    related: [["/skills/gismap/references/sharing.md", "Read the sharing and embed reference"], ["/agent-recipes/project-package/", "Package a project with local data"], ["/agent-recipes/print-map/", "Create a print-ready deliverable"]],
+  },
   "arcgis-feature-service-viewer": {
     fit: "For analysts, researchers and colleagues who have a public ArcGIS feature layer and need to inspect it or share a styled map without creating a GISMap Online account. You do not need to publish a separate website for a map that references an accessible public service.",
     steps: [
