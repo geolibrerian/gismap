@@ -5,6 +5,9 @@ const categories = new Map([["workflow", 20], ["constraint", 15], ["comparison",
 const statuses = new Set(["completed", "failed", "skipped", "inconclusive"]);
 const surfaces = new Set(["consumer", "api"]);
 const gapTypes = new Set(["missing-answer", "insufficient-evidence", "crawl-index", "external-coverage", "product-mismatch", "unknown"]);
+const outcomeTypes = new Set(["qualified_map_load", "artifact_created"]);
+const outcomeResults = new Set(["success", "failure"]);
+const referralCategories = new Set(["ai", "other", "direct/unknown"]);
 
 export async function readJson(path) {
   return JSON.parse(await readFile(path, "utf8"));
@@ -77,6 +80,39 @@ export function validateObservations(document, questionIds) {
     if (record.status === "completed") string(record.evidenceRef, `observation ${record.runId}.evidenceRef`);
   }
   return { observationCount: document.observations.length };
+}
+
+/** Sanitized Search Console aggregates only: no raw queries, user data or URLs. */
+export function validateSearchConsole(document) {
+  assert(document?.$schema === "gismap.aeo.search-console.v1" && Array.isArray(document.rows), "Search Console aggregates have the wrong schema");
+  string(document.periodStart, "searchConsole.periodStart"); string(document.periodEnd, "searchConsole.periodEnd");
+  const dimensions = new Set();
+  for (const row of document.rows) {
+    for (const key of ["pageId", "queryCluster"]) string(row[key], `searchConsole.${key}`);
+    assert(typeof row.branded === "boolean", "searchConsole.branded must be boolean");
+    for (const key of ["impressions", "clicks"]) assert(Number.isInteger(row[key]) && row[key] >= 0, `searchConsole.${key} must be a non-negative integer`);
+    assert(typeof row.averagePosition === "number" || row.averagePosition === null, "searchConsole.averagePosition must be a number or null");
+    assert(row.clicks <= row.impressions, "searchConsole.clicks cannot exceed impressions");
+    const key = `${row.pageId}:${row.queryCluster}:${row.branded}`;
+    assert(!dimensions.has(key), `duplicate Search Console aggregate: ${key}`); dimensions.add(key);
+  }
+  return { rows: document.rows.length };
+}
+
+/** Product outcomes are aggregate event counts, never sessions, users or raw event payloads. */
+export function validateProductOutcomes(document) {
+  assert(document?.$schema === "gismap.aeo.product-outcomes.v1" && Array.isArray(document.outcomes), "product outcomes have the wrong schema");
+  string(document.periodStart, "productOutcomes.periodStart"); string(document.periodEnd, "productOutcomes.periodEnd");
+  const dimensions = new Set();
+  for (const row of document.outcomes) {
+    string(row.pageId, "productOutcomes.pageId");
+    assert(outcomeTypes.has(row.eventType) && outcomeResults.has(row.result) && referralCategories.has(row.referralCategory), "product outcome has an invalid enum");
+    assert((row.exampleId === null || typeof row.exampleId === "string") && (row.artifactType === null || typeof row.artifactType === "string"), "product outcome optional fields must be strings or null");
+    assert(Number.isInteger(row.count) && row.count >= 0, "product outcome count must be a non-negative integer");
+    const key = [row.eventType, row.pageId, row.exampleId, row.artifactType, row.result, row.referralCategory].join(":");
+    assert(!dimensions.has(key), `duplicate product outcome aggregate: ${key}`); dimensions.add(key);
+  }
+  return { outcomes: document.outcomes.length };
 }
 
 export async function validateRepository({ root = new URL("../../", import.meta.url), observationPath } = {}) {

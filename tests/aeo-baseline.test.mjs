@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { readdir } from "node:fs/promises";
 import test from "node:test";
-import { baselineReport } from "../scripts/aeo/report.mjs";
-import { validateFacts, validateInventory, validateObservations, validateQuestions } from "../scripts/aeo/validate.mjs";
+import { baselineReport, measurementReport } from "../scripts/aeo/report.mjs";
+import { validateFacts, validateInventory, validateObservations, validateProductOutcomes, validateQuestions, validateSearchConsole } from "../scripts/aeo/validate.mjs";
 
 const json = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
 
@@ -39,4 +39,17 @@ test("AEO external-coverage preparation is review-only and disclosure-ready", as
   }
   const drafts = await readdir(new URL("../docs/aeo/contribution-drafts/", import.meta.url));
   assert.equal(drafts.filter(name => name.endsWith(".md")).length, 3);
+});
+
+test("AEO aggregate reporting keeps Google and product outcomes distinct", async () => {
+  const questions = await json("../docs/aeo/buyer-questions.json");
+  const observations = await json("../docs/aeo/baseline-observations.example.json");
+  const searchConsole = { $schema: "gismap.aeo.search-console.v1", periodStart: "2026-11-01", periodEnd: "2026-11-30", rows: [{ pageId: "/online-gis/", queryCluster: "online-gis", branded: false, impressions: 20, clicks: 4, averagePosition: 8.5 }] };
+  const productOutcomes = { $schema: "gismap.aeo.product-outcomes.v1", periodStart: "2026-11-01", periodEnd: "2026-11-30", outcomes: [{ eventType: "qualified_map_load", pageId: "/online-gis/", exampleId: null, artifactType: null, result: "success", referralCategory: "ai", count: 3 }] };
+  validateSearchConsole(searchConsole); validateProductOutcomes(productOutcomes);
+  const report = measurementReport({ questions, observations, searchConsole, productOutcomes });
+  assert.match(report, /## Google Search Console[\s\S]*Impressions: 20/);
+  assert.match(report, /## Product outcomes[\s\S]*Successful events: 3/);
+  const duplicate = structuredClone(productOutcomes); duplicate.outcomes.push({ ...duplicate.outcomes[0] });
+  assert.throws(() => validateProductOutcomes(duplicate), /duplicate product outcome/);
 });
