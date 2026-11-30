@@ -12,7 +12,7 @@ import { categoryColors, escapeXml as escape, flowDetail, flowLabel, formatValue
 import { drawingCsv, drawnFlowTable, startFlowDrawing } from "./flow-draw.js?v=0.87.0-draw";
 import { GRID_COLUMNS, checkGridRows, parsePastedRows, typedFlowTable } from "./flow-table-grid.js?v=0.86.0-owndata";
 import { placeKeyFields, placeLayerUid, placeLayers, placeLookupId, readPlaceLookup } from "./flow-places.js?v=0.86.0-owndata";
-import { FLOW_OVERLAY_ID, buildFlowArcsItem, flowArcsModel } from "./flow-map-3d.js?v=0.85.2-flow3d";
+import { FLOW_OVERLAY_ID, buildFlowArcsItem, flowArcsModel } from "./flow-map-3d.js?v=0.85.4-flow-pan";
 import { BOUNDARY_CREDIT, flowMapGeo, loadGeoModules } from "./infographics-geo.js";
 import { loadD3 } from "./d3-loader.js";
 import { VIEW_LABELS } from "./flow-views.js";

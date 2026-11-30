@@ -19,6 +19,11 @@ export function toMercator([lon, lat]) {
   return [(lon + 180) / 360, 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * PI)];
 }
 
+/** The neighbouring copies of a Mercator world; used for maps that wrap at the dateline. */
+export function worldCopies([x, y]) {
+  return [[x - 1, y], [x, y], [x + 1, y]];
+}
+
 /** Shift longitudes by whole turns so consecutive points never jump across the ±180° seam. */
 export function unwrapLongitudes(points) {
   const out = [];
@@ -154,7 +159,7 @@ export function buildFlowArcsItem(THREE, model, { reducedMotion = false, revealM
   const started = now();
   let revealing = !reducedMotion;
   const item = {
-    scene, origin: model.origin, scale: 1,
+    scene, origin: model.origin, origins: worldCopies(model.origin), scale: 1,
     get animated() { return !reducedMotion; },
     update(time) {
       const progress = revealing ? Math.min(1, (now() - started) / revealMs) : 1;

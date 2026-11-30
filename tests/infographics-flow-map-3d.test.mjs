@@ -4,7 +4,7 @@ import { countryPointLookup } from "../js/infographics/country-points.js";
 import { demoTables } from "../js/infographics/flow-datasets.js";
 import { beverageFixtureRecipe, beverageFixtureRows } from "../js/infographics/flow-fixtures.js";
 import { buildFlowMapModel } from "../js/infographics/flow-map.js";
-import { FLOW_OVERLAY_ID, flowArcsModel, toMercator, unwrapLongitudes } from "../js/infographics/flow-map-3d.js";
+import { FLOW_OVERLAY_ID, flowArcsModel, toMercator, unwrapLongitudes, worldCopies } from "../js/infographics/flow-map-3d.js";
 import { MAP_CONTROLLER_METHODS, METHOD_CAPABILITIES } from "../js/engines/engine-interface.js";
 
 const close = (a, b, epsilon = 1e-9) => Math.abs(a - b) < epsilon;
@@ -22,6 +22,10 @@ test("Web Mercator matches MapLibre's 0–1 units", () => {
 test("longitudes unwrap across the seam so a path never jumps", () => {
   assert.deepEqual(unwrapLongitudes([[170, 0], [179, 0], [-179, 0], [-170, 0]]), [[170, 0], [179, 0], [181, 0], [190, 0]]);
   assert.deepEqual(unwrapLongitudes([[-170, 0], [-179, 0], [179, 0]]), [[-170, 0], [-179, 0], [-181, 0]]);
+});
+
+test("a flow overlay has a copy either side of the dateline", () => {
+  assert.deepEqual(worldCopies([0.85, 0.4]).map(([x, y]) => [Number(x.toFixed(6)), y]), [[-0.15, 0.4], [0.85, 0.4], [1.85, 0.4]]);
 });
 
 test("a trans-Pacific arc stays one continuous curve on the map", () => {

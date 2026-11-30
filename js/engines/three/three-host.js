@@ -20,7 +20,7 @@ export async function loadThreeAddon(path) {
 }
 
 /**
- * Draws three.js scenes on a MapLibre map. Each item: { scene, origin: [mercX, mercY], scale, update?(time, { map }), animated?, xray?, dispose? }.
+ * Draws three.js scenes on a MapLibre map. Each item: { scene, origin: [mercX, mercY], origins?: [[mercX, mercY]], scale, update?(time, { map }), animated?, xray?, dispose? }.
  * `xray` items (below-ground layers) draw last, over a cleared depth buffer, so terrain and buildings do not hide them.
  * `clock` is the shared animation clock: items read its time; the map repaints while it plays.
  * An `animated` item (a cinematic effect) keeps the map repainting while it is visible.
@@ -143,21 +143,24 @@ export class ThreeHost {
       if (view && item.bounds && !overlaps(item.bounds, view)) continue;
       item.update?.(time, { map: this.map });
       animating ||= item.animated === true;
-      const [x, y] = item.origin, s = item.scale;
       // Ground-relative layers stand on the terrain when it is on (0 on a flat map).
       const ground = item.onTerrain && this.map.getTerrain?.() ? this.map.queryTerrainElevation?.(item.lngLat) || 0 : 0;
-      // Local metres (east, north, up) to Mercator units: north is −y on the map.
-      const local = new Matrix4().makeTranslation(x, y, ground * s).scale(new this.THREE.Vector3(s, -s, s));
-      this.#camera.projectionMatrix = projection.clone().multiply(local);
-      if (item.xray && !cleared && gl?.clear) {
-        cleared = true;
-        gl.depthMask(true);
-        gl.clear(gl.DEPTH_BUFFER_BIT);
+      const s = item.scale;
+      const origins = item.origins?.length ? item.origins : [item.origin];
+      for (const [x, y] of origins) {
+        // Local metres (east, north, up) to Mercator units: north is −y on the map.
+        const local = new Matrix4().makeTranslation(x, y, ground * s).scale(new this.THREE.Vector3(s, -s, s));
+        this.#camera.projectionMatrix = projection.clone().multiply(local);
+        if (item.xray && !cleared && gl?.clear) {
+          cleared = true;
+          gl.depthMask(true);
+          gl.clear(gl.DEPTH_BUFFER_BIT);
+        }
+        this.#renderer.resetState();
+        this.#renderer.render(item.scene, this.#camera);
+        calls += this.#renderer.info?.render?.calls || 0;
+        triangles += this.#renderer.info?.render?.triangles || 0;
       }
-      this.#renderer.resetState();
-      this.#renderer.render(item.scene, this.#camera);
-      calls += this.#renderer.info?.render?.calls || 0;
-      triangles += this.#renderer.info?.render?.triangles || 0;
     }
     this.#drawn = { calls, triangles };
     if (animating) this.#sample(started);

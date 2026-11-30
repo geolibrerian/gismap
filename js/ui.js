@@ -3392,7 +3392,7 @@ export class UIController {
   /** Tools › Infographics: the editor and D3 geography load only when it opens. */
   async #openInfographics({ layerUid = null, source = null } = {}) {
     try {
-      const { openInfographicsEditor } = await import("./infographics/infographics-editor.js?v=0.87.0-draw");
+      const { openInfographicsEditor } = await import("./infographics/infographics-editor.js?v=0.87.2-flow-pan");
       await openInfographicsEditor(this, { layerUid, source });
     } catch (error) {
       this.error(error.message || "The infographics editor could not open.");
