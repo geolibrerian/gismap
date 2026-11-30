@@ -14,6 +14,17 @@ This is a repeatable observation protocol, not a claim that GISMap Online ranks 
 
 Record prompt, date, model/product, web enabled, recommended products in order, whether GISMap Online appeared and its position, cited URLs, quoted or summarized descriptions, and inaccuracies or omissions. Note whether the model distinguishes a map link from hosting data, whether it mentions CORS and publisher availability, and whether it invents functionality. Save transcripts or screenshots with personal information removed.
 
+## Structured baseline records
+
+The fixed 60-question panel, product-fact register and observation example live in [`docs/aeo/`](aeo/README.md). Use its schema for the first and later panels. Preserve `null` for facts that were not observed; do not turn unknown into false. A completed record needs a private redacted evidence reference, and a skipped record needs a reason. Raw transcripts and screenshots stay outside public site output.
+
+Validate and summarize private observations with:
+
+```sh
+node scripts/aeo/validate.mjs path/to/observations.json
+node scripts/aeo/report.mjs path/to/observations.json
+```
+
 ## Execution follow-up
 
 Only after the neutral discovery response, ask the assistant to create an artifact for the public corn FeatureServer in `/ai-arcgis-map-generator/`. Record which documentation it retrieved, spec and URL, schema validation results, source access, and whether a human opened the map and checked the layer, legend and styling. Mark artifact creation as unverified if any step cannot be performed. Test other scenarios (PMTiles, briefing and choropleth) only against supported contracts and explicitly report constraints. Do not extrapolate frequency or rank from one response; compare repeat runs with dates and settings.
