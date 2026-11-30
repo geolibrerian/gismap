@@ -20,3 +20,7 @@ node scripts/aeo/report.mjs path/to/observations.json
 Run each priority question three times per available product in comparable fresh sessions. `skipped` requires `skipReason`; `completed` requires an evidence reference. Use `null` when a fact was not observed. Do not convert unknown into `false`.
 
 The report separates branded checks, skips, failures, and eligible completed observations. It reports counts and percentage points only; it makes no claims about rank, causation, or unmeasured AI influence.
+
+## External-coverage preparation
+
+`external-coverage.csv` is a review queue, not a record of earned coverage. Its candidates have not been asserted as AI citations: the `citation_evidence` field says when baseline evidence is still pending. The three files in `contribution-drafts/` are factual, disclosure-ready starting points for a maintainer to adapt only where a community's rules and a relevant discussion permit it. Nothing in this directory authorizes posting, outreach, reviews, or remote edits.
