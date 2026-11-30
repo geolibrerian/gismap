@@ -38,6 +38,7 @@ import { createLoadProgress } from "./load-progress.js?v=0.1.4";
 import { LOCATION_REPORT_SECTIONS, locationReportPrompt, normalizeLocationReport } from "./location-report.js?v=0.82.0-geopdf";
 import { MAP_TUTORIALS } from "./workspace-walkthrough.js?v=0.77.0-tutorial";
 import { GisMapError, ERROR_CODES } from "./gismap-errors.js?v=0.54.0-print";
+import { createAeoMeasurement } from "./aeo-measurement.js?v=0.1.0";
 
 import { loadSharedLayer } from "./shared-layer-loader.js?v=0.71.0-subsurface";
 import { probeArcGisDirectory } from "./enterprise-catalog.js?v=0.71.0-subsurface";
@@ -120,6 +121,10 @@ async function start() {
     panelManager,
     mobilePanelManager,
   );
+  // Disabled unless an installation supplies explicit consent and a reviewed sink.
+  // The adapter observes only coarse outcome events; it has no map-data access.
+  const aeoMeasurement = createAeoMeasurement();
+  aeoMeasurement.bind(events, { mapController, locationRef: location });
 
   identifyController.initialize();
   tableController.initialize();
