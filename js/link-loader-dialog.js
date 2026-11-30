@@ -1,0 +1,223 @@
+// Data › Add data from a link: one field for every remote source. The link
+// is detected as it is typed or pasted (data-link-detect.js), a card says what
+// it looks like and why, and the add button hands it to the loader GISMap
+// already has for that type. "Open as" overrides the guess.
+
+import { LINK_TYPES, detectLink, linkTypeOptions } from "./data-link-detect.js?v=0.84.0-onebox";
+
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+
+/** A layer title suggested from the link: the service, layer or file name. */
+export function titleFromLink(url) {
+  try {
+    const parsed = new URL(url);
+    const typeName = parsed.searchParams.get("typeNames") || parsed.searchParams.get("typeName") || parsed.searchParams.get("TYPENAMES") || parsed.searchParams.get("TYPENAME");
+    if (typeName) return typeName.split(":").pop().replace(/[_-]+/g, " ");
+    const parts = decodeURIComponent(parsed.pathname).split("/").filter(Boolean);
+    const service = parts.findIndex((part) => /^(FeatureServer|MapServer|ImageServer)$/i.test(part));
+    if (service > 0) return parts[service - 1].replace(/[_-]+/g, " ");
+    const last = parts.filter((part) => !/^\{[zxy]\}/i.test(part) && !/^\d+$/.test(part)).pop() || parsed.hostname;
+    return last.replace(/\.(geo)?json$|\.(geo)?parquet$|\.pmtiles$|\.csv$|\.tsv$/i, "").replace(/[_-]+/g, " ");
+  } catch { return ""; }
+}
+
+/** The WFS feature type a GetFeature link already names, if any. */
+const wfsTypeName = (url) => { try { const params = new URL(url).searchParams; return params.get("typeNames") || params.get("typeName") || params.get("TYPENAMES") || params.get("TYPENAME") || ""; } catch { return ""; } };
+
+/**
+ * Open the dialog. `loaders` are the app's existing paths:
+ * { addService(config), addGeoParquet(url, title), addCsv(url, name),
+ *   browseArcGisDirectory(url), openOgcApi(url), openPmtiles(url), afterAdd(layer) }.
+ */
+export function openLinkLoader(ui, loaders, { prefill = "", fetchImpl = globalThis.fetch } = {}) {
+  ui.openDialog({
+    eyebrow: "Remote data",
+    title: "Add data from a link",
+    content: `<div class="link-loader" data-link-loader>
+      <label class="field" for="link-loader-url"><span>Paste a link to a service, feed or file</span>
+        <input id="link-loader-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…/FeatureServer, …?SERVICE=WMS, …/data.geojson, a Google Sheet">
+      </label>
+      <p class="form-note" data-link-notes hidden></p>
+      <div class="link-loader__card" data-link-card aria-live="polite">
+        <p class="form-note">GISMap recognises ArcGIS services and directories, WMS, WFS, OGC API Features, GeoJSON, GeoParquet, vector tiles, PMTiles, CSV files and Google Sheets. Local files are under Data › Add local file.</p>
+      </div>
+      <div class="field-grid" data-link-settings hidden>
+        <label class="field" for="link-loader-type"><span>Open as</span><select id="link-loader-type"><option value="">Choose a type…</option>${linkTypeOptions().map(({ type, label }) => `<option value="${type}">${escapeHtml(label)}</option>`).join("")}</select></label>
+        <label class="field" for="link-loader-title" data-link-setting="title"><span>Layer title <small>optional</small></span><input id="link-loader-title" autocomplete="off"></label>
+        <label class="field" for="link-loader-wfs" data-link-setting="wfsName" hidden><span>Feature type <small>optional when the link names it</small></span><input id="link-loader-wfs" placeholder="workspace:layer_name" autocomplete="off"></label>
+        <label class="field" for="link-loader-source" data-link-setting="sourceLayer" hidden><span>Source layer <small>optional; needed for XYZ links without metadata</small></span><input id="link-loader-source" placeholder="All layers" autocomplete="off"></label>
+        <label class="field" for="link-loader-refresh" data-link-setting="refresh" hidden><span>Refresh every <small>minutes; 0 for never</small></span><input id="link-loader-refresh" type="number" min="0" step="0.5" value="0"></label>
+      </div>
+      <p class="form-note" data-link-status role="status"></p>
+    </div>`,
+    actions: [
+      { label: "Cancel", handler: () => ui.dialog.close() },
+      { label: "Add", primary: true, handler: () => void add() },
+    ],
+  });
+  const root = ui.dialog.querySelector("[data-link-loader]");
+  const $ = (selector) => root.querySelector(selector);
+  const input = $("#link-loader-url");
+  const typeSelect = $("#link-loader-type");
+  const titleInput = $("#link-loader-title");
+  const button = ui.dialog.querySelector("#dialog-actions .button--primary");
+  const session = ui.dialogSession;
+  const alive = () => ui.dialog.open && root.isConnected && (session === undefined || ui.dialogSession === session);
+  let detection = null;
+  let controller = null;
+  let timer = null;
+  let suggestedTitle = "";
+  let busy = false;
+  let detectedFor = null;
+
+  const status = (message, isError = false) => {
+    const line = $("[data-link-status]");
+    line.textContent = message;
+    line.classList.toggle("is-error", isError);
+  };
+
+  function syncSettings() {
+    const type = typeSelect.value;
+    const info = LINK_TYPES[type] || {};
+    $("[data-link-settings]").hidden = !detection?.url;
+    root.querySelectorAll("[data-link-setting]").forEach((field) => {
+      const setting = field.dataset.linkSetting;
+      field.hidden = setting === "title" ? !["service", "geoparquet"].includes(info.loader) : !info[setting];
+    });
+    if (info.wfsName && !$("#link-loader-wfs").value) $("#link-loader-wfs").value = wfsTypeName(detection?.url || "");
+    const blocked = !detection?.url || !info.loader || busy;
+    button.disabled = blocked;
+    button.textContent = info.action || "Add";
+  }
+
+  function renderCard() {
+    const card = $("[data-link-card]");
+    const notes = $("[data-link-notes]");
+    notes.hidden = !detection?.notes?.length;
+    notes.textContent = (detection?.notes || []).join(" ");
+    if (!detection) { syncSettings(); return; }
+    if (detection.error !== undefined) {
+      card.innerHTML = detection.error ? `<p class="form-note is-error">${escapeHtml(detection.error)}</p>` : "";
+      syncSettings();
+      return;
+    }
+    const { best, alternatives, verified, details } = detection;
+    if (!best) {
+      card.innerHTML = `<div class="link-loader__result is-unknown"><span class="link-loader__kind">Not recognised</span><p>The link doesn't say what it is. Choose a type under <b>Open as</b>, or check that it points at a service, feed or file rather than a web page.</p></div>`;
+      syncSettings();
+      return;
+    }
+    const info = LINK_TYPES[best.type];
+    const layers = details?.layers?.length > 1 ? `<ul class="link-loader__layers">${details.layers.slice(0, 8).map((layer) => `<li>${escapeHtml(layer.name)}${layer.table ? " <small>(table)</small>" : ""}</li>`).join("")}${details.layers.length > 8 ? `<li><small>and ${details.layers.length - 8} more</small></li>` : ""}</ul>` : "";
+    const confidence = verified ? "Confirmed by the server" : best.score >= 0.8 ? "Recognised from the link" : "A guess from the link";
+    card.innerHTML = `<div class="link-loader__result${verified ? " is-verified" : ""}">
+      <span class="link-loader__kind">${escapeHtml(info.label)}${details?.summary && verified ? ` · ${escapeHtml(details.summary)}` : ""}</span>
+      <p><span class="link-loader__confidence">${confidence}.</span> ${escapeHtml(best.reason)}</p>
+      ${layers}
+      ${info.unsupported ? `<p class="is-error">${escapeHtml(info.unsupported)}</p>` : ""}
+      ${alternatives.length ? `<p class="link-loader__alternatives">It could also be: ${alternatives.map((alternative) => `<button type="button" class="link-button" data-link-as="${alternative.type}">${escapeHtml(LINK_TYPES[alternative.type].label)}</button>`).join(", ")}.</p>` : ""}
+    </div>`;
+    syncSettings();
+  }
+
+  async function runDetection() {
+    controller?.abort();
+    const value = input.value;
+    if (!value.trim()) { detection = null; $("[data-link-card]").innerHTML = ""; status(""); syncSettings(); return; }
+    controller = new AbortController();
+    const signal = controller.signal;
+    status("Checking the link…");
+    try {
+      const result = await detectLink(value, { fetchImpl, signal });
+      if (signal.aborted || !alive()) return;
+      detection = result;
+      detectedFor = value;
+      // An unrecognised or unsupported link waits for the person to choose a type.
+      const chosen = result.best?.type;
+      typeSelect.value = chosen && LINK_TYPES[chosen].loader ? chosen : "";
+      const name = result.url ? titleFromLink(result.url) : "";
+      if (!titleInput.value.trim() || titleInput.value === suggestedTitle) { titleInput.value = name; suggestedTitle = name; }
+      status("");
+      renderCard();
+    } catch (error) {
+      if (signal.aborted) return;
+      status(error.message || "The link could not be checked.", true);
+    }
+  }
+
+  async function add() {
+    if (!detection?.url || busy) return;
+    const type = typeSelect.value;
+    const info = LINK_TYPES[type];
+    if (!info?.loader) return;
+    const url = detection.url;
+    const title = titleInput.value.trim();
+    busy = true;
+    syncSettings();
+    status(`${info.action}…`);
+    try {
+      if (info.loader === "service") {
+        const layer = await loaders.addService({
+          url, title, serviceType: info.serviceType,
+          refreshInterval: Number($("#link-loader-refresh").value || 0),
+          wfsName: info.wfsName ? $("#link-loader-wfs").value.trim() || undefined : undefined,
+          sourceLayer: info.sourceLayer ? $("#link-loader-source").value.trim() || undefined : undefined,
+        });
+        // null means another dialog took over (such as choosing a FeatureServer's layers).
+        if (layer) { if (alive()) ui.dialog.close(); ui.toast(`${layer.title} added.`); await loaders.afterAdd?.(layer); }
+        return;
+      }
+      if (info.loader === "geoparquet") { await loaders.addGeoParquet(url, title); return; }
+      if (info.loader === "csv") {
+        const outcome = await loaders.addCsv(url, title || (type === "google-sheet" ? "Google Sheet" : titleFromLink(url)));
+        if (outcome?.message && alive()) {
+          status(outcome.message, !outcome.action);
+          // A follow-up the loader offers, such as opening a flow table in the Flow Map.
+          if (outcome.action) {
+            const followUp = document.createElement("button");
+            followUp.type = "button";
+            followUp.className = "link-button";
+            followUp.textContent = outcome.action.label;
+            followUp.addEventListener("click", () => { void Promise.resolve(outcome.action.run()).catch((error) => status(error.message, true)); });
+            const line = $("[data-link-status]");
+            line.append(" ", followUp);
+          }
+          return;
+        }
+        if (alive()) ui.dialog.close();
+        return;
+      }
+      if (info.loader === "arcgis-directory") { await loaders.browseArcGisDirectory(url); return; }
+      if (info.loader === "ogc-api") { await loaders.openOgcApi(url); return; }
+      if (info.loader === "pmtiles") { await loaders.openPmtiles(url); return; }
+    } catch (error) {
+      if (alive()) status(error.message || "The data could not be added.", true);
+      else ui.error(error.message || "The data could not be added.");
+    } finally {
+      busy = false;
+      if (alive()) syncSettings();
+    }
+  }
+
+  input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(runDetection, 350); });
+  input.addEventListener("paste", () => { clearTimeout(timer); timer = setTimeout(runDetection, 0); });
+  // The app dialog is a method="dialog" form: Enter would close it, so Enter adds instead.
+  root.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || !event.target.matches("input")) return;
+    event.preventDefault();
+    // In the link field, the first Enter shows what the link is; Enter again adds it.
+    if (event.target === input && detectedFor !== input.value) { clearTimeout(timer); void runDetection(); }
+    else if (!button.disabled) void add();
+  });
+  typeSelect.addEventListener("change", syncSettings);
+  root.addEventListener("click", (event) => {
+    const alternative = event.target.closest("[data-link-as]");
+    if (alternative && LINK_TYPES[alternative.dataset.linkAs]?.loader) { typeSelect.value = alternative.dataset.linkAs; syncSettings(); typeSelect.focus(); }
+  });
+  ui.dialog.addEventListener("close", () => { controller?.abort(); clearTimeout(timer); }, { once: true });
+
+  input.value = prefill;
+  syncSettings();
+  if (prefill) void runDetection();
+  input.focus();
+}

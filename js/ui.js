@@ -2050,6 +2050,9 @@ export class UIController {
         case "data-file":
           document.querySelector("#data-file-input").click();
           break;
+        case "data-link":
+          void this.#openLinkLoader();
+          break;
         case "data-arcgis":
           this.#serviceDialog("arcgis-auto");
           break;
@@ -3387,10 +3390,10 @@ export class UIController {
   }
 
   /** Tools › Infographics: the editor and D3 geography load only when it opens. */
-  async #openInfographics({ layerUid = null } = {}) {
+  async #openInfographics({ layerUid = null, source = null } = {}) {
     try {
-      const { openInfographicsEditor } = await import("./infographics/infographics-editor.js?v=0.83.0-infographics");
-      await openInfographicsEditor(this, { layerUid });
+      const { openInfographicsEditor } = await import("./infographics/infographics-editor.js?v=0.87.0-draw");
+      await openInfographicsEditor(this, { layerUid, source });
     } catch (error) {
       this.error(error.message || "The infographics editor could not open.");
     }
@@ -4561,6 +4564,75 @@ export class UIController {
     const shared = parseShareParameters(`?example=${encodeURIComponent(slug)}`, POPULAR_SERVICES);
     await this.mapSpec.load(mapSpecFromShareParameters(shared), { replace: false }).ready;
     return this.mapController.getLayers().find((layer) => !before.has(layer.uid)) || null;
+  }
+
+  /** Data › Add data from a link: detect the link's type, then use the loader GISMap has for it. */
+  async #openLinkLoader(prefill = "") {
+    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.87.0-draw");
+    const fillAndRun = (url) => {
+      const field = this.dialog.querySelector("[data-connection-url]");
+      if (!field) return;
+      field.value = url;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      this.dialog.querySelector("[data-connection-test]")?.click();
+    };
+    openLinkLoader(this, {
+      addService: (config) => this.#addServiceOrBrowse(config),
+      afterAdd: (layer) => this.mapController.goToLayerOnInitialLoad(layer).catch(() => {}),
+      addGeoParquet: async (url, title) => {
+        const { addGeoParquetLayer } = await import("./geoparquet-layer.js?v=0.54.0-queryui1");
+        const result = await addGeoParquetLayer(this, { url, title });
+        if (result.tableOnly) {
+          const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.57.0-spatial2");
+          openDuckdbQueryWorkspace(this, this.applicationRuntime.duckdb, { selectedRelation: result.relation, message: "This Parquet file has no recognized GeoParquet geometry metadata. It was loaded as a table, not a map layer." });
+          return;
+        }
+        this.dialog.close();
+        this.toast(result.truncated ? `Showing the first ${result.limit} features; SQL can query the full source.` : `${result.layer.title} added from the remote GeoParquet source.`);
+        await this.mapController.goToLayerOnInitialLoad(result.layer).catch(() => {});
+      },
+      // CSV and Google Sheets become points when the table has coordinates; the check comes first,
+      // so an origin–destination table gets a pointer to the Flow Map instead of a failed import.
+      addCsv: async (url, name) => {
+        const csvUrl = googleSheetCsvUrl(url) || url;
+        const response = await fetch(csvUrl, { credentials: "omit" }).catch(() => null);
+        if (!response) return { message: "The link could not be read. Its server may not allow other sites to read it (CORS); download the file and use Add local file instead." };
+        if (!response.ok) return { message: `The link answered ${response.status}.${[401, 403].includes(response.status) ? " For a Google Sheet, set sharing to Anyone with the link can view." : ""}` };
+        const text = await response.text();
+        if (/^\s*<(!doctype|html)/i.test(text)) return { message: "The link returned a web page, not a table. For a Google Sheet, set sharing to Anyone with the link can view." };
+        const file = new File([text], `${String(name || "table").replace(/[\\/:*?"<>|]+/g, " ").trim() || "table"}.csv`, { type: "text/csv" });
+        const { headers } = await readSpreadsheet(file);
+        if (!detectCoordinateColumns(headers)) {
+          // An origin–destination table belongs in the Flow Map: offer to open it there with this data.
+          const [{ tableFromText, addUserTable }, { suggestFlowBindings }] = await Promise.all([import("./infographics/flow-datasets.js"), import("./infographics/flow-map.js")]);
+          const table = { ...tableFromText(text, { id: `table:url:${csvUrl}`, name: String(name || "Linked table"), credit: (() => { try { const parsed = new URL(url); return `${parsed.hostname}${parsed.pathname}`; } catch { return url; } })(), kind: "url" }) };
+          const suggested = suggestFlowBindings(table.fields);
+          const looksLikeFlows = (suggested.origin.idField && suggested.destination.idField) || (suggested.origin.lonField && suggested.destination.lonField);
+          if (!looksLikeFlows) return { message: "This table has no latitude and longitude columns, so it can't be mapped as points." };
+          return {
+            message: `This looks like a table of flows (${suggested.origin.idField || suggested.origin.lonField} → ${suggested.destination.idField || suggested.destination.lonField}), not points.`,
+            action: { label: "Open in Flow Map", run: async () => { addUserTable(table); this.dialog.close(); await this.#openInfographics({ source: table.id }); } },
+          };
+        }
+        await this.#addFiles({ target: { files: [file], value: "" } });
+        return null;
+      },
+      browseArcGisDirectory: async (url) => {
+        const rootUrl = normalizeArcGisDirectoryUrl(url);
+        await this.#enterpriseCatalogDialog({ id: "external-directory", title: `${new URL(rootUrl).hostname} services`, rootUrl, version: "Live ArcGIS server directory" });
+      },
+      openOgcApi: async (url) => {
+        const { openPostgisPanel } = await import("./data-connections-panel.js?v=0.65.0-paths");
+        // OGC API landing page: strip /collections… so the panel discovers every collection.
+        openPostgisPanel(this);
+        fillAndRun(url.replace(/\/collections(\/.*)?$/i, ""));
+      },
+      openPmtiles: async (url) => {
+        const { openPmtilesPanel } = await import("./data-connections-panel.js?v=0.65.0-paths");
+        openPmtilesPanel(this, this.mapController, (engine) => this.#switchEngine(engine));
+        fillAndRun(url);
+      },
+    }, { prefill });
   }
 
   async #addServiceOrBrowse(config) {
@@ -9352,7 +9424,7 @@ export class UIController {
           <div class="layer-scale-note" data-layer-scale-note ${scaleMessage ? "" : "hidden"}><span data-scale-text>${escapeHtml(scaleMessage || "")}</span><button type="button" data-layer-action="ignore-scale" title="Draw this layer at every zoom level">Show anyway</button></div>
           <label class="opacity-row"><span>Opacity</span><input data-layer-opacity type="range" min="0" max="1" step="0.05" value="${layer.opacity}" /><output>${Math.round(layer.opacity * 100)}%</output></label>
           <div class="layer-card__actions layer-card__primary"><button data-layer-action="zoom">Zoom</button><button data-layer-action="table">Table</button><button data-layer-action="style">Style</button></div>
-          <details class="layer-card__more" ${this.expandedLayerCards.has(layer.uid) ? "open" : ""}><summary>More layer tools</summary><div class="layer-card__actions">${layer.queryable && this.mapController.getCapabilities().includes("three-3d") ? '<button data-layer-action="animate" title="Suggested animations for this layer: a looping effect, a timeline or a sweep">Animate</button>' : ""}<button data-layer-action="filter" title="Show only matching features on the map">Filter map</button>${layer.queryable || config.sourceType === "geoparquet" ? '<button data-layer-action="query-duckdb" title="Query, join or run spatial analysis on a copy of this layer">Query data</button>' : ''}${layer.queryable ? '<button data-layer-action="chart" title="Chart this layer in a panel linked to the map">Chart</button>' : ""}${layer.queryable && /point/i.test(layer.geometryType || "") ? '<button data-layer-action="hexbin" title="Summarise these points in hexagons: counts, density or a field\'s statistics">Hexagon map</button>' : ""}${layer.queryable && /polygon/i.test(layer.geometryType || "") && numericLayerFields(layer).length ? '<button data-layer-action="random-points" title="Place random points inside each polygon from a numeric field, such as one per 100 people">Random points</button>' : ""}${layer.queryable ? '<button data-layer-action="labels" title="Label features from their fields, a template or fixed text">Labels</button>' : ""}<button data-layer-action="source" title="Inspect this data source and open its publisher page">Source</button><button data-layer-action="refresh">Refresh</button><button data-layer-action="advanced-style">Advanced style</button></div></details>
+          <details class="layer-card__more" ${this.expandedLayerCards.has(layer.uid) ? "open" : ""}><summary>More layer tools</summary><div class="layer-card__actions">${layer.queryable && this.mapController.getCapabilities().includes("three-3d") ? '<button data-layer-action="animate" title="Suggested animations for this layer: a looping effect, a timeline or a sweep">Animate</button>' : ""}<button data-layer-action="filter" title="Show only matching features on the map">Filter map</button>${layer.queryable || config.sourceType === "geoparquet" ? '<button data-layer-action="query-duckdb" title="Query, join or run spatial analysis on a copy of this layer">Query data</button>' : ''}${layer.queryable ? '<button data-layer-action="chart" title="Chart this layer in a panel linked to the map">Chart</button>' : ""}${layer.queryable ? '<button data-layer-action="flow" title="Make a flow graphic from this layer’s origin and destination fields">Flow graphic</button>' : ""}${layer.queryable && /point/i.test(layer.geometryType || "") ? '<button data-layer-action="hexbin" title="Summarise these points in hexagons: counts, density or a field\'s statistics">Hexagon map</button>' : ""}${layer.queryable && /polygon/i.test(layer.geometryType || "") && numericLayerFields(layer).length ? '<button data-layer-action="random-points" title="Place random points inside each polygon from a numeric field, such as one per 100 people">Random points</button>' : ""}${layer.queryable ? '<button data-layer-action="labels" title="Label features from their fields, a template or fixed text">Labels</button>' : ""}<button data-layer-action="source" title="Inspect this data source and open its publisher page">Source</button><button data-layer-action="refresh">Refresh</button><button data-layer-action="advanced-style">Advanced style</button></div></details>
         </article>`;
       }).join("")}`
       : '<div class="empty-state empty-state--layers"><p>No layers yet. Add data to start.</p><div class="empty-state__actions"><button type="button" data-empty-action="data-arcgis">ArcGIS service</button><button type="button" data-empty-action="data-geojson">Geo URL</button><button type="button" data-empty-action="data-file">Local file</button><button type="button" data-empty-action="data-popular">Try an example</button></div></div>';
@@ -9453,6 +9525,9 @@ export class UIController {
           break;
         case "chart":
           void this.#openChartsAnalytics({ layerUid: uid });
+          break;
+        case "flow":
+          void this.#openInfographics({ layerUid: uid });
           break;
         case "labels":
           this.#openLabelEditor(uid);

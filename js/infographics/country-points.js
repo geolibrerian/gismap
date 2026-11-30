@@ -69,15 +69,31 @@ const ROWS = [
 /** The lookup as a Map from upper-case ISO3 code to { id, name, lon, lat }. */
 export const COUNTRY_POINTS = new Map(ROWS.map(([id, name, lon, lat]) => [id, Object.freeze({ id, name, lon, lat })]));
 
-/** A lookup object the Flow Map engine accepts. */
+/** A place name for matching: lower case, no accents, "&" as "and", punctuation and spaces collapsed. */
+export const placeNameKey = (value) => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/&/g, " and ").replace(/['’`.]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+
+// Common alternative names for countries whose usual name differs from the lookup's.
+const COUNTRY_ALIASES = {
+  usa: "USA", us: "USA", "united states of america": "USA", america: "USA", uk: "GBR", "great britain": "GBR", britain: "GBR", england: "GBR",
+  "south korea": "KOR", "republic of korea": "KOR", korea: "KOR", russia: "RUS", "russian federation": "RUS", "ivory coast": "CIV", "cote divoire": "CIV",
+  turkey: "TUR", turkiye: "TUR", "czech republic": "CZE", drc: "COD", "democratic republic of the congo": "COD", "congo kinshasa": "COD", "congo brazzaville": "COG", congo: "COG",
+  uae: "ARE", holland: "NLD", "the netherlands": "NLD", "viet nam": "VNM", "lao pdr": "LAO", iran: "IRN", syria: "SYR", "the gambia": "GMB", burma: "MMR",
+};
+const COUNTRY_NAMES = new Map([
+  ...[...COUNTRY_POINTS.values()].map((point) => [placeNameKey(point.name), point.id]),
+  ...Object.entries(COUNTRY_ALIASES),
+]);
+
+/** A lookup object the Flow Map engine accepts. Matches ISO alpha-3 codes, then country names. */
 export function countryPointLookup() {
   return {
     id: COUNTRY_POINTS_ID,
     revision: COUNTRY_POINTS_REVISION,
     credit: COUNTRY_POINTS_CREDIT,
-    normalizeKey: (value) => String(value ?? "").trim().toUpperCase(),
+    normalizeKey: (value) => String(value ?? "").trim(),
     resolve(key) {
-      const point = COUNTRY_POINTS.get(key);
+      const point = COUNTRY_POINTS.get(key.toUpperCase()) || COUNTRY_POINTS.get(COUNTRY_NAMES.get(placeNameKey(key)));
       return point ? { status: "ok", point } : { status: "unmatched" };
     },
   };
@@ -87,10 +103,12 @@ export function countryPointLookup() {
  * A lookup built from a loaded point layer's rows: [{ key, name, lon, lat }].
  * Keys that appear more than once are reported as ambiguous, never guessed.
  */
-export function pointLayerLookup(points, { id = "point-layer", revision = null, credit = "" } = {}) {
+export function pointLayerLookup(points, { id = "point-layer", revision = null, credit = "", looseNames = false } = {}) {
+  // looseNames matches "São Paulo", "sao paulo" and "SAO PAULO" as one key.
+  const keyOf = (value) => (looseNames ? placeNameKey(value) : String(value ?? "").trim());
   const byKey = new Map();
   for (const point of points || []) {
-    const key = String(point?.key ?? "").trim();
+    const key = keyOf(point?.key);
     if (!key) continue;
     const list = byKey.get(key) || [];
     list.push(point);
@@ -98,13 +116,13 @@ export function pointLayerLookup(points, { id = "point-layer", revision = null, 
   }
   return {
     id, revision, credit,
-    normalizeKey: (value) => String(value ?? "").trim(),
+    normalizeKey: (value) => keyOf(value),
     resolve(key) {
       const matches = byKey.get(key);
       if (!matches?.length) return { status: "unmatched" };
       if (matches.length > 1) return { status: "ambiguous", count: matches.length };
       const [match] = matches;
-      return { status: "ok", point: { id: key, name: match.name || key, lon: Number(match.lon), lat: Number(match.lat) } };
+      return { status: "ok", point: { id: String(match.key).trim(), name: match.name || String(match.key).trim(), lon: Number(match.lon), lat: Number(match.lat) } };
     },
   };
 }
