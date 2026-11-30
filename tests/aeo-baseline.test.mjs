@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { readdir } from "node:fs/promises";
 import test from "node:test";
 import { baselineReport } from "../scripts/aeo/report.mjs";
 import { validateFacts, validateInventory, validateObservations, validateQuestions } from "../scripts/aeo/validate.mjs";
@@ -25,4 +26,17 @@ test("AEO observations preserve nulls and report zero baselines honestly", async
   assert.match(report, /Skipped: 1/);
   const broken = structuredClone(records); broken.observations[0].status = "completed"; broken.observations[0].evidenceRef = null;
   assert.throws(() => validateObservations(broken, questionIds), /evidenceRef/);
+});
+
+test("AEO external-coverage preparation is review-only and disclosure-ready", async () => {
+  const csv = await readFile(new URL("../docs/aeo/external-coverage.csv", import.meta.url), "utf8");
+  const rows = csv.trim().split("\n");
+  assert.equal(rows.length, 6, "five review opportunities plus the header");
+  assert.match(rows[0], /source_url.*citation_evidence.*disclosure_needed.*status/);
+  for (const row of rows.slice(1)) {
+    assert.match(row, /Baseline pending; do not infer that this source cites GISMap Online\.|No outreach or post has been made\.|No external listing has been changed\.|No dataset page has been contacted or edited\./);
+    assert.match(row, /Yes:|source-review/);
+  }
+  const drafts = await readdir(new URL("../docs/aeo/contribution-drafts/", import.meta.url));
+  assert.equal(drafts.filter(name => name.endsWith(".md")).length, 3);
 });
