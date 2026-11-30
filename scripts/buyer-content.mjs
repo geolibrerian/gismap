@@ -1,0 +1,110 @@
+// Editorial additions to existing guides and examples. Rendered by site-outputs;
+// product contracts remain in the capabilities, recipes and reference docs.
+export const BUYER_GUIDES = {
+  "arcgis-feature-service-viewer": {
+    fit: "For analysts, researchers and colleagues who have a public ArcGIS feature layer and need to inspect it or share a styled map without creating a GISMap Online account. You do not need to publish a separate website for a map that references an accessible public service.",
+    steps: [
+      "Choose Data → Add ArcGIS REST service and paste an HTTPS FeatureServer URL. Select a geographic layer if you started at the service root.",
+      "Inspect a feature and its attributes. Confirm the fields, units and missing-value codes before choosing a filter or numeric style.",
+      "Choose the layer style and frame the area you want to show. Compare the visible features and legend with the source metadata.",
+      "Use Share & export to copy the map link or create an embed. Reopen the link in a fresh browser tab and check the layer, filter, style and view before sending it.",
+    ],
+    alternative: "Choose a publishing platform when you need to host data, manage recipient permissions or maintain an organization-wide service. Choose desktop GIS for editing and analysis beyond the operations offered in this viewer. A GISMap Online link does not grant access to a protected service.",
+    faqs: [
+      ["Do recipients need an ArcGIS Online account?", "A public service that permits browser access can be viewed without a GISMap Online account. A protected publisher service still needs its own access permissions; do not put credentials in a share link."],
+      ["Does the map show every record?", "A successful map load does not establish completeness. The publisher's query capabilities, pagination, active filters and the browser's available resources affect what is loaded. Check counts and coverage before analysis or export."],
+      ["Can I embed the result on another website?", "Share & export can produce an iframe for a map using shareable public resources. Test it on the destination site: the source must remain accessible, and the site's iframe policy can affect the result."],
+    ],
+    related: [["/examples/california-fire-perimeters/", "Work through a public fire-perimeter layer"], ["/ai-arcgis-map-generator/", "Make a FeatureServer map with AI"], ["/skills/gismap/references/sharing.md", "Sharing and embedding reference"]],
+  },
+  "geojson-viewer": {
+    fit: "For people who already have geographic features as GeoJSON and want to inspect, style or share them in a browser. Use a local file to work with data on your device, or a public URL when recipients should reload the same published feed.",
+    steps: [
+      "Open a local GeoJSON file, or choose Data → Add Geo URL and paste a public HTTPS GeoJSON URL.",
+      "Frame the layer and inspect a feature. Check longitude/latitude order, geometry and the types and units of its properties.",
+      "Choose a style using the available fields. Use the table and supported filters to inspect the records behind the map.",
+      "For a public URL, create a share link and reopen it. For local data that needs to travel with the project, use a project package (.gisx) and test importing it on the receiving device.",
+    ],
+    alternative: "Use a data preparation tool when you need to repair invalid geometry, reproject unsupported coordinates or clean inconsistent fields. Very large files may need filtering or a tiled format before they are practical in a browser.",
+    faqs: [
+      ["Is my local GeoJSON uploaded?", "Opening a local file does not upload it to a GISMap Online application database. Basemaps and remote services still make network requests. If you use a configured AI provider, your prompt and relevant map context can be sent to that provider."],
+      ["Will a map link include my local file?", "No. A map link can reference public data but does not carry a local file's contents. A .gisx package is the option for transferring local datasets with a project; inspect its contents before sharing."],
+      ["Will recipients see the same features tomorrow?", "A public feed can change. Record the source and observation time, and export an appropriate snapshot if you need a reproducible historical result and the publisher permits it."],
+    ],
+    related: [["/examples/usgs-earthquakes/", "Explore the USGS GeoJSON feed"], ["/agent-recipes/project-package/", "Package a project with local data"], ["/skills/gismap/references/sharing.md", "Choose a sharing format"]],
+  },
+  "3d-gis-viewer": {
+    fit: "For a visual explanation of geographic data using terrain, tilted views or supported 3D layers. Start with the geographic question: terrain gives context, extrusion represents a numeric value, and point clouds or models show different kinds of source detail.",
+    steps: [
+      "Open a public dataset or a supported local file, and confirm that it appears in the expected location in a flat view.",
+      "Choose the map engine and basemap appropriate to the layer. Tilt and rotate the camera, and enable terrain where supported.",
+      "For extrusion, use a verified numeric field and sensible height units. For point clouds or models, check the source coordinate system, placement and height reference.",
+      "Inspect the result from more than one angle. Save or share using the workflow's supported output, then reopen it and check camera, data, style and terrain.",
+    ],
+    alternative: "Use specialist GIS or 3D software for survey validation, detailed model editing or analysis that requires guarantees about geometric accuracy. An impressive 3D view does not by itself establish accurate heights or complete source coverage.",
+    faqs: [
+      ["Do all map engines support the same 3D features?", "No. MapLibre is the default renderer; the ArcGIS renderer is also available. Basemaps, terrain, layer formats and style support vary. Check the relevant recipe's engine requirements before constructing or sharing the map."],
+      ["Can I display LiDAR or a 3D model?", "GISMap Online has workflows for supported LAS/LAZ point clouds and model formats such as glTF, OBJ and PLY. Placement, coordinate systems, browser memory and the selected workflow matter; use the LiDAR and 3D models recipe for its inputs and limits."],
+      ["Can I turn an attribute into building or polygon height?", "Supported extrusion workflows can use a numeric field and multiplier. A thematic height is a representation of that value, not a measured building height unless the source field actually records it."],
+    ],
+    related: [["/agent-recipes/3d-extrusion/", "Create a thematic extrusion"], ["/agent-recipes/lidar-and-3d-models/", "LiDAR and model inputs and limits"], ["/geojson-viewer/", "Check vector data before styling"]],
+  },
+  "ai-arcgis-map-generator": {
+    fit: "For someone with a public feature-service URL who wants an assistant to prepare the map configuration. An external chatbot can write a link; a code-running or browser-driving agent can also inspect and validate more of the result.",
+    alternative: "Use the normal viewer controls when the source or desired style is easier to specify directly. Use a data preparation workflow first if the source fields, geometry or access rules do not support the requested map. AI cannot remove those limits.",
+    faqs: [
+      ["Do I need to connect an AI provider to GISMap Online?", "Not when an external assistant writes a map link for you. To use the in-app Map assistant, configure a supported provider in Project → Configure AI. The provider may require an account, API key or payment; local Ollama requires a running local service and model."],
+      ["Does a valid AI-generated link mean the map is correct?", "No. Schema validation checks the configuration, not the live data or the rendered result. Inspect the source, open the map, check its fields, filter and legend, then reopen the shared link. Say which checks were actually completed."],
+      ["Can the assistant make a briefing too?", "Supported map specifications can contain a briefing. Use the briefing recipe to check the slide structure, size limits and output. A map link does not copy the referenced public datasets or keep them online."],
+    ],
+    related: [["/ai-connection-guide/", "Connect the in-app assistant"], ["/agent-recipes/interactive-briefing/", "Create a map briefing"], ["/arcgis-feature-service-viewer/", "Open the source without AI"]],
+  },
+  "ai-agents": {
+    fit: "For people asking an assistant to make a map, and developers integrating a code-running or browser-driving agent. Choose the interface that the agent actually has: writing a link, importing the standalone JavaScript utilities, or controlling an open GISMap Online page.",
+    alternative: "A text-only assistant cannot prove that a remote source loaded or that a map rendered. Use an agent with the required tools or verify those steps yourself. The in-page API needs a browser session; it is not a hosted authoring endpoint.",
+    faqs: [
+      ["Can a text-only chatbot make a map?", "It can prepare a supported JSON map link using known source details. If it cannot inspect the publisher metadata or open a browser, source access and rendering remain unverified."],
+      ["Which workflow should an agent start with?", "Start with the recipe for the requested result: an interactive map, briefing, tour, field task or another supported artifact. Each recipe lists inputs, interfaces, verification steps and limitations. Combine recipes only when their required settings and outputs are compatible."],
+      ["What should the agent return?", "Return the actual link or artifact, source attribution, the checks completed and any remaining limits. Keep prepared, validated, loaded, rendered and verified results distinct. Never place private credentials in a URL."],
+    ],
+    related: [["/agent-recipes/", "Choose a task recipe"], ["/ai-arcgis-map-generator/", "Follow the public FeatureServer example"], ["/ai-connection-guide/", "Configure the in-app assistant"]],
+  },
+};
+
+export const EXAMPLE_CONTEXT = {
+  "usgs-earthquakes": {
+    question: "Where have earthquakes been reported in the past month?",
+    method: "Open the USGS past-month GeoJSON feed and inspect the event locations and properties. The catalog uses uniform point markers, so marker size is not a magnitude scale. Choose a numeric magnitude style if that is your question, and explain the scale in your map.",
+    currency: "This is a rolling feed, not a fixed historical snapshot. Use the event time and feed metadata to establish the time covered when you open it. Reloading or sharing the URL can return a different set of events.",
+    limitations: "This map describes reported events; it does not predict earthquakes. A missing point is not proof of no activity. Inspect source details and loaded records before summarizing an area.",
+    related: [["/geojson-viewer/", "Create your own GeoJSON map"], ["/examples/historical-quakes/", "Use the historical earthquake briefing instead"]],
+  },
+  "air-quality-pm25": {
+    question: "Which PM2.5 observations are available near a place?",
+    method: "Open the service's observation layer and inspect each location's value, unit, provider and lastUpdated field. The catalog uses uniform point markers; their color is not an air-quality category. Compare observations only after checking their units and timing.",
+    currency: "The service publishes latest results, but each observation has its own reported time. The map does not supply a measurement averaging period. Check individual timestamps rather than treating the page-load time as the measurement time.",
+    limitations: "Observation points do not establish conditions between monitors. The browser may show fewer records than the full service. This example does not convert concentrations into an air-quality index or supply health guidance.",
+    related: [["/arcgis-feature-service-viewer/", "Inspect and style a feature layer"], ["/3d-gis-viewer/", "Add terrain as geographic context"]],
+  },
+  "california-fire-perimeters": {
+    question: "Where does the historic record show mapped California fire perimeters?",
+    method: "Open the perimeter layer, inspect the published year and acreage fields, then filter a period or style the polygons by a verified field. Transparent fills help reveal overlapping mapped footprints. Overlap is a reason to inspect the records, not a unique-area calculation.",
+    currency: "The catalog describes a historical record spanning 1878–2025. Check the publisher metadata for the version and latest coverage before making a time-series comparison; this is not a current-incident feed.",
+    limitations: "Historical records may omit fires or generalize their boundaries. Summing overlapping polygon acres can count the same land more than once. Perimeters do not show burn severity, active fire fronts or evacuation instructions.",
+    related: [["/examples/ai/california-fire-refinement/", "Create maps by year and acreage"], ["https://www.fire.ca.gov/what-we-do/fire-resource-assessment-program/fire-perimeters", "Read CAL FIRE's perimeter documentation"], ["/arcgis-feature-service-viewer/", "Build your own filtered map"]],
+  },
+  "philadelphia-police-divisions": {
+    question: "How can I explain administrative areas as a map presentation?",
+    method: "The briefing uses police division polygons as its main layer and police districts as context. Feature slides frame each division; the overview and sources slides make the presentation understandable to someone who has not opened the underlying service. Download the map specification below to adapt its layers and slides.",
+    currency: "The example's recorded source-edit date is September 22, 2021. It is a demonstration of briefing structure, not a statement that these boundaries are current. Inspect both linked source layers before using the presentation for a present-day question.",
+    limitations: "These are boundary layers, not crime observations. The slides cannot support claims about crime totals, rates, policing outcomes or comparisons of safety. Published geometry measurements also require their original units and coordinate-system context.",
+    related: [["/agent-recipes/interactive-briefing/", "Create your own map briefing"], ["/guides/ai-agents/", "Choose an agent authoring workflow"]],
+  },
+  "opening-day-wayfinding": {
+    question: "How can a small field checklist travel as an assignment and report?",
+    method: "This illustrative assignment attaches two ballpark features to a short checklist. Open the assignment, inspect its places and steps, then compare it with the separately supplied sample report. Make a new task for your own site and verify its coordinates and instructions before sending it.",
+    currency: "The report is authored sample content, not evidence of a real site visit. Its check-in times and notes belong to that demonstration. Inspect the ballpark publisher's metadata for the current source record.",
+    limitations: "A shared task or report link is readable by anyone who receives it; it is not an authenticated team record or automatic synchronization service. This map-based task example does not establish offline map availability. The separate Field Mode workspace supports local observations and task imports with its own transfer workflow.",
+    related: [["/agent-recipes/field-tasks/", "Create a field-task package"], ["/field/", "Open the Field Mode workspace"], ["/docs/field-mode.md", "Read Field Mode's offline and transfer limits"]],
+  },
+};

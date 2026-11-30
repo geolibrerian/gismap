@@ -19,3 +19,26 @@ Before this change, anonymous HTTP GET requests to production returned 200 witho
 The static header rule now targets `/skills/*.md` (including nested references) as UTF-8 plain text, leaving Markdown contents, HTML, ZIP and cache policy unchanged. [Cloudflare Pages header rules](https://developers.cloudflare.com/pages/configuration/headers/) apply to static assets, not responses produced by Pages Functions. This checkout has no `functions/` directory or `_worker.js`, but dashboard-managed Workers, transforms, caching and security rules require inspection in the Cloudflare account and verification on the actual preview deployment. Two requests with crawler-like user-agent strings returned HTTP 200 for the skill page, but user-agent strings can be spoofed: this does not establish that verified Bing crawlers or Copilot are exempt from challenges. Check Cloudflare security events and verified-bot rules with account access.
 
 After deploying to an isolated preview, run the command above and inspect all printed headers. After explicitly approved production deployment, repeat against production. Finally, in a fresh Microsoft Copilot conversation ask it to open `/skills/`, explain the six recipes and identify the map creation workflow. Record the exact response, client and date; a curl test, spoofed crawler user-agent or valid ZIP is not evidence of Copilot acceptance. If Copilot still reports expiration, request the exact message or screenshot and record it as a client-specific finding until independently established otherwise.
+
+
+## Optional Markdown negotiation diagnostic
+
+Plain-text documentation endpoints and negotiated HTML pages serve different purposes. Keep the existing `llms.txt` and skill MIME types. A static header rule cannot convert an HTML body to Markdown.
+
+Run this read-only diagnostic against a deployment:
+
+```sh
+node scripts/smoke-markdown.mjs https://gismap.online
+```
+
+The result reports `available` or `not-observed` for Markdown on the homepage and three workflow guides. HTML-only fallback is reported without failing; HTTP errors, wrong bodies and obvious cache contamination fail. Requests alternate HTML, Markdown, HTML at the same URL. This is a small delivery sample, not proof of complete semantic parity or all CDN cache paths.
+
+After intentionally enabling negotiation on all checked pages, enforce it with:
+
+```sh
+node scripts/smoke-markdown.mjs https://gismap.online --require-markdown
+```
+
+Do not add strict mode to ordinary preview CI until that deployment supports negotiation. See the [agent readiness supplement](aeo-phased-implementation-spec.md#phase-1-supplement--agent-readiness-diagnostics) for eligibility, scope and manual acceptance criteria. This tool does not enable Cloudflare settings or change the account plan.
+
+Observation on November 29, 2026: the diagnostic completed against production. All four checked pages returned HTML successfully, including after the Markdown request; none returned negotiated Markdown. This establishes only the responses observed in that run, not the zone's plan eligibility or verified-crawler behavior.

@@ -1,7 +1,7 @@
 {
   "/": {
-    "hash": "3c67cf55d7f098b1",
-    "lastmod": "2026-11-28"
+    "hash": "60f3ebaaf2513548",
+    "lastmod": "2026-11-30"
   },
   "/discover/": {
     "hash": "e9bcb2bcc8c9ce6c",
@@ -132,12 +132,12 @@
     "lastmod": "2026-11-02"
   },
   "/examples/air-quality-pm25/": {
-    "hash": "a3d4b07684fd1410",
-    "lastmod": "2026-11-02"
+    "hash": "fb5dec837a1a6762",
+    "lastmod": "2026-11-30"
   },
   "/examples/california-fire-perimeters/": {
-    "hash": "027646efbad3ed0f",
-    "lastmod": "2026-11-07"
+    "hash": "4f95667a9558fb8d",
+    "lastmod": "2026-11-30"
   },
   "/examples/forest-insect-disease-risk/": {
     "hash": "ba0958728cd979c1",
@@ -148,72 +148,72 @@
     "lastmod": "2026-11-02"
   },
   "/examples/usgs-earthquakes/": {
-    "hash": "35fb968ce7fa71c4",
-    "lastmod": "2026-11-02"
+    "hash": "807cb464efaa733e",
+    "lastmod": "2026-11-30"
   },
   "/arcgis-rest-service-viewer/": {
-    "hash": "c2ec7a619d9329be",
-    "lastmod": "2026-11-02"
+    "hash": "8b4b9405694872a9",
+    "lastmod": "2026-11-30"
   },
   "/arcgis-feature-service-viewer/": {
-    "hash": "4a7a78789f0f6040",
-    "lastmod": "2026-11-02"
+    "hash": "5310368fe0fe4d98",
+    "lastmod": "2026-11-30"
   },
   "/ai-arcgis-map-generator/": {
-    "hash": "18e9f0ac4e199169",
-    "lastmod": "2026-11-02"
+    "hash": "663ee8226a83f2b4",
+    "lastmod": "2026-11-30"
   },
   "/arcgis-map-service-viewer/": {
-    "hash": "d5c32b38023c7770",
-    "lastmod": "2026-11-02"
+    "hash": "7564d6814b1ba827",
+    "lastmod": "2026-11-30"
   },
   "/geojson-viewer/": {
-    "hash": "db3af39e0e38c085",
-    "lastmod": "2026-11-02"
+    "hash": "788d32e3babf371c",
+    "lastmod": "2026-11-30"
   },
   "/3d-gis-viewer/": {
-    "hash": "f245882f02f2be33",
-    "lastmod": "2026-11-02"
+    "hash": "2235a2b39e2a9ce0",
+    "lastmod": "2026-11-30"
   },
   "/guides/ai-agents/": {
-    "hash": "53d7bde8f3c2d4a1",
-    "lastmod": "2026-11-21"
+    "hash": "52d571525bcf924d",
+    "lastmod": "2026-11-30"
   },
   "/ai-connection-guide/": {
-    "hash": "3b1e6ab3bec26b8f",
-    "lastmod": "2026-11-02"
+    "hash": "24486a4dafa52f6e",
+    "lastmod": "2026-11-30"
   },
   "/examples/ai/": {
     "hash": "cefa8eb2877f5847",
     "lastmod": "2026-11-06"
   },
   "/examples/ai/philadelphia-police-divisions/": {
-    "hash": "78e4e05045a5248c",
-    "lastmod": "2026-11-02"
+    "hash": "6f08b13f55895f21",
+    "lastmod": "2026-11-30"
   },
   "/examples/ai/mlb-ballparks-by-state/": {
-    "hash": "fad4fe14078e702d",
-    "lastmod": "2026-11-02"
+    "hash": "64ce0513a4aa220e",
+    "lastmod": "2026-11-30"
   },
   "/examples/ai/wildfires-by-state-chart/": {
-    "hash": "69edc867e9a3d623",
-    "lastmod": "2026-11-03"
+    "hash": "90418a5092df8fb1",
+    "lastmod": "2026-11-30"
   },
   "/examples/ai/corn-sales-one-link/": {
-    "hash": "355b998c78455f9d",
-    "lastmod": "2026-11-02"
+    "hash": "03e03e12303e0a6c",
+    "lastmod": "2026-11-30"
   },
   "/examples/ai/california-fire-refinement/": {
     "hash": "ccda28b482ee81fe",
     "lastmod": "2026-11-02"
   },
   "/examples/tours/classic-ballparks/": {
-    "hash": "49237ecf3148b417",
-    "lastmod": "2026-11-01"
+    "hash": "b98e7baa8eeb704b",
+    "lastmod": "2026-11-30"
   },
   "/examples/field-tasks/opening-day-wayfinding/": {
-    "hash": "66c715f9d5cbc778",
-    "lastmod": "2026-11-02"
+    "hash": "82bb1b3bfe177668",
+    "lastmod": "2026-11-30"
   },
   "/agent-recipes/": {
     "hash": "ae6f22f6c39a7394",
