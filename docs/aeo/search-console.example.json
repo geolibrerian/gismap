@@ -1,0 +1,6 @@
+{
+  "$schema": "gismap.aeo.search-console.v1",
+  "periodStart": "replace-with-period-start",
+  "periodEnd": "replace-with-period-end",
+  "rows": []
+}

@@ -1,0 +1,6 @@
+{
+  "$schema": "gismap.aeo.product-outcomes.v1",
+  "periodStart": "replace-with-period-start",
+  "periodEnd": "replace-with-period-end",
+  "outcomes": []
+}

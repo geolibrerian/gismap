@@ -21,6 +21,18 @@ Run each priority question three times per available product in comparable fresh
 
 The report separates branded checks, skips, failures, and eligible completed observations. It reports counts and percentage points only; it makes no claims about rank, causation, or unmeasured AI influence.
 
+## Aggregate measurement inputs
+
+`search-console.example.json` and `product-outcomes.example.json` are empty templates, not baseline results. Keep their completed versions outside the deployed site tree. The Search Console input accepts sanitized page/query-cluster aggregates, never raw queries or user data. Product outcomes are aggregate event counts only; do not label them users, sessions or activation rates.
+
+```sh
+node scripts/aeo/report.mjs path/to/observations.json \
+  --search-console path/to/search-console.json \
+  --product-outcomes path/to/product-outcomes.json
+```
+
+The report keeps Google, AI observations and product outcomes separate. AI referral category is an intentionally incomplete lower bound, not proof that an AI assistant caused an outcome.
+
 ## External-coverage preparation
 
 `external-coverage.csv` is a review queue, not a record of earned coverage. Its candidates have not been asserted as AI citations: the `citation_evidence` field says when baseline evidence is still pending. The three files in `contribution-drafts/` are factual, disclosure-ready starting points for a maintainer to adapt only where a community's rules and a relevant discussion permit it. Nothing in this directory authorizes posting, outreach, reviews, or remote edits.
