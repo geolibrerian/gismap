@@ -1,0 +1,22 @@
+# AEO baseline records
+
+This directory holds the stable inputs for GISMap Online's AEO baseline. It is intentionally evidence-first: question records and product facts are checked into the repository, while raw answer transcripts and screenshots stay in a private research location. Do not place account data, prompts containing private map data, full share URLs, credentials, personal information or unredacted transcripts here.
+
+`buyer-questions.json` is the fixed 60-question panel. It has 20 workflow questions, 15 constraint questions, 10 comparisons, 10 audience questions and 5 branded factual checks. The 20-question priority panel contains only neutral discovery prompts; branded checks are outside it.
+
+`product-facts.json` is the claim register. Public copy can use only `verified` facts. A fact marked `needs-verification` or `unsupported` is a research cue, not approved product wording.
+
+`page-inventory.json` maps existing pages to buyer decisions. `unknown` means no evidence has yet been recorded; it never means the condition passed.
+
+## Recording an observation
+
+Start from `baseline-observations.example.json`, store the completed file outside the deployed site tree or in a private research location, then validate it:
+
+```sh
+node scripts/aeo/validate.mjs path/to/observations.json
+node scripts/aeo/report.mjs path/to/observations.json
+```
+
+Run each priority question three times per available product in comparable fresh sessions. `skipped` requires `skipReason`; `completed` requires an evidence reference. Use `null` when a fact was not observed. Do not convert unknown into `false`.
+
+The report separates branded checks, skips, failures, and eligible completed observations. It reports counts and percentage points only; it makes no claims about rank, causation, or unmeasured AI influence.

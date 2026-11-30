@@ -10,6 +10,10 @@ const pages = [
   "examples/data-connections/local-postgis/index.html",
   "examples/modis-active-fires/index.html",
   "examples/air-quality-pm25/index.html", "examples/usgs-earthquakes/index.html",
+  "examples/california-fire-perimeters/index.html",
+  "examples/ai/philadelphia-police-divisions/index.html",
+  "examples/field-tasks/opening-day-wayfinding/index.html",
+  "ai-arcgis-map-generator/index.html", "guides/ai-agents/index.html",
   "arcgis-rest-service-viewer/index.html", "arcgis-feature-service-viewer/index.html",
   "arcgis-map-service-viewer/index.html", "geojson-viewer/index.html", "3d-gis-viewer/index.html", "ai-connection-guide/index.html",
 ];

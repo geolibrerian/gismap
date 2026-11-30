@@ -14,7 +14,7 @@ Curated datasets (the link needs no field names):
 - `https://gismap.online/?example=modis-active-fires`: Recent thermal anomalies detected by the MODIS satellite instruments. Key fields: BRIGHTNESS, FRP, ACQ_DATE.
 - `https://gismap.online/?example=active-hurricanes`: Current tropical cyclone tracks, forecasts, and related observations. Key fields: STORMNAME, MAXWIND.
 - `https://gismap.online/?example=recent-hurricanes`: Recent tropical cyclone tracks and observations published for hurricane analysis. Key fields: STORMNAME, INTENSITY.
-- `https://gismap.online/?example=air-quality-pm25`: Latest particulate matter air-quality observations and results. Key fields: city, country, value.
+- `https://gismap.online/?example=air-quality-pm25`: Explore reported fine-particle concentrations and compare their distributions by data provider. Key fields: city, country, value.
 - `https://gismap.online/?example=california-fire-perimeters`: Mapped perimeters of California wildfires from 1878 to 2025, from CAL FIRE's historic fire perimeter record. Key fields: FIRE_NAME, YEAR_, DECADES, GIS_ACRES.
 - `https://gismap.online/?example=forest-insect-disease-risk`: Share of tree basal area projected to die from insects and diseases from 2024 to 2038, from the USDA Forest Service national risk map.
 - `https://gismap.online/?example=usgs-seismic-activity`: Recent earthquake and seismic activity reported by the USGS. Key fields: mag, place, eventTime.

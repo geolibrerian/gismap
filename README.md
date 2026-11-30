@@ -4,7 +4,7 @@
 [![Tests](https://github.com/geolibrerian/gismap/actions/workflows/test.yml/badge.svg)](https://github.com/geolibrerian/gismap/actions/workflows/test.yml)
 [![License](https://img.shields.io/github/license/geolibrerian/gismap)](LICENSE)
 
-**[GISMap Online](https://gismap.online/) makes interactive web maps and map briefings from one link.** It's free and open source and runs in the browser: no account, API key or server. People build in the app; AI assistants write the link.
+**[GISMap Online](https://gismap.online/) makes interactive web maps and map briefings from one link.** It's free and open source and runs in the browser. Core public-data mapping needs no GISMap Online account or GISMap Online API key; remote data and basemaps still load from their publishers. People build in the app; external AI assistants can write map links. The optional in-app assistant requires a configured AI provider, whose access requirements and charges are separate.
 
 | Make | From | Example |
 | --- | --- | --- |

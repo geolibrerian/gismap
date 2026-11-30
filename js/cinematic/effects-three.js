@@ -382,6 +382,21 @@ void main() {
   float a = clamp((halo * 0.7 + core) * mix(0.45, 1.0, vFresh) * (1.0 + flash), 0.0, 1.0) * uIntensity * uOpacity;
   ${OUTPUT}
 }`,
+  // A quiet particulate halo around a fixed monitoring station. Phase is
+  // staggered per station; neither speed nor radius encodes concentration.
+  "air-quality": /* glsl */ `
+varying vec2 vCorner; varying float vMagnitude, vSpeed, vFresh, vSeed;
+void main() {
+  float r = length(vCorner);
+  float phase = fract(uTime * 0.24 + vSeed);
+  float radius = 0.2 + phase * 0.65;
+  float distanceToRing = (r - radius) / 0.1;
+  float ring = exp(-distanceToRing * distanceToRing) * (1.0 - phase);
+  float haze = exp(-r * r * 5.5) * 0.04;
+  float a = (ring * 0.45 + haze) * (1.0 - smoothstep(0.8, 1.0, r)) * uIntensity * uOpacity;
+  vec3 col = uColor;
+  ${OUTPUT}
+}`,
   // Streaks in lanes blowing downwind, faster for higher speeds, in gusts.
   wind: /* glsl */ `
 varying vec2 vCorner; varying float vMagnitude, vSpeed, vFresh, vSeed;
@@ -772,6 +787,8 @@ export function buildCinematicEffect(THREE, items, { effect = "glow", color, int
   } else if (effect === "pulse") {
     add(quadMesh("pulse", { uRadius: 26, uAdd: 0.2 }), 1);
     add(ribbonMesh("glow", { uWidth: 14 }), 1);
+  } else if (effect === "air-quality") {
+    add(quadMesh("air-quality", { uRadius: 7, uStretch: 0, uAdd: 0 }), 1);
   } else if (effect === "wind") {
     add(quadMesh("wind", { uRadius: 20, uStretch: 1.1, uAdd: 0.25 }), 1);
     add(ribbonMesh("flow", { uWidth: 9, uSpeed: 150, uSpacing: 90, uGust: 1 }), 1);
@@ -868,6 +885,9 @@ export function buildCinematicEffect(THREE, items, { effect = "glow", color, int
       const still = reducedMotion && clockRunning();
       uniforms.uTime.value = still ? 4 : now;
       uniforms.uSince.value = still ? 10 : Math.max(0, now - builtAt);
+      // At continental scales thousands of halos overlap. Fade the decoration
+      // back until individual stations can be read, retaining every base marker.
+      if (effect === "air-quality") uniforms.uIntensity.value = Math.min(2, Math.max(0.25, Number(intensity) || 1)) * styleTone * Math.min(1, Math.max(0.12, ((map?.getZoom?.() ?? 7) - 3) / 4));
       // Local units per CSS pixel: MapLibre's world is 512 × 2^zoom pixels per Mercator unit.
       if (map?.getZoom) uniforms.uPx.value = 1 / (512 * 2 ** map.getZoom()) / frame.mercatorScale;
       uniforms.uDpr.value = globalThis.devicePixelRatio || 1;

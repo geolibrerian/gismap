@@ -9,9 +9,10 @@ import { BEVERAGE_FIXTURE_ID } from "./flow-fixtures.js";
 import { TABLE_FILE_ACCEPT, addUserTable, demoTables, isTableSource, readTableFile, readTableUrl, tableById, userTables } from "./flow-datasets.js";
 import { EXCLUSION_REASONS, FLOW_MAP_MAX_LINKS, LOCAL_ROW_LIMIT, MAX_ANNOTATIONS, buildFlowMapModel, endpointExtent, normalizeFlowRecipe, suggestFlowBindings } from "./flow-map.js";
 import { categoryColors, escapeXml as escape, flowDetail, flowLabel, formatValue, renderFlowMapSvg, scopeLabel, themeTokens } from "./flow-map-svg.js";
+import { drawingCsv, drawnFlowTable, startFlowDrawing } from "./flow-draw.js?v=0.87.0-draw";
 import { GRID_COLUMNS, checkGridRows, parsePastedRows, typedFlowTable } from "./flow-table-grid.js?v=0.86.0-owndata";
 import { placeKeyFields, placeLayerUid, placeLayers, placeLookupId, readPlaceLookup } from "./flow-places.js?v=0.86.0-owndata";
-import { FLOW_OVERLAY_ID, buildFlowArcsItem, flowArcsModel } from "./flow-map-3d.js?v=0.85.2-flow3d";
+import { FLOW_OVERLAY_ID, buildFlowArcsItem, flowArcsModel } from "./flow-map-3d.js?v=0.85.4-flow-pan";
 import { BOUNDARY_CREDIT, flowMapGeo, loadGeoModules } from "./infographics-geo.js";
 import { loadD3 } from "./d3-loader.js";
 import { VIEW_LABELS } from "./flow-views.js";
@@ -41,12 +42,14 @@ export function extentToWgs84(extent) {
  * Open the editor in the app dialog.
  * host: { openDialog, dialog, mapController, toast, error, activeLayerId }
  */
-export async function openInfographicsEditor(host, { layerUid = null, restore = null } = {}) {
+export async function openInfographicsEditor(host, { layerUid = null, restore = null, source = null } = {}) {
   const { mapController } = host;
   const layers = (mapController?.getLayers?.() || []).filter((layer) => layer.queryable);
   // Reopening from the map card returns to the same data and design, when that data is still here.
   const restorable = restore && (isTableSource(restore.source) ? Boolean(tableById(restore.source)) : layers.some((layer) => layer.uid === restore.source)) ? restore : null;
-  const initialSource = restorable?.source || (layerUid && layers.some((layer) => layer.uid === layerUid) ? layerUid : BEVERAGE_FIXTURE_ID);
+  // A table handed over by another tool (drawn on the map, or a CSV link) opens directly.
+  const handed = source && isTableSource(source) && tableById(source) ? source : null;
+  const initialSource = restorable?.source || handed || (layerUid && layers.some((layer) => layer.uid === layerUid) ? layerUid : BEVERAGE_FIXTURE_ID);
   const state = {
     source: initialSource,
     fields: [],
@@ -273,6 +276,30 @@ export async function openInfographicsEditor(host, { layerUid = null, restore = 
       const status = row.querySelector("[data-ig-note-status]");
       status.textContent = !note ? "" : note.status === "shown" ? "Shown on the map." : note.status === "hidden-by-design" ? "Its flow is hidden by Top N or a category toggle." : "Its flow is outside the current result, so the note is not drawn.";
     });
+  }
+
+  // ---- flows drawn on the map
+  function drawOnMap() {
+    const current = tableById(state.source);
+    const continuing = current?.kind === "drawn" ? current : null;
+    host.dialog.close();
+    try {
+      startFlowDrawing(host, {
+        initial: continuing?.drawing || null,
+        onDone: (drawing) => {
+          const table = drawnFlowTable(drawing, { id: continuing?.id || `table:drawn:${Date.now()}` });
+          addUserTable(table);
+          void openInfographicsEditor(host, { source: table.id }).catch((error) => host.error(error.message));
+        },
+        onDownload: (drawing) => {
+          download(new Blob([drawingCsv(drawing)], { type: "text/csv" }), `${slug(drawing.name)}.csv`);
+          host.toast("Flows saved as CSV.");
+        },
+      });
+      host.toast(continuing ? `Drawing more flows for ${continuing.name}.` : "Click the map where a flow starts.");
+    } catch (error) {
+      host.error(error.message);
+    }
   }
 
   // ---- a table typed or pasted into the editor
@@ -698,6 +725,7 @@ export async function openInfographicsEditor(host, { layerUid = null, restore = 
     if (event.target.closest("[data-ig-refresh]")) { void queryRows(); return; }
     if (event.target.closest("[data-ig-add-file]")) { $("[data-ig-file]").click(); return; }
     if (event.target.closest("[data-ig-add-grid]")) { toggleGrid(); return; }
+    if (event.target.closest("[data-ig-add-draw]")) { drawOnMap(); return; }
     if (event.target.closest("[data-ig-grid-add-row]")) { appendGridRow(); $("[data-ig-grid-body] tr:last-child input")?.focus(); return; }
     const removeRow = event.target.closest("[data-ig-grid-remove]");
     if (removeRow) { removeRow.closest("tr").remove(); if (!$("[data-ig-grid-body] tr")) appendGridRow(); return; }
@@ -840,6 +868,7 @@ function shellMarkup(mapController, source) {
         <button type="button" data-ig-add-file>Add a file…</button>
         <button type="button" data-ig-add-link aria-controls="ig-link-panel">From a link…</button>
         <button type="button" data-ig-add-grid aria-controls="ig-grid-panel">Type or paste…</button>
+        <button type="button" data-ig-add-draw>Draw on map…</button>
         <input type="file" data-ig-file accept="${TABLE_FILE_ACCEPT}" hidden>
       </div>
       <div class="infographic-editor__link" id="ig-link-panel" data-ig-link-panel hidden>
