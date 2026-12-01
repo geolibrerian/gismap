@@ -13,9 +13,9 @@
   <url><loc>https://gismap.online/discover/embed/</loc><lastmod>2026-11-02</lastmod></url>
   <url><loc>https://gismap.online/discover/about/</loc><lastmod>2026-11-02</lastmod></url>
   <url><loc>https://gismap.online/discover/get-involved/</loc><lastmod>2026-11-02</lastmod></url>
-  <url><loc>https://gismap.online/examples/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://gismap.online/examples/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://gismap.online/examples/data-connections/local-postgis/</loc><lastmod>2026-11-02</lastmod></url>
-  <url><loc>https://gismap.online/guides/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://gismap.online/guides/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://gismap.online/examples/ai/trip-tour/</loc><lastmod>2026-11-01</lastmod></url>
   <url><loc>https://gismap.online/examples/ai/coffee-crawl-tour/</loc><lastmod>2026-11-01</lastmod></url>
   <url><loc>https://gismap.online/examples/ai/colour-states/</loc><lastmod>2026-11-01</lastmod></url>
@@ -52,6 +52,11 @@
   <url><loc>https://gismap.online/chatgpt-map-generator/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://gismap.online/claude-map-generator/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://gismap.online/ai-gis/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://gismap.online/ai-dashboard-map-generator/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://gismap.online/ai-hexagon-map-generator/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://gismap.online/ai-location-intelligence/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://gismap.online/online-lidar-viewer/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://gismap.online/ai-story-map-generator/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://gismap.online/examples/ai/</loc><lastmod>2026-11-06</lastmod></url>
   <url><loc>https://gismap.online/examples/ai/philadelphia-police-divisions/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://gismap.online/examples/ai/mlb-ballparks-by-state/</loc><lastmod>2026-11-30</lastmod></url>
