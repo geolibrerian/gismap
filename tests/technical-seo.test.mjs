@@ -17,6 +17,7 @@ const pages = [
   "online-gis/index.html", "share-embed-gis-map/index.html", "guides/ai-agents/index.html",
   "arcgis-rest-service-viewer/index.html", "arcgis-feature-service-viewer/index.html",
   "arcgis-map-service-viewer/index.html", "geojson-viewer/index.html", "3d-gis-viewer/index.html", "ai-connection-guide/index.html",
+  "chatgpt-map-generator/index.html", "claude-map-generator/index.html", "ai-gis/index.html",
 ];
 
 function localTarget(from, href) {

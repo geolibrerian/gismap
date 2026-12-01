@@ -52,7 +52,7 @@
     "lastmod": "2026-11-02"
   },
   "/examples/": {
-    "hash": "f5d2da451c2e587c",
+    "hash": "75817fac15674fad",
     "lastmod": "2026-11-30"
   },
   "/examples/data-connections/local-postgis/": {
@@ -60,7 +60,7 @@
     "lastmod": "2026-11-02"
   },
   "/guides/": {
-    "hash": "073a93b6eed5345f",
+    "hash": "7bef5a3c5653b21e",
     "lastmod": "2026-11-30"
   },
   "/examples/ai/trip-tour/": {
@@ -193,6 +193,18 @@
   },
   "/ai-connection-guide/": {
     "hash": "24486a4dafa52f6e",
+    "lastmod": "2026-11-30"
+  },
+  "/chatgpt-map-generator/": {
+    "hash": "b3bd0a4a45c908b2",
+    "lastmod": "2026-11-30"
+  },
+  "/claude-map-generator/": {
+    "hash": "6a8f982ad3e033be",
+    "lastmod": "2026-11-30"
+  },
+  "/ai-gis/": {
+    "hash": "91e4f21f93b69896",
     "lastmod": "2026-11-30"
   },
   "/examples/ai/": {

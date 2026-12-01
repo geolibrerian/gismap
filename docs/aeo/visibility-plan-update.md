@@ -23,6 +23,8 @@ Before adding more landing pages, add and run an authorized post-deployment audi
 
 Do not treat a spoofed crawler user agent as proof of crawler access. Inspect Cloudflare bot/WAF/AI Crawl Control configuration with the account owner, then record actual edge observations where available. Preserve the current crawler policy unless a verified deployment behavior contradicts it.
 
+Run `node scripts/audit-deployment.mjs https://gismap.online` after an authorized release. It is read-only and records only observed HTTP-response facts; use `scripts/smoke-llms.mjs` for the complementary documentation and user-agent diagnostic.
+
 ## Priority 1 — improve entity clarity and agent entry points
 
 Keep the current visible structured data accurate and aligned with the page. Add a `WebSite` entity only if it can be kept consistent with the existing `SoftwareApplication` record; do not add ratings, reviews, hosted-endpoint claims or unsupported agent standards.

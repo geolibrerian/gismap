@@ -117,6 +117,24 @@ export const BUYER_GUIDES = {
     ],
     related: [["/agent-recipes/", "Choose a task recipe"], ["/ai-arcgis-map-generator/", "Follow the public FeatureServer example"], ["/ai-connection-guide/", "Configure the in-app assistant"]],
   },
+  "chatgpt-map-generator": {
+    fit: "For someone using ChatGPT who wants to turn a public geographic data source into an interactive map link. ChatGPT can write a GISMap Online map specification or URL; opening the result in a browser is the step that checks the remote data and rendering.",
+    alternative: "Use the normal GISMap Online controls when you already know the source and style. Configure the in-app assistant only when you choose to connect your own AI provider; a ChatGPT-written link does not require a GISMap Online API key.",
+    faqs: [["Does ChatGPT need a GISMap Online plugin?", "No. A text-capable assistant can write a supported map URL from public source details. It cannot prove that a source loaded unless it can inspect the source or drive a browser."], ["Will ChatGPT host my map data?", "No. The URL stores a map configuration and points at a public source. The publisher still controls access, availability and updates."], ["What should I verify?", "Open the link, inspect the source fields, filter, legend and map extent, then reopen the shared URL. Report which checks were actually completed."]],
+    related: [["/ai-map-generator/", "Choose the general AI map workflow"], ["/guides/ai-agents/", "Read agent interfaces and verification steps"], ["/agent-recipes/interactive-map/", "Use the interactive-map recipe"]],
+  },
+  "claude-map-generator": {
+    fit: "For someone using Claude who wants to prepare a GISMap Online link for public geographic data. Claude can describe the source, layers and style in a portable map specification; a browser or code-capable workflow is needed to verify the live result.",
+    alternative: "Use GISMap Online directly for an already-understood source, or use a browser-driving workflow when source inspection and rendering verification are required. GISMap Online does not provide a Claude-specific hosted connector.",
+    faqs: [["Can Claude create an interactive map?", "Claude can prepare a supported GISMap Online map URL or specification. The map becomes interactive when opened in a compatible browser with access to its referenced public sources."], ["Does this send data to Claude?", "A link-writing workflow only uses the information you provide to Claude. The optional in-app assistant sends your question and bounded map context to the provider you configure; review the connection guide before using sensitive data."], ["How is this different from a static image?", "A GISMap Online link can preserve map configuration such as layers, styles and view. It does not copy remote data or overcome publisher access restrictions."]],
+    related: [["/ai-map-generator/", "Choose the general AI map workflow"], ["/ai-connection-guide/", "Understand optional provider configuration"], ["/agent-recipes/interactive-briefing/", "Create a verified map briefing"]],
+  },
+  "ai-gis": {
+    fit: "For people and developers deciding whether an AI agent can use GISMap Online. A chat-only model can write a portable map link; code-running agents can validate specifications; browser-driving agents can inspect public sources and verify rendering in an open GISMap Online page.",
+    alternative: "GISMap Online is not a hosted agent-execution API. Use the interface your agent actually has, and do not describe a prepared URL as a verified geographic result until its source and rendering have been checked.",
+    faqs: [["What can an AI agent create?", "Supported recipes cover interactive maps, briefings, guided tours, field-task packages, 3D views and location reports. Each recipe names its inputs, interface, checks and limitations."], ["Do agents need an account?", "Preparing a supported URL does not require a GISMap Online account. Referenced services, optional AI providers and related GISMap SI publishing can have separate access rules."], ["Can an agent call a hosted GISMap Online API?", "No. The documented in-browser API requires an open GISMap Online page; standalone utilities and declarative URLs are separate interfaces."]],
+    related: [["/guides/ai-agents/", "Choose an agent interface"], ["/agent-recipes/", "Browse supported agent workflows"], ["/skills/", "Download the agent skill"]],
+  },
 };
 
 export const EXAMPLE_CONTEXT = {
