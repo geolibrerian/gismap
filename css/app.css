@@ -1573,6 +1573,9 @@ body[data-insights-position="bottom"] .insights-overlay { inset: auto 14px 14px;
 /* The title scrolls away with the attributes; the feature tabs stay pinned at the top. */
 .insights-overlay > header { display: flex; justify-content: space-between; align-items: start; padding: 16px; border-bottom: 1px solid var(--line); background: var(--surface-glass); }
 .insights-actions { display: flex; gap: 4px; }
+.insights-expand-button { display: none; }
+.insights-expand-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+body.insights-expanded .insights-expand-button .icon-expand, body:not(.insights-expanded) .insights-expand-button .icon-collapse { display: none; }
 .insights-ai-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .insights-overlay h2 { margin: 2px 0 0; font: 600 20px/1.15 "Newsreader", Georgia, serif; }
 #insights-content { padding: 0 14px 16px; }
@@ -2430,34 +2433,45 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
   body.mobile-map-tools-open .map-nav__toggle { color:var(--surface); background:var(--green); border-color:var(--green); }
   body.mobile-map-tools-open .map-nav { display:grid; }
   body:not(.mobile-map-route) .map-nav-shell { display:none; }
-  .insights-overlay {
-    top: 0;
-    right: 0;
-    bottom: auto;
-    left: 0;
-    width: 100%;
-    height: var(--insights-overlay-height, min(45dvh, 440px));
-    max-height: 45dvh;
-    min-height: 30dvh;
-    border-radius: 0 0 14px 14px;
+  /* Map Insight is a left side panel: one third of the map, slides open to full screen. */
+  .insights-overlay,
+  body[data-insights-position] .insights-overlay {
+    inset: 0 auto calc(64px + env(safe-area-inset-bottom)) 0;
+    width: var(--insights-overlay-width, 33.333%);
+    min-width: min(150px, 100%);
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    border-width: 0 1px 0 0;
+    border-radius: 0 14px 14px 0;
     overflow: hidden;
     grid-template-rows: auto minmax(0, 1fr);
+    transition: width .22s ease;
   }
-  body[data-insights-position="dock-top"] .insights-overlay {
-    inset: 0 0 auto;
-    width: 100%;
-    max-height: 45dvh;
-  }
+  body:is(.mobile-map-route, .mobile-action-bar-open) .insights-overlay,
+  body:is(.mobile-map-route, .mobile-action-bar-open)[data-insights-position] .insights-overlay { bottom: calc(124px + env(safe-area-inset-bottom)); }
+  body.insights-expanded .insights-overlay,
+  body.insights-expanded[data-insights-position] .insights-overlay { width: 100%; border-radius: 0; border-right-width: 0; }
+  body.insights-resizing .insights-overlay { transition: none; }
   .insights-overlay:not([hidden]) { display: grid; }
   body.sidebar-collapsed .insights-overlay { left: 0; }
+  .insights-expand-button { display: inline-grid; place-items: center; }
   .insights-resizer {
     display: block;
-    inset: auto 0 -10px;
-    height: 20px;
-    cursor: ns-resize;
+    inset: 0 -12px 0 auto;
+    width: 24px;
+    cursor: ew-resize;
   }
-  .insights-resizer::after { content: ""; position: absolute; right: calc(50% - 22px); bottom: 7px; width: 44px; height: 4px; border-radius: 999px; background: var(--scrollbar-thumb); }
-  .insights-overlay > header { padding: 8px 12px; }
+  .insights-resizer::after { content: ""; position: absolute; top: calc(50% - 22px); right: 10px; width: 4px; height: 44px; border-radius: 999px; background: var(--scrollbar-thumb); }
+  body.insights-expanded .insights-resizer { inset: 0 0 0 auto; }
+  body.insights-expanded .insights-resizer::after { right: 4px; }
+  .insights-overlay > header { gap: 6px; padding: 8px 10px; }
+  .insights-overlay > header > div:first-child { min-width: 0; }
+  .insights-overlay > header h2 { overflow-wrap: anywhere; }
+  body:not(.insights-expanded) .insights-overlay .insights-actions { flex-direction: column; }
+  body:not(.insights-expanded) .insight-panel dl div { grid-template-columns: minmax(0, 1fr); gap: 1px; }
+  body:not(.insights-expanded) .insight-note-actions { flex-direction: column; align-items: stretch; }
   .insights-overlay h2 { font-size: 16px; }
   #insights-content { display: flex; min-height: 0; flex-direction: column; padding: 4px 10px 8px; overflow: hidden; }
   #insights-content .insight-panel { min-height: 0; overflow: auto; }
