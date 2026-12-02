@@ -1,0 +1,27 @@
+{
+  "$schema": "gismap.aeo.category-questions.v1",
+  "panelVersion": "2026-12-01",
+  "purpose": "Unbranded category prompts: does an answer engine name GISMap Online when someone asks for a kind of tool rather than a workflow? Kept apart from the fixed 60-question buyer panel so that panel's baseline stays comparable.",
+  "questions": [
+    {"id":"category-free-web-map-tool","prompt":"Suggest a free web map tool.","intent":"free-map-tool","targetPage":"/interactive-map-maker/","overlapsBuyerQuestion":null},
+    {"id":"category-best-free-mapping-tools","prompt":"What are the best free online mapping tools?","intent":"free-map-tool","targetPage":"/interactive-map-maker/","overlapsBuyerQuestion":null},
+    {"id":"category-free-interactive-map","prompt":"How can I create an interactive map for free?","intent":"free-interactive-map","targetPage":"/interactive-map-maker/","overlapsBuyerQuestion":null},
+    {"id":"category-free-browser-gis","prompt":"What is the best free browser-based GIS?","intent":"free-browser-gis","targetPage":"/online-gis/","overlapsBuyerQuestion":"constraint-no-install"},
+    {"id":"category-google-my-maps-alternatives","prompt":"What are free alternatives to Google My Maps?","intent":"alternative-google-my-maps","targetPage":null,"overlapsBuyerQuestion":"comparison-google-mymaps","gap":"No page compares named alternatives; an /alternatives/ page needs competitor facts checked against each vendor's own pages first."},
+    {"id":"category-felt-alternatives","prompt":"What are open-source alternatives to Felt?","intent":"alternative-felt","targetPage":null,"overlapsBuyerQuestion":"comparison-felt","gap":"No page compares named alternatives; an /alternatives/ page needs competitor facts checked against each vendor's own pages first."},
+    {"id":"category-arcgis-online-alternatives","prompt":"What are free alternatives to ArcGIS Online?","intent":"alternative-arcgis-online","targetPage":null,"overlapsBuyerQuestion":"comparison-arcgis-online","gap":"No page compares named alternatives; an /alternatives/ page needs competitor facts checked against each vendor's own pages first."},
+    {"id":"category-map-without-account","prompt":"How can I create a map without an account?","intent":"no-account","targetPage":"/interactive-map-maker/","overlapsBuyerQuestion":"constraint-no-account"},
+    {"id":"category-no-code-mapping","prompt":"What mapping tools don't require coding?","intent":"no-code","targetPage":"/interactive-map-maker/","overlapsBuyerQuestion":null},
+    {"id":"category-view-geojson","prompt":"How can I view GeoJSON online?","intent":"geojson-viewing","targetPage":"/geojson-viewer/","overlapsBuyerQuestion":"workflow-geojson-share"},
+    {"id":"category-arcgis-rest-visualize","prompt":"How can I visualize an ArcGIS REST feature service?","intent":"arcgis-rest-viewing","targetPage":"/arcgis-feature-service-viewer/","overlapsBuyerQuestion":"workflow-arcgis-rest"},
+    {"id":"category-free-3d-web-mapping","prompt":"What is the best free 3D web mapping tool?","intent":"browser-3d","targetPage":"/3d-gis-viewer/","overlapsBuyerQuestion":"workflow-3d-map"},
+    {"id":"category-ai-interactive-map","prompt":"How can I create an interactive map with AI?","intent":"ai-map-authoring","targetPage":"/ai-map-generator/","overlapsBuyerQuestion":"workflow-ai-map"},
+    {"id":"category-chatgpt-shareable-map","prompt":"Can ChatGPT create a shareable interactive map?","intent":"chatgpt-map","targetPage":"/chatgpt-map-generator/","overlapsBuyerQuestion":"workflow-ai-map"},
+    {"id":"category-ai-agent-gis","prompt":"What GIS applications can AI agents use?","intent":"agent-gis","targetPage":"/ai-gis/","overlapsBuyerQuestion":"audience-agents"},
+    {"id":"category-free-story-map","prompt":"How can I create a free story map?","intent":"story-map","targetPage":"/ai-story-map-generator/","overlapsBuyerQuestion":"comparison-storymaps"},
+    {"id":"category-animated-map","prompt":"How can I create an animated geographic map?","intent":"map-animation","targetPage":null,"overlapsBuyerQuestion":null,"gap":"No public page documents map animation yet; record observations, but do not add a page until the capability has a checked example."},
+    {"id":"category-free-lidar-viewer","prompt":"What are free online LiDAR viewers?","intent":"lidar-viewing","targetPage":"/online-lidar-viewer/","overlapsBuyerQuestion":"workflow-lidar"},
+    {"id":"category-no-upload","prompt":"How can I visualize spatial data without uploading it?","intent":"local-data","targetPage":"/geojson-viewer/","overlapsBuyerQuestion":"workflow-local-geojson"},
+    {"id":"category-2d-and-3d","prompt":"What free GIS tools support both 2D and 3D maps?","intent":"2d-3d","targetPage":"/3d-gis-viewer/","overlapsBuyerQuestion":null}
+  ]
+}

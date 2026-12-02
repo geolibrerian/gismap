@@ -18,7 +18,7 @@ const pages = [
   "arcgis-rest-service-viewer/index.html", "arcgis-feature-service-viewer/index.html",
   "arcgis-map-service-viewer/index.html", "geojson-viewer/index.html", "3d-gis-viewer/index.html", "ai-connection-guide/index.html",
   "chatgpt-map-generator/index.html", "claude-map-generator/index.html", "ai-gis/index.html",
-  "ai-dashboard-map-generator/index.html", "ai-hexagon-map-generator/index.html", "ai-location-intelligence/index.html", "online-lidar-viewer/index.html", "ai-story-map-generator/index.html",
+  "ai-dashboard-map-generator/index.html", "ai-hexagon-map-generator/index.html", "ai-location-intelligence/index.html", "online-lidar-viewer/index.html", "ai-story-map-generator/index.html", "interactive-map-maker/index.html",
 ];
 
 function localTarget(from, href) {
