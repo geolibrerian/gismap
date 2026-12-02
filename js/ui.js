@@ -742,6 +742,9 @@ export class UIController {
       this.mapController.clearFeatureHighlight();
       this.#setInsightsOpen(false);
     });
+    document.querySelector("#insights-expand")?.addEventListener("click", () => {
+      this.#setInsightsExpanded(!document.body.classList.contains("insights-expanded"));
+    });
     document.querySelector("#insights-ai").addEventListener("click", () => {
       if (!this.lastInsight?.selectedResults?.length) {
         this.error("Select at least one Map Insight feature before asking for AI Insights.");
@@ -4317,11 +4320,23 @@ export class UIController {
     });
   }
 
+  #setInsightsExpanded(expanded) {
+    document.body.classList.toggle("insights-expanded", expanded);
+    document.body.style.removeProperty("--insights-overlay-width");
+    const button = document.querySelector("#insights-expand");
+    if (!button) return;
+    const label = expanded ? "Shrink Map Insight to a side panel" : "Expand Map Insight to full screen";
+    button.setAttribute("aria-pressed", String(expanded));
+    button.setAttribute("aria-label", label);
+    button.title = expanded ? "Side panel" : "Full screen";
+  }
+
   #setInsightsOpen(open) {
     const overlay = document.querySelector("#insights-overlay");
     const wasOpen = !overlay.hidden;
     overlay.hidden = !open;
     document.body.classList.toggle("insights-open", open);
+    if (!open) this.#setInsightsExpanded(false);
     if (open && this.mobileMedia.matches) this.#setSidebarCollapsed(true);
     if (wasOpen !== open) requestAnimationFrame(() => this.mapController.resize());
   }
@@ -4339,6 +4354,13 @@ export class UIController {
       this.#applyDisplaySettings(settings);
     };
     handle.addEventListener("keydown", (event) => {
+      if (this.mobileMedia.matches) {
+        const expand = ({ ArrowRight: true, ArrowLeft: false, Enter: !document.body.classList.contains("insights-expanded") })[event.key];
+        if (expand == null) return;
+        event.preventDefault();
+        this.#setInsightsExpanded(expand);
+        return;
+      }
       const position = document.body.dataset.insightsPosition;
       const direction = ["dock-top", "dock-bottom"].includes(position)
         ? (position === "dock-top"
@@ -4352,20 +4374,30 @@ export class UIController {
     handle.addEventListener("pointerdown", (event) => {
       const position = document.body.dataset.insightsPosition;
       if (this.mobileMedia.matches) {
+        // Mobile: the insight is a left side panel. Drag its right edge to widen it;
+        // dragging past two thirds of the map slides it open to full screen.
         event.preventDefault();
         const overlay = document.querySelector("#insights-overlay");
-        const startY = event.clientY;
-        const startHeight = overlay.getBoundingClientRect().height;
+        const container = overlay.offsetParent?.getBoundingClientRect() || { left: 0, width: window.innerWidth };
+        const minWidth = Math.min(container.width, Math.max(150, container.width / 3));
+        const startX = event.clientX;
+        const startWidth = overlay.getBoundingClientRect().width;
+        let width = startWidth;
         document.body.classList.add("insights-resizing");
+        document.body.classList.remove("insights-expanded");
+        document.body.style.setProperty("--insights-overlay-width", `${startWidth}px`);
         const move = (moveEvent) => {
-          const height = Math.min(window.innerHeight * 0.45, Math.max(window.innerHeight * 0.25, startHeight + startY - moveEvent.clientY));
-          document.body.style.setProperty("--insights-overlay-height", `${height}px`);
+          width = Math.min(container.width, Math.max(minWidth, startWidth + moveEvent.clientX - startX));
+          document.body.style.setProperty("--insights-overlay-width", `${width}px`);
         };
         const finish = () => {
           window.removeEventListener("pointermove", move);
           window.removeEventListener("pointerup", finish);
           window.removeEventListener("pointercancel", finish);
           document.body.classList.remove("insights-resizing");
+          if (Math.abs(width - startWidth) < 4) this.#setInsightsExpanded(startWidth < container.width * 0.95);
+          else if (width > container.width * 0.66) this.#setInsightsExpanded(true);
+          else if (width - minWidth < 24) this.#setInsightsExpanded(false);
         };
         window.addEventListener("pointermove", move);
         window.addEventListener("pointerup", finish);
