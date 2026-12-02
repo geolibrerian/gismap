@@ -8,7 +8,7 @@
 
 import { describeArcgisLayer, describeFields, isArcgisLayerUrl, summarizeArcgisField } from "./layer-insight.js?v=0.50.1";
 import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.83.0-infographics";
-import { DISPLAY_SETTINGS, guideOutline, searchGuide, validateDisplaySetting } from "./app-guide.js?v=0.84.0-onebox";
+import { DISPLAY_SETTINGS, guideOutline, searchGuide, validateDisplaySetting } from "./app-guide.js?v=0.90.0-assistants";
 
 const MAX_RESULT = 6000;
 const STEP_LIMIT = 10;
@@ -158,6 +158,19 @@ export function buildAssistantInstructions({ state = null, textTools = false, si
   return lines.join("\n");
 }
 
+/** The text-tool protocol for models that cannot call tools natively: how to call, and each tool. */
+export function textToolInstructions(tools, example = { name: "add_layer", arguments: { url: "https://…/FeatureServer/0" } }) {
+  return [
+    "",
+    "Tools: to use one, reply with a fenced block exactly like this, one block per call, and nothing after it:",
+    "```tool",
+    JSON.stringify(example).replace(/^\{"name":/, "{\"name\": ").replace(/,"arguments":/, ", \"arguments\": "),
+    "```",
+    "You will receive each tool's result in the next message. Available tools:",
+    ...tools.map((tool) => `- ${tool.name}: ${tool.description} Arguments: ${JSON.stringify(tool.parameters.properties)}`),
+  ];
+}
+
 const think = (text) => String(text || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
 const parseArguments = (value) => {
   if (value && typeof value === "object") return value;
@@ -167,12 +180,12 @@ let callCount = 0;
 const callId = () => `call_${Date.now().toString(36)}_${(callCount += 1)}`;
 
 /** Fenced ```tool {…}``` blocks from a model that cannot call tools natively. */
-export function parseTextToolCalls(text) {
+export function parseTextToolCalls(text, names = TOOL_NAMES) {
   const toolCalls = [];
   const content = String(text || "").replace(/```(?:tool|json)?\s*\n?(\{[\s\S]*?\})\s*```/g, (block, json) => {
     try {
       const call = JSON.parse(json);
-      if (typeof call?.name === "string" && TOOL_NAMES.has(call.name)) {
+      if (typeof call?.name === "string" && names.has(call.name)) {
         toolCalls.push({ id: callId(), name: call.name, arguments: parseArguments(call.arguments) });
         return "";
       }
@@ -252,8 +265,11 @@ export function toProviderRequest(provider, { model, system, messages, textTools
   return { path: "/chat/completions", body: { model, messages: [{ role: "system", content: system }, ...converted], ...(definitions ? { tools: definitions } : {}) } };
 }
 
-/** The reply's text and tool calls, whatever the provider: { content, toolCalls: [{ id, name, arguments }] }. */
-export function fromProviderResponse(provider, payload, { textTools = false } = {}) {
+/**
+ * The reply's text and tool calls, whatever the provider: { content, toolCalls: [{ id, name, arguments }] }.
+ * `toolNames` are the tools on offer, so a text-tool reply is read for those (the Map assistant's by default).
+ */
+export function fromProviderResponse(provider, payload, { textTools = false, toolNames = TOOL_NAMES } = {}) {
   let content = "";
   let toolCalls = [];
   if (provider === "anthropic") {
@@ -272,7 +288,7 @@ export function fromProviderResponse(provider, payload, { textTools = false } = 
     toolCalls = (message.tool_calls || []).map((call) => ({ id: call.id || callId(), name: call.function?.name, arguments: parseArguments(call.function?.arguments) }));
   }
   if (textTools || !toolCalls.length) {
-    const parsed = parseTextToolCalls(content);
+    const parsed = parseTextToolCalls(content, toolNames);
     if (parsed.toolCalls.length) return parsed;
   }
   return { content: think(content), toolCalls: toolCalls.filter((call) => call.name) };
@@ -280,7 +296,8 @@ export function fromProviderResponse(provider, payload, { textTools = false } = 
 
 /** A tool result as the model sees it: JSON, cut to a size models handle well. */
 export function compactResult(value) {
-  const text = typeof value === "string" ? value : JSON.stringify(value ?? null);
+  // DuckDB counts arrive as BigInt, which JSON.stringify refuses.
+  const text = typeof value === "string" ? value : JSON.stringify(value ?? null, (_key, item) => (typeof item === "bigint" ? Number(item) : item));
   return text.length > MAX_RESULT ? `${text.slice(0, MAX_RESULT)}… (cut to ${MAX_RESULT} characters)` : text;
 }
 
@@ -290,7 +307,7 @@ export function compactResult(value) {
  * `call(messages)` returns { content, toolCalls }; `execute(name, args)` runs a tool.
  * `messages` is extended in place. `onEvent` sees { type: "assistant" | "tool-start" | "tool-end", … }.
  */
-export async function runAssistantTurn({ messages, call, execute, onEvent = () => {}, maxSteps = STEP_LIMIT, signal = null }) {
+export async function runAssistantTurn({ messages, call, execute, onEvent = () => {}, maxSteps = STEP_LIMIT, signal = null, actions = "map actions" }) {
   for (let step = 0; step < maxSteps; step += 1) {
     if (signal?.aborted) throw new DOMException("Stopped.", "AbortError");
     const reply = await call(messages);
@@ -312,7 +329,7 @@ export async function runAssistantTurn({ messages, call, execute, onEvent = () =
       onEvent({ type: "tool-end", call: toolCall, result, ok });
     }
   }
-  const stopped = `I stopped after ${maxSteps} rounds of map actions. Tell me how to continue.`;
+  const stopped = `I stopped after ${maxSteps} rounds of ${actions}. Tell me how to continue.`;
   messages.push({ role: "assistant", content: stopped, toolCalls: [] });
   return stopped;
 }
@@ -347,7 +364,7 @@ export function summarizeMapState(api) {
 }
 
 /** A layer on the map by id, URL or title (case-insensitive). */
-function findLayer(api, ref) {
+export function findLayer(api, ref) {
   const layers = api.describe().state?.layers || [];
   const text = String(ref || "").trim().toLowerCase();
   const found = layers.find((layer) => String(layer.id).toLowerCase() === text || String(layer.url || "").toLowerCase().replace(/\/+$/, "") === text.replace(/\/+$/, ""))

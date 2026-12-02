@@ -12,8 +12,10 @@ import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
 import { POPULAR_SERVICES } from "./catalog.js?v=0.71.0-subsurface";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
-import { MapAssistantPanel } from "./assistant-panel.js?v=0.72.0-si-maps";
-import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.72.0-si-maps";
+import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.90.0-assistants";
+import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.90.0-assistants";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.90.0-assistants";
+import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.90.0-assistants";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsurface";
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.82.0-geopdf";
@@ -198,6 +200,22 @@ export class UIController {
       si: () => this.siWorkspace?.assistantSi() ?? null,
     });
     this.applicationRuntime.mountAssistant = (host) => this.assistant.mount(host);
+    // The Analysis assistant (Spatial Analyst tools and the SQL workspace) and the Charts
+    // assistant (natural-language charts): the same chat panel, with their own tools.
+    this.analysisAssistant = new AssistantPanel({
+      profile: ANALYSIS_ASSISTANT_PROFILE,
+      ai: this.aiController,
+      tools: () => (this.analysisAssistantTools ??= createAnalysisTools({ ...this.#assistantHost(), sql: this.#analysisSqlHost() })),
+      state: () => summarizeMapState(globalThis.gisMapOnline),
+      configure: () => this.#aiDialog(),
+    });
+    this.chartsAssistant = new AssistantPanel({
+      profile: CHARTS_ASSISTANT_PROFILE,
+      ai: this.aiController,
+      tools: () => (this.chartsAssistantTools ??= createChartsTools({ ...this.#assistantHost(), charts: this.#chartsAssistantHost() })),
+      state: () => ({ map: summarizeMapState(globalThis.gisMapOnline), charts: this.#openChartSpecs().map(({ chart }) => ({ id: chart.id, title: chart.title, type: chart.type, layer: chart.source?.layerId, dimension: chart.dimension?.field || null, measure: chart.measure?.field || null, aggregation: chart.measure?.aggregation })) }),
+      configure: () => this.#aiDialog(),
+    });
     this.briefingSlides = new BriefingSlides({
       getBriefing: () => this.projectManager.current.presentation?.briefing,
       // A slide's focus feature can be clicked on the map; the callback gets its ID.
@@ -1300,7 +1318,7 @@ export class UIController {
       this.#renderIntelligenceContents();
       this.error(`Identify failed: ${error.message}`);
     });
-    this.events.subscribe("ai:configured", () => this.assistant.render());
+    this.events.subscribe("ai:configured", () => { this.assistant.render(); this.analysisAssistant.render(); this.chartsAssistant.render(); });
     this.events.subscribe("ai:start", () => {
       this.aiPending = true;
       this.lastAIResponseText = null;
@@ -1459,6 +1477,8 @@ export class UIController {
       ...(this.utilitySourceLayerUid ? [{ id: "source", label: `Source: ${this.mapController.getLayer(this.utilitySourceLayerUid)?.title || "Layer"}` }] : []),
       ...(this.utilityIntelligenceOpen ? [{ id: "intelligence", label: "Intelligence" }] : []),
       ...(this.utilityAssistantOpen ? [{ id: "assistant", label: "Map assistant" }] : []),
+      ...(this.utilityAnalysisAssistantOpen ? [{ id: "analysis-assistant", label: "Analysis assistant" }] : []),
+      ...(this.utilityChartsAssistantOpen ? [{ id: "charts-assistant", label: "Charts assistant" }] : []),
       ...(this.utilityPresentationOpen ? [{ id: "presentation", label: this.projectManager.current.presentation?.template === "briefing" ? "Context briefing" : this.projectManager.current.presentation?.template === "explorer" ? "Dataset explorer" : this.projectManager.current.presentation?.title || "Guided places" }] : []),
     ];
     const validTabs = new Set(tabs.map((tab) => tab.id));
@@ -1895,6 +1915,16 @@ export class UIController {
       this.#syncUtilityPanel();
       return;
     }
+    if (tabId === "analysis-assistant") {
+      this.utilityAnalysisAssistantOpen = false;
+      this.#syncUtilityPanel();
+      return;
+    }
+    if (tabId === "charts-assistant") {
+      this.utilityChartsAssistantOpen = false;
+      this.#syncUtilityPanel();
+      return;
+    }
     if (tabId === "intelligence") {
       this.utilityIntelligenceOpen = false;
       this.panelManager?.restore("content:intelligence", { restoreShell: false });
@@ -2072,12 +2102,12 @@ export class UIController {
           this.#serviceDialog("vector-tiles");
           break;
         case "data-pmtiles": {
-          const { openPmtilesPanel } = await import("./data-connections-panel.js?v=0.65.0-paths");
+          const { openPmtilesPanel } = await import("./data-connections-panel.js?v=0.90.0-assistants");
           openPmtilesPanel(this, this.mapController, (engine) => this.#switchEngine(engine));
           break;
         }
         case "data-duckdb": {
-          const { openDuckdbPanel } = await import("./data-connections-panel.js?v=0.65.0-paths");
+          const { openDuckdbPanel } = await import("./data-connections-panel.js?v=0.90.0-assistants");
           openDuckdbPanel(this, this.applicationRuntime.duckdb);
           break;
         }
@@ -2098,12 +2128,12 @@ export class UIController {
           break;
         }
         case "tools-duckdb-query": {
-          const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.57.0-spatial2");
+          const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.90.0-assistants");
           openDuckdbQueryWorkspace(this, this.applicationRuntime.duckdb);
           break;
         }
         case "data-postgis": {
-          const { openPostgisPanel } = await import("./data-connections-panel.js?v=0.65.0-paths");
+          const { openPostgisPanel } = await import("./data-connections-panel.js?v=0.90.0-assistants");
           openPostgisPanel(this);
           break;
         }
@@ -2158,6 +2188,12 @@ export class UIController {
           break;
         case "tools-assistant":
           this.openAssistant();
+          break;
+        case "tools-analysis-assistant":
+          this.openAnalysisAssistant();
+          break;
+        case "tools-charts-assistant":
+          this.openChartsAssistant();
           break;
         case "tools-cartography-lab":
           this.openCartographyLab();
@@ -3215,6 +3251,124 @@ export class UIController {
     this.utilityAssistantOpen = true;
     this.#syncUtilityPanel("assistant");
     requestAnimationFrame(() => pane.querySelector("[data-assistant-input]")?.focus());
+  }
+
+  /** Opens the Analysis assistant (Spatial Analyst tools and SQL) in the right panel. */
+  openAnalysisAssistant() {
+    const pane = document.querySelector("#utility-analysis-assistant-content");
+    if (!pane) return;
+    if (this.analysisAssistant.host !== pane) this.analysisAssistant.mount(pane);
+    this.utilityAnalysisAssistantOpen = true;
+    this.#syncUtilityPanel("analysis-assistant");
+    requestAnimationFrame(() => pane.querySelector("[data-assistant-input]")?.focus());
+  }
+
+  /** Opens the Charts assistant (natural-language charts) in the right panel. */
+  openChartsAssistant() {
+    const pane = document.querySelector("#utility-charts-assistant-content");
+    if (!pane) return;
+    if (this.chartsAssistant.host !== pane) this.chartsAssistant.mount(pane);
+    this.utilityChartsAssistantOpen = true;
+    this.#syncUtilityPanel("charts-assistant");
+    requestAnimationFrame(() => pane.querySelector("[data-assistant-input]")?.focus());
+  }
+
+  /**
+   * The SQL workspace as the Analysis assistant reaches it (analysis-assistant.js createAnalysisTools):
+   * the tab's DuckDB-Wasm session, the map layers it can copy in, and the Query Data workspace.
+   */
+  #analysisSqlHost() {
+    const runtime = this.applicationRuntime;
+    const client = runtime.duckdb;
+    const workspace = () => import("./duckdb-query-workspace.js?v=0.90.0-assistants");
+    const rowsOf = (result) => result.toArray().map((row) => row.toJSON?.() || row);
+    const loaded = (table) => {
+      if (!client.loadedRelations.has(table)) throw Object.assign(new Error(`There is no SQL table "${table}".`), { hint: `Tables: ${[...client.loadedRelations].join(", ") || "none yet; use prepare_layer"}.` });
+      return table;
+    };
+    return {
+      tables: async () => {
+        const { analysisLayerChoices } = await workspace();
+        const prepared = new Set([...(runtime.analysisLayers || new Map()), ...(runtime.geoParquetLayers || new Map())].filter(([, entry]) => client.loadedRelations.has(entry?.relation)).map(([uid]) => uid));
+        return {
+          ready: [...client.loadedRelations].sort().map((table) => {
+            const descriptor = client.analysisDatasets?.get(table);
+            return { table, title: descriptor?.title || table, ...(descriptor?.coverage ? { coverage: descriptor.coverage } : {}), ...(descriptor?.geometry?.field ? { geometry: descriptor.geometry.field } : {}), ...(client.relationProvenance?.get(table) ? { provenance: client.relationProvenance.get(table) } : {}) };
+          }),
+          layers: analysisLayerChoices(this.mapController, runtime).filter((layer) => !prepared.has(layer.uid)).map((layer) => ({ id: layer.uid, title: layer.title || "Untitled layer" })),
+        };
+      },
+      prepare: async (uid) => {
+        const { registerLayerSnapshot, restoreGeoParquetRelation } = await import("./layer-duckdb.js?v=0.90.0-assistants");
+        const entry = runtime.geoParquetLayers?.has(uid) ? await restoreGeoParquetRelation(runtime, this.mapController, uid) : await registerLayerSnapshot(runtime, this.mapController, uid);
+        return { table: entry.relation, rows: entry.count, total: entry.total ?? null, completeness: entry.completeness || (entry.truncated ? "partial" : "complete"), ...(client.relationProvenance?.get(entry.relation) ? { provenance: client.relationProvenance.get(entry.relation) } : {}) };
+      },
+      describe: async (table) => {
+        await client.initialize();
+        const { schema, rows } = await client.inspectRelation(loaded(table), 5);
+        return { columns: schema.map((column) => ({ name: column.column_name, type: column.column_type })), sample: rows };
+      },
+      spatialSql: async ({ operation, table, compareTable, distance, unit = "km", groupBy = "" }) => {
+        const { spatialAnalysisSql } = await workspace();
+        await client.checkSpatial();
+        return spatialAnalysisSql({ operation, source: client.analysisDatasets?.get(loaded(table)), comparison: compareTable ? client.analysisDatasets?.get(loaded(compareTable)) : null, distance, unit, groupField: groupBy || "" });
+      },
+      query: async (sql) => {
+        await client.initialize();
+        if (/\bST_\w+\s*\(/i.test(sql)) await client.checkSpatial();
+        const result = await client.connection.query(sql);
+        return { rows: rowsOf(result), columns: result.schema?.fields?.map((field) => field.name) || null };
+      },
+      addToMap: async (rows, title) => {
+        const { addQueryRowsToMap } = await workspace();
+        const added = await addQueryRowsToMap(this.mapController, rows, title);
+        // The file name becomes the layer title; the assistant's layer keeps the title it chose.
+        const named = String(added.layer?.title || "").replace(/\.geojson$/i, "");
+        if (added.layer?.uid && named) await globalThis.gisMapOnline.layers.update(added.layer.uid, { title: named }).catch(() => {});
+        return { layer: { id: added.layer?.uid, title: named || added.layer?.title }, count: added.count };
+      },
+      open: (sql) => {
+        void workspace().then(({ openDuckdbQueryWorkspace }) => openDuckdbQueryWorkspace(this, client, { sql }));
+      },
+    };
+  }
+
+  /** The chart panels open now, with their chart specs. */
+  #openChartSpecs() {
+    if (!this.applicationRuntime.currentConfig) return [];
+    return this.applicationRuntime.snapshot().panels
+      .filter((panel) => panel.type === "charts" && panel.settings?.chart)
+      .map((panel) => {
+        const chart = createChartSpec(panel.settings.chart);
+        return { instanceId: panel.instanceId, panel, chart, layerTitle: this.mapController.getLayer(chart.source?.layerId)?.title || null };
+      });
+  }
+
+  /** Charts as the Charts assistant reaches them (charts-assistant.js createChartsTools). */
+  #chartsAssistantHost() {
+    return {
+      layer: (uid) => {
+        const layer = this.mapController.getLayer(uid);
+        return layer ? { uid: layer.uid, title: layer.title, fields: layer.fields || [], queryable: Boolean(layer.queryable) } : null;
+      },
+      compute: (input) => queryChart(this.mapController, this.mapController.getLayer(input.source?.layerId), createChartSpec(input)),
+      add: (input) => this.addLinkedChart(input),
+      list: () => this.#openChartSpecs(),
+      update: async (instanceId, input) => {
+        const open = this.#openChartSpecs().find((item) => item.instanceId === instanceId);
+        if (!open) throw new Error("That chart is no longer open.");
+        const chart = createChartSpec({ ...input, id: open.chart.id });
+        await this.applicationRuntime.runTool("application.panel.configure", { instanceId, changes: { title: chart.title, settings: { ...open.panel.settings, chart } } });
+        const charts = this.projectManager.current.charts || [];
+        this.projectManager.setCharts?.(charts.some((item) => item.id === chart.id) ? charts.map((item) => (item.id === chart.id ? chart : item)) : [...charts, chart]);
+        return chart;
+      },
+      remove: async (instanceId) => {
+        const open = this.#openChartSpecs().find((item) => item.instanceId === instanceId);
+        await this.applicationRuntime.runTool("application.panel.remove", { instanceId });
+        if (open) this.projectManager.setCharts?.((this.projectManager.current.charts || []).filter((item) => item.id !== open.chart.id));
+      },
+    };
   }
 
   /** What the Map assistant's tools reach in the app (see map-assistant.js createAssistantTools). */
@@ -4452,7 +4606,7 @@ export class UIController {
           if (isGeoJson && isParquetName(sourceUrl)) {
             const result = await addGeoParquetLayer(this, { url: sourceUrl, title: this.dialog.querySelector("#service-title").value });
             if (result.tableOnly) {
-              const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.57.0-spatial2");
+              const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.90.0-assistants");
               openDuckdbQueryWorkspace(this, this.applicationRuntime.duckdb, { selectedRelation: result.relation, message: "This Parquet file has no recognized GeoParquet geometry metadata. It was loaded as a table, not a map layer." });
               return;
             }
@@ -4584,7 +4738,7 @@ export class UIController {
         const { addGeoParquetLayer } = await import("./geoparquet-layer.js?v=0.54.0-queryui1");
         const result = await addGeoParquetLayer(this, { url, title });
         if (result.tableOnly) {
-          const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.57.0-spatial2");
+          const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.90.0-assistants");
           openDuckdbQueryWorkspace(this, this.applicationRuntime.duckdb, { selectedRelation: result.relation, message: "This Parquet file has no recognized GeoParquet geometry metadata. It was loaded as a table, not a map layer." });
           return;
         }
@@ -4623,13 +4777,13 @@ export class UIController {
         await this.#enterpriseCatalogDialog({ id: "external-directory", title: `${new URL(rootUrl).hostname} services`, rootUrl, version: "Live ArcGIS server directory" });
       },
       openOgcApi: async (url) => {
-        const { openPostgisPanel } = await import("./data-connections-panel.js?v=0.65.0-paths");
+        const { openPostgisPanel } = await import("./data-connections-panel.js?v=0.90.0-assistants");
         // OGC API landing page: strip /collections… so the panel discovers every collection.
         openPostgisPanel(this);
         fillAndRun(url.replace(/\/collections(\/.*)?$/i, ""));
       },
       openPmtiles: async (url) => {
-        const { openPmtilesPanel } = await import("./data-connections-panel.js?v=0.65.0-paths");
+        const { openPmtilesPanel } = await import("./data-connections-panel.js?v=0.90.0-assistants");
         openPmtilesPanel(this, this.mapController, (engine) => this.#switchEngine(engine));
         fillAndRun(url);
       },
@@ -9105,7 +9259,7 @@ export class UIController {
         const { isParquetName, addGeoParquetLayer } = await import("./geoparquet-layer.js?v=0.54.0-queryui1");
         const result = isParquetName(file.name) ? await addGeoParquetLayer(this, { file }) : null;
         if (result?.tableOnly) {
-          const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.57.0-spatial2");
+          const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.90.0-assistants");
           openDuckdbQueryWorkspace(this, this.applicationRuntime.duckdb, { selectedRelation: result.relation, message: "This Parquet file has no recognized GeoParquet geometry metadata. It was loaded as a table, not a map layer." });
           continue;
         }
@@ -9492,7 +9646,7 @@ export class UIController {
           button.disabled = true;
           try {
             this.utilityQueryLayerUid = uid;
-            const { openLayerInDuckdb } = await import("./layer-duckdb.js?v=0.57.0-spatial2");
+            const { openLayerInDuckdb } = await import("./layer-duckdb.js?v=0.90.0-assistants");
             await openLayerInDuckdb(this, uid);
           } catch (error) { this.utilityQueryLayerUid = null; this.error(error.message); }
           finally { button.disabled = false; }

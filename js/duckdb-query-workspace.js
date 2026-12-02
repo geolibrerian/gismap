@@ -106,8 +106,33 @@ export function boundedSql(sql, limit) {
   return { sql: `SELECT * FROM (${query}) AS "gismap_query" LIMIT ${size + 1}`, limit: size };
 }
 
+/** Query rows with a GeoJSON `__gismap_geometry` column as a FeatureCollection; throws when none is mappable. */
+export function rowsToFeatureCollection(rows) {
+  const features = (rows || []).map((row) => {
+    const { __gismap_geometry: raw, ...properties } = row;
+    let geometry = raw; if (typeof raw === 'string') geometry = JSON.parse(raw);
+    if (geometry && (!geometry.type || (!Array.isArray(geometry.coordinates) && !(geometry.type === 'GeometryCollection' && Array.isArray(geometry.geometries))))) throw new Error('Results contain an unsupported geometry.');
+    return { type: 'Feature', properties, geometry: geometry || null };
+  });
+  if (!features.some((feature) => feature.geometry)) throw new Error('No mappable geometry was returned.');
+  return { type: 'FeatureCollection', features };
+}
+
+/** Adds query rows to the map as a local GeoJSON layer named `base` (made unique). Returns { layer, count }. */
+export async function addQueryRowsToMap(mapController, rows, base) {
+  const collection = rowsToFeatureCollection(rows);
+  const clean = String(base || 'Query results').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Query results';
+  const titles = new Set(mapController.getLayers().map((layer) => layer.title));
+  let name = `${clean}.geojson`; for (let n = 2; titles.has(name); n++) name = `${clean} ${n}.geojson`;
+  const file = new File([JSON.stringify(collection, (_key, value) => typeof value === 'bigint' ? String(value) : value)], name, { type: 'application/geo+json' });
+  const layer = await mapController.addLocalFile(file);
+  await mapController.goToLayerOnInitialLoad?.(layer).catch(() => {});
+  return { layer, count: collection.features.length };
+}
+
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-export function openDuckdbQueryWorkspace(ui, client, { selectedRelation = "", message = "" } = {}) {
+/** `sql` opens the SQL tab with that query, ready to review and run. */
+export function openDuckdbQueryWorkspace(ui, client, { selectedRelation = "", message = "", sql = "" } = {}) {
   ui.openDialog({ eyebrow: 'Data connections · DuckDB', title: 'Query Data', content: `<div class="query-workspace">
     <p class="query-intro">Explore and combine data without changing the map filter. Results stay in this session unless you add them to the map.</p>
     <div class="query-layout"><aside><label class="field"><span>Dataset</span><select data-q-table></select></label><p class="form-note">Map layers are copied into this browser session when you choose them. Feature services are read up to 20,000 features.</p><details class="query-disclosure"><summary>Find datasets and inspect fields</summary><label class="field"><span>Search datasets</span><input type="search" data-q-search placeholder="Find a dataset"></label><button type="button" data-q-refresh>Refresh datasets</button><div data-q-schema class="query-schema"></div></details></aside>
@@ -120,7 +145,7 @@ export function openDuckdbQueryWorkspace(ui, client, { selectedRelation = "", me
     <section aria-label="Query results"><h3>Results</h3><div data-q-results class="sql-result"></div><div class="query-run"><button type="button" data-q-map disabled>Add results to map</button></div><p class="form-note">Results are session-only; a truncated result is a sample. Mapping requires a GeoJSON geometry column named <code>__gismap_geometry</code>.</p></section></div>` });
   const root = document.querySelector('#dialog-content .query-workspace');
   const get = (key) => root.querySelector(`[data-q-${key}]`);
-  const output = get('status'); let schema = []; let mode = 'builder'; let inspectGeneration = 0; let mapRows = null;
+  const output = get('status'); let schema = []; let mode = 'builder'; let lastExample = ''; let inspectGeneration = 0; let mapRows = null;
   const switchMode = (next) => { mode = next; root.querySelectorAll('[data-q-mode]').forEach((button) => button.setAttribute('aria-selected', String(button.dataset.qMode === mode))); root.querySelectorAll('[data-q-pane]').forEach((pane) => { pane.hidden = pane.dataset.qPane !== mode; }); };
   root.querySelectorAll('[data-q-mode]').forEach((button) => button.addEventListener('click', () => switchMode(button.dataset.qMode)));
   const runtime = ui.applicationRuntime; const LAYER = 'layer:';
@@ -142,7 +167,7 @@ export function openDuckdbQueryWorkspace(ui, client, { selectedRelation = "", me
   };
   // Choosing a map layer copies it into the session once; repeated choices reuse it.
   const prepareLayer = async (uid) => {
-    const { registerLayerSnapshot, restoreGeoParquetRelation } = await import('./layer-duckdb.js?v=0.57.0-spatial2');
+    const { registerLayerSnapshot, restoreGeoParquetRelation } = await import('./layer-duckdb.js?v=0.90.0-assistants');
     const layer = ui.mapController.getLayer(uid); const remote = !ui.mapController.getLayerConfig(layer)?.local && !runtime.geoParquetLayers?.has(uid);
     output.textContent = remote ? `Reading ${layer?.title || 'the layer'} from its service…` : 'Preparing the layer locally…';
     const entry = runtime.geoParquetLayers?.has(uid) ? await restoreGeoParquetRelation(runtime, ui.mapController, uid) : await registerLayerSnapshot(runtime, ui.mapController, uid);
@@ -165,7 +190,8 @@ export function openDuckdbQueryWorkspace(ui, client, { selectedRelation = "", me
         for (const key of ['filter', 'order']) get(key).add(new Option(col.column_name, col.column_name));
         if (col.column_name !== client.analysisDatasets?.get(name)?.geometry?.field) get('group').add(new Option(col.column_name, col.column_name));
       }
-      get('sql').value = `SELECT * FROM ${ident(name)} LIMIT 1000`; output.textContent = `Ready to query ${name}.`;
+      // A query the user (or the assistant) wrote is kept; only the example follows the dataset.
+      const example = `SELECT * FROM ${ident(name)} LIMIT 1000`; if (!get('sql').value.trim() || get('sql').value === lastExample) { get('sql').value = example; output.textContent = `Ready to query ${name}.`; } else output.textContent = 'Ready. Review the SQL, then run it.'; lastExample = example;
     } catch (error) { output.textContent = `Could not inspect dataset: ${error.message}`; }
   };
   const selectTable = async () => {
@@ -216,6 +242,7 @@ export function openDuckdbQueryWorkspace(ui, client, { selectedRelation = "", me
   });
   get('compare').addEventListener('change', () => { const text = client.relationProvenance?.get(get('compare').value) || ''; get('compare-provenance').textContent = text; get('compare-provenance').hidden = !text; });
   get('refresh').addEventListener('click', () => { renderDatasets(); if (get('table').value) void selectTable(); }); get('search').addEventListener('input', renderDatasets); get('table').addEventListener('change', selectTable); renderDatasets();
+  if (sql) { get('sql').value = sql; switchMode('sql'); output.textContent = 'SQL from the Analysis assistant, ready to review and run.'; }
   if (selectedRelation && client.loadedRelations.has(selectedRelation)) { get('table').value = selectedRelation; void inspect().then(() => { if (message && root.isConnected) output.textContent = message; }); }
   else {
     // Start with the active (or only) map layer so the workspace opens on something queryable.
@@ -238,22 +265,10 @@ export function openDuckdbQueryWorkspace(ui, client, { selectedRelation = "", me
   get('map').addEventListener('click', async () => {
     const button = get('map'); button.disabled = true;
     try {
-      const features = mapRows.map((row) => {
-        const { __gismap_geometry: raw, ...properties } = row;
-        let geometry = raw; if (typeof raw === 'string') geometry = JSON.parse(raw);
-        if (geometry && (!geometry.type || (!Array.isArray(geometry.coordinates) && !(geometry.type === 'GeometryCollection' && Array.isArray(geometry.geometries))))) throw new Error('Results contain an unsupported geometry.');
-        return { type: 'Feature', properties, geometry: geometry || null };
-      });
-      if (!features.some((feature) => feature.geometry)) throw new Error('No mappable geometry was returned.');
-      const collection = { type: 'FeatureCollection', features };
       // Name results after what produced them; the file name becomes the layer title.
       const source = label(get('table').value) || 'Query'; const what = mode === 'spatial' ? SPATIAL_OPERATIONS[get('operation').value].label : 'query results';
-      const base = `${source} – ${what}`.replace(/[\\/:*?"<>|]+/g, ' ').trim(); const titles = new Set(ui.mapController.getLayers().map((layer) => layer.title));
-      let name = `${base}.geojson`; for (let n = 2; titles.has(name); n++) name = `${base} ${n}.geojson`;
-      const file = new File([JSON.stringify(collection, (_key, value) => typeof value === 'bigint' ? String(value) : value)], name, { type: 'application/geo+json' });
-      const layer = await ui.mapController.addLocalFile(file);
-      output.textContent = `Added ${features.length} result rows to the map as a local layer. Save a project package to retain it.`;
-      await ui.mapController.goToLayerOnInitialLoad(layer).catch(() => {});
+      const { count } = await addQueryRowsToMap(ui.mapController, mapRows, `${source} – ${what}`);
+      output.textContent = `Added ${count} result rows to the map as a local layer. Save a project package to retain it.`;
     } catch (error) { output.textContent = `Could not map results: ${error.message}`; }
     finally { button.disabled = !mapRows; }
   });

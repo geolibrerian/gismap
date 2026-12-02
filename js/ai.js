@@ -1,4 +1,4 @@
-import { fromProviderResponse, toProviderRequest } from "./map-assistant.js?v=0.72.0-si-maps";
+import { fromProviderResponse, toProviderRequest } from "./map-assistant.js?v=0.90.0-assistants";
 
 const CONFIG_KEY = "gismap-online:ai-config:v2";
 const LEGACY_CONFIG_KEY = "gismap-online:ai-config:v1";
@@ -312,7 +312,7 @@ export class AIController {
         const message = await responseError(response, provider === "ollama" ? "Ollama" : provider === "bedrock" ? "Amazon Bedrock" : "The AI provider");
         return { error: message, status: response.status };
       }
-      return { reply: fromProviderResponse(provider, await response.json(), { textTools }) };
+      return { reply: fromProviderResponse(provider, await response.json(), { textTools, ...(tools ? { toolNames: new Set(tools.map((tool) => tool.name)) } : {}) }) };
     };
     let result = await send(this.textTools === true);
     if (result.error && !this.textTools && result.status === 400 && /tool|function/i.test(result.error)) {

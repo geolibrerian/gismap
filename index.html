@@ -228,8 +228,8 @@
               <hr />
               <span class="menu__label">AI tools</span>
               <button data-action="tools-assistant">Map assistant</button>
-              <button type="button" disabled title="Coming soon">Analysis assistant · coming soon</button>
-              <button type="button" disabled title="Coming soon">Charts assistant · coming soon</button>
+              <button data-action="tools-analysis-assistant">Analysis assistant</button>
+              <button data-action="tools-charts-assistant">Charts assistant</button>
               <button data-action="tools-ai">Connect to AI</button>
               <hr />
               <span class="menu__label">Database tools</span>
@@ -508,6 +508,8 @@
           <div id="utility-source-content" class="utility-content workspace-tool-pane" data-utility-pane="source" hidden></div>
           <div id="utility-intelligence-content" class="utility-content intelligence-utility" data-utility-pane="intelligence" hidden></div>
           <div id="utility-assistant-content" class="utility-content assistant-utility" data-utility-pane="assistant" hidden></div>
+          <div id="utility-analysis-assistant-content" class="utility-content assistant-utility" data-utility-pane="analysis-assistant" hidden></div>
+          <div id="utility-charts-assistant-content" class="utility-content assistant-utility" data-utility-pane="charts-assistant" hidden></div>
           <div id="utility-presentation-content" class="utility-content presentation-utility" data-utility-pane="presentation" hidden></div>
           <div id="utility-briefing-content" class="utility-content workspace-tool-pane briefing-inspector" data-utility-pane="briefing" hidden></div>
           <div id="utility-tasks-content" class="utility-content utility-tasks-content" data-utility-pane="tasks" hidden></div>
@@ -576,6 +578,6 @@
     </section>
     <noscript>GISMap Online is a geospatial application and needs JavaScript. Without it, a map can still be described as a link: see <a href="./llms.txt">/llms.txt</a> and the <a href="./guides/ai-agents/">guide for AI agents</a>.</noscript>
 <script src="./installation-config.js"></script>
-<script type="module" src="./js/app.js?v=0.87.2-flow-pan"></script>
+<script type="module" src="./js/app.js?v=0.90.0-assistants"></script>
   </body>
 </html>
