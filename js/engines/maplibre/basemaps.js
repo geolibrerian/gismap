@@ -18,7 +18,6 @@ export const OPEN_BASEMAPS = Object.freeze({
   dark: { label: "OpenFreeMap Dark", style: `${OPENFREEMAP}/dark` },
   fiord: { label: "OpenFreeMap Fiord", style: `${OPENFREEMAP}/fiord` },
   "usgs-imagery": { label: "USGS Aerial Imagery", style: `${OPENFREEMAP}/liberty`, raster: "USGSImageryOnly" },
-  "usgs-imagery-topo": { label: "USGS Imagery Topo", style: `${OPENFREEMAP}/liberty`, raster: "USGSImageryTopo" },
 });
 
 /**
@@ -37,13 +36,13 @@ export function openBasemapFor(id = "topo-3d") {
 
 /** Place USGS imagery above the fallback vector map but below 3D buildings and labels. */
 export function withUsgsImagery(style, service) {
-  if (!["USGSImageryOnly", "USGSImageryTopo"].includes(service)) return style;
+  if (service !== "USGSImageryOnly") return style;
   const result = structuredClone(style);
   result.sources ||= {};
   result.sources["gismap-usgs-basemap"] = {
     type: "raster", tileSize: 256, maxzoom: 16,
     tiles: [`https://basemap.nationalmap.gov/arcgis/rest/services/${service}/MapServer/tile/{z}/{y}/{x}`],
-    attribution: service === "USGSImageryOnly" ? "USDA, USGS The National Map: Orthoimagery" : "USGS The National Map: Orthoimagery and US Topo",
+    attribution: "USDA, USGS The National Map: Orthoimagery",
   };
   const imagery = { id: "gismap-usgs-basemap", type: "raster", source: "gismap-usgs-basemap" };
   const index = result.layers.findIndex((layer) => layer.type === "symbol" || layer.type === "fill-extrusion");

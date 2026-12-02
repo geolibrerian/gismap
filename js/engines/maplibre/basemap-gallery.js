@@ -3,7 +3,6 @@
 const FAVORITES_KEY = "gismap-online:basemap-favorites:v1";
 const DETAILS = Object.freeze({
   "usgs-imagery": { category: "Imagery", provider: "USGS / USDA", note: "U.S. imagery; resolution and coverage vary.", preview: "USGSImageryOnly" },
-  "usgs-imagery-topo": { category: "Imagery", provider: "USGS", note: "U.S. imagery and topographic detail. Service retires November 16, 2026.", preview: "USGSImageryTopo" },
   "open-liberty": { category: "Terrain", provider: "OpenFreeMap", note: "Detailed global OpenStreetMap data." },
   "open-bright": { category: "Streets", provider: "OpenFreeMap", note: "Global streets and labels." },
   "open-positron": { category: "Light", provider: "OpenFreeMap", note: "Light neutral map for overlays." },

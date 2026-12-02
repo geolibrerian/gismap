@@ -156,7 +156,7 @@ Follow-up refinement: [derive year and acreage maps from one filtered California
 - At most 10 layers per map; HTTPS only; URLs containing tokens or keys are refused; sources must allow browser (CORS) access.
 - Layer types: arcgis-auto, feature, map-image, imagery, geojson, geoparquet, wms, wfs, kml, pointcloud, model, vector-tiles.
 - Renderer types: service, simple, choropleth, graduated-symbols, categories, heatmap, arcgis, auto.
-- Basemaps: topo-3d, navigation-3d, navigation-dark-3d, osm-3d, gray-3d, dark-gray-3d, streets-3d, streets-dark-3d, topo-vector, streets-vector, navigation, gray-vector, dark-gray-vector, osm, satellite, hybrid, usgs-imagery, usgs-imagery-topo, open-liberty, open-bright, open-positron, open-dark, open-fiord, skin.
+- Basemaps: topo-3d, navigation-3d, navigation-dark-3d, osm-3d, gray-3d, dark-gray-3d, streets-3d, streets-dark-3d, topo-vector, streets-vector, navigation, gray-vector, dark-gray-vector, osm, satellite, hybrid, usgs-imagery, open-liberty, open-bright, open-positron, open-dark, open-fiord, skin.
 - Colour ramps: greens, blues, reds, oranges, purples, viridis, magma, red-blue-diverging, brown-teal-diverging.
 
 ## GISMap SI (planned server side)
