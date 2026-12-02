@@ -16,8 +16,8 @@
     "lastmod": "2026-11-08"
   },
   "/discover/engines/": {
-    "hash": "8c97162d8a8910b0",
-    "lastmod": "2026-11-02"
+    "hash": "c24795d84190b5a6",
+    "lastmod": "2026-12-02"
   },
   "/discover/learn/": {
     "hash": "3a72d525761e7f49",
@@ -52,16 +52,16 @@
     "lastmod": "2026-11-02"
   },
   "/examples/": {
-    "hash": "28235fea0c3c67ec",
-    "lastmod": "2026-12-01"
+    "hash": "3f996b4d4b43ce2a",
+    "lastmod": "2026-12-02"
   },
   "/examples/data-connections/local-postgis/": {
     "hash": "5e88d704404ad446",
     "lastmod": "2026-11-02"
   },
   "/guides/": {
-    "hash": "4a0c95e27beca016",
-    "lastmod": "2026-12-01"
+    "hash": "80cffe6b8f4e6fe9",
+    "lastmod": "2026-12-02"
   },
   "/examples/ai/trip-tour/": {
     "hash": "a18792ef1481fd00",
@@ -152,8 +152,12 @@
     "lastmod": "2026-11-30"
   },
   "/online-gis/": {
-    "hash": "e1feca71cfb33a87",
-    "lastmod": "2026-11-30"
+    "hash": "3549a4a489462c7a",
+    "lastmod": "2026-12-02"
+  },
+  "/interactive-map-maker/": {
+    "hash": "165f57436570f10d",
+    "lastmod": "2026-12-02"
   },
   "/ai-map-generator/": {
     "hash": "3d39e54f5e72b6e9",
@@ -332,12 +336,12 @@
     "lastmod": "2026-11-02"
   },
   "/llms.txt": {
-    "hash": "cab943e8c73a0a2a",
-    "lastmod": "2026-11-30"
+    "hash": "13970bb53075afc0",
+    "lastmod": "2026-12-02"
   },
   "/llms-full.txt": {
-    "hash": "a9b116456f427fa2",
-    "lastmod": "2026-11-30"
+    "hash": "668e2982455f1e01",
+    "lastmod": "2026-12-02"
   },
   "/api/catalog.json": {
     "hash": "a8574e593ac4a509",

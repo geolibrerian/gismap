@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { readdir } from "node:fs/promises";
 import test from "node:test";
-import { baselineReport, measurementReport } from "../scripts/aeo/report.mjs";
-import { validateFacts, validateInventory, validateObservations, validateProductOutcomes, validateQuestions, validateSearchConsole } from "../scripts/aeo/validate.mjs";
+import { baselineReport, categoryReport, measurementReport } from "../scripts/aeo/report.mjs";
+import { validateCategoryQuestions, validateFacts, validateInventory, validateObservations, validateProductOutcomes, validateQuestions, validateSearchConsole } from "../scripts/aeo/validate.mjs";
 
 const json = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
 
@@ -31,7 +31,7 @@ test("AEO observations preserve nulls and report zero baselines honestly", async
 test("AEO external-coverage preparation is review-only and disclosure-ready", async () => {
   const csv = await readFile(new URL("../docs/aeo/external-coverage.csv", import.meta.url), "utf8");
   const rows = csv.trim().split("\n");
-  assert.equal(rows.length, 6, "five review opportunities plus the header");
+  assert.equal(rows.length, 11, "ten review opportunities plus the header");
   assert.match(rows[0], /source_url.*citation_evidence.*disclosure_needed.*status/);
   for (const row of rows.slice(1)) {
     assert.match(row, /Baseline pending; do not infer that this source cites GISMap Online\.|No outreach or post has been made\.|No external listing has been changed\.|No dataset page has been contacted or edited\./);
@@ -52,4 +52,25 @@ test("AEO aggregate reporting keeps Google and product outcomes distinct", async
   assert.match(report, /## Product outcomes[\s\S]*Successful events: 3/);
   const duplicate = structuredClone(productOutcomes); duplicate.outcomes.push({ ...duplicate.outcomes[0] });
   assert.throws(() => validateProductOutcomes(duplicate), /duplicate product outcome/);
+});
+
+test("AEO category panel stays unbranded and reports share of voice", async () => {
+  const questions = await json("../docs/aeo/buyer-questions.json");
+  const category = await json("../docs/aeo/category-questions.json");
+  const { questionIds } = validateQuestions(questions);
+  const { questionIds: categoryIds } = validateCategoryQuestions(category, questionIds);
+  assert.equal(categoryIds.size, 20);
+  const example = await json("../docs/aeo/category-observations.example.json");
+  assert.match(categoryReport(category, questions, example), /Unbranded mention rate: not observed \(0\/0\)/);
+  const base = example.observations[0];
+  const answer = (repeat, product, brandMention, competitors) => ({ ...base, runId: `run-${repeat}`, repeat, product, status: "completed", evidenceRef: "private/ref", brandMention, brandRecommended: false, firstPartyCitation: false, competitors });
+  const observed = { ...example, observations: [answer(1, "ChatGPT", false, ["Google My Maps", "uMap", "Felt"]), answer(2, "ChatGPT", true, ["Google My Maps"]), answer(3, "Perplexity", false, ["Felt"])] };
+  const report = categoryReport(category, questions, observed);
+  assert.match(report, /Unbranded mention rate: 33\.3% \(1\/3\)/);
+  assert.match(report, /ChatGPT: mentioned 50\.0% \(1\/2\)/);
+  assert.match(report, /- Felt: 66\.7% \(2\/3\)\n- Google My Maps: 66\.7% \(2\/3\)\n- GISMap Online: 33\.3% \(1\/3\)/);
+  const branded = structuredClone(category); branded.questions[0].prompt = "Is GISMap Online a good map tool?";
+  assert.throws(() => validateCategoryQuestions(branded, questionIds), /must not name GISMap/);
+  const buyerObservation = structuredClone(example); buyerObservation.observations[0].questionId = "workflow-featureserver-share";
+  assert.throws(() => categoryReport(category, questions, buyerObservation), /unknown question/);
 });

@@ -38,6 +38,28 @@ export function validateQuestions(document) {
   return { questionIds: ids, priorityQuestions: priority };
 }
 
+/**
+ * The category panel: unbranded "which tool" prompts, kept apart from the fixed
+ * 60-question buyer panel. A prompt with no owner page names the gap instead.
+ */
+export function validateCategoryQuestions(document, buyerQuestionIds) {
+  assert(document?.$schema === "gismap.aeo.category-questions.v1", "category questions have the wrong schema");
+  string(document.panelVersion, "category panelVersion");
+  assert(Array.isArray(document.questions) && document.questions.length, "category questions must be a non-empty list");
+  const ids = new Set();
+  for (const question of document.questions) {
+    string(question.id, "category question id"); assert(question.id.startsWith("category-"), `${question.id} must start with category-`);
+    assert(!ids.has(question.id) && !buyerQuestionIds.has(question.id), `duplicate question id: ${question.id}`); ids.add(question.id);
+    for (const key of ["prompt", "intent"]) string(question[key], `${question.id}.${key}`);
+    assert(!/gismap/i.test(question.prompt), `${question.id} must not name GISMap`);
+    if (question.targetPage === null) string(question.gap, `${question.id}.gap`);
+    else { string(question.targetPage, `${question.id}.targetPage`); assert(question.targetPage.startsWith("/"), `${question.id}.targetPage must be a site path`); }
+    const overlap = question.overlapsBuyerQuestion;
+    assert(overlap === null || buyerQuestionIds.has(overlap), `${question.id} overlaps unknown buyer question ${overlap}`);
+  }
+  return { questionIds: ids };
+}
+
 export function validateFacts(document) {
   assert(document?.$schema === "gismap.aeo.product-facts.v1" && Array.isArray(document.facts), "product facts have the wrong schema");
   const ids = new Set();
@@ -119,10 +141,11 @@ export async function validateRepository({ root = new URL("../../", import.meta.
   const resolve = (path) => new URL(path, root);
   const questions = await readJson(resolve("docs/aeo/buyer-questions.json"));
   const questionResult = validateQuestions(questions);
+  const category = validateCategoryQuestions(await readJson(resolve("docs/aeo/category-questions.json")), questionResult.questionIds);
   validateFacts(await readJson(resolve("docs/aeo/product-facts.json")));
   validateInventory(await readJson(resolve("docs/aeo/page-inventory.json")), questionResult.questionIds);
-  if (observationPath) validateObservations(await readJson(observationPath), questionResult.questionIds);
-  return { questions: questions.questions.length, priorityQuestions: questionResult.priorityQuestions };
+  if (observationPath) validateObservations(await readJson(observationPath), new Set([...questionResult.questionIds, ...category.questionIds]));
+  return { questions: questions.questions.length, priorityQuestions: questionResult.priorityQuestions, categoryQuestions: category.questionIds.size };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

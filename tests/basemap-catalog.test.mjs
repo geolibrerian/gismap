@@ -23,7 +23,7 @@ test("every basemap has a home engine and an equivalent on the other one", () =>
   assert.equal(basemapOnEngine("dark-gray-vector", "maplibre"), "open-dark");
   assert.equal(basemapOnEngine("open-positron", "arcgis"), "gray-vector");
   assert.equal(basemapOnEngine("skin", "arcgis"), "skin", "skin is on both engines");
-  assert.equal(basemapLabel("open-bright"), "Bright — streets");
+  assert.equal(basemapLabel("open-bright"), "Bright (streets)");
 });
 
 test("links and the map-v1 schema accept exactly the catalogued basemaps", async () => {
@@ -38,7 +38,7 @@ test("each engine lists only its own basemaps and selects the one it draws", () 
   const maplibre = new MaplibreEngine({ publish() {} });
   maplibre.basemapId = "topo-3d";
   const open = maplibre.getBasemapOptions();
-  assert.deepEqual(open.options.map(({ id }) => id), ["usgs-imagery", "usgs-imagery-topo", "open-liberty", "open-bright", "open-positron", "open-dark", "open-fiord", "skin"]);
+  assert.deepEqual(open.options.map(({ id }) => id), ["usgs-imagery", "open-liberty", "open-bright", "open-positron", "open-dark", "open-fiord", "skin"]);
   assert.equal(open.selected, "open-liberty", "an ArcGIS id from a link shows as what MapLibre draws");
   assert.equal(openBasemapFor("open-bright").key, "bright");
   assert.equal(openBasemapFor("navigation-dark-3d").key, "dark");
@@ -77,7 +77,7 @@ test("menus: Modes, map tools in Tools, settings in Project, an engine choice an
 
 test("gallery search, categories and favorites use the engine catalog", () => {
   const options = basemapsForEngine("maplibre");
-  assert.deepEqual(galleryEntries(options, { category: "Imagery" }).map(({ id }) => id), ["usgs-imagery", "usgs-imagery-topo"]);
+  assert.deepEqual(galleryEntries(options, { category: "Imagery" }).map(({ id }) => id), ["usgs-imagery"]);
   assert.deepEqual(galleryEntries(options, { search: "fiord" }).map(({ id }) => id), ["open-fiord"]);
   assert.deepEqual(galleryEntries(options, { category: "Favorites", favorites: ["open-dark"] }).map(({ id }) => id), ["open-dark"]);
 });

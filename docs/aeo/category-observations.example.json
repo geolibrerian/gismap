@@ -1,0 +1,27 @@
+{
+  "$schema": "gismap.aeo.baseline-observations.v1",
+  "panelVersion": "2026-12-01",
+  "observations": [
+    {
+      "runId": "replace-with-private-run-id",
+      "questionId": "category-free-web-map-tool",
+      "product": "ChatGPT",
+      "surface": "consumer",
+      "model": "unknown",
+      "retrievalMode": "unknown",
+      "locale": "unknown",
+      "observedAt": "2026-12-01T00:00:00Z",
+      "repeat": 1,
+      "status": "skipped",
+      "skipReason": "Example record only; no observation was performed.",
+      "brandMention": null,
+      "brandRecommended": null,
+      "firstPartyCitation": null,
+      "citationUrls": [],
+      "competitors": [],
+      "accuracyIssues": [],
+      "gapType": "unknown",
+      "evidenceRef": null
+    }
+  ]
+}

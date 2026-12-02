@@ -4,7 +4,7 @@
   <url><loc>https://gismap.online/discover/</loc><lastmod>2026-11-02</lastmod></url>
   <url><loc>https://gismap.online/discover/examples/</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://gismap.online/discover/examples/3d-strata/</loc><lastmod>2026-11-08</lastmod></url>
-  <url><loc>https://gismap.online/discover/engines/</loc><lastmod>2026-11-02</lastmod></url>
+  <url><loc>https://gismap.online/discover/engines/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://gismap.online/discover/learn/</loc><lastmod>2026-11-02</lastmod></url>
   <url><loc>https://gismap.online/discover/ai/</loc><lastmod>2026-11-17</lastmod></url>
   <url><loc>https://gismap.online/discover/ai/publish-with-gismap-si/</loc><lastmod>2026-11-17</lastmod></url>
@@ -13,9 +13,9 @@
   <url><loc>https://gismap.online/discover/embed/</loc><lastmod>2026-11-02</lastmod></url>
   <url><loc>https://gismap.online/discover/about/</loc><lastmod>2026-11-02</lastmod></url>
   <url><loc>https://gismap.online/discover/get-involved/</loc><lastmod>2026-11-02</lastmod></url>
-  <url><loc>https://gismap.online/examples/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://gismap.online/examples/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://gismap.online/examples/data-connections/local-postgis/</loc><lastmod>2026-11-02</lastmod></url>
-  <url><loc>https://gismap.online/guides/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://gismap.online/guides/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://gismap.online/examples/ai/trip-tour/</loc><lastmod>2026-11-01</lastmod></url>
   <url><loc>https://gismap.online/examples/ai/coffee-crawl-tour/</loc><lastmod>2026-11-01</lastmod></url>
   <url><loc>https://gismap.online/examples/ai/colour-states/</loc><lastmod>2026-11-01</lastmod></url>
@@ -38,7 +38,8 @@
   <url><loc>https://gismap.online/examples/forest-insect-disease-risk/</loc><lastmod>2026-11-08</lastmod></url>
   <url><loc>https://gismap.online/examples/historical-quakes/</loc><lastmod>2026-11-02</lastmod></url>
   <url><loc>https://gismap.online/examples/usgs-earthquakes/</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://gismap.online/online-gis/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://gismap.online/online-gis/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://gismap.online/interactive-map-maker/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://gismap.online/ai-map-generator/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://gismap.online/share-embed-gis-map/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://gismap.online/arcgis-rest-service-viewer/</loc><lastmod>2026-11-30</lastmod></url>
@@ -83,7 +84,7 @@
   <url><loc>https://gismap.online/skills/</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://gismap.online/api/explorer/</loc><lastmod>2026-11-02</lastmod></url>
   <url><loc>https://gismap.online/field/</loc><lastmod>2026-11-02</lastmod></url>
-  <url><loc>https://gismap.online/llms.txt</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://gismap.online/llms-full.txt</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://gismap.online/llms.txt</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://gismap.online/llms-full.txt</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://gismap.online/api/catalog.json</loc><lastmod>2026-11-30</lastmod></url>
 </urlset>

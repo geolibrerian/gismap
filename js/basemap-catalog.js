@@ -5,12 +5,12 @@
 export const BASEMAPS = Object.freeze([
   { id: "topo-3d", label: "3D Topographic", group: "3D basemaps", engine: "arcgis", maplibre: "open-liberty" },
   { id: "navigation-3d", label: "3D Navigation", group: "3D basemaps", engine: "arcgis", maplibre: "open-bright" },
-  { id: "navigation-dark-3d", label: "3D Navigation — dark", group: "3D basemaps", engine: "arcgis", maplibre: "open-dark" },
+  { id: "navigation-dark-3d", label: "3D Navigation (dark)", group: "3D basemaps", engine: "arcgis", maplibre: "open-dark" },
   { id: "osm-3d", label: "3D OpenStreetMap", group: "3D basemaps", engine: "arcgis", maplibre: "open-bright" },
   { id: "gray-3d", label: "3D Light gray", group: "3D basemaps", engine: "arcgis", maplibre: "open-positron" },
   { id: "dark-gray-3d", label: "3D Dark gray", group: "3D basemaps", engine: "arcgis", maplibre: "open-dark" },
   { id: "streets-3d", label: "3D Streets", group: "3D basemaps", engine: "arcgis", maplibre: "open-bright" },
-  { id: "streets-dark-3d", label: "3D Streets — dark", group: "3D basemaps", engine: "arcgis", maplibre: "open-dark" },
+  { id: "streets-dark-3d", label: "3D Streets (dark)", group: "3D basemaps", engine: "arcgis", maplibre: "open-dark" },
   { id: "topo-vector", label: "Topographic", group: "2D basemaps", engine: "arcgis", maplibre: "open-liberty" },
   { id: "streets-vector", label: "Streets", group: "2D basemaps", engine: "arcgis", maplibre: "open-bright" },
   { id: "navigation", label: "Navigation", group: "2D basemaps", engine: "arcgis", maplibre: "open-bright" },
@@ -20,13 +20,12 @@ export const BASEMAPS = Object.freeze([
   { id: "satellite", label: "Satellite", group: "Imagery", engine: "arcgis", maplibre: "open-liberty" },
   { id: "hybrid", label: "Satellite + labels", group: "Imagery", engine: "arcgis", maplibre: "open-liberty" },
   { id: "usgs-imagery", label: "USGS Aerial Imagery", group: "Imagery", engine: "maplibre", arcgis: "satellite" },
-  { id: "usgs-imagery-topo", label: "USGS Imagery Topo — retiring Nov 16, 2026", group: "Imagery", engine: "maplibre", arcgis: "hybrid" },
-  { id: "open-liberty", label: "Liberty — detailed", group: "OpenFreeMap", engine: "maplibre", arcgis: "topo-vector" },
-  { id: "open-bright", label: "Bright — streets", group: "OpenFreeMap", engine: "maplibre", arcgis: "streets-vector" },
-  { id: "open-positron", label: "Positron — light", group: "OpenFreeMap", engine: "maplibre", arcgis: "gray-vector" },
+  { id: "open-liberty", label: "Liberty (detailed)", group: "OpenFreeMap", engine: "maplibre", arcgis: "topo-vector" },
+  { id: "open-bright", label: "Bright (streets)", group: "OpenFreeMap", engine: "maplibre", arcgis: "streets-vector" },
+  { id: "open-positron", label: "Positron (light)", group: "OpenFreeMap", engine: "maplibre", arcgis: "gray-vector" },
   { id: "open-dark", label: "Dark", group: "OpenFreeMap", engine: "maplibre", arcgis: "dark-gray-vector" },
   { id: "open-fiord", label: "Fiord", group: "OpenFreeMap", engine: "maplibre", arcgis: "dark-gray-vector" },
-  { id: "skin", label: "Skin — follows the look", group: "Styled by the skin", engine: "any" },
+  { id: "skin", label: "Skin (follows the look)", group: "Styled by the skin", engine: "any" },
 ].map((entry) => Object.freeze(entry)));
 
 export const BASEMAP_IDS = Object.freeze(BASEMAPS.map(({ id }) => id));

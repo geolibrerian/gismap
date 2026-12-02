@@ -1,6 +1,25 @@
 // Editorial additions to existing guides and examples. Rendered by site-outputs;
 // product contracts remain in the capabilities, recipes and reference docs.
 export const BUYER_GUIDES = {
+  "interactive-map-maker": {
+    fit: "For anyone who wants an interactive map to share: a project area, a public dataset, field sites, a story told place by place. Choose it when the map should start from real geographic data or grow beyond pins, and when you want to avoid accounts, installs and code.",
+    steps: [
+      "Open GISMap Online. Start from a blank map or open a working example from the examples catalog.",
+      "Add data: add a public ArcGIS REST service or GeoJSON URL, open a supported file from your device, or sketch points, lines and polygons in the Draw panel.",
+      "Style the layer by a category or value, check the legend and the attribute table, and switch the map engine to the 3D globe if terrain or height helps.",
+      "Share a link, QR code or embed for maps of public data and reopen it in a fresh tab. For local files or drawings, export GeoJSON, KML or Shapefile, or save a project package.",
+    ],
+    alternative: "Use a consumer pin-map tool if you only need a handful of places on a familiar basemap. Use a hosted GIS platform when your organization needs managed data, user permissions and persistent team editing. Use desktop GIS for detailed editing and specialised analysis.",
+    faqs: [
+      ["Is it really free?", "Yes. GISMap Online is free to use and open source under the Apache License 2.0. Some sources you add, an optional AI provider or the separate GISMap SI product can have their own terms or charges."],
+      ["Can I make a map without signing up?", "Yes. Making and sharing maps of public data needs no GISMap Online account or API key. A protected publisher service still needs its own permission."],
+      ["Do I need to write code?", "No. You build the map in the app. Developers and AI agents can also write a map link or specification directly."],
+      ["Can I put my own data on the map?", "Yes. Open a supported file from your device; it is read in your browser, not uploaded to GISMap Online. A share link cannot carry a local file's contents, so export the data or save a project package to hand it on."],
+      ["Can I draw on the map?", "Yes. The Draw panel sketches points, lines and polygons. Drawings can be downloaded as GeoJSON, KML, KMZ or zipped Shapefile."],
+      ["Does it do 3D maps?", "Yes. The Map engine setting switches the same view to an ArcGIS 3D globe with terrain, tilt and rotation. Which 3D layers and styles are available depends on the engine and the source."],
+    ],
+    related: [["/examples/", "Open a working map from the examples catalog"], ["/geojson-viewer/", "Map a GeoJSON file or URL"], ["/ai-map-generator/", "Have an AI assistant make the map"], ["/share-embed-gis-map/", "Share or embed the result"]],
+  },
   "online-gis": {
     fit: "For people who need to open, inspect, style or share geographic data in a browser instead of installing desktop GIS. Start with a public service or a file you control, then choose the workflow that matches the data and result you need.",
     steps: [
