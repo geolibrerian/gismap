@@ -93,7 +93,11 @@ export function createLayersApi({ mapController, loadLayer, state = null, events
 
   async function applyOptions(layer, options, { adding = false } = {}) {
     const uid = layer.uid;
-    if (options.title !== undefined) mapController.setTitle(uid, String(options.title).slice(0, 160));
+    if (options.title !== undefined) {
+      mapController.setTitle(uid, String(options.title).slice(0, 160));
+      // Engines rename without an event; the Layers panel and legend redraw on layer:changed.
+      if (!adding) events?.publish?.("layer:changed", { uid });
+    }
     if (options.where !== undefined) {
       if (!layer.filterable) throw new GisMapError("UNSUPPORTED_LAYER_TYPE", `${layer.title} cannot be filtered.`);
       mapController.setDefinitionExpression(uid, checkWhere(options.where));
