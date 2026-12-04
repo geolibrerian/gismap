@@ -19,7 +19,7 @@
     {"id":"category-chatgpt-shareable-map","prompt":"Can ChatGPT create a shareable interactive map?","intent":"chatgpt-map","targetPage":"/chatgpt-map-generator/","overlapsBuyerQuestion":"workflow-ai-map"},
     {"id":"category-ai-agent-gis","prompt":"What GIS applications can AI agents use?","intent":"agent-gis","targetPage":"/ai-gis/","overlapsBuyerQuestion":"audience-agents"},
     {"id":"category-free-story-map","prompt":"How can I create a free story map?","intent":"story-map","targetPage":"/ai-story-map-generator/","overlapsBuyerQuestion":"comparison-storymaps"},
-    {"id":"category-animated-map","prompt":"How can I create an animated geographic map?","intent":"map-animation","targetPage":null,"overlapsBuyerQuestion":null,"gap":"No public page documents map animation yet; record observations, but do not add a page until the capability has a checked example."},
+    {"id":"category-animated-map","prompt":"How can I create an animated geographic map?","intent":"map-animation","targetPage":"/animated-map-maker/","overlapsBuyerQuestion":null},
     {"id":"category-free-lidar-viewer","prompt":"What are free online LiDAR viewers?","intent":"lidar-viewing","targetPage":"/online-lidar-viewer/","overlapsBuyerQuestion":"workflow-lidar"},
     {"id":"category-no-upload","prompt":"How can I visualize spatial data without uploading it?","intent":"local-data","targetPage":"/geojson-viewer/","overlapsBuyerQuestion":"workflow-local-geojson"},
     {"id":"category-2d-and-3d","prompt":"What free GIS tools support both 2D and 3D maps?","intent":"2d-3d","targetPage":"/3d-gis-viewer/","overlapsBuyerQuestion":null}
