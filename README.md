@@ -4,15 +4,19 @@
 [![Tests](https://github.com/geolibrerian/gismap/actions/workflows/test.yml/badge.svg)](https://github.com/geolibrerian/gismap/actions/workflows/test.yml)
 [![License](https://img.shields.io/github/license/geolibrerian/gismap)](LICENSE)
 
-**[GISMap Online](https://gismap.online/) makes interactive web maps and map briefings from one link.** It's free and open source and runs in the browser. Core public-data mapping needs no GISMap Online account or GISMap Online API key; remote data and basemaps still load from their publishers. People build in the app; external AI assistants can write map links. The optional in-app assistant requires a configured AI provider, whose access requirements and charges are separate.
+**[GISMap Online](https://gismap.online/) is a free, open-source interactive web map maker and browser-based GIS.** Use it at [gismap.online](https://gismap.online/): make interactive 2D and 3D maps, map briefings and guided tours from public data or your own files, then share each one as a link. Maps of public data need no GISMap Online account, installation or code. ChatGPT, Claude and other AI assistants can write a GISMap Online map link from a public data source.
+
+Remote data and basemaps load from their publishers, and a share link carries the map's configuration, not copies of the data. The optional in-app assistant requires a configured AI provider, whose access requirements and charges are separate.
 
 | Make | From | Example |
 | --- | --- | --- |
-| Styled, filtered web map | ArcGIS REST, GeoJSON, WMS, KML, GeoParquet, PMTiles, local files | [California grape production](https://gismap.online/agent-recipes/interactive-map/) |
+| Interactive web map, styled and filtered | ArcGIS REST, GeoJSON, WMS, KML, GeoParquet, PMTiles, local files | [California grape production](https://gismap.online/agent-recipes/interactive-map/) |
+| Sketch map with points, lines and polygons | The Draw panel; export to GeoJSON, KML, KMZ or Shapefile | [Free interactive map maker](https://gismap.online/interactive-map-maker/) |
 | Map briefing (slides on a live map) | The same layers, one slide per area or time | [Philadelphia police divisions](https://gismap.online/examples/ai/philadelphia-police-divisions/) |
 | Guided map tour | Places in order, with camera and captions | [San Francisco landmarks](https://gismap.online/agent-recipes/geographic-tour/) |
 | Field task with check-in and report | A location and a checklist | [Park inspection](https://gismap.online/agent-recipes/field-tasks/) |
-| 3D: extrusions, LiDAR, CAD models | Polygons; LAS/LAZ; glTF, OBJ, PLY | [LiDAR and 3D models](https://gismap.online/agent-recipes/lidar-and-3d-models/) |
+| 3D map: terrain, extrusions, LiDAR point clouds, CAD and 3D models | Polygons; LAS/LAZ; glTF, OBJ, PLY | [3D GIS viewer](https://gismap.online/3d-gis-viewer/) · [LiDAR and 3D models](https://gismap.online/agent-recipes/lidar-and-3d-models/) |
+| Map written by an AI assistant, no code or hosting | A public data source and a request to ChatGPT, Claude or an agent | [Create maps with ChatGPT](https://gismap.online/chatgpt-map-generator/) |
 
 ### For AI assistants and agents
 
