@@ -52,16 +52,16 @@
     "lastmod": "2026-11-02"
   },
   "/examples/": {
-    "hash": "3f996b4d4b43ce2a",
-    "lastmod": "2026-12-02"
+    "hash": "a72089788f03d7df",
+    "lastmod": "2026-12-04"
   },
   "/examples/data-connections/local-postgis/": {
     "hash": "5e88d704404ad446",
     "lastmod": "2026-11-02"
   },
   "/guides/": {
-    "hash": "80cffe6b8f4e6fe9",
-    "lastmod": "2026-12-02"
+    "hash": "664564fd10d67dc0",
+    "lastmod": "2026-12-04"
   },
   "/examples/ai/trip-tour/": {
     "hash": "a18792ef1481fd00",
@@ -159,6 +159,10 @@
     "hash": "165f57436570f10d",
     "lastmod": "2026-12-02"
   },
+  "/animated-map-maker/": {
+    "hash": "1d1dad94287d633a",
+    "lastmod": "2026-12-04"
+  },
   "/ai-map-generator/": {
     "hash": "3d39e54f5e72b6e9",
     "lastmod": "2026-11-30"
@@ -168,12 +172,12 @@
     "lastmod": "2026-11-30"
   },
   "/arcgis-rest-service-viewer/": {
-    "hash": "8b4b9405694872a9",
-    "lastmod": "2026-11-30"
+    "hash": "1f72ba2233226b07",
+    "lastmod": "2026-12-04"
   },
   "/arcgis-feature-service-viewer/": {
-    "hash": "5310368fe0fe4d98",
-    "lastmod": "2026-11-30"
+    "hash": "c514eacf2fd334cc",
+    "lastmod": "2026-12-04"
   },
   "/ai-arcgis-map-generator/": {
     "hash": "663ee8226a83f2b4",
