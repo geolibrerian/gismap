@@ -12,7 +12,8 @@ test("AEO registers define a complete, neutral priority panel", async () => {
   const result = validateQuestions(questions);
   assert.equal(result.priorityQuestions, 20);
   validateFacts(await json("../docs/aeo/product-facts.json"));
-  validateInventory(await json("../docs/aeo/page-inventory.json"), result.questionIds);
+  const category = validateCategoryQuestions(await json("../docs/aeo/category-questions.json"), result.questionIds);
+  validateInventory(await json("../docs/aeo/page-inventory.json"), new Set([...result.questionIds, ...category.questionIds]));
   assert.equal(questions.questions.filter(question => question.category === "branded" && question.priorityPanel).length, 0);
 });
 

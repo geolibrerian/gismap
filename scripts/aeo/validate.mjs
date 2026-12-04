@@ -143,7 +143,7 @@ export async function validateRepository({ root = new URL("../../", import.meta.
   const questionResult = validateQuestions(questions);
   const category = validateCategoryQuestions(await readJson(resolve("docs/aeo/category-questions.json")), questionResult.questionIds);
   validateFacts(await readJson(resolve("docs/aeo/product-facts.json")));
-  validateInventory(await readJson(resolve("docs/aeo/page-inventory.json")), questionResult.questionIds);
+  validateInventory(await readJson(resolve("docs/aeo/page-inventory.json")), new Set([...questionResult.questionIds, ...category.questionIds]));
   if (observationPath) validateObservations(await readJson(observationPath), new Set([...questionResult.questionIds, ...category.questionIds]));
   return { questions: questions.questions.length, priorityQuestions: questionResult.priorityQuestions, categoryQuestions: category.questionIds.size };
 }
