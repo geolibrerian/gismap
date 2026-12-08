@@ -21,6 +21,8 @@ export const AUDIT_RESOURCES = Object.freeze([
   ["/animated-map-maker/", "text/html", /How can I create an animated geographic map\?/, "https://gismap.online/animated-map-maker/"],
   ["/arcgis-rest-service-viewer/", "text/html", /How can I visualize an ArcGIS REST service in a browser\?/, "https://gismap.online/arcgis-rest-service-viewer/"],
   ["/arcgis-feature-service-viewer/", "text/html", /How can I visualize an ArcGIS REST feature service\?/, "https://gismap.online/arcgis-feature-service-viewer/"],
+  ["/es/", "text/html", /<html lang="es">/, "https://gismap.online/es/"],
+  ["/es/creador-de-mapas-interactivos/", "text/html", /¿Hay una herramienta gratuita para crear mapas web interactivos\?/, "https://gismap.online/es/creador-de-mapas-interactivos/"],
 ]);
 
 export async function auditDeployment(base, { fetcher = fetch } = {}) {

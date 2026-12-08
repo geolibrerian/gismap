@@ -18,7 +18,7 @@ const pages = [
   "arcgis-rest-service-viewer/index.html", "arcgis-feature-service-viewer/index.html",
   "arcgis-map-service-viewer/index.html", "geojson-viewer/index.html", "3d-gis-viewer/index.html", "ai-connection-guide/index.html",
   "chatgpt-map-generator/index.html", "claude-map-generator/index.html", "ai-gis/index.html",
-  "ai-dashboard-map-generator/index.html", "ai-hexagon-map-generator/index.html", "ai-location-intelligence/index.html", "online-lidar-viewer/index.html", "ai-story-map-generator/index.html", "interactive-map-maker/index.html", "animated-map-maker/index.html",
+  "ai-dashboard-map-generator/index.html", "ai-hexagon-map-generator/index.html", "ai-location-intelligence/index.html", "online-lidar-viewer/index.html", "ai-story-map-generator/index.html", "interactive-map-maker/index.html", "animated-map-maker/index.html", "es/index.html", "es/creador-de-mapas-interactivos/index.html", "es/sig-en-linea/index.html", "es/visor-geojson/index.html", "es/visor-featureserver-arcgis/index.html", "es/visor-servicios-arcgis-rest/index.html", "es/visor-sig-3d/index.html", "es/creador-de-mapas-animados/index.html", "es/visor-lidar-en-linea/index.html", "es/generador-de-mapas-con-ia/index.html", "es/mapas-interactivos-con-chatgpt/index.html", "es/sig-con-ia/index.html", "es/mapa-narrativo-con-ia/index.html",
 ];
 
 function localTarget(from, href) {
@@ -43,7 +43,7 @@ test("generated pages have unique technical SEO metadata and valid schema", asyn
     titles.add(title); canonicals.add(canonical);
     assert.match(html, /<meta name="robots" content="index, follow, max-image-preview:large">/);
     assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
-    assert.match(html, /aria-label="Breadcrumb"/);
+    assert.match(html, page.startsWith("es/") ? /aria-label="Ruta de navegación"/ : /aria-label="Breadcrumb"/);
     const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.ok(schema["@graph"].some((entry) => entry["@type"] === "WebPage"));
     assert.ok(schema["@graph"].some((entry) => entry["@type"] === "BreadcrumbList"));
