@@ -39,6 +39,7 @@ import { LOCATION_REPORT_SECTIONS, locationReportPrompt, normalizeLocationReport
 import { MAP_TUTORIALS } from "./workspace-walkthrough.js?v=0.77.0-tutorial";
 import { GisMapError, ERROR_CODES } from "./gismap-errors.js?v=0.54.0-print";
 import { createAeoMeasurement } from "./aeo-measurement.js?v=0.1.0";
+import { startInterfaceLanguage } from "./i18n/index.js?v=0.1.0";
 
 import { loadSharedLayer } from "./shared-layer-loader.js?v=0.71.0-subsurface";
 import { probeArcGisDirectory } from "./enterprise-catalog.js?v=0.71.0-subsurface";
@@ -55,6 +56,10 @@ let resolveReady;
 let rejectReady;
 const ready = new Promise((resolve, reject) => { resolveReady = resolve; rejectReady = reject; });
 ready.catch(() => {});
+
+// Interface language for this visit (?lang=, then the saved choice). English
+// is already in the page and needs no work; other languages load on demand.
+startInterfaceLanguage().catch((error) => console.warn("[GISMap Online] Interface language failed to start.", error));
 
 // Parent pages allowed to hear from an embedded map. postMessage's target
 // origin makes the browser drop the message for any other embedding site.

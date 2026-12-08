@@ -27,7 +27,7 @@ test("mobile navigation exposes focused workflows", async () => {
   for (const route of ["briefing", "map", "tours", "more"]) {
     assert.match(html, new RegExp(`data-mobile-workflow="${route}"`));
   }
-  assert.match(html, /class="mobile-panel-nav__field" href="\/field\/"[\s\S]*?<small>Field<\/small>/);
+  assert.match(html, /class="mobile-panel-nav__field" href="\/field\/"[\s\S]*?<small(?: data-i18n="[^"]+")?>Field<\/small>/);
   assert.doesNotMatch(html, /data-mobile-workflow="updates"/);
   assert.match(html, /id="mobile-workflow-root"/);
 });

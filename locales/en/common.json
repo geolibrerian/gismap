@@ -1,0 +1,37 @@
+{
+  "nav": {
+    "appMenu": "Application menu",
+    "bookmarks": "Bookmarks",
+    "briefing": "Briefing",
+    "data": "Data",
+    "draw": "Draw",
+    "field": "Field",
+    "intel": "Intel",
+    "layers": "Layers",
+    "map": "Map",
+    "mapTools": "Map tools",
+    "menu": "Menu",
+    "modes": "Modes",
+    "more": "More",
+    "moreWorkflows": "More workflows",
+    "openField": "Open Field Mode",
+    "places": "Places",
+    "project": "Project",
+    "tools": "Tools",
+    "tours": "Tours",
+    "workflows": "Mobile workflows"
+  },
+  "welcome": {
+    "about": "About GISMap Online",
+    "actions": "Get started",
+    "ai": "Create with AI",
+    "catalog": "Open starter catalog",
+    "close": "Dismiss introduction",
+    "examples": "Explore examples",
+    "headline": "Start with a map, not a manual.",
+    "intro": "Create interactive maps and map briefings in your browser. Open public ArcGIS services, GeoJSON or local files, style your data, and share a public map link—no GISMap Online account or installation required.",
+    "learn": "Learn GISMap Online",
+    "start": "Start mapping",
+    "suppress": "Don’t show this welcome automatically"
+  }
+}

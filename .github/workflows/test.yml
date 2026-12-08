@@ -66,6 +66,13 @@ jobs:
           node --check scripts/workflow-examples.mjs
           node --check scripts/contracts.mjs
           node --check scripts/check-contracts.mjs
+          node --check js/i18n/index.js
+          node --check js/i18n/trust.js
+          node --check js/engines/maplibre/map-labels.js
+          node --check scripts/locale-tools.mjs
+          node --check scripts/validate-locales.mjs
+          node --check scripts/approve-translation.mjs
+          node --check scripts/build-locale-manifest.mjs
 
       - name: Verify generated examples and guides
         run: node scripts/build-examples.mjs --check
@@ -75,6 +82,13 @@ jobs:
 
       - name: Check contracts, links and worked examples
         run: node scripts/check-contracts.mjs
+
+      # Placeholders, protected terms, glossary and trust records in every
+      # translation pack, and the integrity manifest the app checks them against.
+      - name: Validate translations
+        run: |
+          node scripts/validate-locales.mjs
+          node scripts/build-locale-manifest.mjs --check
 
       - name: Verify discovery files
         run: |

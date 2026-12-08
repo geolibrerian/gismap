@@ -97,20 +97,20 @@
     <script src="./js/vendor/qrcode-1.5.4.js?v=1"></script>
   </head>
   <body>
-        <nav class="mobile-map-tool-strip" aria-label="Map tools">
-          <button type="button" data-mobile-panel="places-panel" aria-label="Places"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><small>Places</small></button>
-          <button type="button" data-mobile-panel="bookmarks-panel" aria-label="Bookmarks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg><small>Bookmarks</small></button>
-          <button type="button" data-mobile-panel="draw-panel" aria-label="Draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L20 8a2 2 0 0 0-5-5L4 14Z"/></svg><small>Draw</small></button>
-          <button type="button" data-mobile-panel="layers-panel" aria-label="Layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8Zm-9 9 9 5 9-5M3 17l9 5 9-5"/></svg><small>Layers</small></button>
-          <button type="button" data-mobile-panel="intelligence-panel" aria-label="Intel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg><small>Intel</small></button>
+        <nav class="mobile-map-tool-strip" aria-label="Map tools" data-i18n-aria-label="nav.mapTools">
+          <button type="button" data-mobile-panel="places-panel" aria-label="Places" data-i18n-aria-label="nav.places"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><small data-i18n="nav.places">Places</small></button>
+          <button type="button" data-mobile-panel="bookmarks-panel" aria-label="Bookmarks" data-i18n-aria-label="nav.bookmarks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg><small data-i18n="nav.bookmarks">Bookmarks</small></button>
+          <button type="button" data-mobile-panel="draw-panel" aria-label="Draw" data-i18n-aria-label="nav.draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L20 8a2 2 0 0 0-5-5L4 14Z"/></svg><small data-i18n="nav.draw">Draw</small></button>
+          <button type="button" data-mobile-panel="layers-panel" aria-label="Layers" data-i18n-aria-label="nav.layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8Zm-9 9 9 5 9-5M3 17l9 5 9-5"/></svg><small data-i18n="nav.layers">Layers</small></button>
+          <button type="button" data-mobile-panel="intelligence-panel" aria-label="Intel" data-i18n-aria-label="nav.intel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg><small data-i18n="nav.intel">Intel</small></button>
         </nav>
-        <nav class="mobile-panel-nav" aria-label="Mobile workflows">
-          <button id="mobile-menu-toggle" type="button" aria-label="Menu" aria-controls="mobile-menu-drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><small>Menu</small></button>
-          <button type="button" data-mobile-workflow="briefing" aria-label="Briefing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4"/></svg><small>Briefing</small></button>
-          <button type="button" data-mobile-workflow="map" aria-label="Map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><small>Map</small></button>
-          <button type="button" data-mobile-workflow="tours" aria-label="Tours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/></svg><small>Tours</small></button>
-          <a class="mobile-panel-nav__field" href="./field/" aria-label="Open Field Mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10v16H5V5h4m0-2h6v4H9zM8 12l2 2 5-5"/></svg><small>Field</small></a>
-          <button type="button" data-mobile-workflow="more" aria-label="More workflows"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><small>More</small></button>
+        <nav class="mobile-panel-nav" aria-label="Mobile workflows" data-i18n-aria-label="nav.workflows">
+          <button id="mobile-menu-toggle" type="button" aria-label="Menu" data-i18n-aria-label="nav.menu" aria-controls="mobile-menu-drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><small data-i18n="nav.menu">Menu</small></button>
+          <button type="button" data-mobile-workflow="briefing" aria-label="Briefing" data-i18n-aria-label="nav.briefing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4"/></svg><small data-i18n="nav.briefing">Briefing</small></button>
+          <button type="button" data-mobile-workflow="map" aria-label="Map" data-i18n-aria-label="nav.map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><small data-i18n="nav.map">Map</small></button>
+          <button type="button" data-mobile-workflow="tours" aria-label="Tours" data-i18n-aria-label="nav.tours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/></svg><small data-i18n="nav.tours">Tours</small></button>
+          <a class="mobile-panel-nav__field" href="./field/" aria-label="Open Field Mode" data-i18n-aria-label="nav.openField"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10v16H5V5h4m0-2h6v4H9zM8 12l2 2 5-5"/></svg><small data-i18n="nav.field">Field</small></a>
+          <button type="button" data-mobile-workflow="more" aria-label="More workflows" data-i18n-aria-label="nav.moreWorkflows"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><small data-i18n="nav.more">More</small></button>
         </nav>
     <div id="app" class="app-shell">
       <div id="mobile-menu-drawer" class="mobile-menu-drawer" hidden></div>
@@ -127,11 +127,11 @@
           <span aria-hidden="true"></span>
         </button>
 
-        <nav class="menu-bar" aria-label="Application menu">
+        <nav class="menu-bar" aria-label="Application menu" data-i18n-aria-label="nav.appMenu">
           <button type="button" class="menu-bar__all-trigger" aria-expanded="false">Menu <span>⌄</span></button>
           <div class="menu-bar__categories">
           <div class="menu">
-            <button class="menu__trigger" aria-expanded="false">Project</button>
+            <button class="menu__trigger" aria-expanded="false" data-i18n="nav.project">Project</button>
             <div class="menu__content" role="menu">
               <button data-action="project-select">Select project</button>
               <button data-action="project-create">Create project</button>
@@ -155,7 +155,7 @@
           </div>
           <a class="menu-bar__discover" href="./discover/" target="_blank" rel="noopener" title="Open the separate GISMap Online Discovery guide">Discover <span>↗</span></a>
           <div class="menu">
-            <button class="menu__trigger" aria-expanded="false">Data</button>
+            <button class="menu__trigger" aria-expanded="false" data-i18n="nav.data">Data</button>
             <div class="menu__content" role="menu">
               <button data-action="data-file">Add local spatial file or spreadsheet</button>
               <button data-action="data-link">Add data from a link…</button>
@@ -174,7 +174,7 @@
             </div>
           </div>
           <div class="menu">
-            <button class="menu__trigger" aria-expanded="false">Map</button>
+            <button class="menu__trigger" aria-expanded="false" data-i18n="nav.map">Map</button>
             <div class="menu__content" role="menu">
               <label class="menu__field"><span>Map engine</span><select data-engine-picker><option value="maplibre">MapLibre — open 3D map</option><option value="arcgis">ArcGIS — 3D globe</option></select><small class="menu__hint" data-engine-hint></small></label>
               <label class="menu__field"><span>Basemap</span><select data-basemap-picker></select></label>
@@ -187,7 +187,7 @@
             </div>
           </div>
           <div class="menu desktop-workflows-menu" data-desktop-only>
-            <button class="menu__trigger" aria-expanded="false">Modes</button>
+            <button class="menu__trigger" aria-expanded="false" data-i18n="nav.modes">Modes</button>
             <div class="menu__content" role="menu">
               <button data-action="map-presentation">Instant Dashboard…</button>
               <hr />
@@ -216,7 +216,7 @@
             </div>
           </div>
           <div class="menu">
-            <button class="menu__trigger" aria-expanded="false">Tools</button>
+            <button class="menu__trigger" aria-expanded="false" data-i18n="nav.tools">Tools</button>
             <div class="menu__content" role="menu">
               <span class="menu__label">Cartography</span>
               <button data-action="tools-cartography-lab">Cartography Lab</button>
@@ -365,20 +365,20 @@
           <span aria-hidden="true"></span><strong data-brand-name>GISMap Online</strong>
         </header>
         <section id="welcome-panel" class="welcome-panel" aria-labelledby="welcome-title" hidden>
-          <button id="welcome-close" class="welcome-panel__close" type="button" aria-label="Dismiss introduction">×</button>
+          <button id="welcome-close" class="welcome-panel__close" type="button" aria-label="Dismiss introduction" data-i18n-aria-label="welcome.close">×</button>
           <div class="welcome-brand"><img src="./assets/gis-map-online-mark-v2.png" alt="" data-brand-logo /><strong id="welcome-title" data-brand-name>GISMap Online</strong></div>
           <span class="eyebrow">Welcome to <span data-brand-name>GISMap Online</span></span>
-          <h1>Start with a map, not a manual.</h1>
-          <p>Create interactive maps and map briefings in your browser. Open public ArcGIS services, GeoJSON or local files, style your data, and share a public map link—no GISMap Online account or installation required.</p>
-          <div class="welcome-panel__actions" aria-label="Get started">
-            <button type="button" data-welcome-start>Start mapping</button>
-            <a href="./discover/examples/" target="_blank" rel="noopener">Explore examples</a>
-            <button type="button" data-action="data-popular">Open starter catalog</button>
-            <a href="./discover/learn/" target="_blank" rel="noopener">Learn GISMap Online</a>
-            <a href="./discover/ai/" target="_blank" rel="noopener">Create with AI</a>
-            <a href="./discover/about/" target="_blank" rel="noopener">About GISMap Online</a>
+          <h1 data-i18n="welcome.headline">Start with a map, not a manual.</h1>
+          <p data-i18n="welcome.intro">Create interactive maps and map briefings in your browser. Open public ArcGIS services, GeoJSON or local files, style your data, and share a public map link—no GISMap Online account or installation required.</p>
+          <div class="welcome-panel__actions" aria-label="Get started" data-i18n-aria-label="welcome.actions">
+            <button type="button" data-welcome-start data-i18n="welcome.start">Start mapping</button>
+            <a href="./discover/examples/" target="_blank" rel="noopener" data-i18n="welcome.examples">Explore examples</a>
+            <button type="button" data-action="data-popular" data-i18n="welcome.catalog">Open starter catalog</button>
+            <a href="./discover/learn/" target="_blank" rel="noopener" data-i18n="welcome.learn">Learn GISMap Online</a>
+            <a href="./discover/ai/" target="_blank" rel="noopener" data-i18n="welcome.ai">Create with AI</a>
+            <a href="./discover/about/" target="_blank" rel="noopener" data-i18n="welcome.about">About GISMap Online</a>
           </div>
-          <label class="welcome-panel__preference"><input id="welcome-suppress" type="checkbox" /> Don’t show this welcome automatically</label>
+          <label class="welcome-panel__preference"><input id="welcome-suppress" type="checkbox" /> <span data-i18n="welcome.suppress">Don’t show this welcome automatically</span></label>
         </section>
         <aside id="atlas-chapter-overlay" class="atlas-chapter-overlay" hidden aria-live="polite">
           <div class="atlas-chapter-overlay__copy">

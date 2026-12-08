@@ -55,7 +55,7 @@ test("each engine lists only its own basemaps and selects the one it draws", () 
 
 test("menus: Modes, map tools in Tools, settings in Project, an engine choice and dropdowns that fit the panel", async () => {
   const [html, css, ui] = await Promise.all([read("index.html"), read("css/app.css"), read("js/ui.js")]);
-  const menu = (name) => html.match(new RegExp(`aria-expanded="false">${name}(?: <span>⌄</span>)?</button>\\s*<div class="menu__content" role="menu">([\\s\\S]*?)\\n            </div>`))[1];
+  const menu = (name) => html.match(new RegExp(`aria-expanded="false"(?: data-i18n="[^"]+")?>${name}(?: <span>⌄</span>)?</button>\\s*<div class="menu__content" role="menu">([\\s\\S]*?)\\n            </div>`))[1];
   assert.doesNotMatch(html, />Workflows </);
   assert.match(menu("Modes"), /data-mobile-workflow="briefing"/);
   for (const widget of ["legend", "measurement", "elevationProfile", "compass"]) assert.match(menu("Tools"), new RegExp(`data-widget="${widget}"`), widget);

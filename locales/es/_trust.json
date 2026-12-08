@@ -1,0 +1,128 @@
+{
+  "common": {
+    "nav.appMenu": {
+      "status": "checked",
+      "src": "d79194552215"
+    },
+    "nav.bookmarks": {
+      "status": "checked",
+      "src": "96316f0f6404"
+    },
+    "nav.briefing": {
+      "status": "checked",
+      "src": "532fdae24a3d"
+    },
+    "nav.data": {
+      "status": "checked",
+      "src": "cec3a9b89b2e"
+    },
+    "nav.draw": {
+      "status": "checked",
+      "src": "61517c08b3bf"
+    },
+    "nav.field": {
+      "status": "checked",
+      "src": "f45fc1dfdc96"
+    },
+    "nav.intel": {
+      "status": "checked",
+      "src": "9dbe1a97a6b4"
+    },
+    "nav.layers": {
+      "status": "checked",
+      "src": "0bcd66e677f4"
+    },
+    "nav.map": {
+      "status": "checked",
+      "src": "be176b0015c4"
+    },
+    "nav.mapTools": {
+      "status": "checked",
+      "src": "9d10b200c954"
+    },
+    "nav.menu": {
+      "status": "checked",
+      "src": "99af6606ff9d"
+    },
+    "nav.modes": {
+      "status": "checked",
+      "src": "e9c29ff50cc7"
+    },
+    "nav.more": {
+      "status": "checked",
+      "src": "d47d7cb0e4f8"
+    },
+    "nav.moreWorkflows": {
+      "status": "checked",
+      "src": "3892733fa0f6"
+    },
+    "nav.openField": {
+      "status": "checked",
+      "src": "00b5e460179f"
+    },
+    "nav.places": {
+      "status": "checked",
+      "src": "eb5cfb73677d"
+    },
+    "nav.project": {
+      "status": "checked",
+      "src": "985959785319"
+    },
+    "nav.tools": {
+      "status": "checked",
+      "src": "ea93d6a262ec"
+    },
+    "nav.tours": {
+      "status": "checked",
+      "src": "b49f1e41f0b6"
+    },
+    "nav.workflows": {
+      "status": "checked",
+      "src": "03e52b72b322"
+    },
+    "welcome.about": {
+      "status": "checked",
+      "src": "af786853cf6c"
+    },
+    "welcome.actions": {
+      "status": "checked",
+      "src": "61e8d44ad423"
+    },
+    "welcome.ai": {
+      "status": "checked",
+      "src": "1c193418577e"
+    },
+    "welcome.catalog": {
+      "status": "checked",
+      "src": "59265252ef89"
+    },
+    "welcome.close": {
+      "status": "checked",
+      "src": "2ce37320ffea"
+    },
+    "welcome.examples": {
+      "status": "checked",
+      "src": "f8ae4ca14d27"
+    },
+    "welcome.headline": {
+      "status": "checked",
+      "src": "f95ddc58d9ec"
+    },
+    "welcome.intro": {
+      "status": "checked",
+      "src": "b821658a34b8"
+    },
+    "welcome.learn": {
+      "status": "checked",
+      "src": "844b6a27e973"
+    },
+    "welcome.start": {
+      "status": "checked",
+      "src": "16e14e73e9eb"
+    },
+    "welcome.suppress": {
+      "status": "checked",
+      "src": "3ffcf80556c7"
+    }
+  }
+}
