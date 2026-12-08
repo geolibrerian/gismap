@@ -6,6 +6,10 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- Spanish (`?lang=es`) now covers the main workspace and Display settings: the header search and Discover link, the left workspace rail, the Layers / Notes & tasks / Explore tabs, the Layers panel (count, empty state, Basemap), Workspace layout, the save state, and every label, option and note in Display settings. These are machine drafts that passed the automated checks; no person has reviewed them yet.
+  - Markup that code adds after the language loads is translated as it arrives, and code can ask for text with `t("ns:key", { defaultValue: "English" })`. Counts use plural forms (`1 capa`, `3 capas`).
+  - New namespaces `workspace` and `settings` alongside `common`. A test now checks every English string paired with a key in `index.html` and `js/` against `locales/en`, and that every catalog entry is used.
+  - "Map Insight" is now a protected term, kept as the product name in translations.
 - Interface languages: the groundwork for translating GISMap Online.
   - **Trusted translations only.** Each translated string has a trust level (machine, checked, community, verified) in `locales/<locale>/_trust.json`, tied to the exact English it translates. Menus and general text show once they pass the automated checks; analysis, tools, errors and exports need a person's review. A string whose English has changed, or that hasn't earned its level, shows in English, marked `lang="en"`.
   - **Integrity.** `js/i18n/locale-manifest.js` records the SHA-256 of every pack. A pack that doesn't match is refused and the interface stays in English.

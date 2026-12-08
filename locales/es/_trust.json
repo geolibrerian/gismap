@@ -123,6 +123,322 @@
     "welcome.suppress": {
       "status": "checked",
       "src": "3ffcf80556c7"
+    },
+    "nav.discover": {
+      "status": "checked",
+      "src": "d4a33d5b78bc"
+    },
+    "nav.discoverTitle": {
+      "status": "checked",
+      "src": "e460b9e4f5bc"
+    },
+    "welcome.eyebrow": {
+      "status": "checked",
+      "src": "0e6b8e5c5379"
+    }
+  },
+  "settings": {
+    "display.appearance": {
+      "status": "checked",
+      "src": "3907fa7f8072"
+    },
+    "display.applyDefault": {
+      "status": "checked",
+      "src": "5473e4cc0773"
+    },
+    "display.bottomOverlay": {
+      "status": "checked",
+      "src": "be2f133af20a"
+    },
+    "display.clickFeedback": {
+      "status": "checked",
+      "src": "23d78ebf7a02"
+    },
+    "display.crosshair": {
+      "status": "checked",
+      "src": "807367b05b4b"
+    },
+    "display.dark": {
+      "status": "checked",
+      "src": "60acc53f13a5"
+    },
+    "display.darkBasemap": {
+      "status": "checked",
+      "src": "1ff77d4ede82"
+    },
+    "display.dashboard": {
+      "status": "checked",
+      "src": "67b696468610"
+    },
+    "display.defaultBasemap": {
+      "status": "checked",
+      "src": "59b915499154"
+    },
+    "display.distanceError": {
+      "status": "checked",
+      "src": "d8469eea7679"
+    },
+    "display.distanceMiles": {
+      "status": "checked",
+      "src": "2dc63f393f08"
+    },
+    "display.dockBottom": {
+      "status": "checked",
+      "src": "6dd73d8d1ea0"
+    },
+    "display.dockLeft": {
+      "status": "checked",
+      "src": "48910039d347"
+    },
+    "display.dockNote": {
+      "status": "checked",
+      "src": "2b166d6738b7"
+    },
+    "display.dockRight": {
+      "status": "checked",
+      "src": "547472c09cd9"
+    },
+    "display.dockTop": {
+      "status": "checked",
+      "src": "2b2b3f265a6f"
+    },
+    "display.eyebrow": {
+      "status": "checked",
+      "src": "d3fb47de0951"
+    },
+    "display.feedbackColor": {
+      "status": "checked",
+      "src": "8f77c4f25421"
+    },
+    "display.filled": {
+      "status": "checked",
+      "src": "d87b3bfcafc2"
+    },
+    "display.floating": {
+      "status": "checked",
+      "src": "56dd6d833c40"
+    },
+    "display.highlight": {
+      "status": "checked",
+      "src": "5cfd801b6187"
+    },
+    "display.insightDismiss": {
+      "status": "checked",
+      "src": "935f5c80534b"
+    },
+    "display.insightNavigating": {
+      "status": "checked",
+      "src": "48de4e616255"
+    },
+    "display.insightNote": {
+      "status": "checked",
+      "src": "4fc1550ea987"
+    },
+    "display.insightPosition": {
+      "status": "checked",
+      "src": "5dea7fd1c402"
+    },
+    "display.light": {
+      "status": "checked",
+      "src": "dbcd5e7bb7a0"
+    },
+    "display.lowerLeft": {
+      "status": "checked",
+      "src": "57b2c212e7af"
+    },
+    "display.mapEngine": {
+      "status": "checked",
+      "src": "0a80101e0430"
+    },
+    "display.navigation": {
+      "status": "checked",
+      "src": "7bf3d049dddc"
+    },
+    "display.outline": {
+      "status": "checked",
+      "src": "816d58011af7"
+    },
+    "display.save": {
+      "status": "checked",
+      "src": "7f3a3b142814"
+    },
+    "display.saved": {
+      "status": "checked",
+      "src": "5ecf40f057e7"
+    },
+    "display.selectionStyle": {
+      "status": "checked",
+      "src": "84e090405396"
+    },
+    "display.sidePanel": {
+      "status": "checked",
+      "src": "c28cdd98645b"
+    },
+    "display.system": {
+      "status": "checked",
+      "src": "6725e7bbcd28"
+    },
+    "display.tablePosition": {
+      "status": "checked",
+      "src": "c1902d460e7a"
+    },
+    "display.title": {
+      "status": "checked",
+      "src": "ae4dd4887ab3"
+    },
+    "display.topBar": {
+      "status": "checked",
+      "src": "e284bacca169"
+    },
+    "display.upperLeft": {
+      "status": "checked",
+      "src": "4fd3aa1cd7f1"
+    }
+  },
+  "workspace": {
+    "header.share": {
+      "status": "checked",
+      "src": "29887a5ff984"
+    },
+    "layers.addArcgis": {
+      "status": "checked",
+      "src": "9a57a380fa10"
+    },
+    "layers.addFile": {
+      "status": "checked",
+      "src": "f6ecab810535"
+    },
+    "layers.addGeoUrl": {
+      "status": "checked",
+      "src": "ba0515d03de3"
+    },
+    "layers.basemap": {
+      "status": "checked",
+      "src": "1d43d772d334"
+    },
+    "layers.count_one": {
+      "status": "checked",
+      "src": "84c5c85a4b85"
+    },
+    "layers.count_other": {
+      "status": "checked",
+      "src": "84c5c85a4b85"
+    },
+    "layers.empty": {
+      "status": "checked",
+      "src": "ccae980d2156"
+    },
+    "layers.mine": {
+      "status": "checked",
+      "src": "58527aa85fe2"
+    },
+    "layers.tryExample": {
+      "status": "checked",
+      "src": "2530c04512b7"
+    },
+    "layout.help": {
+      "status": "checked",
+      "src": "6eeda5669018"
+    },
+    "layout.previous": {
+      "status": "checked",
+      "src": "6f1a60fb18c1"
+    },
+    "layout.reset": {
+      "status": "checked",
+      "src": "6a66e5d35df5"
+    },
+    "layout.title": {
+      "status": "checked",
+      "src": "c1667bb208d6"
+    },
+    "project.details": {
+      "status": "checked",
+      "src": "d20621fa88a1"
+    },
+    "project.local": {
+      "status": "checked",
+      "src": "8c31e6e72230"
+    },
+    "project.saved": {
+      "status": "checked",
+      "src": "b5c120b316c2"
+    },
+    "rail.ai": {
+      "status": "checked",
+      "src": "35974d243e1b"
+    },
+    "rail.briefs": {
+      "status": "checked",
+      "src": "1db65eac4102"
+    },
+    "rail.cinematic": {
+      "status": "checked",
+      "src": "1baa3a70e5c7"
+    },
+    "rail.draw": {
+      "status": "checked",
+      "src": "61517c08b3bf"
+    },
+    "rail.explore": {
+      "status": "checked",
+      "src": "3b73900b8d29"
+    },
+    "rail.label": {
+      "status": "checked",
+      "src": "1377264ba3b0"
+    },
+    "rail.layers": {
+      "status": "checked",
+      "src": "0bcd66e677f4"
+    },
+    "rail.notes": {
+      "status": "checked",
+      "src": "be8cb4c6e19e"
+    },
+    "rail.print": {
+      "status": "checked",
+      "src": "f3ffbb5be07a"
+    },
+    "rail.settings": {
+      "status": "checked",
+      "src": "74a883a037bc"
+    },
+    "rail.tours": {
+      "status": "checked",
+      "src": "b49f1e41f0b6"
+    },
+    "rail.welcome": {
+      "status": "checked",
+      "src": "0780eb6d63fe"
+    },
+    "rail.welcomeShort": {
+      "status": "checked",
+      "src": "ab75153d53be"
+    },
+    "search.label": {
+      "status": "checked",
+      "src": "a0a4456f6963"
+    },
+    "search.placeholder": {
+      "status": "checked",
+      "src": "a4e27a0f22e4"
+    },
+    "search.submit": {
+      "status": "checked",
+      "src": "49c266baaaa7"
+    },
+    "tabs.collapse": {
+      "status": "checked",
+      "src": "a1fed191a366"
+    },
+    "tabs.label": {
+      "status": "checked",
+      "src": "39101523405f"
+    },
+    "tabs.resize": {
+      "status": "checked",
+      "src": "87b70e76d93f"
     }
   }
 }

@@ -35,7 +35,7 @@ assert.match(html, /id="insights-ai"[^>]*title="AI Insights"/);
 assert.match(html, /id="utility-tabs"/);
 assert.match(html, /<header class="mobile-map-brand"[^>]*aria-label="GISMap Online"/);
 assert.match(html, /id="map-navigation-toggle"/);
-assert.match(html, /data-empty-action="data-popular">Try an example/);
+assert.match(html, /data-empty-action="data-popular"(?: data-i18n="[^"]+")?>Try an example/);
 assert.match(html, /data-mobile-workflow="briefing"[^>]*aria-label="Briefing"/);
 assert.match(html, /aria-label="Mobile workflows"/);
 assert.match(ui, /mobileDrawerContent\.inert/);

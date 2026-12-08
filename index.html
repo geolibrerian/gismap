@@ -128,7 +128,7 @@
         </button>
 
         <nav class="menu-bar" aria-label="Application menu" data-i18n-aria-label="nav.appMenu">
-          <button type="button" class="menu-bar__all-trigger" aria-expanded="false">Menu <span>⌄</span></button>
+          <button type="button" class="menu-bar__all-trigger" aria-expanded="false"><span data-i18n="nav.menu">Menu</span> <span>⌄</span></button>
           <div class="menu-bar__categories">
           <div class="menu">
             <button class="menu__trigger" aria-expanded="false" data-i18n="nav.project">Project</button>
@@ -153,7 +153,7 @@
               <button data-action="tools-about">About</button>
             </div>
           </div>
-          <a class="menu-bar__discover" href="./discover/" target="_blank" rel="noopener" title="Open the separate GISMap Online Discovery guide">Discover <span>↗</span></a>
+          <a class="menu-bar__discover" href="./discover/" target="_blank" rel="noopener" title="Open the separate GISMap Online Discovery guide" data-i18n-title="nav.discoverTitle"><span data-i18n="nav.discover">Discover</span> <span>↗</span></a>
           <div class="menu">
             <button class="menu__trigger" aria-expanded="false" data-i18n="nav.data">Data</button>
             <div class="menu__content" role="menu">
@@ -280,9 +280,9 @@
             <div class="panel__body">
               <div class="place-search-combobox">
                 <form id="place-search" class="search-row">
-                  <label class="sr-only" for="place-query">Search for a place</label>
-                  <input id="place-query" type="search" placeholder="City, address, or coordinates" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" />
-                  <button type="submit" title="Search">→</button>
+                  <label class="sr-only" for="place-query" data-i18n="workspace:search.label">Search for a place</label>
+                  <input id="place-query" type="search" placeholder="City, address, or coordinates" data-i18n-placeholder="workspace:search.placeholder" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" />
+                  <button type="submit" title="Search" data-i18n-title="workspace:search.submit">→</button>
                 </form>
                 <div id="search-results" class="compact-list search-suggestions" role="listbox" aria-label="Place suggestions" aria-live="polite" hidden></div>
               </div>
@@ -333,18 +333,18 @@
           </details>
 
           <details id="layers-panel" class="panel layers-panel" open>
-            <summary><span>Layers</span><small id="layer-count">0 loaded</small></summary>
+            <summary><span data-i18n="workspace:rail.layers">Layers</span><small id="layer-count" data-i18n="workspace:layers.count" data-i18n-options='{"count":0}'>0 loaded</small></summary>
             <div class="panel__body">
               <div id="layers-list" class="layers-list">
-                <div class="empty-state empty-state--layers"><p>No layers yet. Add data to start.</p><div class="empty-state__actions"><button type="button" data-empty-action="data-arcgis">ArcGIS service</button><button type="button" data-empty-action="data-geojson">Geo URL</button><button type="button" data-empty-action="data-file">Local file</button><button type="button" data-empty-action="data-popular">Try an example</button></div></div>
+                <div class="empty-state empty-state--layers"><p data-i18n="workspace:layers.empty">No layers yet. Add data to start.</p><div class="empty-state__actions"><button type="button" data-empty-action="data-arcgis" data-i18n="workspace:layers.addArcgis">ArcGIS service</button><button type="button" data-empty-action="data-geojson" data-i18n="workspace:layers.addGeoUrl">Geo URL</button><button type="button" data-empty-action="data-file" data-i18n="workspace:layers.addFile">Local file</button><button type="button" data-empty-action="data-popular" data-i18n="workspace:layers.tryExample">Try an example</button></div></div>
               </div>
             </div>
           </details>
         </div>
 
         <footer class="sidebar__footer">
-          <button type="button" id="project-name" data-action="project-details" title="Project details and export">Untitled project</button>
-          <span id="save-state" class="status-dot">Local</span>
+          <button type="button" id="project-name" data-action="project-details" title="Project details and export" data-i18n-title="workspace:project.details">Untitled project</button>
+          <span id="save-state" class="status-dot" data-i18n="workspace:project.local">Local</span>
         </footer>
       </aside>
 
@@ -367,7 +367,7 @@
         <section id="welcome-panel" class="welcome-panel" aria-labelledby="welcome-title" hidden>
           <button id="welcome-close" class="welcome-panel__close" type="button" aria-label="Dismiss introduction" data-i18n-aria-label="welcome.close">×</button>
           <div class="welcome-brand"><img src="./assets/gis-map-online-mark-v2.png" alt="" data-brand-logo /><strong id="welcome-title" data-brand-name>GISMap Online</strong></div>
-          <span class="eyebrow">Welcome to <span data-brand-name>GISMap Online</span></span>
+          <span class="eyebrow"><span data-i18n="welcome.eyebrow">Welcome to</span> <span data-brand-name>GISMap Online</span></span>
           <h1 data-i18n="welcome.headline">Start with a map, not a manual.</h1>
           <p data-i18n="welcome.intro">Create interactive maps and map briefings in your browser. Open public ArcGIS services, GeoJSON or local files, style your data, and share a public map link—no GISMap Online account or installation required.</p>
           <div class="welcome-panel__actions" aria-label="Get started" data-i18n-aria-label="welcome.actions">
@@ -579,6 +579,6 @@
     </section>
     <noscript>GISMap Online is a geospatial application and needs JavaScript. Without it, a map can still be described as a link: see <a href="./llms.txt">/llms.txt</a> and the <a href="./guides/ai-agents/">guide for AI agents</a>.</noscript>
 <script src="./installation-config.js"></script>
-<script type="module" src="./js/app.js?v=0.90.0-assistants"></script>
+<script type="module" src="./js/app.js?v=0.91.0-spanish"></script>
   </body>
 </html>

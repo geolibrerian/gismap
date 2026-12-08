@@ -140,3 +140,49 @@ export async function checkLocale(locale, { dir = LOCALES_DIR, glossary = loadGl
   }
   return { problems, trust };
 }
+
+const decodeEntities = (text) => text.replace(/\\'/g, "'").replace(/\\"/g, "\"").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const literal = (text) => !/\$\{/.test(text);
+
+/**
+ * Every place a file pairs a translation key with its English, in the forms
+ * the interface code uses:
+ *   <tag data-i18n="ns:key" data-i18n-options='{"count":0}'>English</tag>
+ *   <tag aria-label="English" data-i18n-aria-label="ns:key">  (title, placeholder, label too)
+ *   t("ns:key", { defaultValue: "English" })
+ *   ['ns:key', 'English']  (lists that build markup)
+ *   setAttribute('aria-label', 'English'); node.dataset.i18nAriaLabel = 'ns:key'
+ * Returns { pairs: [{ spec, english, options }], specs, mentions }: specs are
+ * the keys markup and t() use; mentions are any other quoted "ns:key" strings
+ * (such as a key chosen in code), which may also be unrelated text.
+ */
+export function extractTaggedStrings(text, namespaces = namespacesOf(SOURCE_LOCALE)) {
+  const pairs = [];
+  const specs = new Set();
+  const mentions = new Set();
+  const known = (spec) => namespaces.includes(spec.includes(":") ? spec.slice(0, spec.indexOf(":")) : "common");
+  const add = (spec, english, options = {}) => {
+    if (!literal(spec) || !known(spec)) return;
+    specs.add(spec);
+    if (english != null && literal(english)) pairs.push({ spec, english: decodeEntities(english), options });
+  };
+  for (const match of text.matchAll(/<(\w+)\b([^<>]*?)\sdata-i18n="([^"]+)"([^<>]*)>([^<]*?)<\/\1>/g)) {
+    const attrs = `${match[2]} ${match[4]}`;
+    let options = {};
+    const raw = attrs.match(/data-i18n-options='([^']*)'/)?.[1];
+    if (raw && literal(raw)) options = JSON.parse(raw);
+    add(match[3], match[5], options);
+  }
+  for (const [tag] of text.matchAll(/<\w+\b[^<>]*>/g)) {
+    for (const [, name, spec] of tag.matchAll(/\sdata-i18n-(aria-label|title|placeholder|label)="([^"]+)"/g)) {
+      add(spec, tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1]);
+    }
+  }
+  for (const [, spec, english] of text.matchAll(/\bt\(\s*["']([\w-]+:[\w.-]+)["']\s*,\s*\{\s*defaultValue:\s*"((?:[^"\\]|\\.)*)"/g)) add(spec, english);
+  for (const [, spec, english] of text.matchAll(/['"]([\w-]+:[\w.-]+)['"]\s*,\s*'((?:[^'\\]|\\.)*)'\s*\]/g)) add(spec, english);
+  for (const [, english, spec] of text.matchAll(/setAttribute\('aria-label', '([^']+)'\);?\s*\w+\.dataset\.i18nAriaLabel = '([^']+)'/g)) add(spec, english);
+  for (const [, spec] of text.matchAll(/["']([\w-]+:[\w.-]+)["']/g)) if (known(spec)) mentions.add(spec);
+  for (const [, spec] of text.matchAll(/data-i18n(?:-[\w-]+)?="([^"$]+)"/g)) if (known(spec)) specs.add(spec);
+  for (const [, spec] of text.matchAll(/\bt\(\s*["']([^"']+)["']/g)) if (known(spec)) specs.add(spec);
+  return { pairs, specs, mentions };
+}

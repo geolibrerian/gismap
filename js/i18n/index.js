@@ -7,16 +7,21 @@
 // lang="en" so screen readers pronounce them correctly.
 //
 // Markup: data-i18n="ns:key" sets the text; data-i18n-aria-label,
-// data-i18n-title and data-i18n-placeholder set those attributes. The
-// namespace defaults to "common". tests/i18n-markup.test.mjs keeps the English
-// in index.html identical to locales/en.
-import { LOCALE_MANIFEST } from "./locale-manifest.js?v=3a56d49e07e3";
+// data-i18n-title, data-i18n-placeholder and data-i18n-label (optgroups) set
+// those attributes. The namespace defaults to "common". Values for {{name}}
+// placeholders go in data-i18n-options as JSON, e.g. '{"count":3}'.
+// Markup that code adds after the language loads is translated as it arrives,
+// and so is a tagged element whose text code rewrites.
+// From code: t("ns:key", { defaultValue: "English" }).
+// tests/i18n-locales.test.mjs keeps every English string in index.html and
+// js/ identical to locales/en.
+import { LOCALE_MANIFEST } from "./locale-manifest.js?v=481dcf71f54c";
 
 export const SOURCE_LOCALE = "en";
 export const INTERFACE_LANGUAGE_KEY = "gismap-online:interface-language:v1";
 export const LOCALES_BASE_URL = new URL("../../locales", import.meta.url).href;
 const I18NEXT_URL = "../vendor/i18next-27.2.11.js";
-const ATTRIBUTES = Object.freeze(["aria-label", "title", "placeholder"]);
+const ATTRIBUTES = Object.freeze(["aria-label", "title", "placeholder", "label"]);
 
 /** Locales that have a pack, English first. */
 export function availableLocales(manifest = LOCALE_MANIFEST) {
@@ -73,66 +78,88 @@ export function parseKey(value) {
 let i18n = null;
 let current = SOURCE_LOCALE;
 let lastReport = [];
-const originals = new WeakMap();
+let observer = null;
+const originalLang = new WeakMap();
+const SELECTOR = ["[data-i18n]", ...ATTRIBUTES.map((name) => `[data-i18n-${name}]`)].join(",");
 
-function remember(element) {
-  if (originals.has(element)) return originals.get(element);
-  const saved = { text: element.textContent, lang: element.getAttribute("lang"), attributes: {} };
-  for (const name of ATTRIBUTES) saved.attributes[name] = element.getAttribute(name);
-  originals.set(element, saved);
-  return saved;
+function optionsOf(element) {
+  try {
+    return element.dataset.i18nOptions ? JSON.parse(element.dataset.i18nOptions) : {};
+  } catch {
+    return {};
+  }
 }
 
-// Markup strings are plain text: a trusted string from this locale's own
-// bundle, or null. i18next's English fallback is not used here.
-function lookup(spec) {
+const interpolate = (text, options) => String(text).replace(/\{\{\s*([\w.-]+)[^}]*\}\}/g, (match, name) => (name in options ? String(options[name]) : match));
+
+// A trusted string from this locale's own bundle, or null. i18next's English
+// fallback is not used here: the English is handled separately.
+function lookup(spec, options) {
   if (!i18n || current === SOURCE_LOCALE) return null;
   const { ns, key } = parseKey(spec);
-  const text = i18n.getResource(current, ns, key);
-  return typeof text === "string" ? text : null;
+  const lookupOptions = { ...options, ns, lng: current, fallbackLng: false };
+  return i18n.exists(key, lookupOptions) ? i18n.t(key, lookupOptions) : null;
 }
 
-// The English for a key. An element copied from translated markup (the
-// mobile menu is cloned from the desktop one) remembers translated text, so
-// the English catalog wins when it is loaded.
-function english(spec, fallback) {
+// The English for a key from the loaded catalog, or null when that namespace
+// was never loaded (its elements were then never changed).
+function english(spec, options) {
+  if (!i18n) return null;
   const { ns, key } = parseKey(spec);
-  const text = i18n?.getResource(SOURCE_LOCALE, ns, key);
-  return typeof text === "string" ? text : fallback;
+  const lookupOptions = { ...options, ns, lng: SOURCE_LOCALE, fallbackLng: false };
+  return i18n.exists(key, lookupOptions) ? i18n.t(key, lookupOptions) : null;
 }
 
-/** Translates every tagged element under root, or restores its English. Returns how many strings fell back. */
+function translateElement(element) {
+  const options = optionsOf(element);
+  if (!originalLang.has(element)) originalLang.set(element, element.getAttribute("lang"));
+  let inEnglish = false;
+  if (element.dataset.i18n) {
+    const translated = lookup(element.dataset.i18n, options);
+    if (translated == null) inEnglish = true;
+    const text = translated ?? english(element.dataset.i18n, options);
+    // Only write a change, so rewriting text doesn't wake the observer forever.
+    if (text != null && element.textContent !== text) element.textContent = text;
+  }
+  for (const name of ATTRIBUTES) {
+    const spec = element.getAttribute(`data-i18n-${name}`);
+    if (!spec) continue;
+    const translated = lookup(spec, options);
+    if (translated == null) inEnglish = true;
+    const text = translated ?? english(spec, options);
+    if (text != null && element.getAttribute(name) !== text) element.setAttribute(name, text);
+  }
+  const lang = inEnglish && current !== SOURCE_LOCALE ? SOURCE_LOCALE : originalLang.get(element);
+  if (lang == null) element.removeAttribute("lang");
+  else if (element.getAttribute("lang") !== lang) element.setAttribute("lang", lang);
+  return inEnglish;
+}
+
+/** Translates every tagged element in root (root included), or restores its English. Returns how many fell back. */
 export function applyTranslations(root = globalThis.document) {
   if (!root?.querySelectorAll) return 0;
-  const selector = ["[data-i18n]", ...ATTRIBUTES.map((name) => `[data-i18n-${name}]`)].join(",");
+  const elements = [...(root.matches?.(SELECTOR) ? [root] : []), ...root.querySelectorAll(SELECTOR)];
   let fallbacks = 0;
-  for (const element of root.querySelectorAll(selector)) {
-    const saved = remember(element);
-    let inEnglish = false;
-    if (element.dataset.i18n) {
-      const text = lookup(element.dataset.i18n);
-      element.textContent = text ?? english(element.dataset.i18n, saved.text);
-      if (text == null) inEnglish = true;
-    }
-    for (const name of ATTRIBUTES) {
-      const spec = element.getAttribute(`data-i18n-${name}`);
-      if (!spec) continue;
-      const text = lookup(spec);
-      if (text != null) element.setAttribute(name, text);
-      else {
-        inEnglish = true;
-        const value = english(spec, saved.attributes[name]);
-        if (value == null) element.removeAttribute(name);
-        else element.setAttribute(name, value);
-      }
-    }
-    if (inEnglish && current !== SOURCE_LOCALE) {
-      element.setAttribute("lang", SOURCE_LOCALE);
-      fallbacks += 1;
-    } else if (saved.lang == null) element.removeAttribute("lang");
-    else element.setAttribute("lang", saved.lang);
-  }
+  for (const element of elements) if (translateElement(element) && current !== SOURCE_LOCALE) fallbacks += 1;
   return fallbacks;
+}
+
+// Code keeps building English markup; this translates it as it lands.
+function watch(root) {
+  const MutationObserverImpl = globalThis.MutationObserver;
+  if (observer || !MutationObserverImpl || !root?.documentElement) return;
+  observer = new MutationObserverImpl((records) => {
+    if (!i18n) return;
+    for (const record of records) {
+      if (record.type === "attributes") {
+        translateElement(record.target);
+        continue;
+      }
+      if (record.target.nodeType === 1 && record.target.matches(SELECTOR)) translateElement(record.target);
+      for (const node of record.addedNodes) if (node.nodeType === 1) applyTranslations(node);
+    }
+  });
+  observer.observe(root.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-i18n", "data-i18n-options"] });
 }
 
 /**
@@ -173,6 +200,7 @@ export async function setInterfaceLanguage(locale, { root = globalThis.document,
     html.dir = current === SOURCE_LOCALE || !i18n ? "ltr" : i18n.dir(current);
   }
   applyTranslations(root);
+  if (current !== SOURCE_LOCALE) watch(root);
   globalThis.dispatchEvent?.(new CustomEvent("gismap:interface-language", { detail: { locale: current, untranslated: report.length } }));
   return { locale: current, report };
 }
@@ -188,16 +216,15 @@ export function untranslatedReport() {
 }
 
 /**
- * Text for code that builds interface strings: t("ns:key", { defaultValue: "English" }).
- * Returns the translation when one is trusted, else defaultValue (the English).
+ * Text for code that builds interface strings:
+ *   t("ns:key", { defaultValue: "{{count}} loaded", count: 3 })
+ * The trusted translation when there is one, else the English, with {{name}}
+ * placeholders filled from options either way.
  */
 export function t(spec, options = {}) {
-  const { ns, key } = parseKey(spec);
-  if (i18n && current !== SOURCE_LOCALE && i18n.exists(key, { ...options, ns, lng: current, fallbackLng: false })) {
-    return i18n.t(key, { ...options, ns, lng: current, fallbackLng: false });
-  }
-  if (i18n?.exists(key, { ...options, ns, lng: SOURCE_LOCALE })) return i18n.t(key, { ...options, ns, lng: SOURCE_LOCALE });
-  return options.defaultValue ?? key;
+  const translated = lookup(spec, options);
+  if (translated != null) return translated;
+  return english(spec, options) ?? interpolate(options.defaultValue ?? parseKey(spec).key, options);
 }
 
 /** Applies the language chosen for this visit (?lang=, then saved). English needs no work. */

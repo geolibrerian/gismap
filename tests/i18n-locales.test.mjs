@@ -2,38 +2,58 @@
 // and the validator's checks catch what they should.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { flatten } from "../js/i18n/trust.js";
 import { availableLocales, browserLocale, chooseLocale, parseKey, saveLocale, setInterfaceLanguage, t, INTERFACE_LANGUAGE_KEY } from "../js/i18n/index.js";
-import { checkLocale, checkString, loadGlossary, localeDirs, namespacesOf, placeholders, protectedTermsIn } from "../scripts/locale-tools.mjs";
+import { checkLocale, checkString, extractTaggedStrings, loadGlossary, localeDirs, namespacesOf, placeholders, protectedTermsIn } from "../scripts/locale-tools.mjs";
 
-const html = readFileSync("index.html", "utf8");
-const decode = (text) => text.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'");
 const catalog = (ns) => flatten(JSON.parse(readFileSync(`locales/en/${ns}.json`, "utf8")));
 const glossary = loadGlossary();
+const sources = ["index.html", ...readdirSync("js", { recursive: true }).filter((file) => file.endsWith(".js") && !file.includes("vendor")).map((file) => `js/${file}`)];
+const tagged = sources.map((file) => ({ file, ...extractTaggedStrings(readFileSync(file, "utf8")) }));
 
-test("every tagged element's English in index.html is its catalog entry", () => {
-  const tagged = [...html.matchAll(/<(\w+)\b[^>]*?\sdata-i18n="([^"]+)"[^>]*>([\s\S]*?)<\/\1>/g)];
-  const attributes = [...html.matchAll(/<[^>]*?\b(aria-label|title|placeholder)="([^"]*)"[^>]*?\sdata-i18n-\1="([^"]+)"/g)];
-  assert.ok(tagged.length >= 25 && attributes.length >= 15, "the welcome panel and navigation are tagged");
-  for (const [, , spec, text] of tagged) {
-    const { ns, key } = parseKey(spec);
-    assert.equal(decode(text), catalog(ns)[key], spec);
-  }
-  for (const [, , value, spec] of attributes) {
-    const { ns, key } = parseKey(spec);
-    assert.equal(decode(value), catalog(ns)[key], spec);
-  }
-  const used = new Set([...tagged.map((match) => match[2]), ...attributes.map((match) => match[3])].map((spec) => `${parseKey(spec).ns}:${parseKey(spec).key}`));
-  const unused = Object.keys(catalog("common")).filter((key) => !used.has(`common:${key}`));
-  assert.deepEqual(unused, [], "catalog entries nothing uses");
+// The English for a key, choosing the plural form and filling {{placeholders}}.
+function englishFor(spec, options = {}) {
+  const { ns, key } = parseKey(spec);
+  const flat = catalog(ns);
+  const form = key in flat ? key : `${key}_${new Intl.PluralRules("en").select(options.count ?? 0)}`;
+  const text = flat[form];
+  return text == null ? undefined : text.replace(/\{\{\s*([\w.-]+)[^}]*\}\}/g, (match, name) => (name in options ? String(options[name]) : match));
+}
+
+test("every English string paired with a key, in index.html and js/, is its catalog entry", () => {
+  const pairs = tagged.flatMap(({ file, pairs: found }) => found.map((pair) => ({ file, ...pair })));
+  assert.ok(pairs.length >= 120, `the welcome panel, navigation, workspace and display settings are tagged (${pairs.length})`);
+  const mismatches = pairs.filter((pair) => englishFor(pair.spec, pair.options) !== pair.english)
+    .map((pair) => `${pair.file} ${pair.spec}: page has ${JSON.stringify(pair.english)}, catalog has ${JSON.stringify(englishFor(pair.spec, pair.options))}`);
+  assert.deepEqual(mismatches, []);
+});
+
+test("every key the interface uses is in the English catalog, and every catalog entry is used", () => {
+  const normal = (spec) => `${parseKey(spec).ns}:${parseKey(spec).key}`;
+  const specs = new Set(tagged.flatMap(({ specs: found }) => [...found]).map(normal));
+  const used = new Set([...specs, ...tagged.flatMap(({ mentions }) => [...mentions]).map(normal)]);
+  const catalogued = new Set(namespacesOf("en").flatMap((ns) => Object.keys(catalog(ns)).map((key) => `${ns}:${key.replace(/_(zero|one|two|few|many|other)$/, "")}`)));
+  assert.deepEqual([...specs].filter((spec) => !catalogued.has(spec)), [], "keys with no English");
+  assert.deepEqual([...catalogued].filter((spec) => !used.has(spec)), [], "catalog entries nothing uses");
 });
 
 test("a translatable element holds only text, so translating it can't drop markup", () => {
-  for (const [, , spec, inner] of html.matchAll(/<(\w+)\b[^>]*?\sdata-i18n="([^"]+)"[^>]*>([\s\S]*?)<\/\1>/g)) {
-    assert.doesNotMatch(inner, /</, spec);
+  for (const { file } of tagged) {
+    const text = readFileSync(file, "utf8");
+    for (const [, , spec, inner] of text.matchAll(/<(\w+)\b[^<>]*?\sdata-i18n="([^"]+)"[^<>]*>([\s\S]*?)<\/\1>/g)) {
+      assert.doesNotMatch(inner.replace(/\$\{[^}]*\}/g, ""), /</, `${file} ${spec}`);
+    }
   }
+});
+
+test("every module imports the interface-language module at one version, so they share its state", () => {
+  const versions = new Set();
+  for (const file of sources.filter((name) => name.endsWith(".js"))) {
+    for (const [, version] of readFileSync(file, "utf8").matchAll(/i18n\/index\.js(\?v=[^"']*)?["']/g)) versions.add(version || "(none)");
+  }
+  assert.equal(versions.size, 1, [...versions].join(", "));
 });
 
 test("every shipped pack passes validation and has a current trust record for each string", async () => {
@@ -92,7 +112,12 @@ const fileFetch = (tamper) => async (url) => {
 };
 
 test("switching language loads the trusted Spanish strings and falls back to English on a bad pack", async () => {
+  // Before any language loads, code gets its own English with placeholders filled.
+  assert.equal(t("workspace:layers.count", { count: 3, defaultValue: "{{count}} loaded" }), "3 loaded");
   const spanish = await setInterfaceLanguage("es", { root: null, fetchImpl: fileFetch() });
+  assert.equal(t("workspace:layers.count", { count: 1, defaultValue: "{{count}} loaded" }), "1 capa");
+  assert.equal(t("workspace:layers.count", { count: 4, defaultValue: "{{count}} loaded" }), "4 capas");
+  assert.equal(t("settings:display.title", { defaultValue: "Display settings" }), "Ajustes de visualización");
   assert.equal(spanish.locale, "es");
   assert.deepEqual(spanish.report, []);
   assert.equal(t("common:nav.layers"), "Capas");

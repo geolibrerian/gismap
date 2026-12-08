@@ -1,0 +1,52 @@
+{
+  "header": {
+    "share": "Compartir"
+  },
+  "layers": {
+    "addArcgis": "Servicio ArcGIS",
+    "addFile": "Archivo local",
+    "addGeoUrl": "URL geográfica",
+    "basemap": "Mapa base",
+    "count_one": "{{count}} capa",
+    "count_other": "{{count}} capas",
+    "empty": "Aún no hay capas. Añade datos para empezar.",
+    "mine": "Tus capas del mapa",
+    "tryExample": "Probar un ejemplo"
+  },
+  "layout": {
+    "help": "Fija los paneles para mantenerlos visibles al cambiar de espacio de trabajo.",
+    "previous": "Espacio de trabajo anterior",
+    "reset": "Restablecer el espacio de trabajo",
+    "title": "Disposición del espacio de trabajo"
+  },
+  "project": {
+    "details": "Detalles del proyecto y exportación",
+    "local": "Local",
+    "saved": "Guardado"
+  },
+  "rail": {
+    "ai": "Preguntar a GISMap Online",
+    "briefs": "Informes",
+    "cinematic": "Modo cinemático",
+    "draw": "Dibujar",
+    "explore": "Explorar",
+    "label": "Espacios de trabajo",
+    "layers": "Capas",
+    "notes": "Notas y tareas",
+    "print": "Editor de impresión",
+    "settings": "Ajustes",
+    "tours": "Recorridos",
+    "welcome": "Abrir el panel de bienvenida",
+    "welcomeShort": "Bienvenida · ábrela cuando quieras"
+  },
+  "search": {
+    "label": "Buscar un lugar",
+    "placeholder": "Ciudad, dirección o coordenadas",
+    "submit": "Buscar"
+  },
+  "tabs": {
+    "collapse": "Contraer el espacio de trabajo",
+    "label": "Paneles del espacio de trabajo",
+    "resize": "Cambiar el tamaño del espacio de trabajo"
+  }
+}
