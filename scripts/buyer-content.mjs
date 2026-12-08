@@ -5,7 +5,7 @@ export const BUYER_GUIDES = {
     fit: "For anyone who wants an interactive map to share: a project area, a public dataset, field sites, a story told place by place. Choose it when the map should start from real geographic data or grow beyond pins, and when you want to avoid accounts, installs and code.",
     steps: [
       "Open GISMap Online. Start from a blank map or open a working example from the examples catalog.",
-      "Add data: add a public ArcGIS REST service or GeoJSON URL, open a supported file from your device, or sketch points, lines and polygons in the Draw panel.",
+      "Add data: add a public ArcGIS REST service or GeoJSON URL, open a supported file from your device, map a spreadsheet or Google Sheet with latitude and longitude columns, or sketch points, lines and polygons in the Draw panel.",
       "Style the layer by a category or value, check the legend and the attribute table, and switch the map engine to the 3D globe if terrain or height helps.",
       "Share a link, QR code or embed for maps of public data and reopen it in a fresh tab. For local files or drawings, export GeoJSON, KML or Shapefile, or save a project package.",
     ],
@@ -15,6 +15,7 @@ export const BUYER_GUIDES = {
       ["Can I make a map without signing up?", "Yes. Making and sharing maps of public data needs no GISMap Online account or API key. A protected publisher service still needs its own permission."],
       ["Do I need to write code?", "No. You build the map in the app. Developers and AI agents can also write a map link or specification directly."],
       ["Can I put my own data on the map?", "Yes. Open a supported file from your device; it is read in your browser, not uploaded to GISMap Online. A share link cannot carry a local file's contents, so export the data or save a project package to hand it on."],
+      ["Can I make a map from a spreadsheet?", "Yes. Open a CSV, TSV, Excel (.xlsx) or OpenDocument (.ods) file, or paste a Google Sheets link shared as anyone with the link can view. Rows with longitude and latitude columns in decimal degrees become points; columns are found by name, or you choose them. Addresses are not geocoded, and a share link cannot carry the rows, so export the result or save a project package to hand it on."],
       ["Can I draw on the map?", "Yes. The Draw panel sketches points, lines and polygons. Drawings can be downloaded as GeoJSON, KML, KMZ or zipped Shapefile."],
       ["Does it do 3D maps?", "Yes. The Map engine setting switches the same view to an ArcGIS 3D globe with terrain, tilt and rotation. Which 3D layers and styles are available depends on the engine and the source."],
     ],

@@ -11,6 +11,7 @@ Remote data and basemaps load from their publishers, and a share link carries th
 | Make | From | Example |
 | --- | --- | --- |
 | Interactive web map, styled and filtered | ArcGIS REST, GeoJSON, WMS, KML, GeoParquet, PMTiles, local files | [California grape production](https://gismap.online/agent-recipes/interactive-map/) |
+| Point map from a spreadsheet | CSV, TSV, Excel (.xlsx), OpenDocument (.ods) or a shared Google Sheet with latitude and longitude columns | [Free interactive map maker](https://gismap.online/interactive-map-maker/) |
 | Sketch map with points, lines and polygons | The Draw panel; export to GeoJSON, KML, KMZ or Shapefile | [Free interactive map maker](https://gismap.online/interactive-map-maker/) |
 | Map briefing (slides on a live map) | The same layers, one slide per area or time | [Philadelphia police divisions](https://gismap.online/examples/ai/philadelphia-police-divisions/) |
 | Guided map tour | Places in order, with camera and captions | [San Francisco landmarks](https://gismap.online/agent-recipes/geographic-tour/) |
