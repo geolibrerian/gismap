@@ -15,7 +15,7 @@
 // From code: t("ns:key", { defaultValue: "English" }).
 // tests/i18n-locales.test.mjs keeps every English string in index.html and
 // js/ identical to locales/en.
-import { LOCALE_MANIFEST } from "./locale-manifest.js?v=481dcf71f54c";
+import { LOCALE_MANIFEST } from "./locale-manifest.js?v=654d8146ae99";
 
 export const SOURCE_LOCALE = "en";
 export const INTERFACE_LANGUAGE_KEY = "gismap-online:interface-language:v1";

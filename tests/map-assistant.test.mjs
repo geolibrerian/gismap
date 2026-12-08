@@ -204,7 +204,7 @@ test("the AI controller retries without tools when a model rejects them, and rem
 
 test("the app offers the assistant in the Tools menu and the right panel", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(html, /<button data-action="tools-assistant">Map assistant<\/button>/);
+  assert.match(html, /<button(?: data-i18n="[^"]+")? data-action="tools-assistant">Map assistant<\/button>/);
   assert.match(html, /id="utility-assistant-content"[^>]*data-utility-pane="assistant"/);
   const ui = await readFile(new URL("../js/ui.js", import.meta.url), "utf8");
   assert.match(ui, /case "tools-assistant":\s*this\.openAssistant\(\);/);

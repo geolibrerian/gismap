@@ -67,7 +67,7 @@ test("menus: Modes, map tools in Tools, settings in Project, an engine choice an
   assert.match(menu("Map"), /data-engine-picker/);
   assert.match(menu("Map"), /<select data-basemap-picker><\/select>/, "the basemap list comes from the engine");
   assert.match(menu("Map"), /data-requires-capability="ground"/);
-  assert.match(menu("Map"), /<button type="button" data-widget="basemapGallery">Basemap gallery<\/button>/);
+  assert.match(menu("Map"), /<button(?: data-i18n="[^"]+")? type="button" data-widget="basemapGallery">Basemap gallery<\/button>/);
   assert.match(css, /\.menu \{ position: static; \}/, "dropdowns hang from the menu bar");
   assert.match(css, /\.menu__content \{[^}]*left: 8px; right: 8px;/);
   // The phone menu is the desktop menu copied, with its modes renamed for small screens.

@@ -440,5 +440,383 @@
       "status": "checked",
       "src": "87b70e76d93f"
     }
+  },
+  "menu": {
+    "project.selectProject": {
+      "status": "checked",
+      "src": "dafa79fdef56"
+    },
+    "project.createProject": {
+      "status": "checked",
+      "src": "fa67e4d0dae5"
+    },
+    "project.saveProject": {
+      "status": "checked",
+      "src": "08330ed07cfe"
+    },
+    "project.downloadProject": {
+      "status": "checked",
+      "src": "4261d1acb3af"
+    },
+    "project.copyShareLink": {
+      "status": "checked",
+      "src": "d31483e209cd"
+    },
+    "project.saveToGismapSi": {
+      "status": "checked",
+      "src": "0466f3646e55"
+    },
+    "project.publishWithGismapSi": {
+      "status": "checked",
+      "src": "a927a1477f47"
+    },
+    "project.accountComingSoon": {
+      "status": "checked",
+      "src": "94f73b1ba280"
+    },
+    "project.dashboardBuilder": {
+      "status": "checked",
+      "src": "6c52e825febe"
+    },
+    "project.installationBranding": {
+      "status": "checked",
+      "src": "b2c82cf94f4e"
+    },
+    "project.shareExport": {
+      "status": "checked",
+      "src": "90f857e5c706"
+    },
+    "project.shareMapLinkQr": {
+      "status": "checked",
+      "src": "359780c68626"
+    },
+    "project.mapPdf": {
+      "status": "checked",
+      "src": "6a8925249c58"
+    },
+    "project.exportTour": {
+      "status": "checked",
+      "src": "7bf7983b6466"
+    },
+    "project.importProject": {
+      "status": "checked",
+      "src": "c40868972b09"
+    },
+    "project.openImage": {
+      "status": "checked",
+      "src": "1f005b0f8991"
+    },
+    "project.about": {
+      "status": "checked",
+      "src": "4efca0d10c5f"
+    },
+    "data.addLocalFile": {
+      "status": "checked",
+      "src": "d6feebc2c7de"
+    },
+    "data.addDataFromALink": {
+      "status": "checked",
+      "src": "7dc4d5ce208d"
+    },
+    "data.specificServiceTypes": {
+      "status": "checked",
+      "src": "4856a6ebfc74"
+    },
+    "data.addGoogleSheet": {
+      "status": "checked",
+      "src": "5d7c87fe4dc3"
+    },
+    "data.addGeoUrl": {
+      "status": "checked",
+      "src": "469ad1a96228"
+    },
+    "data.addArcgisRestService": {
+      "status": "checked",
+      "src": "f3e72c242b68"
+    },
+    "data.addWmsService": {
+      "status": "checked",
+      "src": "ea7847c8687e"
+    },
+    "data.addWfsService": {
+      "status": "checked",
+      "src": "0c0865274edd"
+    },
+    "data.addVectorTilesMvt": {
+      "status": "checked",
+      "src": "8fe6ece9ade7"
+    },
+    "data.addPmtiles": {
+      "status": "checked",
+      "src": "944d5af07a03"
+    },
+    "data.shareExport": {
+      "status": "checked",
+      "src": "90f857e5c706"
+    },
+    "data.popularDataServices": {
+      "status": "checked",
+      "src": "2c264fc7b42b"
+    },
+    "map.mapEngine": {
+      "status": "checked",
+      "src": "0a80101e0430"
+    },
+    "map.terrainSurface": {
+      "status": "checked",
+      "src": "a81127814a61"
+    },
+    "map.basemap": {
+      "status": "checked",
+      "src": "1d43d772d334"
+    },
+    "map.3dBuildings": {
+      "status": "checked",
+      "src": "1ccd6933c9b0"
+    },
+    "map.undergroundView": {
+      "status": "checked",
+      "src": "73000d3ddccb"
+    },
+    "map.undergroundTitle": {
+      "status": "checked",
+      "src": "bccf42189f25"
+    },
+    "map.groundShowing": {
+      "status": "checked",
+      "src": "4a45d142ea6f"
+    },
+    "map.groundShowingLabel": {
+      "status": "checked",
+      "src": "7a395a4924b3"
+    },
+    "map.basemapGallery": {
+      "status": "checked",
+      "src": "7cc405a74652"
+    },
+    "modes.instantDashboard": {
+      "status": "checked",
+      "src": "c0e123ca4cca"
+    },
+    "modes.briefingMode": {
+      "status": "checked",
+      "src": "426a531a1319"
+    },
+    "modes.toursMode": {
+      "status": "checked",
+      "src": "b7c73c9e3f7c"
+    },
+    "modes.cinematicMode": {
+      "status": "checked",
+      "src": "1baa3a70e5c7"
+    },
+    "modes.cinematicGuide": {
+      "status": "checked",
+      "src": "05fe027cf1fb"
+    },
+    "modes.fieldTasks": {
+      "status": "checked",
+      "src": "e0b4d1cb409b"
+    },
+    "modes.fieldCollection": {
+      "status": "checked",
+      "src": "1188f4614da7"
+    },
+    "modes.fieldCollectionHint": {
+      "status": "checked",
+      "src": "30a6fcd886a5"
+    },
+    "modes.fieldNotes": {
+      "status": "checked",
+      "src": "10894d52cb90"
+    },
+    "modes.mapNotes": {
+      "status": "checked",
+      "src": "b26507bb8d09"
+    },
+    "modes.standardMap": {
+      "status": "checked",
+      "src": "1688398bcce2"
+    },
+    "modes.classicMode": {
+      "status": "checked",
+      "src": "80addbd9b45e"
+    },
+    "modes.classicModeTitle": {
+      "status": "checked",
+      "src": "3111ae86ca5b"
+    },
+    "modes.panels": {
+      "status": "checked",
+      "src": "d010ff390617"
+    },
+    "modes.layoutDisplay": {
+      "status": "checked",
+      "src": "9669a42eb112"
+    },
+    "modes.openWorkspacePanel": {
+      "status": "checked",
+      "src": "28932b556978"
+    },
+    "tools.cartography": {
+      "status": "checked",
+      "src": "670e86bcbb29"
+    },
+    "tools.cartographyLab": {
+      "status": "checked",
+      "src": "a8d088bf85a0"
+    },
+    "tools.export": {
+      "status": "checked",
+      "src": "3664895579f0"
+    },
+    "tools.shareExport": {
+      "status": "checked",
+      "src": "90f857e5c706"
+    },
+    "tools.printEditor": {
+      "status": "checked",
+      "src": "92f757b6165a"
+    },
+    "tools.openSmartImage": {
+      "status": "checked",
+      "src": "40691e7698fb"
+    },
+    "tools.aiTools": {
+      "status": "checked",
+      "src": "7e1ed52bc48b"
+    },
+    "tools.mapAssistant": {
+      "status": "checked",
+      "src": "a197d6ebdcbf"
+    },
+    "tools.analysisAssistant": {
+      "status": "checked",
+      "src": "542153afa63b"
+    },
+    "tools.chartsAssistant": {
+      "status": "checked",
+      "src": "84178e8c5343"
+    },
+    "tools.connectToAi": {
+      "status": "checked",
+      "src": "fb96f4798ac0"
+    },
+    "tools.databaseTools": {
+      "status": "checked",
+      "src": "c640860b9d7c"
+    },
+    "tools.spatialAnalysis": {
+      "status": "checked",
+      "src": "e1f43515a46d"
+    },
+    "tools.sqlWorkspaceDuckdbWasm": {
+      "status": "checked",
+      "src": "098e94f0f722"
+    },
+    "tools.queryDataDuckdb": {
+      "status": "checked",
+      "src": "5332c5f5235f"
+    },
+    "tools.connectDuckdb": {
+      "status": "checked",
+      "src": "c8124af739e4"
+    },
+    "tools.connectPostgis": {
+      "status": "checked",
+      "src": "333541f770a2"
+    },
+    "tools.mapTools": {
+      "status": "checked",
+      "src": "9d10b200c954"
+    },
+    "tools.walkthrough": {
+      "status": "checked",
+      "src": "0d3ff7a70253"
+    },
+    "tools.createAnAnimationGuide": {
+      "status": "checked",
+      "src": "9fe870d98305"
+    },
+    "tools.legend": {
+      "status": "checked",
+      "src": "7482e374b5bd"
+    },
+    "tools.measurement": {
+      "status": "checked",
+      "src": "385165e2ff59"
+    },
+    "tools.elevationProfile": {
+      "status": "checked",
+      "src": "179bcabb889e"
+    },
+    "tools.compass": {
+      "status": "checked",
+      "src": "f082ac980336"
+    },
+    "tools.servers": {
+      "status": "checked",
+      "src": "68d7beb6df59"
+    },
+    "tools.addAServer": {
+      "status": "checked",
+      "src": "174dc8a77a2f"
+    },
+    "tools.games": {
+      "status": "checked",
+      "src": "d9dae78103ad"
+    },
+    "tools.hereBeDragons": {
+      "status": "checked",
+      "src": "f902c6b5aeae"
+    },
+    "tools.chartTools": {
+      "status": "checked",
+      "src": "90b290bfd70e"
+    },
+    "tools.lineArea": {
+      "status": "checked",
+      "src": "54c2f448361c"
+    },
+    "tools.barColumn": {
+      "status": "checked",
+      "src": "2b96b1dee444"
+    },
+    "tools.scatterBubble": {
+      "status": "checked",
+      "src": "f805cbe49052"
+    },
+    "tools.distributionComposition": {
+      "status": "checked",
+      "src": "07ec38a8e4bb"
+    },
+    "tools.3dCharts": {
+      "status": "checked",
+      "src": "9c550ba7e3b7"
+    },
+    "tools.mapCharts": {
+      "status": "checked",
+      "src": "9969eddd86b6"
+    },
+    "tools.customChartBuilder": {
+      "status": "checked",
+      "src": "f8f0bb26df9e"
+    },
+    "tools.infographics": {
+      "status": "checked",
+      "src": "a8aed3fba430"
+    },
+    "tools.flowMap": {
+      "status": "checked",
+      "src": "4de1a6122555"
+    },
+    "tools.customTools": {
+      "status": "checked",
+      "src": "adb93fc01010"
+    },
+    "tools.runJavascriptTool": {
+      "status": "checked",
+      "src": "591ea14f45f9"
+    }
   }
 }
