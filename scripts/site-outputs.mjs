@@ -2,6 +2,7 @@ import { BUYER_GUIDES, EXAMPLE_CONTEXT } from "./buyer-content.mjs";
 import { rootLinksHtml } from "./relative-links.mjs";
 import { BRAND } from "../js/brand.js";
 import { createHash } from "node:crypto";
+import { ES_PAGES, ES_UI } from "./es-pages.mjs";
 import { buildManifest, PUBLIC_STATE_SCHEMA } from "../js/application-manifest.js";
 // Every generated page and machine-readable file of the site, as { path: contents }.
 // Pure (no Node APIs), so scripts/build-examples.mjs writes or checks it in CI and
@@ -101,9 +102,11 @@ function serviceDescription(item) {
   return full.length <= 160 ? full : item.description;
 }
 
-function shell({ title, description, path, body, breadcrumbs = [], structuredData = null }) {
+function shell({ title, description, path, body, breadcrumbs = [], structuredData = null, ui = null, alternates = [] }) {
   const canonical = `https://gismap.online${path}`;
-  const trail = [{ name: "Home", path: "/" }, ...breadcrumbs];
+  const trail = [{ name: ui ? ui.home : "Home", path: "/" }, ...breadcrumbs];
+  const alternateLinks = alternates.map(([hreflang, href]) => `<link rel="alternate" hreflang="${hreflang}" href="https://gismap.online${href}">`).join("");
+  const nav = (ui ? ui.nav : [["/", "Open map"], ["/discover/", "Discover"], ["/discover/examples/", "Examples"], ["/guides/", "Guides"], ["https://github.com/geolibrerian/gismap", "GitHub"]]).map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join("");
   const breadcrumbSchema = {
     "@type": "BreadcrumbList",
     itemListElement: trail.map((item, index) => ({
@@ -114,13 +117,13 @@ function shell({ title, description, path, body, breadcrumbs = [], structuredDat
   const graph = [{ "@type": "WebPage", name: title, description, url: canonical }, breadcrumbSchema];
   if (structuredData) graph.push(structuredData);
   const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
-  const breadcrumbHtml = `<nav class="breadcrumbs wrap" aria-label="Breadcrumb"><ol>${trail.map((item, index) => `<li>${index === trail.length - 1 ? `<span aria-current="page">${esc(item.name)}</span>` : `<a href="${item.path}">${esc(item.name)}</a>`}</li>`).join("")}</ol></nav>`;
+  const breadcrumbHtml = `<nav class="breadcrumbs wrap" aria-label="${ui ? ui.breadcrumbLabel : "Breadcrumb"}"><ol>${trail.map((item, index) => `<li>${index === trail.length - 1 ? `<span aria-current="page">${esc(item.name)}</span>` : `<a href="${item.path}">${esc(item.name)}</a>`}</li>`).join("")}</ol></nav>`;
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><link rel="describedby" type="text/plain" href="/llms.txt"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="${ui ? ui.lang : "en"}"><head><meta charset="utf-8"><link rel="describedby" type="text/plain" href="/llms.txt"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | GISMap Online</title><meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${canonical}"><meta name="robots" content="index, follow, max-image-preview:large"><meta property="og:type" content="website"><meta property="og:site_name" content="GISMap Online"><meta property="og:title" content="${esc(title)} | GISMap Online"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="https://gismap.online/assets/gis-map-online-mark-v2.png"><meta property="og:image:width" content="1254"><meta property="og:image:height" content="1254"><meta property="og:image:alt" content="GISMap Online"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)} | GISMap Online"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="https://gismap.online/assets/gis-map-online-mark-v2.png"><meta name="twitter:image:alt" content="GISMap Online">
+<link rel="canonical" href="${canonical}">${alternateLinks}<meta name="robots" content="index, follow, max-image-preview:large"><meta property="og:type" content="website"><meta property="og:site_name" content="GISMap Online"><meta property="og:title" content="${esc(title)} | GISMap Online"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="https://gismap.online/assets/gis-map-online-mark-v2.png"><meta property="og:image:width" content="1254"><meta property="og:image:height" content="1254"><meta property="og:image:alt" content="GISMap Online"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)} | GISMap Online"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="https://gismap.online/assets/gis-map-online-mark-v2.png"><meta name="twitter:image:alt" content="GISMap Online">
 <link rel="icon" href="/assets/gis-map-online-mark-v2.png" type="image/png"><link rel="stylesheet" href="/css/content.css"><script type="application/ld+json">${jsonLd}</script></head>
-<body><header class="site-header"><div class="site-header__inner"><a class="brand" href="/">GISMap Online</a><nav class="site-nav" aria-label="Main navigation"><a href="/">Open map</a><a href="/discover/">Discover</a><a href="/discover/examples/">Examples</a><a href="/guides/">Guides</a><a href="https://github.com/geolibrerian/gismap">GitHub</a></nav></div></header>${breadcrumbHtml}${body}<footer class="site-footer"><div class="wrap">GISMap Online is a free, browser-based spatial intelligence studio. Public data remains subject to its publisher’s terms.</div></footer></body></html>`;
+<body><header class="site-header"><div class="site-header__inner"><a class="brand" href="/">GISMap Online</a><nav class="site-nav" aria-label="${ui ? ui.navLabel : "Main navigation"}">${nav}</nav></div></header>${breadcrumbHtml}${body}<footer class="site-footer"><div class="wrap">${ui ? ui.footer : "GISMap Online is a free, browser-based spatial intelligence studio. Public data remains subject to its publisher’s terms."}</div></footer></body></html>`;
 }
 
 function exampleCard(item) {
@@ -274,7 +277,7 @@ export const GUIDES = [
     ["Troubleshooting", "If a service does not load, open its REST metadata page and confirm that it is public, uses HTTPS, supports the desired operation, and allows cross-origin access from the browser."],
   ], example: "usgs-recent-earthquakes-map" },
   { slug: "geojson-viewer", title: "GeoJSON viewer", description: "Open local or remote GeoJSON, inspect its properties, and explore it in 3D.", eyebrow: "Open data guide", question: "How can I open GeoJSON in a browser?", answer: "Use GISMap Online to open a GeoJSON file from your device or add a public HTTPS GeoJSON URL, then inspect its features and style the layer. Remote URLs require browser cross-origin access. A shared link can reference a public URL, but cannot include a local file’s contents.", intro: "GeoJSON is a portable JSON format for geographic features. GISMap Online opens local GeoJSON files and public HTTPS GeoJSON URLs without uploading them to an application database.", sections: [
-    ["Local files and remote feeds", "Use Open local file for data on your device, or Add Geo URL for a public feed. Remote servers must allow browser cross-origin requests. URLs can be shared; local file contents are never embedded in a share link."],
+    ["Local files and remote feeds", "Use Local file for data on your device, or Add Geo URL for a public feed. Remote servers must allow browser cross-origin requests. URLs can be shared; local file contents are never embedded in a share link."],
     ["Explore and export", "Click features to inspect properties, use the table and filter tools for queryable data, and export supported vector geometry to GeoJSON, KML, KMZ, or a zipped Shapefile."],
     ["Data quality checks", "Confirm that coordinates use longitude and latitude, geometry is valid, and properties have consistent types. Live feeds may change between sessions, so consult the publisher for update frequency and definitions."],
   ], example: "usgs-earthquakes-month" },
@@ -332,16 +335,49 @@ export const GUIDES = [
 
 /** Where a guide lives: most at /<slug>/, the agent guide at /guides/ai-agents/. */
 const guidePath = (guide) => guide.path || `/${guide.slug}/`;
+const spanishPage = (slug) => ES_PAGES.find((page) => page.slug === slug);
+/** en, es and x-default links for a guide that has a Spanish version. */
+const guideAlternates = (slug) => { const es = spanishPage(slug); return es ? [["en", `/${slug}/`], ["es", es.path], ["x-default", `/${slug}/`]] : []; };
+
+/** The English a Spanish page was translated from: a test fails when it changes. */
+export function englishGuideHash(slug) {
+  const guide = GUIDES.find((entry) => entry.slug === slug);
+  return createHash("sha256").update(JSON.stringify({ guide, buyer: BUYER_GUIDES[slug] || null })).digest("hex").slice(0, 12);
+}
 
 function guidePage(guide, html = guide.html) {
   const item = POPULAR_SERVICES.find((entry) => entry.id === guide.example);
   const guideContent = (html || guide.sections.map(([heading, copy]) => `<h2>${esc(heading)}</h2><p>${esc(copy)}</p>`).join("")) + (guide.slug === "arcgis-feature-service-viewer" ? '<div class="callout"><strong>Create and share with AI.</strong> <a href="/ai-arcgis-map-generator/">Make a styled FeatureServer map from an AI-generated link</a>.</div>' : "") + (guide.slug === "ai-agents" ? '<p><a href="/ai-arcgis-map-generator/">Step-by-step: create and share an ArcGIS FeatureServer map with AI</a>.</p><h2>Write a location report</h2><p>Ask an agent to report on a place and it can return a link that opens the map and offers a PDF Location Intelligence Report in fixed sections. The agent writes the summary, inferences (with the layers they rest on and a confidence) and context. Your browser adds the data at the place, the sources and a full-page map that links back. Try <a href="/agent-recipes/location-report/">the central Oxnard example</a>, or read <a href="/skills/gismap/references/location-report.md">the sections and rules</a>.</p><h2>What can AI agents create with GISMap Online?</h2><p>Maps, briefings, guided tours, field task packages, 3D maps, themed maps and location reports: see the <a href="/agent-recipes/">agent recipes</a> (also as <a href="/api/agent-recipes/index.json">JSON</a>), each with its interface, a checked example and its limits.</p>' : "");
-  const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">${esc(guide.eyebrow)}</div><h1>${esc(guide.title)}</h1>${guide.question ? `<h2>${esc(guide.question)}</h2><p>${esc(guide.answer)}</p>` : ""}<p class="lede">${esc(guide.intro)}</p><div class="actions"><a class="button" href="${guide.cta ? esc(guide.cta.href) : item ? appLink(item) : "/"}">${guide.cta ? esc(guide.cta.label) : item ? `Try ${esc(item.title)}` : "Open GISMap Online"}</a><a class="button button--secondary" href="/examples/">Browse examples</a></div></div></section><section><div class="wrap prose">${buyerIntroduction(guide.slug)}${guideContent}${buyerQuestions(guide.slug)}<div class="callout"><strong>Data and AI privacy.</strong> Local file import runs in your browser. Remote services and basemaps are requested from their publishers. Exporting or sharing transfers the content you choose; using a configured AI provider can send your question and relevant map context to that provider. Review the <a href="/ai-connection-guide/">AI connection guide</a> before using sensitive data.</div><h2>Continue exploring</h2><p>Use the <a href="/examples/">public GIS examples catalog</a> to open a working dataset, or return to the <a href="/">GISMap Online viewer</a> to add your own source.</p></div></section></main>`;
-  return shell({ title: guide.title, description: guide.description, path: guidePath(guide), breadcrumbs: [{ name: "Guides", path: "/guides/" }, { name: guide.title, path: guidePath(guide) }], body, structuredData: guide.slug === "ai-agents" ? SOFTWARE_APPLICATION : null });
+  const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">${esc(guide.eyebrow)}</div><h1>${esc(guide.title)}</h1>${guide.question ? `<h2>${esc(guide.question)}</h2><p>${esc(guide.answer)}</p>` : ""}${spanishPage(guide.slug) ? `<p><a href="${spanishPage(guide.slug).path}" hreflang="es" lang="es">Leer en español</a></p>` : ""}<p class="lede">${esc(guide.intro)}</p><div class="actions"><a class="button" href="${guide.cta ? esc(guide.cta.href) : item ? appLink(item) : "/"}">${guide.cta ? esc(guide.cta.label) : item ? `Try ${esc(item.title)}` : "Open GISMap Online"}</a><a class="button button--secondary" href="/examples/">Browse examples</a></div></div></section><section><div class="wrap prose">${buyerIntroduction(guide.slug)}${guideContent}${buyerQuestions(guide.slug)}<div class="callout"><strong>Data and AI privacy.</strong> Local file import runs in your browser. Remote services and basemaps are requested from their publishers. Exporting or sharing transfers the content you choose; using a configured AI provider can send your question and relevant map context to that provider. Review the <a href="/ai-connection-guide/">AI connection guide</a> before using sensitive data.</div><h2>Continue exploring</h2><p>Use the <a href="/examples/">public GIS examples catalog</a> to open a working dataset, or return to the <a href="/">GISMap Online viewer</a> to add your own source.</p></div></section></main>`;
+  return shell({ title: guide.title, description: guide.description, path: guidePath(guide), breadcrumbs: [{ name: "Guides", path: "/guides/" }, { name: guide.title, path: guidePath(guide) }], body, structuredData: guide.slug === "ai-agents" ? SOFTWARE_APPLICATION : null, alternates: guideAlternates(guide.slug) });
+}
+
+/** A related link from a Spanish page: its Spanish version when there is one, else the English page, marked as such. */
+function spanishRelated([href, label]) {
+  const slug = href.match(/^\/([\w-]+)\/$/)?.[1];
+  const es = slug && spanishPage(slug);
+  return es ? [es.path, label] : [href, `${label} ${ES_UI.inEnglish}`];
+}
+
+function spanishGuidePage(page) {
+  const guide = GUIDES.find((entry) => entry.slug === page.slug);
+  const item = POPULAR_SERVICES.find((entry) => entry.id === guide.example);
+  const ctaHref = guide.cta ? guide.cta.href : item ? appLink(item) : "/";
+  const sections = page.sections.map(([heading, copy]) => `<h2>${esc(heading)}</h2><p>${esc(copy)}</p>`).join("");
+  const fit = page.fit ? `<h2>${ES_UI.fitHeading}</h2><p>${esc(page.fit)}</p>${page.steps ? `<h2>${ES_UI.stepsHeading}</h2><ol>${page.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` : ""}` : "";
+  const questions = page.faqs ? `<h2>${ES_UI.alternativeHeading}</h2><p>${esc(page.alternative)}</p><h2>${ES_UI.faqHeading}</h2>${page.faqs.map(([question, answer]) => `<h3>${esc(question)}</h3><p>${esc(answer)}</p>`).join("")}<h2>${ES_UI.relatedHeading}</h2>${relatedLinks(page.related.map(spanishRelated))}` : "";
+  const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">${esc(page.eyebrow)}</div><h1>${esc(page.title)}</h1><h2>${esc(page.question)}</h2><p>${esc(page.answer)}</p><p><a href="/${page.slug}/" hreflang="en" lang="en">${ES_UI.english}</a></p><p class="lede">${esc(page.intro)}</p><div class="actions"><a class="button" href="${esc(ctaHref)}">${esc(page.ctaLabel)}</a><a class="button button--secondary" href="/examples/">${ES_UI.examples}</a></div></div></section><section><div class="wrap prose"><div class="callout">${ES_UI.appLanguage}</div>${fit}${sections}${questions}<div class="callout">${ES_UI.privacy}</div><h2>${ES_UI.continueHeading}</h2><p>${ES_UI.continueText}</p></div></section></main>`;
+  return shell({ title: page.title, description: page.description, path: page.path, ui: ES_UI, breadcrumbs: [{ name: ES_UI.hub, path: "/es/" }, { name: page.title, path: page.path }], body, alternates: guideAlternates(page.slug) });
+}
+
+function spanishHub() {
+  const cards = ES_PAGES.map((page) => `<article class="card"><div class="eyebrow">${esc(page.eyebrow)}</div><h3>${esc(page.title)}</h3><p>${esc(page.description)}</p><a href="${page.path}">${ES_UI.hubRead}</a></article>`).join("");
+  const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">GISMap Online</div><h1>${ES_UI.hubTitle}</h1><p><a href="/guides/" hreflang="en" lang="en">${ES_UI.english}</a></p><p class="lede">${ES_UI.hubLede}</p><div class="actions"><a class="button" href="/">${ES_UI.openApp}</a><a class="button button--secondary" href="/examples/">${ES_UI.examples}</a></div></div></section><section><div class="wrap"><h2>${ES_UI.hubHeading}</h2><div class="grid">${cards}</div></div></section></main>`;
+  return shell({ title: ES_UI.hubTitle, description: ES_UI.hubDescription, path: "/es/", ui: ES_UI, body });
 }
 
 function guidesIndex() {
-  const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">GIS viewer guides</div><h1>Open spatial data without desktop GIS.</h1><p class="lede">Learn how to open ArcGIS REST services, FeatureServers, MapServers, GeoJSON, and 3D geographic data directly in a modern browser.</p><div class="actions"><a class="button" href="/">Open GISMap Online</a><a class="button button--secondary" href="/examples/">Try public datasets</a></div></div></section><section><div class="wrap"><h2>Choose a guide</h2><div class="grid">${GUIDES.map((guide) => `<article class="card"><div class="eyebrow">Guide</div><h3>${esc(guide.title)}</h3><p>${esc(guide.description)}</p><a href="${guidePath(guide)}">Read ${esc(guide.title)}</a></article>`).join("")}</div></div></section></main>`;
+  const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">GIS viewer guides</div><h1>Open spatial data without desktop GIS.</h1><p class="lede">Learn how to open ArcGIS REST services, FeatureServers, MapServers, GeoJSON, and 3D geographic data directly in a modern browser.</p><p><a href="/es/" hreflang="es" lang="es">Guías en español</a></p><div class="actions"><a class="button" href="/">Open GISMap Online</a><a class="button button--secondary" href="/examples/">Try public datasets</a></div></div></section><section><div class="wrap"><h2>Choose a guide</h2><div class="grid">${GUIDES.map((guide) => `<article class="card"><div class="eyebrow">Guide</div><h3>${esc(guide.title)}</h3><p>${esc(guide.description)}</p><a href="${guidePath(guide)}">Read ${esc(guide.title)}</a></article>`).join("")}</div></div></section></main>`;
   return shell({ title: "GIS viewer guides", description: "Practical guides for viewing ArcGIS REST services, FeatureServers, MapServers, GeoJSON, and 3D GIS data in a browser.", path: "/guides/", breadcrumbs: [{ name: "Guides", path: "/guides/" }], body });
 }
 
@@ -391,6 +427,8 @@ export async function buildSiteOutputs({ readText: readRepositoryText }) {
   outputs.set("examples/index.html", examplesIndex());
   for (const item of POPULAR_SERVICES.filter((entry) => entry.featured)) outputs.set(`examples/${item.slug}/index.html`, examplePage(item));
   outputs.set("guides/index.html", guidesIndex());
+  outputs.set("es/index.html", spanishHub());
+  for (const page of ES_PAGES) outputs.set(`${page.path.slice(1)}index.html`, spanishGuidePage(page));
   const capabilities = JSON.parse(await readText("api/capabilities.json"));
   const agentHtml = renderGuideHtml(agentGuide({ errorCodes: capabilities.errorCodes }));
   for (const guide of GUIDES) outputs.set(`${guidePath(guide).slice(1)}index.html`, guidePage(guide, guide.slug === "ai-agents" ? agentHtml : guide.html));
@@ -414,7 +452,7 @@ export async function buildSiteOutputs({ readText: readRepositoryText }) {
   };
   for (const [path, contents] of Object.entries(await buildAgentOutputs({ readText, examples }))) outputs.set(path, contents);
   const discoverPaths = ["/discover/", "/discover/examples/", "/discover/examples/3d-strata/", "/discover/engines/", "/discover/learn/", "/discover/ai/", "/discover/ai/publish-with-gismap-si/", "/discover/data/", "/discover/demos/", "/discover/embed/", "/discover/about/", "/discover/get-involved/"];
-  const urls = ["/", ...discoverPaths, "/examples/", "/examples/data-connections/local-postgis/", "/guides/", ...PROMPT_EXAMPLES.map(promptExamplePath), ...POPULAR_SERVICES.filter((item) => item.featured).map((item) => `/examples/${item.slug}/`), ...GUIDES.map(guidePath), "/examples/ai/", ...AI_EXAMPLES.map(aiExamplePath), "/examples/ai/california-fire-refinement/", ...WORKFLOW_EXAMPLES.map(workflowExamplePath), "/agent-recipes/", ...recipes.map(agentRecipePath), "/skills/", "/api/explorer/", "/field/", "/llms.txt", "/llms-full.txt", "/api/catalog.json"];
+  const urls = ["/", ...discoverPaths, "/examples/", "/examples/data-connections/local-postgis/", "/guides/", ...PROMPT_EXAMPLES.map(promptExamplePath), ...POPULAR_SERVICES.filter((item) => item.featured).map((item) => `/examples/${item.slug}/`), ...GUIDES.map(guidePath), "/es/", ...ES_PAGES.map((page) => page.path), "/examples/ai/", ...AI_EXAMPLES.map(aiExamplePath), "/examples/ai/california-fire-refinement/", ...WORKFLOW_EXAMPLES.map(workflowExamplePath), "/agent-recipes/", ...recipes.map(agentRecipePath), "/skills/", "/api/explorer/", "/field/", "/llms.txt", "/llms-full.txt", "/api/catalog.json"];
   const dates = await sitemapDates(urls, outputs, readText);
   outputs.set("scripts/sitemap-lastmod.json", `${JSON.stringify(dates, null, 2)}\n`);
   outputs.set("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((path) => `  <url><loc>https://gismap.online${path}</loc><lastmod>${dates[path].lastmod}</lastmod></url>`).join("\n")}\n</urlset>\n`);

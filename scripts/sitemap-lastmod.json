@@ -60,8 +60,8 @@
     "lastmod": "2026-11-02"
   },
   "/guides/": {
-    "hash": "664564fd10d67dc0",
-    "lastmod": "2026-12-04"
+    "hash": "ee72cf765539ffeb",
+    "lastmod": "2026-12-08"
   },
   "/examples/ai/trip-tour/": {
     "hash": "a18792ef1481fd00",
@@ -152,32 +152,32 @@
     "lastmod": "2026-11-30"
   },
   "/online-gis/": {
-    "hash": "3549a4a489462c7a",
-    "lastmod": "2026-12-02"
+    "hash": "aeded9344cb74fde",
+    "lastmod": "2026-12-08"
   },
   "/interactive-map-maker/": {
-    "hash": "4b13939d99c79314",
+    "hash": "44ce939f40dc85a3",
     "lastmod": "2026-12-08"
   },
   "/animated-map-maker/": {
-    "hash": "1d1dad94287d633a",
-    "lastmod": "2026-12-04"
+    "hash": "0eb5b1c1266b1a47",
+    "lastmod": "2026-12-08"
   },
   "/ai-map-generator/": {
-    "hash": "3d39e54f5e72b6e9",
-    "lastmod": "2026-11-30"
+    "hash": "05738f0095dcd2aa",
+    "lastmod": "2026-12-08"
   },
   "/share-embed-gis-map/": {
     "hash": "7e63b4e24c121aca",
     "lastmod": "2026-11-30"
   },
   "/arcgis-rest-service-viewer/": {
-    "hash": "1f72ba2233226b07",
-    "lastmod": "2026-12-04"
+    "hash": "398039695472f734",
+    "lastmod": "2026-12-08"
   },
   "/arcgis-feature-service-viewer/": {
-    "hash": "c514eacf2fd334cc",
-    "lastmod": "2026-12-04"
+    "hash": "48ddcc3ddf77660e",
+    "lastmod": "2026-12-08"
   },
   "/ai-arcgis-map-generator/": {
     "hash": "663ee8226a83f2b4",
@@ -188,12 +188,12 @@
     "lastmod": "2026-11-30"
   },
   "/geojson-viewer/": {
-    "hash": "788d32e3babf371c",
-    "lastmod": "2026-11-30"
+    "hash": "89a359ee6a66b4a2",
+    "lastmod": "2026-12-08"
   },
   "/3d-gis-viewer/": {
-    "hash": "2235a2b39e2a9ce0",
-    "lastmod": "2026-11-30"
+    "hash": "437969a07346cae5",
+    "lastmod": "2026-12-08"
   },
   "/guides/ai-agents/": {
     "hash": "52d571525bcf924d",
@@ -204,16 +204,16 @@
     "lastmod": "2026-11-30"
   },
   "/chatgpt-map-generator/": {
-    "hash": "b3bd0a4a45c908b2",
-    "lastmod": "2026-11-30"
+    "hash": "62bb4dd6518c6f0e",
+    "lastmod": "2026-12-08"
   },
   "/claude-map-generator/": {
     "hash": "6a8f982ad3e033be",
     "lastmod": "2026-11-30"
   },
   "/ai-gis/": {
-    "hash": "91e4f21f93b69896",
-    "lastmod": "2026-11-30"
+    "hash": "60183dceb4f40ec6",
+    "lastmod": "2026-12-08"
   },
   "/ai-dashboard-map-generator/": {
     "hash": "81a8bc56ecfe2b67",
@@ -228,12 +228,64 @@
     "lastmod": "2026-12-01"
   },
   "/online-lidar-viewer/": {
-    "hash": "da59bc8b4caa645d",
-    "lastmod": "2026-12-01"
+    "hash": "9746d333149f633f",
+    "lastmod": "2026-12-08"
   },
   "/ai-story-map-generator/": {
-    "hash": "c03fa379080eac9e",
-    "lastmod": "2026-12-01"
+    "hash": "11b99949a87f2c73",
+    "lastmod": "2026-12-08"
+  },
+  "/es/": {
+    "hash": "6a10d5bdd292c09d",
+    "lastmod": "2026-12-08"
+  },
+  "/es/creador-de-mapas-interactivos/": {
+    "hash": "3e023376587cf4f1",
+    "lastmod": "2026-12-08"
+  },
+  "/es/sig-en-linea/": {
+    "hash": "fd1135ce44dbd7e5",
+    "lastmod": "2026-12-08"
+  },
+  "/es/visor-geojson/": {
+    "hash": "df199b519de7b40c",
+    "lastmod": "2026-12-08"
+  },
+  "/es/visor-featureserver-arcgis/": {
+    "hash": "c335cc6422e3660b",
+    "lastmod": "2026-12-08"
+  },
+  "/es/visor-servicios-arcgis-rest/": {
+    "hash": "5a73fc750ee282a6",
+    "lastmod": "2026-12-08"
+  },
+  "/es/visor-sig-3d/": {
+    "hash": "9b4a7c674264c55e",
+    "lastmod": "2026-12-08"
+  },
+  "/es/creador-de-mapas-animados/": {
+    "hash": "e26ff106e0d42014",
+    "lastmod": "2026-12-08"
+  },
+  "/es/visor-lidar-en-linea/": {
+    "hash": "2cab891fe4507206",
+    "lastmod": "2026-12-08"
+  },
+  "/es/generador-de-mapas-con-ia/": {
+    "hash": "daddbcb1a3aefb3a",
+    "lastmod": "2026-12-08"
+  },
+  "/es/mapas-interactivos-con-chatgpt/": {
+    "hash": "07e125311e8220d9",
+    "lastmod": "2026-12-08"
+  },
+  "/es/sig-con-ia/": {
+    "hash": "400fed6a5a5aa8f2",
+    "lastmod": "2026-12-08"
+  },
+  "/es/mapa-narrativo-con-ia/": {
+    "hash": "2d890cf2d73ee4b9",
+    "lastmod": "2026-12-08"
   },
   "/examples/ai/": {
     "hash": "cefa8eb2877f5847",
