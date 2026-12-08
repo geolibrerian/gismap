@@ -1,0 +1,14 @@
+{
+  "_note": "GIS terms and their approved translations. When an English string contains a term (singular or plural), its translation must use one of the listed forms. A 'proposed' term only warns; once a native-speaking GIS professional approves it, set 'status' to 'approved' and a mismatch fails the build. All terms are proposed until reviewed.",
+  "terms": {
+    "layer": { "es": ["capa", "capas"], "pt-BR": ["camada", "camadas"], "fr": ["couche", "couches"], "status": "proposed" },
+    "buffer": { "es": "zona de influencia", "pt-BR": "área de influência", "fr": "zone tampon", "status": "proposed" },
+    "spatial join": { "es": "unión espacial", "pt-BR": "junção espacial", "fr": "jointure spatiale", "status": "proposed" },
+    "basemap": { "es": ["mapa base", "mapas base"], "pt-BR": ["mapa base", "mapas base"], "fr": ["fond de carte", "fonds de carte"], "status": "proposed" },
+    "feature": { "es": ["entidad", "entidades"], "pt-BR": ["feição", "feições"], "fr": ["entité", "entités"], "status": "proposed" },
+    "watershed": { "es": "cuenca hidrográfica", "pt-BR": "bacia hidrográfica", "fr": "bassin versant", "status": "proposed" },
+    "geocoding": { "es": "geocodificación", "pt-BR": "geocodificação", "fr": "géocodage", "status": "proposed" },
+    "elevation": { "es": "elevación", "pt-BR": "elevação", "fr": "altitude", "status": "proposed" },
+    "coordinate system": { "es": "sistema de coordenadas", "pt-BR": "sistema de coordenadas", "fr": "système de coordonnées", "status": "proposed" }
+  }
+}

@@ -6,6 +6,14 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- Interface languages: the groundwork for translating GISMap Online.
+  - **Trusted translations only.** Each translated string has a trust level (machine, checked, community, verified) in `locales/<locale>/_trust.json`, tied to the exact English it translates. Menus and general text show once they pass the automated checks; analysis, tools, errors and exports need a person's review. A string whose English has changed, or that hasn't earned its level, shows in English, marked `lang="en"`.
+  - **Integrity.** `js/i18n/locale-manifest.js` records the SHA-256 of every pack. A pack that doesn't match is refused and the interface stays in English.
+  - **No cost for English.** English stays in the page. i18next (vendored, MIT) and a language's packs load only when that language is chosen, with `?lang=` or a saved choice.
+  - **Tagged so far:** the welcome panel and the navigation (menu bar, mobile tool strip, mobile workflow bar). The catalog is `locales/en/common.json`, and a test keeps it identical to `index.html`.
+  - **Spanish draft.** A machine draft of those strings has passed the checks, so it shows with `?lang=es`. No person has reviewed it yet. There is no language picker yet.
+  - **Tools:** `scripts/validate-locales.mjs` (runs in CI), `scripts/approve-translation.mjs` (records a review), `scripts/build-locale-manifest.mjs`, and a proposed GIS glossary with protected terms in `glossary/`.
+  - **Map labels.** `js/engines/maplibre/map-labels.js` can show OpenFreeMap place names in the local language, the interface language, English, or both, using only names the tiles carry. It is not connected yet; the basemap keeps its own labels.
 - Flow Map: draw flows on the map, and open data in the Flow Map from where it is.
   - **Draw on map…** closes the editor and lets you click an origin, click a destination and type a weight, with an optional category. Clicking near a place you already added reuses it, and Escape cancels only the click in progress.
   - A card over the map lists the flows and places, lets you rename places and remove flows, and sets the table name and unit. A preview of curved arrows, sized by weight, follows the map as you pan. This works on MapLibre and ArcGIS.

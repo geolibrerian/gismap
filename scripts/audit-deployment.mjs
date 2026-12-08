@@ -17,6 +17,10 @@ export const AUDIT_RESOURCES = Object.freeze([
   ["/chatgpt-map-generator/", "text/html", /How can I create an interactive map with ChatGPT\?/, "https://gismap.online/chatgpt-map-generator/"],
   ["/claude-map-generator/", "text/html", /Can Claude create interactive maps\?/, "https://gismap.online/claude-map-generator/"],
   ["/ai-gis/", "text/html", /What GIS tools can AI agents use\?/, "https://gismap.online/ai-gis/"],
+  ["/interactive-map-maker/", "text/html", /Is there a free tool for making interactive web maps\?/, "https://gismap.online/interactive-map-maker/"],
+  ["/animated-map-maker/", "text/html", /How can I create an animated geographic map\?/, "https://gismap.online/animated-map-maker/"],
+  ["/arcgis-rest-service-viewer/", "text/html", /How can I visualize an ArcGIS REST service in a browser\?/, "https://gismap.online/arcgis-rest-service-viewer/"],
+  ["/arcgis-feature-service-viewer/", "text/html", /How can I visualize an ArcGIS REST feature service\?/, "https://gismap.online/arcgis-feature-service-viewer/"],
 ]);
 
 export async function auditDeployment(base, { fetcher = fetch } = {}) {

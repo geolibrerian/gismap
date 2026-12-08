@@ -1,0 +1,4 @@
+{
+  "_note": "Never translated. If an English string contains one of these, its translation must contain it unchanged. Longest terms are matched first, so 'ArcGIS REST' is checked before 'ArcGIS'.",
+  "terms": ["GISMap Online", "GISMap SI", "GeoJSON", "GeoParquet", "WMS", "WFS", "PostGIS", "DuckDB", "ArcGIS REST", "ArcGIS", "EPSG", "PMTiles", "CSV", "KML", "Shapefile", "MapLibre", "OpenStreetMap", "OpenFreeMap", "Google Sheets", "QR"]
+}
