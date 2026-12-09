@@ -1,0 +1,7 @@
+# Files Cloudflare must not upload as public static assets (gitignore syntax).
+# wrangler.json serves the repository root, so repository, editor and tooling
+# state would otherwise be public. tests/deployment-audit.test.mjs checks that
+# every tracked dot-path is covered here.
+.*
+!.well-known
+wrangler.json

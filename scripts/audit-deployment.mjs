@@ -25,6 +25,23 @@ export const AUDIT_RESOURCES = Object.freeze([
   ["/es/creador-de-mapas-interactivos/", "text/html", /¿Hay una herramienta gratuita para crear mapas web interactivos\?/, "https://gismap.online/es/creador-de-mapas-interactivos/"],
 ]);
 
+// Repository, editor and tooling paths that must never be served (AEO2-05).
+// Any 2xx fails the audit; 403 from the WAF or 404 from the asset server both
+// pass. The last entry guards against a fallback that answers 200 for anything.
+export const PRIVATE_PATHS = Object.freeze([
+  "/.git/config",
+  "/.git/HEAD",
+  "/.env",
+  "/.gitignore",
+  "/.assetsignore",
+  "/.claude/launch.json",
+  "/.github/workflows/test.yml",
+  "/.idea/misc.xml",
+  "/.wrangler/cache/cf.json",
+  "/wrangler.json",
+  "/gismap-audit-missing-path-0f3c",
+]);
+
 export async function auditDeployment(base, { fetcher = fetch } = {}) {
   const origin = new URL(base);
   assert.ok(["http:", "https:"].includes(origin.protocol) && !origin.username && !origin.password && origin.pathname === "/" && !origin.search && !origin.hash, "Supply a deployment origin such as https://gismap.online");
@@ -38,6 +55,12 @@ export async function auditDeployment(base, { fetcher = fetch } = {}) {
     if (contentType === "application/json") assert.doesNotThrow(() => JSON.parse(body), `${path}: invalid JSON`);
     if (canonical) assert.match(body, new RegExp(`<link rel="canonical" href="${canonical.replaceAll("/", "\\/")}"\\s*\\/?>(?:\\s*)`), `${path}: canonical does not match`);
     results.push({ path, status: response.status, contentType: response.headers.get("content-type"), cacheControl: response.headers.get("cache-control"), etag: response.headers.get("etag"), lastModified: response.headers.get("last-modified") });
+  }
+  for (const path of PRIVATE_PATHS) {
+    const response = await fetcher(new URL(path, origin), { redirect: "manual", signal: AbortSignal.timeout(30000) });
+    await response.body?.cancel();
+    assert.ok(response.status >= 400, `${path}: private path must not be served, got HTTP ${response.status}`);
+    results.push({ path, status: response.status, private: true });
   }
   return results;
 }
