@@ -837,6 +837,8 @@ body.mobile-workflow-open .field-task-banner { left:auto; right:calc(min(440px,1
 .location-card__zoom { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 10px; border: 1px solid rgb(255 255 255 / 45%); border-radius: 6px; color: inherit; background: rgb(255 255 255 / 12%); cursor: pointer; font-size: 10px; font-weight: 700; line-height: 1.15; text-align: center; max-width: 84px; }
 .location-card__zoom:hover, .location-card__zoom:focus-visible { color: inherit; background: rgb(255 255 255 / 24%); border-color: rgb(255 255 255 / 75%); }
 .location-card__zoom svg { flex: none; }
+.location-card__zoom[hidden] { display: none; }
+.location-card__zoom:disabled { cursor: progress; opacity: 0.7; }
 .ai-question { margin-top: 12px; }
 .ai-question label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
 .ai-question label small { color: var(--green-2); font-weight: 700; }
