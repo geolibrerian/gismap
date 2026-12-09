@@ -31,7 +31,7 @@ jobs:
       - name: Assemble immutable preview artifact
         run: |
           mkdir development-dist
-          rsync -a --exclude '.git' --exclude '.github' --exclude 'development-dist' --exclude '.idea' ./ development-dist/
+          rsync -a --include '/.well-known/***' --exclude '.*' --exclude '/wrangler.json' --exclude '/development-dist' ./ development-dist/
           printf '%s\n' "${GITHUB_SHA}" > development-dist/DEVELOPMENT_BUILD
       - uses: actions/upload-artifact@v4
         with:
@@ -51,7 +51,7 @@ jobs:
       - name: Assemble development site
         run: |
           mkdir development-dist
-          rsync -a --exclude '.git' --exclude '.github' --exclude 'development-dist' --exclude '.idea' ./ development-dist/
+          rsync -a --include '/.well-known/***' --exclude '.*' --exclude '/wrangler.json' --exclude '/development-dist' ./ development-dist/
           printf '%s\n' "${GITHUB_SHA}" > development-dist/DEVELOPMENT_BUILD
       - name: Publish to development destination only
         id: preview
