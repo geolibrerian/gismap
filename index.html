@@ -87,7 +87,7 @@
     <link rel="preconnect" href="https://js.arcgis.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="./css/app.css?v=0.93.0-spanish-panels" />
+    <link rel="stylesheet" href="./css/app.css?v=0.94.0-dashboard-studio" />
     <link rel="stylesheet" href="./css/fieldwork.css?v=0.66.1-finish2" />
     <link rel="stylesheet" href="./css/si-maps.css?v=0.72.0-si-maps" />
     <!-- three.js for point clouds, models and 3D animation; loaded only when a 3D layer is added. -->
@@ -140,7 +140,12 @@
               <button data-i18n="menu:project.copyShareLink" data-action="project-share">Copy share link</button>
               <button data-i18n="menu:project.saveToGismapSi" data-action="project-save-si" data-future>Save to GISMap SI</button>
               <button data-i18n="menu:project.publishWithGismapSi" data-action="project-publish-si" data-future>Publish with GISMap SI…</button>
-              <button data-action="dashboard-builder"><span data-i18n="menu:project.dashboardBuilder">Dashboard Builder</span> <span data-i18n="menu:project.accountComingSoon" class="account-required">Account · coming soon</span></button>
+              <hr />
+              <button data-i18n="menu:project.createDashboard" data-action="dashboard-create">Create dashboard</button>
+              <button data-i18n="menu:project.openDashboard" data-action="dashboard-open">Open dashboard…</button>
+              <button data-i18n="menu:project.dashboardTemplates" data-action="dashboard-templates">Dashboard templates</button>
+              <button data-i18n="menu:project.importDashboard" data-action="dashboard-import">Import dashboard (.gisdashboard)</button>
+              <hr />
               <button data-i18n="menu:project.installationBranding" data-action="project-application-settings">Installation branding…</button>
               <hr />
               <button data-i18n="menu:project.shareExport" data-action="share-export">Share &amp; export…</button>
@@ -190,6 +195,7 @@
             <button class="menu__trigger" aria-expanded="false" data-i18n="nav.modes">Modes</button>
             <div class="menu__content" role="menu">
               <button data-i18n="menu:modes.instantDashboard" data-action="map-presentation">Instant Dashboard…</button>
+              <button data-i18n="menu:modes.dashboardStudio" type="button" data-action="dashboard-studio">Dashboard Studio</button>
               <hr />
               <button data-i18n="menu:modes.briefingMode" type="button" data-mobile-workflow="briefing">Briefing mode</button>
               <button data-i18n="menu:modes.toursMode" type="button" data-mobile-workflow="tours">Tours mode</button>
@@ -436,7 +442,7 @@
             <button data-nav="tilt-down" type="button" title="Tilt camera down" aria-label="Tilt camera down">▼</button>
             <button data-nav="tilt-up" type="button" title="Tilt camera up" aria-label="Tilt camera up">▲</button>
           </span>
-          <button id="globe-dashboard-settings" class="globe-top-nav__settings" type="button" title="Dashboard Builder (account required)" aria-label="Open Dashboard Builder information"><span aria-hidden="true">⚙</span><span>Builder</span></button>
+          <button id="globe-dashboard-settings" class="globe-top-nav__settings" type="button" title="Dashboard Studio" aria-label="Open Dashboard Studio"><span aria-hidden="true">⚙</span><span>Builder</span></button>
           <button id="globe-navigation-close" class="globe-top-nav__close" type="button" title="Hide map tools" aria-label="Hide map tools">×</button>
         </nav>
         <div class="map-nav-shell">
@@ -579,6 +585,6 @@
     </section>
     <noscript>GISMap Online is a geospatial application and needs JavaScript. Without it, a map can still be described as a link: see <a href="./llms.txt">/llms.txt</a> and the <a href="./guides/ai-agents/">guide for AI agents</a>.</noscript>
 <script src="./installation-config.js"></script>
-<script type="module" src="./js/app.js?v=0.93.0-spanish-panels"></script>
+<script type="module" src="./js/app.js?v=0.94.0-dashboard-studio"></script>
   </body>
 </html>
