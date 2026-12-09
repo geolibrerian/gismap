@@ -1,6 +1,42 @@
 {
+  "bookmarks": {
+    "title": "Bookmarks",
+    "savedViews": "Saved views",
+    "manage": "Manage bookmarks",
+    "add": "+ Current view",
+    "empty": "No saved locations yet.",
+    "edit": "Edit bookmark",
+    "remove": "Remove bookmark"
+  },
+  "draw": {
+    "title": "Draw",
+    "subtitle": "Graphics layer",
+    "point": "Point",
+    "line": "Line",
+    "polygon": "Polygon",
+    "rectangle": "Rectangle",
+    "textBox": "Text box",
+    "advancedStyle": "Advanced style",
+    "export": "Export",
+    "clear": "Clear",
+    "help": "For a line or polygon, click to add vertices and double-click to finish. Drag to draw a rectangle. Text box: click the map to place a label, then style its text, halo, and rectangle."
+  },
   "header": {
     "share": "Share"
+  },
+  "intel": {
+    "title": "Intelligence",
+    "subtitle": "Click the map",
+    "start": "Click the map to inspect a place or feature.",
+    "empty": "Click a location to inspect its address, coordinates, and available context.",
+    "location": "Location",
+    "zoom": "Zoom to location",
+    "zoomTitle": "Zoom the map in close to this location",
+    "addNote": "Add a note",
+    "downloadReport": "Download location report",
+    "downloadThisReport": "Download this report",
+    "writeReport": "Write report with AI",
+    "writingReport": "Writing report…"
   },
   "layers": {
     "addArcgis": "ArcGIS service",
@@ -18,6 +54,18 @@
     "previous": "Previous workspace",
     "reset": "Reset workspace",
     "title": "Workspace layout"
+  },
+  "notes": {
+    "title": "Notes & Tasks",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items"
+  },
+  "places": {
+    "title": "Places",
+    "subtitle": "Search",
+    "suggestions": "Place suggestions",
+    "recent": "Recent places",
+    "clear": "Clear"
   },
   "project": {
     "details": "Project details and export",

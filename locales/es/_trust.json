@@ -293,6 +293,10 @@
     "display.upperLeft": {
       "status": "checked",
       "src": "4fd3aa1cd7f1"
+    },
+    "display.language": {
+      "status": "checked",
+      "src": "a4fe65264ef7"
     }
   },
   "workspace": {
@@ -439,6 +443,158 @@
     "tabs.resize": {
       "status": "checked",
       "src": "87b70e76d93f"
+    },
+    "bookmarks.title": {
+      "status": "checked",
+      "src": "96316f0f6404"
+    },
+    "bookmarks.savedViews": {
+      "status": "checked",
+      "src": "81184cb517ed"
+    },
+    "bookmarks.manage": {
+      "status": "checked",
+      "src": "7e95bfccae38"
+    },
+    "bookmarks.add": {
+      "status": "checked",
+      "src": "9f18cb07de49"
+    },
+    "bookmarks.empty": {
+      "status": "checked",
+      "src": "646c6f7081b0"
+    },
+    "bookmarks.edit": {
+      "status": "checked",
+      "src": "0fbc7a7f4685"
+    },
+    "bookmarks.remove": {
+      "status": "checked",
+      "src": "b4836106f489"
+    },
+    "draw.title": {
+      "status": "checked",
+      "src": "61517c08b3bf"
+    },
+    "draw.subtitle": {
+      "status": "checked",
+      "src": "a0642b95b7e2"
+    },
+    "draw.point": {
+      "status": "checked",
+      "src": "2fc0c524431a"
+    },
+    "draw.line": {
+      "status": "checked",
+      "src": "d7852cd0d245"
+    },
+    "draw.polygon": {
+      "status": "checked",
+      "src": "0ef705dd99da"
+    },
+    "draw.rectangle": {
+      "status": "checked",
+      "src": "0306996228eb"
+    },
+    "draw.textBox": {
+      "status": "checked",
+      "src": "449d1c52f1b8"
+    },
+    "draw.advancedStyle": {
+      "status": "checked",
+      "src": "8a9ccd9932fc"
+    },
+    "draw.export": {
+      "status": "checked",
+      "src": "3664895579f0"
+    },
+    "draw.clear": {
+      "status": "checked",
+      "src": "83b12c2216ef"
+    },
+    "draw.help": {
+      "status": "checked",
+      "src": "d14d89e7bc6e"
+    },
+    "intel.title": {
+      "status": "checked",
+      "src": "78ea5ef30f1e"
+    },
+    "intel.subtitle": {
+      "status": "checked",
+      "src": "53be39d6b57b"
+    },
+    "intel.start": {
+      "status": "checked",
+      "src": "bf0752aa8250"
+    },
+    "intel.empty": {
+      "status": "checked",
+      "src": "8041926d92e5"
+    },
+    "intel.location": {
+      "status": "checked",
+      "src": "15b61974b270"
+    },
+    "intel.zoom": {
+      "status": "checked",
+      "src": "adeca18c2a56"
+    },
+    "intel.zoomTitle": {
+      "status": "checked",
+      "src": "b600579e97b5"
+    },
+    "intel.addNote": {
+      "status": "checked",
+      "src": "322c0e13ef4f"
+    },
+    "intel.downloadReport": {
+      "status": "checked",
+      "src": "4775c41457df"
+    },
+    "intel.downloadThisReport": {
+      "status": "checked",
+      "src": "9a70cd23dbdd"
+    },
+    "intel.writeReport": {
+      "status": "checked",
+      "src": "a80b9a388fea"
+    },
+    "intel.writingReport": {
+      "status": "checked",
+      "src": "19996c76035b"
+    },
+    "notes.title": {
+      "status": "checked",
+      "src": "800e17c4986b"
+    },
+    "notes.count_one": {
+      "status": "checked",
+      "src": "93c85e9a47e9"
+    },
+    "notes.count_other": {
+      "status": "checked",
+      "src": "34d726f8f741"
+    },
+    "places.title": {
+      "status": "checked",
+      "src": "eb5cfb73677d"
+    },
+    "places.subtitle": {
+      "status": "checked",
+      "src": "49c266baaaa7"
+    },
+    "places.suggestions": {
+      "status": "checked",
+      "src": "0338b38b3884"
+    },
+    "places.recent": {
+      "status": "checked",
+      "src": "1bc6d13ea831"
+    },
+    "places.clear": {
+      "status": "checked",
+      "src": "83b12c2216ef"
     }
   },
   "menu": {

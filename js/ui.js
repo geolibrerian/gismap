@@ -79,7 +79,7 @@ import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } 
 import { normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
 import { defaultRun } from "./text-boxes.js?v=0.65.0-paths";
-import { t } from "./i18n/index.js?v=0.2.0";
+import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.2.0";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 const DISPLAY_SETTINGS_KEY = "gismap-online:display:v1";
@@ -4268,6 +4268,29 @@ export class UIController {
     this.toast(`${visible ? "Added" : "Removed"} ${DOCKABLE_PANELS[panelId.replace(/-panel$/, "")] || ""} panel.`);
   }
 
+  // Each language is named in itself ("Español"), so anyone can find their own.
+  #languageOptionsMarkup() {
+    const current = interfaceLanguage();
+    return availableLocales().map((locale) => {
+      let name = locale;
+      try { name = new Intl.DisplayNames([locale], { type: "language" }).of(locale) || locale; } catch { /* Keep the code. */ }
+      name = name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+      return `<option value="${escapeHtml(locale)}" lang="${escapeHtml(locale)}"${locale === current ? " selected" : ""}>${escapeHtml(name)}</option>`;
+    }).join("");
+  }
+
+  // A choice made in settings is kept for later visits. A ?lang= in the link
+  // would override it on the next load, so it is taken out of the address.
+  async #chooseInterfaceLanguage(locale) {
+    saveLocale(localStorage, locale);
+    const url = new URL(location.href);
+    if (url.searchParams.has("lang")) {
+      url.searchParams.delete("lang");
+      history.replaceState(history.state, "", url);
+    }
+    if (locale !== interfaceLanguage()) await setInterfaceLanguage(locale);
+  }
+
   #displaySettingsDialog() {
     const current = this.#readDisplaySettings();
     const { insightPosition, tablePosition } = current;
@@ -4283,6 +4306,7 @@ export class UIController {
         <label class="field"><span data-i18n="settings:display.tablePosition">Attribute table position</span><select id="table-position"><option value="overlay-bottom" data-i18n="settings:display.bottomOverlay">Bottom overlay</option><option value="dock-left" data-i18n="settings:display.dockLeft">Dock left</option><option value="dock-right" data-i18n="settings:display.dockRight">Dock right</option><option value="dock-top" data-i18n="settings:display.dockTop">Dock top</option><option value="dock-bottom" data-i18n="settings:display.dockBottom">Dock bottom</option></select></label>
         <label class="field display-basemap"><span data-i18n="settings:display.defaultBasemap">Default basemap</span><select id="default-basemap">${basemapOptions}</select></label>
         <label class="field"><span data-i18n="settings:display.mapEngine">Map engine</span><select id="map-engine">${this.#engineOptionsMarkup()}</select></label>
+        <label class="field"><span data-i18n="settings:display.language">Language</span><select id="interface-language">${this.#languageOptionsMarkup()}</select></label>
       </div>
       <label class="display-checkbox"><input id="dark-basemap-enabled" type="checkbox" ${current.darkBasemapEnabled ? "checked" : ""} /><span data-i18n="settings:display.darkBasemap">Use a dark basemap when dark mode is enabled</span></label>
       <fieldset class="feedback-settings"><legend data-i18n="settings:display.insightNavigating">Map Insight while navigating</legend><label class="display-checkbox"><input id="insight-dismiss-enabled" type="checkbox" ${current.insightDismissEnabled ? "checked" : ""} /><span data-i18n="settings:display.insightDismiss">Close Map Insight after panning beyond a distance</span></label><label class="field"><span data-i18n="settings:display.distanceMiles">Distance (miles)</span><input id="insight-dismiss-miles" type="number" min="1" max="12450" step="1" value="${current.insightDismissMiles}" /></label><p class="form-note" data-i18n="settings:display.insightNote">Measured from the map center when the feature was identified. Zooming to a feature from Map Insight keeps it open. Intelligence clears after any pan.</p></fieldset>
@@ -4307,7 +4331,9 @@ export class UIController {
           this.mapController.setBasemap(defaultBasemap);
         }
         const engine = this.dialog.querySelector("#map-engine")?.value;
+        const language = this.dialog.querySelector("#interface-language")?.value;
         this.dialog.close();
+        if (language) await this.#chooseInterfaceLanguage(language);
         if (engine && engine !== this.mapController.getEngineId()) {
           await this.#switchEngine(engine);
           return;
@@ -9565,8 +9591,8 @@ export class UIController {
     const container = document.querySelector("#bookmarks-list");
     container.classList.toggle("muted", !bookmarks.length);
     container.innerHTML = bookmarks.length
-      ? bookmarks.map((bookmark) => `<div class="bookmark-row"><button data-bookmark-id="${escapeHtml(bookmark.id)}">${escapeHtml(bookmark.name)}${bookmark.description ? `<small>${escapeHtml(bookmark.description)}</small>` : ""}</button><button data-bookmark-edit="${escapeHtml(bookmark.id)}" aria-label="Edit bookmark">✎</button><button data-bookmark-remove="${escapeHtml(bookmark.id)}" aria-label="Remove bookmark">×</button></div>`).join("")
-      : "No saved locations yet.";
+      ? bookmarks.map((bookmark) => `<div class="bookmark-row"><button data-bookmark-id="${escapeHtml(bookmark.id)}">${escapeHtml(bookmark.name)}${bookmark.description ? `<small>${escapeHtml(bookmark.description)}</small>` : ""}</button><button data-bookmark-edit="${escapeHtml(bookmark.id)}" aria-label="Edit bookmark" data-i18n-aria-label="workspace:bookmarks.edit">✎</button><button data-bookmark-remove="${escapeHtml(bookmark.id)}" aria-label="Remove bookmark" data-i18n-aria-label="workspace:bookmarks.remove">×</button></div>`).join("")
+      : '<span data-i18n="workspace:bookmarks.empty">No saved locations yet.</span>';
     container.querySelectorAll("[data-bookmark-id]").forEach((button) =>
       button.addEventListener("click", () => {
         const item = bookmarks.find((bookmark) => bookmark.id === button.dataset.bookmarkId);
@@ -10386,8 +10412,8 @@ export class UIController {
     const coord = point ? `${point.latitude.toFixed(6)}, ${point.longitude.toFixed(6)}` : "Unknown location";
     const selectedCount = payload?.selectedResults?.length ?? 0;
     const locationHtml = payload
-      ? `<div class="location-card"><div class="location-card__text"><span class="eyebrow">Location</span><strong>${escapeHtml(payload.address?.address || coord)}</strong><small>${escapeHtml(coord)}</small></div>${point ? '<button type="button" class="location-card__zoom" data-intelligence-zoom title="Zoom the map in close to this location"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg><span>Zoom to location</span></button>' : ""}</div>`
-      : '<div class="intelligence-empty">Click a location to inspect its address, coordinates, and available context.</div>';
+      ? `<div class="location-card"><div class="location-card__text"><span class="eyebrow" data-i18n="workspace:intel.location">Location</span><strong>${escapeHtml(payload.address?.address || coord)}</strong><small>${escapeHtml(coord)}</small></div>${point ? `<button type="button" class="location-card__zoom" data-intelligence-zoom title="${t("workspace:intel.zoomTitle", { defaultValue: "Zoom the map in close to this location" })}"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg><span>${t("workspace:intel.zoom", { defaultValue: "Zoom to location" })}</span></button>` : ""}</div>`
+      : '<div class="intelligence-empty" data-i18n="workspace:intel.empty">Click a location to inspect its address, coordinates, and available context.</div>';
     const aiForm = this.aiController.isConfigured() && payload
       ? `<form class="ai-question"><label>Ask about this map context <small class="ai-selection-count">· ${selectedCount} feature${selectedCount === 1 ? "" : "s"} selected</small></label><div><input aria-label="Question about this map context" placeholder="What stands out here?" /><button>Ask AI</button></div></form>`
       : "";
@@ -10395,7 +10421,7 @@ export class UIController {
       ? `<section class="ai-response"><div class="ai-response__header"><span class="eyebrow">AI insights</span><span><button type="button" class="ai-response__download">Download report</button><button type="button" class="ai-response__clear">Clear insights</button></span></div><p class="ai-response__query"><strong>Query</strong><span>${escapeHtml(this.lastAIQueryText || "Map context query")}</span></p><div class="ai-response__markdown">${renderMarkdown(this.lastAIResponseText)}</div></section>`
       : "";
     const locationReportHtml = payload?.point
-      ? `${payload.authoredReport ? `<div class="location-card location-card--report"><span class="eyebrow">Location report</span><strong>${escapeHtml(payload.authoredReport.title || "Prepared with this map")}</strong>${payload.authoredReport.sections?.summary ? `<small>${escapeHtml(payload.authoredReport.sections.summary.slice(0, 240))}${payload.authoredReport.sections.summary.length > 240 ? "…" : ""}</small>` : ""}</div>` : ""}<div class="intelligence-report-action"><button type="button" data-intelligence-note>Add a note</button>${!this.lastAIResponseText ? `<button type="button" class="location-report-download">${payload.authoredReport ? "Download this report" : "Download location report"}</button>` : ""}${this.aiController.isConfigured() ? `<button type="button" data-location-report-ai${this.locationReportPending ? " disabled" : ""}>${this.locationReportPending ? "Writing report…" : "Write report with AI"}</button>` : ""}</div>`
+      ? `${payload.authoredReport ? `<div class="location-card location-card--report"><span class="eyebrow">Location report</span><strong>${escapeHtml(payload.authoredReport.title || "Prepared with this map")}</strong>${payload.authoredReport.sections?.summary ? `<small>${escapeHtml(payload.authoredReport.sections.summary.slice(0, 240))}${payload.authoredReport.sections.summary.length > 240 ? "…" : ""}</small>` : ""}</div>` : ""}<div class="intelligence-report-action"><button type="button" data-intelligence-note>${t("workspace:intel.addNote", { defaultValue: "Add a note" })}</button>${!this.lastAIResponseText ? `<button type="button" class="location-report-download">${payload.authoredReport ? t("workspace:intel.downloadThisReport", { defaultValue: "Download this report" }) : t("workspace:intel.downloadReport", { defaultValue: "Download location report" })}</button>` : ""}${this.aiController.isConfigured() ? `<button type="button" data-location-report-ai${this.locationReportPending ? " disabled" : ""}>${this.locationReportPending ? t("workspace:intel.writingReport", { defaultValue: "Writing report…" }) : t("workspace:intel.writeReport", { defaultValue: "Write report with AI" })}</button>` : ""}</div>`
       : "";
     const loadingHtml = this.identifyPending
       ? '<div class="loading-row"><span></span> Inspecting location…</div>'
@@ -10770,7 +10796,11 @@ export class UIController {
     const fieldNotes = this.projectManager.notes?.list() || [];
     const tasks = this.fieldTasks?.store?.snapshot()?.fieldTasks || this.projectManager.current.mobile?.fieldTasks || [];
     const count = document.querySelector("#observations-count");
-    if (count) count.textContent = `${mapNotes.length + fieldNotes.length + tasks.length} items`;
+    if (count) {
+      const total = mapNotes.length + fieldNotes.length + tasks.length;
+      count.dataset.i18nOptions = JSON.stringify({ count: total });
+      count.textContent = t("workspace:notes.count", { count: total, defaultValue: "{{count}} items" });
+    }
     host.innerHTML = renderNotesHub({ projectName: this.projectManager.current.name, mapNotes, fieldNotes, tasks, tab: this.notesHubTab });
   }
 
