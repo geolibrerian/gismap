@@ -1,5 +1,5 @@
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
-import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.91.0-spanish";
+import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.92.0-intel-zoom";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { renderNotesHub } from "./notes-hub.js?v=0.55.0-fieldwork1";
 import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
@@ -10374,7 +10374,7 @@ export class UIController {
     const coord = point ? `${point.latitude.toFixed(6)}, ${point.longitude.toFixed(6)}` : "Unknown location";
     const selectedCount = payload?.selectedResults?.length ?? 0;
     const locationHtml = payload
-      ? `<div class="location-card"><span class="eyebrow">Location</span><strong>${escapeHtml(payload.address?.address || coord)}</strong><small>${escapeHtml(coord)}</small></div>`
+      ? `<div class="location-card"><div class="location-card__text"><span class="eyebrow">Location</span><strong>${escapeHtml(payload.address?.address || coord)}</strong><small>${escapeHtml(coord)}</small></div>${point ? '<button type="button" class="location-card__zoom" data-intelligence-zoom title="Zoom the map in close to this location"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg><span>Zoom to location</span></button>' : ""}</div>`
       : '<div class="intelligence-empty">Click a location to inspect its address, coordinates, and available context.</div>';
     const aiForm = this.aiController.isConfigured() && payload
       ? `<form class="ai-question"><label>Ask about this map context <small class="ai-selection-count">· ${selectedCount} feature${selectedCount === 1 ? "" : "s"} selected</small></label><div><input aria-label="Question about this map context" placeholder="What stands out here?" /><button>Ask AI</button></div></form>`
@@ -10395,6 +10395,14 @@ export class UIController {
     const orbitalInsight = target.querySelector(".orbital-insight-details");
     target.innerHTML = html;
     if (orbitalInsight) target.append(orbitalInsight);
+    target.querySelector("[data-intelligence-zoom]")?.addEventListener("click", () => {
+      const { latitude, longitude } = payload.point;
+      const animate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      this.events.publish("intelligence:navigation-start", {});
+      Promise.resolve(this.mapController.setView({ center: [longitude, latitude], zoom: 16 }, { animate }))
+        .catch((error) => this.toast(`Could not zoom to this location: ${error.message}`))
+        .finally(() => this.events.publish("intelligence:navigation-end", {}));
+    });
     target.querySelector(".ai-question")?.addEventListener("submit", (event) => {
         event.preventDefault();
         const prompt = event.currentTarget.querySelector("input").value.trim();

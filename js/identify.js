@@ -18,6 +18,7 @@ export class IdentifyController {
     this.insightCurrent = false;
     this.insightDismissMiles = 75;
     this.insightNavigation = 0;
+    this.intelligenceNavigation = 0;
   }
 
   initialize() {
@@ -32,9 +33,22 @@ export class IdentifyController {
       const center = this.mapController.getViewState?.()?.center;
       if (this.insightCurrent && Array.isArray(center) && center.slice(0, 2).every(Number.isFinite)) this.insightOrigin = center.slice(0, 2);
     });
+    // Zooming to the inspected location from the Intelligence panel keeps it
+    // current: the camera's new center becomes the panel's reference.
+    this.events.subscribe("intelligence:navigation-start", () => { this.intelligenceNavigation += 1; });
+    this.events.subscribe("intelligence:navigation-end", () => {
+      this.intelligenceNavigation = Math.max(0, this.intelligenceNavigation - 1);
+      if (this.intelligenceNavigation || !this.intelligenceCurrent) return;
+      const center = this.mapController.getViewState?.()?.center;
+      if (Array.isArray(center) && center.slice(0, 2).every(Number.isFinite)) {
+        this.insightCenter = center.slice(0, 2);
+        if (this.insightCurrent) this.insightOrigin = center.slice(0, 2);
+      }
+    });
     this.events.subscribe("view:stationary", () => {
       const center = this.mapController.getViewState?.()?.center;
       if (!Array.isArray(center) || center.length < 2 || !center.slice(0, 2).every(Number.isFinite)) return;
+      if (this.intelligenceNavigation) return;
       if (this.insightCenter) {
         const longitudeDelta = ((center[0] - this.insightCenter[0] + 540) % 360) - 180;
         if (Math.abs(longitudeDelta) > 1e-7 || Math.abs(center[1] - this.insightCenter[1]) > 1e-7) {
