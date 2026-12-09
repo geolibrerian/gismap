@@ -6,6 +6,7 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- The Intelligence location card has a **Zoom to location** button on its right side, on desktop and mobile. It flies the map to the inspected point at street level (zoom 16) and keeps the card open; panning the map yourself still clears it.
 - Spanish (`?lang=es`) now covers the Project, Data, Map, Modes and Tools menus: every item, group heading and tooltip, in a new `menu` namespace. These are machine drafts too. The panel show/hide items under Modes › Panels, the engine hint and the engine, basemap and terrain choices are built by code and stay in English for now.
 - Spanish (`?lang=es`) now covers the main workspace and Display settings: the header search and Discover link, the left workspace rail, the Layers / Notes & tasks / Explore tabs, the Layers panel (count, empty state, Basemap), Workspace layout, the save state, and every label, option and note in Display settings. These are machine drafts that passed the automated checks; no person has reviewed them yet.
   - Markup that code adds after the language loads is translated as it arrives, and code can ask for text with `t("ns:key", { defaultValue: "English" })`. Counts use plural forms (`1 capa`, `3 capas`).
