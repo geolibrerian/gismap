@@ -6,6 +6,15 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Dashboard Studio** (first phase). Project › Create dashboard, Open dashboard, Dashboard templates and Import dashboard, and Modes › Dashboard Studio, replace the "Account · coming soon" Dashboard Builder. No account is needed.
+  - **Start** blank, from the current map (the map, record count, sum and average, a filter, bar and line charts and the table for the first queryable layer), or from a template (Spatial Explorer, Spatial Analytics, Executive Intelligence). Templates ask for kinds of field, not field names; a widget with no suitable field says it needs setup instead of showing a number.
+  - **Widgets:** map, metric, bar chart, line chart, attribute table (only visible rows are drawn), text (Markdown), image and category filter. Drag by the title bar, resize from the corner, or use arrow keys; Undo and Redo cover every edit.
+  - **Linked:** clicking a bar or choosing a filter value filters every widget on that data and the map; a table row flies the map to its record; clicking a map feature selects its row. Active filters show as chips with Clear filters. Each widget notes its record count, source and filters, and marks partial, stale and failed data.
+  - **Saved in this browser** (IndexedDB) as you work, with a dashboard library (open, duplicate, delete). **Export/Import** `.gisdashboard` files: validated on import, credentials never written, unknown widget types kept.
+  - Desktop and phone layouts (the phone order follows desktop until you set your own), Preview mode, and GISMap, Light, Dark and High-contrast themes.
+  - Every change goes through `dashboard.*` commands with input schemas and actionable errors, ready for agents. The studio's code (`js/dashboard/`) loads only when opened; large aggregations run in a worker.
+  - One map widget per dashboard: it shows the live GISMap map and returns it, with its own filters, on Exit to map.
+
 - **Language setting.** Display settings has a Language choice, with each language named in itself (English, Español). The interface switches at once, and the choice is kept for later visits. A `?lang=` in the address is removed when you choose, so it can't override the setting on the next load.
 - Spanish now covers the Places, Bookmarks, Draw, Intelligence and Notes & Tasks panels: titles, buttons, empty states, the draw help, and the Intelligence location card (Zoom to location, Add a note, the report buttons). These are machine drafts that passed the automated checks. The Notes & Tasks count now says "1 item" rather than "1 items".
 - **Zoom to location** on the Intelligence card hides once the map is already at street level and returns when you zoom back out. It is disabled while the map is flying there, and a flight cut short by touching the map no longer shows a "Could not zoom to this location: Aborted" message.

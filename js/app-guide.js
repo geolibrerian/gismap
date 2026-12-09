@@ -23,7 +23,7 @@ export const APP_GUIDE = Object.freeze([
   // Project menu
   { path: "Project → Select project · Create project · Save project", keywords: "project open new save", text: "Projects keep layers, styles, views, briefings and tours. Save project stores the current map in this browser." },
   { path: "Project → Copy share link", keywords: "share link url copy", text: "Copies a link that opens the map as it is now." },
-  { path: "Project → Dashboard Builder", keywords: "dashboard charts", text: "Builds a dashboard of charts and numbers from the map's layers." },
+  { path: "Project → Create dashboard", keywords: "dashboard studio charts metrics table builder", text: "Opens Dashboard Studio: build a dashboard of the map, numbers, charts and a table from the current map or a template, saved in this browser and exported as a .gisdashboard file." },
   { path: "Project → Share & export… · Share map link & QR… · Map PDF", keywords: "share export qr code pdf print image", text: "Share a link or QR code, or export the map as a PDF." },
   { path: "Project → Download project… · Import project, tour, or Smart Image · Export guided tour (.gisatlas)", keywords: "download import export file gmo gmop gmoatlas backup", text: "Save the project or a tour as a file, and open one again." },
   { path: "Project → Open from a photo or QR code…", keywords: "photo qr scan image", text: "Opens a map from a Smart Image or a photo of its QR code." },

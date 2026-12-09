@@ -512,7 +512,8 @@ export class UIController {
     close.textContent = "×";
     header.append(title, close);
     const mobileMenu = desktopMenu.cloneNode(true);
-    mobileMenu.querySelectorAll('[data-action="dashboard-builder"]').forEach((item) => item.remove());
+    // Dashboard Studio (the old dashboard-builder item) is a desktop editor: phones keep the map workflows.
+    mobileMenu.querySelectorAll('[data-action^="dashboard-"]').forEach((item) => item.remove());
     // Phones take notes in the field: Field notes stays; Map notes (desktop data annotation) does not.
     mobileMenu.querySelectorAll('[data-action="mode-data-map-notes"]').forEach((item) => item.remove());
     const workflows = mobileMenu.querySelector(".desktop-workflows-menu");
@@ -868,7 +869,7 @@ export class UIController {
       const application = this.applicationRuntime.setMode("edit");
       this.projectManager.setApplication(application);
     });
-    document.querySelector("#globe-dashboard-settings")?.addEventListener("click", () => this.#dashboardBuilderComingSoon());
+    document.querySelector("#globe-dashboard-settings")?.addEventListener("click", () => this.#openDashboardStudio("start"));
   }
 
   /** Labels for a layer: from a field, a text/HTML template with {FIELD} wildcards, or fixed text. */
@@ -2253,7 +2254,18 @@ export class UIController {
           break;
         case "map-customize":
         case "dashboard-builder":
-          this.#dashboardBuilderComingSoon();
+        case "dashboard-studio":
+        case "dashboard-create":
+          this.#openDashboardStudio("start");
+          break;
+        case "dashboard-open":
+          this.#openDashboardStudio("library");
+          break;
+        case "dashboard-templates":
+          this.#openDashboardStudio("templates");
+          break;
+        case "dashboard-import":
+          this.#openDashboardStudio("import");
           break;
         case "map-globe":
           this.#applicationBuilderDialog("globe");
@@ -8671,13 +8683,15 @@ export class UIController {
     render();
   }
 
-  #dashboardBuilderComingSoon() {
-    this.openDialog({
-      eyebrow: "Account feature · coming soon",
-      title: "Dashboard Builder",
-      content: `<div class="dashboard-builder-gate"><p>Dashboard Builder is the signed-in authoring workspace for custom panel layouts, data bindings, and reusable applications.</p><p>Choose Briefing or Tours from <strong>Modes</strong>, and use Instant Dashboard to choose a look.</p><ul><li>Free now: Map tools, Briefing, Tours, and Field Tasks</li><li>With an account: custom dashboards and advanced operational workflows</li></ul></div>`,
-      actions: [{ label: "Close", primary: true, handler: () => this.dialog.close() }],
-    });
+  /** Dashboard Studio (js/dashboard/) loads only when it is first opened. */
+  async #openDashboardStudio(intent = "start") {
+    try {
+      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.1.0-dashboard3");
+      await openDashboardStudio({ mapController: this.mapController, projectManager: this.projectManager, events: this.events, intent });
+    } catch (error) {
+      console.error(error);
+      this.toast(`Dashboard Studio couldn't open: ${error.message}`);
+    }
   }
 
   /** `draft` carries an unsaved skin choice across the engine switch offered in the dialog. */
