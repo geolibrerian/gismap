@@ -117,13 +117,13 @@ function shell({ title, description, path, body, breadcrumbs = [], structuredDat
   const graph = [{ "@type": "WebPage", name: title, description, url: canonical }, breadcrumbSchema];
   if (structuredData) graph.push(structuredData);
   const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
-  const breadcrumbHtml = `<nav class="breadcrumbs wrap" aria-label="${ui ? ui.breadcrumbLabel : "Breadcrumb"}"><ol>${trail.map((item, index) => `<li>${index === trail.length - 1 ? `<span aria-current="page">${esc(item.name)}</span>` : `<a href="${item.path}">${esc(item.name)}</a>`}</li>`).join("")}</ol></nav>`;
+  const breadcrumbHtml = `<nav class="breadcrumbs wrap" aria-label="${ui ? ui.breadcrumbLabel : "Breadcrumb"}"><ol>${trail.map((item, index) => `<li>${index === trail.length - 1 ? `<span aria-current="page">${esc(item.name)}</span>` : `<a href="${index === 0 && ui ? ui.nav[0][0] : item.path}">${esc(item.name)}</a>`}</li>`).join("")}</ol></nav>`;
   return `<!doctype html>
 <html lang="${ui ? ui.lang : "en"}"><head><meta charset="utf-8"><link rel="describedby" type="text/plain" href="/llms.txt"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | GISMap Online</title><meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${canonical}">${alternateLinks}<meta name="robots" content="index, follow, max-image-preview:large"><meta property="og:type" content="website"><meta property="og:site_name" content="GISMap Online"><meta property="og:title" content="${esc(title)} | GISMap Online"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="https://gismap.online/assets/gis-map-online-mark-v2.png"><meta property="og:image:width" content="1254"><meta property="og:image:height" content="1254"><meta property="og:image:alt" content="GISMap Online"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)} | GISMap Online"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="https://gismap.online/assets/gis-map-online-mark-v2.png"><meta name="twitter:image:alt" content="GISMap Online">
 <link rel="icon" href="/assets/gis-map-online-mark-v2.png" type="image/png"><link rel="stylesheet" href="/css/content.css"><script type="application/ld+json">${jsonLd}</script></head>
-<body><header class="site-header"><div class="site-header__inner"><a class="brand" href="/">GISMap Online</a><nav class="site-nav" aria-label="${ui ? ui.navLabel : "Main navigation"}">${nav}</nav></div></header>${breadcrumbHtml}${body}<footer class="site-footer"><div class="wrap">${ui ? ui.footer : "GISMap Online is a free, browser-based spatial intelligence studio. Public data remains subject to its publisher’s terms."}</div></footer></body></html>`;
+<body><header class="site-header"><div class="site-header__inner"><a class="brand" href="${ui ? ui.nav[0][0] : "/"}">GISMap Online</a><nav class="site-nav" aria-label="${ui ? ui.navLabel : "Main navigation"}">${nav}</nav></div></header>${breadcrumbHtml}${body}<footer class="site-footer"><div class="wrap">${ui ? ui.footer : "GISMap Online is a free, browser-based spatial intelligence studio. Public data remains subject to its publisher’s terms."}</div></footer></body></html>`;
 }
 
 function exampleCard(item) {
@@ -353,6 +353,14 @@ function guidePage(guide, html = guide.html) {
 }
 
 /** A related link from a Spanish page: its Spanish version when there is one, else the English page, marked as such. */
+/** A link into the application, opened in Spanish; other links are unchanged. */
+export function spanishAppHref(href) {
+  const url = new URL(href, "https://gismap.online/");
+  if (url.origin !== "https://gismap.online" || url.pathname !== "/") return href;
+  url.searchParams.set("lang", "es");
+  return /^https?:/.test(href) ? url.href : `${url.pathname}${url.search}${url.hash}`;
+}
+
 function spanishRelated([href, label]) {
   const slug = href.match(/^\/([\w-]+)\/$/)?.[1];
   const es = slug && spanishPage(slug);
@@ -366,13 +374,13 @@ function spanishGuidePage(page) {
   const sections = page.sections.map(([heading, copy]) => `<h2>${esc(heading)}</h2><p>${esc(copy)}</p>`).join("");
   const fit = page.fit ? `<h2>${ES_UI.fitHeading}</h2><p>${esc(page.fit)}</p>${page.steps ? `<h2>${ES_UI.stepsHeading}</h2><ol>${page.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` : ""}` : "";
   const questions = page.faqs ? `<h2>${ES_UI.alternativeHeading}</h2><p>${esc(page.alternative)}</p><h2>${ES_UI.faqHeading}</h2>${page.faqs.map(([question, answer]) => `<h3>${esc(question)}</h3><p>${esc(answer)}</p>`).join("")}<h2>${ES_UI.relatedHeading}</h2>${relatedLinks(page.related.map(spanishRelated))}` : "";
-  const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">${esc(page.eyebrow)}</div><h1>${esc(page.title)}</h1><h2>${esc(page.question)}</h2><p>${esc(page.answer)}</p><p><a href="/${page.slug}/" hreflang="en" lang="en">${ES_UI.english}</a></p><p class="lede">${esc(page.intro)}</p><div class="actions"><a class="button" href="${esc(ctaHref)}">${esc(page.ctaLabel)}</a><a class="button button--secondary" href="/examples/">${ES_UI.examples}</a></div></div></section><section><div class="wrap prose"><div class="callout">${ES_UI.appLanguage}</div>${fit}${sections}${questions}<div class="callout">${ES_UI.privacy}</div><h2>${ES_UI.continueHeading}</h2><p>${ES_UI.continueText}</p></div></section></main>`;
+  const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">${esc(page.eyebrow)}</div><h1>${esc(page.title)}</h1><h2>${esc(page.question)}</h2><p>${esc(page.answer)}</p><p><a href="/${page.slug}/" hreflang="en" lang="en">${ES_UI.english}</a></p><p class="lede">${esc(page.intro)}</p><div class="actions"><a class="button" href="${esc(spanishAppHref(ctaHref))}">${esc(page.ctaLabel)}</a><a class="button button--secondary" href="/examples/">${ES_UI.examples}</a></div></div></section><section><div class="wrap prose"><div class="callout">${ES_UI.appLanguage}</div>${fit}${sections}${questions}<div class="callout">${ES_UI.privacy}</div><h2>${ES_UI.continueHeading}</h2><p>${ES_UI.continueText}</p></div></section></main>`;
   return shell({ title: page.title, description: page.description, path: page.path, ui: ES_UI, breadcrumbs: [{ name: ES_UI.hub, path: "/es/" }, { name: page.title, path: page.path }], body, alternates: guideAlternates(page.slug) });
 }
 
 function spanishHub() {
   const cards = ES_PAGES.map((page) => `<article class="card"><div class="eyebrow">${esc(page.eyebrow)}</div><h3>${esc(page.title)}</h3><p>${esc(page.description)}</p><a href="${page.path}">${ES_UI.hubRead}</a></article>`).join("");
-  const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">GISMap Online</div><h1>${ES_UI.hubTitle}</h1><p><a href="/guides/" hreflang="en" lang="en">${ES_UI.english}</a></p><p class="lede">${ES_UI.hubLede}</p><div class="actions"><a class="button" href="/">${ES_UI.openApp}</a><a class="button button--secondary" href="/examples/">${ES_UI.examples}</a></div></div></section><section><div class="wrap"><h2>${ES_UI.hubHeading}</h2><div class="grid">${cards}</div></div></section></main>`;
+  const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">GISMap Online</div><h1>${ES_UI.hubTitle}</h1><p><a href="/guides/" hreflang="en" lang="en">${ES_UI.english}</a></p><p class="lede">${ES_UI.hubLede}</p><div class="actions"><a class="button" href="/?lang=es">${ES_UI.openApp}</a><a class="button button--secondary" href="/examples/">${ES_UI.examples}</a></div></div></section><section><div class="wrap"><h2>${ES_UI.hubHeading}</h2><div class="grid">${cards}</div></div></section></main>`;
   return shell({ title: ES_UI.hubTitle, description: ES_UI.hubDescription, path: "/es/", ui: ES_UI, body });
 }
 

@@ -8,12 +8,13 @@
 // `trust` follows js/i18n/trust.js: "checked" means drafted by a model and passed
 // the automated protected-term and glossary checks, not yet reviewed by a person.
 //
-// On-screen labels (Data, Modes, Cinematic mode, Share & export…) stay in
-// English because the application interface is in English.
+// On-screen labels (Datos, Modos, Modo cinemático, Compartir y exportar…) are
+// the ones the application shows with ?lang=es (locales/es), and links into the
+// application carry ?lang=es.
 
 export const ES_UI = Object.freeze({
   lang: "es",
-  nav: [["/", "Abrir el mapa"], ["/discover/", "Descubrir"], ["/discover/examples/", "Ejemplos"], ["/es/", "Guías"], ["https://github.com/geolibrerian/gismap", "GitHub"]],
+  nav: [["/?lang=es", "Abrir el mapa"], ["/discover/", "Descubrir"], ["/discover/examples/", "Ejemplos"], ["/es/", "Guías"], ["https://github.com/geolibrerian/gismap", "GitHub"]],
   navLabel: "Navegación principal",
   breadcrumbLabel: "Ruta de navegación",
   home: "Inicio",
@@ -24,10 +25,10 @@ export const ES_UI = Object.freeze({
   tryExample: "Abrir el ejemplo",
   english: "Read in English",
   inEnglish: "(en inglés)",
-  appLanguage: "<strong>Idioma de la aplicación.</strong> La interfaz de GISMap Online está, por ahora, en inglés. Por eso los nombres de menús y botones de esta guía, como Data o Share &amp; export, se dejan en inglés.",
+  appLanguage: "<strong>Idioma de la aplicación.</strong> Los enlaces de estas guías abren GISMap Online en español, y los nombres de menús y botones son los que verás en pantalla. Para cambiar el idioma, abre Modos → Diseño y visualización… y elige Idioma, o añade ?lang=es a un enlace de GISMap Online. Algunas partes de la interfaz siguen en inglés.",
   privacy: "<strong>Datos y privacidad con IA.</strong> Los archivos locales se leen en tu navegador. Los servicios remotos y los mapas base se solicitan a quien los publica. Al exportar o compartir se transfiere el contenido que elijas, y un proveedor de IA configurado puede recibir tu pregunta y el contexto relevante del mapa. Consulta la <a href=\"/ai-connection-guide/\">guía de conexión de IA</a> (en inglés) antes de usar datos sensibles.",
   continueHeading: "Sigue explorando",
-  continueText: "Abre un conjunto de datos de trabajo desde el <a href=\"/examples/\">catálogo de ejemplos</a> (en inglés) o vuelve al <a href=\"/\">visor de GISMap Online</a> para añadir tu propia fuente.",
+  continueText: "Abre un conjunto de datos de trabajo desde el <a href=\"/examples/\">catálogo de ejemplos</a> (en inglés) o vuelve al <a href=\"/?lang=es\">visor de GISMap Online</a> para añadir tu propia fuente.",
   fitHeading: "Cuándo usar este flujo de trabajo",
   stepsHeading: "Crea y comparte tu mapa",
   alternativeHeading: "Cuándo conviene otro flujo de trabajo",
@@ -35,7 +36,7 @@ export const ES_UI = Object.freeze({
   relatedHeading: "Flujos relacionados",
   hubTitle: "Guías de GISMap Online en español",
   hubDescription: "Guías en español para crear mapas web interactivos gratis, abrir datos SIG en el navegador y hacer mapas 3D, animados o con IA en GISMap Online.",
-  hubLede: "GISMap Online es un creador de mapas web interactivos y un SIG en el navegador, gratuito y de código abierto. Estas guías responden a las preguntas más frecuentes; la aplicación está, por ahora, en inglés.",
+  hubLede: "GISMap Online es un creador de mapas web interactivos y un SIG en el navegador, gratuito y de código abierto. Estas guías responden a las preguntas más frecuentes y sus enlaces abren la aplicación en español.",
   hubHeading: "Elige una guía",
   hubRead: "Leer la guía",
 });
@@ -59,7 +60,7 @@ export const ES_PAGES = [
     fit: "Para cualquiera que quiera compartir un mapa interactivo: el área de un proyecto, un conjunto de datos público, puntos de trabajo de campo o una historia contada lugar por lugar. Elígelo cuando el mapa deba partir de datos geográficos reales o ir más allá de los marcadores, y cuando quieras evitar cuentas, instalaciones y código.",
     steps: [
       "Abre GISMap Online. Empieza con un mapa en blanco o abre un ejemplo que funciona desde el catálogo de ejemplos.",
-      "Añade datos: un servicio ArcGIS REST público o una URL GeoJSON, un archivo compatible de tu dispositivo, una hoja de cálculo o un Google Sheets con columnas de latitud y longitud, o dibuja puntos, líneas y polígonos en el panel Draw.",
+      "Añade datos: un servicio ArcGIS REST público o una URL GeoJSON, un archivo compatible de tu dispositivo, una hoja de cálculo o un Google Sheets con columnas de latitud y longitud, o dibuja puntos, líneas y polígonos en el panel Dibujar.",
       "Da estilo a la capa por categoría o valor, revisa la leyenda y la tabla de atributos, y cambia el motor del mapa al globo 3D si el relieve o la altura ayudan.",
       "Comparte un enlace, un código QR o una inserción para mapas de datos públicos y vuelve a abrirlo en una pestaña nueva. Para archivos locales o dibujos, exporta GeoJSON, KML o Shapefile, o guarda un paquete de proyecto.",
     ],
@@ -70,7 +71,7 @@ export const ES_PAGES = [
       ["¿Tengo que programar?", "No. El mapa se crea en la aplicación. Los desarrolladores y los agentes de IA también pueden escribir directamente un enlace o una especificación de mapa."],
       ["¿Puedo poner mis propios datos en el mapa?", "Sí. Abre un archivo compatible de tu dispositivo; se lee en tu navegador y no se sube a GISMap Online. Un enlace para compartir no puede llevar el contenido de un archivo local, así que exporta los datos o guarda un paquete de proyecto para entregarlos."],
       ["¿Puedo crear un mapa a partir de una hoja de cálculo?", "Sí. Abre un archivo CSV, TSV, Excel (.xlsx) u OpenDocument (.ods), o pega un enlace de Google Sheets compartido para que cualquiera con el enlace pueda verlo. Las filas con columnas de longitud y latitud en grados decimales se convierten en puntos; las columnas se detectan por su nombre o las eliges tú. Las direcciones no se geocodifican y un enlace para compartir no puede llevar las filas, así que exporta el resultado o guarda un paquete de proyecto para entregarlo."],
-      ["¿Puedo dibujar en el mapa?", "Sí. El panel Draw dibuja puntos, líneas y polígonos. Los dibujos se pueden descargar como GeoJSON, KML, KMZ o Shapefile comprimido."],
+      ["¿Puedo dibujar en el mapa?", "Sí. El panel Dibujar dibuja puntos, líneas y polígonos. Los dibujos se pueden descargar como GeoJSON, KML, KMZ o Shapefile comprimido."],
       ["¿Hace mapas 3D?", "Sí. El ajuste Map engine cambia la misma vista a un globo 3D de ArcGIS con relieve, inclinación y rotación. Las capas y estilos 3D disponibles dependen del motor y de la fuente."],
     ],
     related: [["/examples/", "Abre un mapa que funciona desde el catálogo de ejemplos"], ["/geojson-viewer/", "Crea un mapa con un archivo o URL GeoJSON"], ["/ai-map-generator/", "Pide a un asistente de IA que haga el mapa"], ["/share-embed-gis-map/", "Comparte o inserta el resultado"]],
@@ -114,13 +115,13 @@ export const ES_PAGES = [
     intro: "GeoJSON es un formato JSON portable para entidades geográficas. GISMap Online abre archivos GeoJSON locales y URL GeoJSON públicas con HTTPS sin subirlos a una base de datos de la aplicación.",
     ctaLabel: "Abrir el ejemplo de terremotos del USGS",
     sections: [
-      ["Archivos locales y fuentes remotas", "Usa Local file para los datos de tu dispositivo o Add Geo URL para una fuente pública. Los servidores remotos deben permitir solicitudes entre orígenes desde el navegador. Las URL se pueden compartir; el contenido de un archivo local nunca se incluye en un enlace para compartir."],
+      ["Archivos locales y fuentes remotas", "Usa Archivo local para los datos de tu dispositivo o Añadir URL geográfica para una fuente pública. Los servidores remotos deben permitir solicitudes entre orígenes desde el navegador. Las URL se pueden compartir; el contenido de un archivo local nunca se incluye en un enlace para compartir."],
       ["Explora y exporta", "Haz clic en las entidades para ver sus propiedades, usa la tabla y los filtros con los datos consultables y exporta la geometría vectorial compatible a GeoJSON, KML, KMZ o Shapefile comprimido."],
       ["Comprueba la calidad de los datos", "Confirma que las coordenadas usan longitud y latitud, que la geometría es válida y que las propiedades tienen tipos coherentes. Las fuentes en directo pueden cambiar entre sesiones; consulta a quien las publica sobre la frecuencia de actualización y las definiciones."],
     ],
     fit: "Para quienes ya tienen entidades geográficas en GeoJSON y quieren inspeccionarlas, darles estilo o compartirlas en el navegador. Usa un archivo local para trabajar con datos de tu dispositivo, o una URL pública cuando quienes lo reciben deban volver a cargar la misma fuente publicada.",
     steps: [
-      "Abre un archivo GeoJSON local, o elige Data → Add Geo URL y pega una URL GeoJSON pública con HTTPS.",
+      "Abre un archivo GeoJSON local, o elige Datos → Añadir URL geográfica y pega una URL GeoJSON pública con HTTPS.",
       "Encuadra la capa e inspecciona una entidad. Revisa el orden longitud/latitud, la geometría y los tipos y unidades de sus propiedades.",
       "Elige un estilo con los campos disponibles. Usa la tabla y los filtros compatibles para revisar los registros que hay detrás del mapa.",
       "Para una URL pública, crea un enlace para compartir y vuelve a abrirlo. Para datos locales que deben viajar con el proyecto, usa un paquete de proyecto (.gisx) y prueba a importarlo en el dispositivo que lo recibe.",
@@ -149,16 +150,16 @@ export const ES_PAGES = [
     ],
     fit: "Para analistas, investigadores y colegas que tienen una capa de entidades pública de ArcGIS y necesitan inspeccionarla o compartir un mapa con estilo sin crear una cuenta de GISMap Online. No necesitas publicar un sitio web aparte para un mapa que apunta a un servicio público accesible.",
     steps: [
-      "Elige Data → Add ArcGIS REST service y pega una URL FeatureServer con HTTPS. Selecciona una capa geográfica si empezaste en la raíz del servicio.",
+      "Elige Datos → Añadir servicio ArcGIS REST y pega una URL FeatureServer con HTTPS. Selecciona una capa geográfica si empezaste en la raíz del servicio.",
       "Inspecciona una entidad y sus atributos. Confirma los campos, las unidades y los códigos de valores ausentes antes de elegir un filtro o un estilo numérico.",
       "Elige el estilo de la capa y encuadra la zona que quieres mostrar. Compara las entidades visibles y la leyenda con los metadatos de la fuente.",
-      "Usa Share & export para copiar el enlace del mapa o crear una inserción. Vuelve a abrir el enlace en una pestaña nueva y revisa la capa, el filtro, el estilo y la vista antes de enviarlo.",
+      "Usa Compartir y exportar para copiar el enlace del mapa o crear una inserción. Vuelve a abrir el enlace en una pestaña nueva y revisa la capa, el filtro, el estilo y la vista antes de enviarlo.",
     ],
     alternative: "Elige una plataforma de publicación cuando necesites alojar datos, gestionar permisos de quienes reciben el mapa o mantener un servicio para toda la organización. Elige un SIG de escritorio para la edición y el análisis que van más allá de las operaciones de este visor. Un enlace de GISMap Online no da acceso a un servicio protegido.",
     faqs: [
       ["¿Quienes lo reciben necesitan una cuenta de ArcGIS Online?", "Un servicio público que permite el acceso desde el navegador se puede ver sin una cuenta de GISMap Online. Un servicio protegido sigue necesitando sus propios permisos de acceso; no pongas credenciales en un enlace para compartir."],
       ["¿El mapa muestra todos los registros?", "Que el mapa cargue no garantiza que esté completo. Las capacidades de consulta de quien publica, la paginación, los filtros activos y los recursos del navegador afectan a lo que se carga. Comprueba los recuentos y la cobertura antes de analizar o exportar."],
-      ["¿Puedo insertar el resultado en otro sitio web?", "Share & export puede generar un iframe para un mapa con recursos públicos que se pueden compartir. Pruébalo en el sitio de destino: la fuente debe seguir siendo accesible, y la política de iframes del sitio puede afectar al resultado."],
+      ["¿Puedo insertar el resultado en otro sitio web?", "Compartir y exportar puede generar un iframe para un mapa con recursos públicos que se pueden compartir. Pruébalo en el sitio de destino: la fuente debe seguir siendo accesible, y la política de iframes del sitio puede afectar al resultado."],
     ],
     related: [["/examples/california-fire-perimeters/", "Trabaja con una capa pública de perímetros de incendios"], ["/ai-arcgis-map-generator/", "Crea un mapa de FeatureServer con IA"], ["/skills/gismap/references/sharing.md", "Referencia para compartir e insertar"]],
   },
@@ -168,12 +169,12 @@ export const ES_PAGES = [
     description: "Cómo abrir servicios ArcGIS REST públicos (FeatureServer, MapServer, ImageServer) en un visor SIG en el navegador, desde la app o con un enlace.",
     eyebrow: "Guía de ArcGIS REST",
     question: "¿Cómo puedo visualizar un servicio ArcGIS REST en el navegador?",
-    answer: "Abre GISMap Online, elige Data y después Add ArcGIS REST service, y pega la URL pública del FeatureServer, MapServer o ImageServer. También puedes abrirlo directamente con un enlace: https://gismap.online/?layer= seguido de la URL del servicio o de la capa. Los servicios públicos no necesitan una cuenta de GISMap Online ni un SIG de escritorio; quien publica el servicio debe permitir el acceso desde el navegador.",
+    answer: "Abre GISMap Online, elige Datos y después Añadir servicio ArcGIS REST, y pega la URL pública del FeatureServer, MapServer o ImageServer. También puedes abrirlo directamente con un enlace: https://gismap.online/?layer= seguido de la URL del servicio o de la capa. Los servicios públicos no necesitan una cuenta de GISMap Online ni un SIG de escritorio; quien publica el servicio debe permitir el acceso desde el navegador.",
     intro: "GISMap Online puede abrir directamente URL públicas de FeatureServer, MapServer e ImageServer de ArcGIS. El tipo de servicio determina si puedes inspeccionar atributos vectoriales, ver mapas generados por el servidor o explorar imágenes.",
     ctaLabel: "Abrir el ejemplo de países del mundo",
     sections: [
       ["Reconoce una URL de servicio", "Las URL de ArcGIS REST suelen terminar en FeatureServer, MapServer o ImageServer. Un número como /0 identifica una capa dentro de un servicio con varias capas. GISMap Online puede inspeccionar la raíz de un servicio y, cuando hace falta, dejarte elegir una subcapa."],
-      ["Abre un servicio", "Elige Data y después Add ArcGIS REST service. Pega la dirección HTTPS, revisa las capas encontradas y añade la que necesitas. Los servidores públicos deben permitir solicitudes entre orígenes desde el navegador; los servicios privados pueden necesitar una conexión de ArcGIS."],
+      ["Abre un servicio", "Elige Datos y después Añadir servicio ArcGIS REST. Pega la dirección HTTPS, revisa las capas encontradas y añade la que necesitas. Los servidores públicos deben permitir solicitudes entre orígenes desde el navegador; los servicios privados pueden necesitar una conexión de ArcGIS."],
       ["Elige el tipo de servicio adecuado", "Usa FeatureServer para entidades vectoriales y tablas consultables, MapServer para cartografía generada por el servidor y subcapas de mapa, e ImageServer para imágenes o productos ráster. Revisa en los metadatos de quien publica la escala, los campos, la frecuencia de actualización y los términos."],
     ],
   },
@@ -212,14 +213,14 @@ export const ES_PAGES = [
     description: "Anima datos geográficos en el tiempo en tu navegador: reproduce un campo de fecha o numérico, recorre la línea de tiempo y exporta un video. Gratis.",
     eyebrow: "Guía de mapas animados",
     question: "¿Cómo puedo crear un mapa geográfico animado?",
-    answer: "Carga en GISMap Online una capa con un campo de fecha/hora o numérico, abre Modes y después Cinematic mode, y pulsa reproducir. Los registros aparecen en orden temporal, de uno en uno o acumulándose, con controles para reproducir, pausar, avanzar, cambiar la velocidad y el intervalo. Exporta un clip como video WebM o MP4 o como imagen fija, o añádelo a una presentación. Es gratis, y los datos públicos no necesitan una cuenta de GISMap Online. Anima registros observados; no mueve puntos a lo largo de rutas.",
-    intro: "Un mapa animado muestra cuándo pasaron las cosas además de dónde: terremotos a lo largo de una década, incendios forestales durante una temporada, permisos o inspecciones durante un año. Cinematic mode reproduce los registros que ya contiene una capa, así que cada fotograma sigue ligado a los datos de origen.",
+    answer: "Carga en GISMap Online una capa con un campo de fecha/hora o numérico, abre Modos y después Modo cinemático, y pulsa reproducir. Los registros aparecen en orden temporal, de uno en uno o acumulándose, con controles para reproducir, pausar, avanzar, cambiar la velocidad y el intervalo. Exporta un clip como video WebM o MP4 o como imagen fija, o añádelo a una presentación. Es gratis, y los datos públicos no necesitan una cuenta de GISMap Online. Anima registros observados; no mueve puntos a lo largo de rutas.",
+    intro: "Un mapa animado muestra cuándo pasaron las cosas además de dónde: terremotos a lo largo de una década, incendios forestales durante una temporada, permisos o inspecciones durante un año. El modo cinemático reproduce los registros que ya contiene una capa, así que cada fotograma sigue ligado a los datos de origen.",
     ctaLabel: "Reproducir el ejemplo de terremotos históricos",
     sections: [
       ["Qué puedes animar", "Cualquier capa cargada con un campo de fecha/hora confirmado, como servicios de entidades públicos de ArcGIS o fuentes GeoJSON de eventos, o un campo numérico usado como una secuencia explícita de escenarios. Revisa las unidades del campo y su zona horaria en los metadatos de quien publica antes de presentar el resultado."],
       ["Controles de reproducción", "Reproduce y pausa, salta a la observación anterior o siguiente, recorre la línea de tiempo, fija un intervalo y una velocidad, elige mostrar cada momento o acumularlos, centra la observación actual y limita la reproducción a la ventana del mapa. Los efectos visuales opcionales, como un pulso sobre los terremotos, tienen sus propios controles; son sobre todo una capacidad de MapLibre."],
       ["Exporta y presenta", "El modo Present guarda clips, exporta una imagen fija o un video WebM o MP4 desde el navegador y añade un clip a una diapositiva de una presentación. La exportación de video depende del navegador; revisa el archivo antes de compartirlo."],
-      ["Lo que no hace", "Cinematic mode reproduce registros observados. No interpola movimiento a lo largo de rutas o trazas GPS, no modela la propagación de incendios ni sugiere valores que los datos no contienen. Para animar trayectorias de vehículos o vuelos, elige una herramienta hecha para animar trayectorias."],
+      ["Lo que no hace", "El modo cinemático reproduce registros observados. No interpola movimiento a lo largo de rutas o trazas GPS, no modela la propagación de incendios ni sugiere valores que los datos no contienen. Para animar trayectorias de vehículos o vuelos, elige una herramienta hecha para animar trayectorias."],
     ],
   },
   {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { ES_PAGES } from "../scripts/es-pages.mjs";
-import { GUIDES, englishGuideHash } from "../scripts/site-outputs.mjs";
+import { GUIDES, englishGuideHash, spanishAppHref } from "../scripts/site-outputs.mjs";
 import { BUYER_GUIDES } from "../scripts/buyer-content.mjs";
 import { checkString, loadGlossary } from "../scripts/locale-tools.mjs";
 
@@ -31,6 +31,14 @@ test("Spanish pages keep protected terms and glossary errors out", () => {
   }
 });
 
+test("Links into the application open it in Spanish", () => {
+  assert.equal(spanishAppHref("/"), "/?lang=es");
+  assert.equal(spanishAppHref("/?briefingExample=historical-quakes&tutorial=1"), "/?briefingExample=historical-quakes&tutorial=1&lang=es");
+  assert.equal(spanishAppHref("https://gismap.online/#map=json:%7B%7D"), "https://gismap.online/?lang=es#map=json:%7B%7D");
+  assert.equal(spanishAppHref("/agent-recipes/"), "/agent-recipes/");
+  assert.equal(spanishAppHref("https://example.com/"), "https://example.com/");
+});
+
 test("English and Spanish versions link to each other", async () => {
   for (const page of ES_PAGES) {
     const [en, es] = await Promise.all([html(`/${page.slug}/`), html(page.path)]);
@@ -41,7 +49,11 @@ test("English and Spanish versions link to each other", async () => {
       assert.match(document, new RegExp(`<link rel="alternate" hreflang="x-default" href="https://gismap.online/${page.slug}/">`));
     }
     assert.match(es, new RegExp(`<link rel="canonical" href="https://gismap.online${page.path}">`));
-    assert.match(es, /La interfaz de GISMap Online está, por ahora, en inglés/);
+    assert.match(es, /Los enlaces de estas guías abren GISMap Online en español/);
+    for (const [, href] of es.matchAll(/<a [^>]*href="([^"]+)"/g)) {
+      const url = new URL(href.replaceAll("&amp;", "&"), `https://gismap.online${page.path}`);
+      if (url.origin === "https://gismap.online" && url.pathname === "/") assert.equal(url.searchParams.get("lang"), "es", `${page.path} links into the application without ?lang=es: ${href}`);
+    }
     assert.match(en, /hreflang="es" lang="es">Leer en español<\/a>/);
   }
   const hub = await html("/es/");
