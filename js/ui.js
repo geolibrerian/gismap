@@ -1,5 +1,5 @@
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
-import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.92.0-intel-zoom";
+import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.92.1-intel-zoom-close";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { renderNotesHub } from "./notes-hub.js?v=0.55.0-fieldwork1";
 import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
@@ -88,6 +88,9 @@ const WELCOME_PREFERENCE_KEY = "gismap.welcome.v1";
 const DOCKABLE_PANELS = { places: "Places", bookmarks: "Bookmarks", draw: "Draw", intelligence: "Intelligence", layers: "Layers", observations: "Notes & Tasks" };
 const RECENT_PLACES_KEY = "gismap-online:recent-places:v1";
 const RECENT_PLACES_LIMIT = 6;
+// Zoom to location on the Intelligence card: close enough to read streets.
+const INTELLIGENCE_ZOOM = 16;
+const isNavigationCancel = (error) => error?.name === "AbortError" || /^(?:abort(?:ed)?|cancel(?:led)?)$/i.test(String(error?.message ?? error ?? "").trim());
 // Briefing and dashboard data: the first page draws at once, the rest pages in behind it.
 const MAX_PRESENTATION_RECORDS = 10000;
 const PRESENTATION_PAGE_SIZE = 1000;
@@ -1108,6 +1111,7 @@ export class UIController {
         this.cinematicDetailTimer = setTimeout(() => this.cinematicController.refreshEffectDetail(), 250);
       }
     });
+    this.events.subscribe("view:stationary", () => this.#syncIntelligenceZoom());
     this.events.subscribe("view:stationary", () => {
       if (this.presentationState.template === "cinematic" && this.cinematicController.state()?.localWindow) {
         clearTimeout(this.cinematicLocalWindowTimer);
@@ -10367,6 +10371,14 @@ export class UIController {
     }
   }
 
+  /** The Zoom to location button shows only while the map is not already in close. */
+  #syncIntelligenceZoom() {
+    const button = document.querySelector("#intelligence-content [data-intelligence-zoom]");
+    if (!button) return;
+    const zoom = Number(this.mapController.getViewState?.()?.zoom);
+    button.hidden = Number.isFinite(zoom) && zoom >= INTELLIGENCE_ZOOM - 0.5;
+  }
+
   #renderIntelligenceContents(payload = this.intelligenceInsight) {
     const target = document.querySelector("#intelligence-content");
     if (!target) return;
@@ -10395,14 +10407,23 @@ export class UIController {
     const orbitalInsight = target.querySelector(".orbital-insight-details");
     target.innerHTML = html;
     if (orbitalInsight) target.append(orbitalInsight);
-    target.querySelector("[data-intelligence-zoom]")?.addEventListener("click", () => {
+    target.querySelector("[data-intelligence-zoom]")?.addEventListener("click", (event) => {
+      const button = event.currentTarget;
+      if (button.disabled) return;
       const { latitude, longitude } = payload.point;
       const animate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      button.disabled = true;
       this.events.publish("intelligence:navigation-start", {});
-      Promise.resolve(this.mapController.setView({ center: [longitude, latitude], zoom: 16 }, { animate }))
-        .catch((error) => this.toast(`Could not zoom to this location: ${error.message}`))
-        .finally(() => this.events.publish("intelligence:navigation-end", {}));
+      Promise.resolve(this.mapController.setView({ center: [longitude, latitude], zoom: INTELLIGENCE_ZOOM }, { animate }))
+        // A touch on the map, or another camera move, cancels the flight; that is not a failure.
+        .catch((error) => { if (!isNavigationCancel(error)) this.toast(`Could not zoom to this location: ${error.message}`); })
+        .finally(() => {
+          button.disabled = false;
+          this.events.publish("intelligence:navigation-end", {});
+          this.#syncIntelligenceZoom();
+        });
     });
+    this.#syncIntelligenceZoom();
     target.querySelector(".ai-question")?.addEventListener("submit", (event) => {
         event.preventDefault();
         const prompt = event.currentTarget.querySelector("input").value.trim();
