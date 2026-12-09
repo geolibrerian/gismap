@@ -2,13 +2,29 @@
 // GISMap Online's Project and Modes menus. Everything the toolbar, panels and
 // canvas do goes through the DashboardSession command dispatcher, so the
 // editor, templates and agents share one validated path.
-import { DashboardSession, DASHBOARD_COMMANDS, resolveLayer, widgetNeedsSetup } from "./commands.js?v=0.1.0-dashboard3";
-import { DashboardData } from "./data.js?v=0.1.0-dashboard3";
-import { DashboardRenderer, escapeHtml } from "./renderer.js?v=0.1.0-dashboard3";
-import { DASHBOARD_FILE_EXTENSION, parseDashboard, THEMES } from "./schema.js?v=0.1.0-dashboard3";
-import { DashboardLibrary } from "./storage.js?v=0.1.0-dashboard3";
-import { BUILT_IN_TEMPLATES } from "./templates.js?v=0.1.0-dashboard3";
-import { createWidgetRegistry } from "./widgets.js?v=0.1.0-dashboard3";
+import { DashboardSession, DASHBOARD_COMMANDS, resolveLayer, widgetNeedsSetup } from "./commands.js?v=0.2.2-story";
+import { DashboardData } from "./data.js?v=0.2.2-story";
+import { DashboardRenderer, escapeHtml } from "./renderer.js?v=0.2.2-story";
+import { DASHBOARD_FILE_EXTENSION, parseDashboard, THEMES } from "./schema.js?v=0.2.2-story";
+import { DashboardLibrary } from "./storage.js?v=0.2.2-story";
+import { BUILT_IN_TEMPLATES } from "./templates.js?v=0.2.2-story";
+import { createWidgetRegistry } from "./widgets.js?v=0.2.2-story";
+import { BASEMAPS } from "../basemap-catalog.js?v=0.53.0-gallery1";
+import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.2.2-story";
+
+const BASEMAP_IDS = new Set(BASEMAPS.map(({ id }) => id));
+/** Project events after which story widgets re-read bookmarks, the tour and the briefing. */
+const STORY_EVENTS = ["bookmarks:changed", "presentation:changed", "project:loaded"];
+
+/**
+ * Commands the open studio adds to the session's: they act on the live map and
+ * project rather than the dashboard document, so they have no undo step.
+ */
+const s = (description, properties = {}, required = []) => ({ description, input: { type: "object", properties, required, additionalProperties: false } });
+export const STUDIO_COMMANDS = Object.freeze({
+  "dashboard.goToStop": s("Show one place from a Bookmarks, Tour or Briefing widget: the map moves there (and a briefing slide selects its feature). Give stopId or index (0-based).", { widgetId: { type: "string" }, stopId: { type: "string" }, index: { type: "integer" } }, ["widgetId"]),
+  "dashboard.saveBookmark": s("Save the map's current view as a bookmark of the GISMap project. Bookmarks widgets show it.", { name: { type: "string" } }),
+});
 
 const THEME_LABELS = { gismap: "GISMap", light: "Light", dark: "Dark", "high-contrast": "High contrast" };
 let open = null;
@@ -61,16 +77,21 @@ class DashboardStudio {
   #toastTimer = null;
   #unsubscribe = null;
   #keydown = null;
+  #storySubscriptions = [];
+  #storySync = null;
 
   constructor({ mapController, projectManager, events, documentRef }) {
     Object.assign(this, { mapController, projectManager, events, document: documentRef });
     this.registry = createWidgetRegistry();
     this.layers = () => mapLayers(mapController);
-    this.session = new DashboardSession({ registry: this.registry, layers: this.layers, mapState: () => ({ view: mapController.getViewState?.() || null, basemap: mapController.getBasemapId?.() || null, projectName: projectManager?.current?.name || null }) });
+    this.session = new DashboardSession({ registry: this.registry, layers: this.layers, stories: () => this.#stories(), mapState: () => ({ view: mapController.getViewState?.() || null, basemap: mapController.getBasemapId?.() || null, projectName: projectManager?.current?.name || null }) });
     this.data = new DashboardData({ mapController, layers: this.layers, documentRef });
     this.library = new DashboardLibrary();
     this.mapHost = createMapHost(documentRef, mapController);
     this.savedView = mapController.getViewState?.() || null;
+    // Story widgets change the basemap and which layers show; leaving puts them back.
+    this.savedMap = mapSnapshot(mapController);
+    this.#storySubscriptions = STORY_EVENTS.map((type) => events?.subscribe?.(type, () => this.#queueStorySync())).filter(Boolean);
     this.mode = "edit";
     this.device = "desktop";
     this.started = false;
@@ -84,7 +105,7 @@ class DashboardStudio {
     if (!this.document.querySelector("link[data-dashboard-css]")) {
       const link = this.document.createElement("link");
       link.rel = "stylesheet";
-      link.href = new URL("../../css/dashboard.css?v=0.1.0-dashboard3", import.meta.url).href;
+      link.href = new URL("../../css/dashboard.css?v=0.2.2-story", import.meta.url).href;
       link.dataset.dashboardCss = "";
       this.document.head.append(link);
     }
@@ -139,7 +160,7 @@ class DashboardStudio {
     this.document.body.append(root);
     this.document.body.classList.add("dashboard-studio-open");
 
-    this.renderer = new DashboardRenderer({ host: this.$("[data-canvas]"), session: this.session, registry: this.registry, data: this.data, mapController: this.mapController, mapHost: this.mapHost, appEvents: this.events, mode: "edit", device: "desktop", onSelect: (id) => this.#renderRight(id) });
+    this.renderer = new DashboardRenderer({ host: this.$("[data-canvas]"), session: this.session, registry: this.registry, data: this.data, mapController: this.mapController, mapHost: this.mapHost, appEvents: this.events, story: this.#storyApi(), mode: "edit", device: "desktop", onSelect: (id) => this.#renderRight(id) });
     this.#unsubscribe = this.session.subscribe(({ reason, command }) => this.#changed(reason, command));
     this.#wire();
   }
@@ -173,6 +194,8 @@ class DashboardStudio {
       if (mod && event.key.toLowerCase() === "y" && !typing) { event.preventDefault(); this.session.redo(); return; }
       const selected = this.renderer.selectedId;
       if (!selected || typing || this.mode !== "edit" || !event.target.closest?.(".dash-canvas")) return;
+      // Keys on a widget's own controls (a slide's Next button) belong to the widget.
+      if (event.target.closest?.(".dash-widget__body")) return;
       if (event.key === "Delete" || event.key === "Backspace") { event.preventDefault(); this.#removeWidget(selected); return; }
       const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
       if (!arrows[event.key] || this.device !== "desktop") return;
@@ -304,6 +327,8 @@ class DashboardStudio {
     if (result?.ok === false) return;
     this.started = true;
     this.#leaveStart();
+    // A saved or imported dashboard picks up bookmarks, tour chapters and slides added since.
+    this.#queueStorySync();
     const unresolved = result?.result?.unresolved || [];
     if (unresolved.length) this.#toast(`${unresolved.length} widget setting${unresolved.length === 1 ? "" : "s"} had no matching field and need${unresolved.length === 1 ? "s" : ""} setup.`);
     this.#saveSoon();
@@ -351,6 +376,8 @@ class DashboardStudio {
     else this.#renderRight(this.renderer.selectedId);
     if (this.started && reason !== "open") this.#saveSoon();
     if (reason === "open") this.#saveSoon();
+    // Undo and redo bring back an older copy of the places; read the project again.
+    if (reason === "undo" || reason === "redo") this.#queueStorySync();
   }
 
   #saveSoon() {
@@ -511,13 +538,19 @@ class DashboardStudio {
     const dataPicker = entry?.needsData ? `<label class="dash-field" for="dash-cfg-source"><span>Data</span><select id="dash-cfg-source" data-source><option value="">Choose…</option>${doc.dataSources.map((item) => `<option value="src:${escapeHtml(item.id)}"${item.id === widget.dataSourceId ? " selected" : ""}>${escapeHtml(item.title)}</option>`).join("")}${layers.filter((layer) => layer.queryable && !doc.dataSources.some((item) => resolveLayer(item, [layer]))).map((layer) => `<option value="layer:${escapeHtml(layer.uid)}">${escapeHtml(layer.title)} (map layer)</option>`).join("")}</select></label>${source && !resolveLayer(source, layers) ? `<p class="dash-muted dash-small">“${escapeHtml(source.title)}” isn't on the map, so its fields can't be listed.</p>` : ""}` : "";
     const problem = widgetNeedsSetup(widget, this.registry);
     panel.innerHTML = `<h3><span aria-hidden="true">${entry?.icon || "?"}</span> ${escapeHtml(entry?.displayName || widget.type)}</h3>
-      ${widget.unsupported ? `<p class="dash-muted">This widget came from a newer version of GISMap Online. Its settings are kept and saved unchanged.</p>` : `${problem ? `<p class="dash-callout">${escapeHtml(problem)}</p>` : ""}${dataPicker}${Object.entries(entry.configSchema.properties).map(([key, schema]) => control(key, schema)).join("")}`}
+      ${widget.unsupported ? `<p class="dash-muted">This widget came from a newer version of GISMap Online. Its settings are kept and saved unchanged.</p>` : `${problem ? `<p class="dash-callout">${escapeHtml(problem)}</p>` : ""}${dataPicker}${Object.entries(entry.configSchema.properties).filter(([, schema]) => !schema.hidden).map(([key, schema]) => control(key, schema)).join("")}${STORY_TYPES.includes(widget.type) ? this.#storySettings(widget) : ""}`}
       <h4>On phones</h4>
       <label class="dash-check"><input type="checkbox" data-mobile-hidden${mobile.hidden ? " checked" : ""} /> Hide on phones</label>
       <label class="dash-field"><span>Position on phones</span><input type="number" min="1" max="${doc.widgets.length}" data-mobile-order value="${(mobile.order ?? 0) + 1}" /></label>
       <p class="dash-muted dash-small">${this.device === "mobile" ? "You're previewing the phone layout." : "Switch the device preview to Mobile to see the phone layout."}</p>
       <hr /><button type="button" class="dash-button dash-button--danger" data-remove>Remove widget</button>`;
-    panel.onclick = (event) => { if (event.target.closest("[data-remove]")) this.#removeWidget(widget.id); };
+    panel.onclick = (event) => {
+      if (event.target.closest("[data-remove]")) this.#removeWidget(widget.id);
+      if (event.target.closest("[data-story-sync]")) {
+        const result = this.#run("dashboard.syncStory", { widgetId: widget.id });
+        if (result.ok) this.#toast(result.result.changed.length ? "Updated from the map." : "Already up to date.");
+      }
+    };
     panel.querySelector("[data-source]")?.addEventListener("change", (event) => {
       const [kind, id] = event.target.value.split(/:(.*)/s);
       if (!id) return;
@@ -527,10 +560,19 @@ class DashboardStudio {
       const key = input.dataset.config;
       let value = input.dataset.kind === "boolean" ? input.checked : input.dataset.kind === "number" ? (input.value === "" ? null : Number(input.value)) : input.value;
       if (value === "" && input.tagName === "SELECT") value = null;
-      this.#run("dashboard.updateWidget", { widgetId: widget.id, config: { [key]: value } });
+      const result = this.#run("dashboard.updateWidget", { widgetId: widget.id, config: { [key]: value } });
+      if (result.ok && key === "follow" && value === true) this.session.dispatch("dashboard.syncStory", { widgetId: widget.id });
     }));
     panel.querySelector("[data-mobile-hidden]")?.addEventListener("change", (event) => this.#run("dashboard.setLayout", { widgetId: widget.id, device: "mobile", hidden: event.target.checked }));
     panel.querySelector("[data-mobile-order]")?.addEventListener("change", (event) => this.#run("dashboard.setLayout", { widgetId: widget.id, device: "mobile", order: Math.max(0, Number(event.target.value) - 1) }));
+  }
+
+  /** Where a story widget's places come from, and a button to re-read them. */
+  #storySettings(widget) {
+    const what = { bookmarks: "bookmarks (the Bookmarks panel)", tour: "tour (Modes › Tours mode)", briefing: "briefing (Modes › Briefing mode)" }[widget.type];
+    const count = widget.config.stops?.length || 0;
+    const layer = widget.type === "briefing" ? this.session.dashboard.dataSources.find((item) => item.id === widget.dataSourceId) : null;
+    return `<h4>Places</h4><p class="dash-muted dash-small">${count} from this map's ${what}. ${widget.config.follow !== false ? "Changes there show here while the dashboard is open." : "Following is off: the list stays as it is."} Exported dashboards keep a copy.</p>${widget.type === "briefing" ? `<p class="dash-muted dash-small">${layer ? `Facts and figures read “${escapeHtml(layer.title)}”.` : "Its layer isn't on the map, so facts and figures can't be shown."}</p>` : ""}<button type="button" class="dash-button" data-story-sync>Update from the map</button>`;
   }
 
   #removeWidget(widgetId) {
@@ -539,19 +581,85 @@ class DashboardStudio {
   }
 
   /** The command dispatcher, for agents driving the open studio. */
-  dispatch(name, args = {}) { return this.session.dispatch(name, args); }
-  get commands() { return DASHBOARD_COMMANDS; }
+  dispatch(name, args = {}) {
+    if (name in STUDIO_COMMANDS) return this.#studioCommand(name, args);
+    const result = this.session.dispatch(name, args);
+    if (name === "dashboard.describe" && result.ok) result.result.commands = { ...result.result.commands, ...Object.fromEntries(Object.entries(STUDIO_COMMANDS).map(([key, spec]) => [key, spec.description])) };
+    return result;
+  }
+  get commands() { return { ...DASHBOARD_COMMANDS, ...STUDIO_COMMANDS }; }
+
+  // --- bookmarks, tour and briefing ------------------------------------------------
+
+  /** The project's stories, with the briefing's layer resolved to a map layer uid. */
+  #stories() {
+    if (!this.projectManager?.current) return null;
+    const stories = projectStories(this.projectManager.current);
+    const layer = stories.briefing.length && this.mapController.isReady?.() ? findStoryLayer(this.mapController, stories.briefingLayer) : null;
+    return { ...stories, briefingLayerUid: layer?.uid || null };
+  }
+
+  #queueStorySync() {
+    clearTimeout(this.#storySync);
+    this.#storySync = setTimeout(() => {
+      if (!this.started || !this.session.dashboard.widgets.some((widget) => STORY_TYPES.includes(widget.type))) return;
+      this.session.dispatch("dashboard.syncStory", {});
+    }, 150);
+  }
+
+  /** What story widgets use to move the map, read a slide's layer and save bookmarks. */
+  #storyApi() {
+    return {
+      showStop: async (widget, stop, { reducedMotion = false } = {}) => {
+        let layer = null;
+        if (stop.featureId && widget.dataSourceId) {
+          const source = this.session.dashboard.dataSources.find((item) => item.id === widget.dataSourceId);
+          const dataset = source ? await this.data.records(source, null).catch(() => null) : null;
+          if (dataset?.layer) layer = { ...dataset.layer, objectIdField: dataset.objectIdField || dataset.layer.objectIdField };
+        }
+        return goToStop({ mapController: this.mapController, stop, layer, basemapIds: BASEMAP_IDS, reducedMotion });
+      },
+      saveBookmark: async (name) => { const result = this.#studioCommand("dashboard.saveBookmark", { name }); return result.ok ? { ok: true, ...result.result } : result; },
+    };
+  }
+
+  #studioCommand(name, args) {
+    const spec = STUDIO_COMMANDS[name];
+    if (args == null || typeof args !== "object" || Array.isArray(args)) return { ok: false, error: `${name} takes an object of arguments.` };
+    const unknown = Object.keys(args).filter((key) => !(key in spec.input.properties));
+    if (unknown.length) return { ok: false, error: `${name} doesn't take: ${unknown.join(", ")}.`, hint: `It takes: ${Object.keys(spec.input.properties).join(", ")}.` };
+    if (name === "dashboard.saveBookmark") {
+      if (typeof this.projectManager?.addBookmark !== "function") return { ok: false, error: "There's no GISMap project to save the bookmark in." };
+      const bookmark = this.projectManager.addBookmark(bookmarkFromView(this.mapController, typeof args.name === "string" ? args.name : ""));
+      this.#queueStorySync();
+      return { ok: true, result: { id: bookmark?.id || null, name: bookmark?.name || "" } };
+    }
+    const widget = this.session.dashboard.widgets.find((item) => item.id === args.widgetId);
+    if (!widget || !STORY_TYPES.includes(widget.type)) return { ok: false, error: `There is no Bookmarks, Tour or Briefing widget “${args.widgetId}”.`, hint: "Call dashboard.describe for the widget ids." };
+    const stops = widget.config.stops || [];
+    const index = args.stopId != null ? stops.findIndex((stop) => stop.id === args.stopId) : Number.isInteger(args.index) ? args.index : -1;
+    if (index < 0 || index >= stops.length) return { ok: false, error: `That widget has no place ${args.stopId != null ? `“${args.stopId}”` : `at index ${args.index}`}.`, hint: `It has ${stops.length}: ${stops.slice(0, 20).map((stop) => stop.id).join(", ")}.` };
+    // The widget shows it (its current place, linked selection); without the widget on screen, the map still moves.
+    const body = this.root.querySelector(`[data-widget-id="${CSS.escape(widget.id)}"] .dash-widget__body`);
+    // dispatchEvent returns false when the widget took it (preventDefault).
+    const handled = body ? !body.dispatchEvent(new CustomEvent("dash-story-show", { detail: { index }, cancelable: true })) : false;
+    if (!handled) this.#storyApi().showStop(widget, stops[index]).catch(() => {});
+    return { ok: true, result: { stopId: stops[index].id, index } };
+  }
 
   close() {
     clearTimeout(this.#autosave);
     if (this.started) this.library.put(this.session.dashboard).catch(() => {});
     this.#unsubscribe?.();
     this.document.removeEventListener("keydown", this.#keydown);
+    clearTimeout(this.#storySync);
+    this.#storySubscriptions.forEach((subscription) => subscription?.remove?.());
     this.renderer.destroy();
     this.mapHost.detach();
     this.data.destroy();
     this.root.remove();
     this.document.body.classList.remove("dashboard-studio-open");
+    restoreMapSnapshot(this.mapController, this.savedMap);
     if (this.savedView) Promise.resolve(this.mapController.restoreView?.(this.savedView)).catch(() => {});
     open = null;
     this.events?.publish?.("dashboard:closed", {});

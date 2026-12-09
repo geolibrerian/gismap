@@ -6,6 +6,16 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Dashboard Studio: Briefing, Tour and Bookmarks widgets.** A dashboard's map can now tell the project's story.
+  - **Briefing** shows the map's briefing slide by slide: text, facts about the slide's feature, figures (worked out over the briefing's layer, or pinned figures with their date), lists, links and pictures. Each slide moves the map, selects its feature and selects the matching table row.
+  - **Tour** plays the map's tour chapter by chapter, with Play, Back and Next. Each chapter brings its view, basemap and layer visibility.
+  - **Bookmarks** lists the map's bookmarks; choosing one moves the map there. **Save view** adds a bookmark to the map itself, so it also shows in the Bookmarks panel and can go into a tour.
+  - The widgets follow the project while the dashboard is open, and keep a copy, so an exported or imported dashboard still has its places. A dashboard opened in another project keeps its copy.
+  - **Create from current map** adds them in a row under the map when the project has a briefing or a tour (Bookmarks always). New **Map Story** template: the map, briefing, tour, bookmarks and records together.
+  - Exit to map puts the basemap and layer visibility back as they were, as well as the view.
+  - Commands for agents driving the open studio: `dashboard.syncStory`, `dashboard.goToStop` and `dashboard.saveBookmark` (listed by `dashboard.describe`).
+  - A dashboard imported from another project keeps its own places until you choose **Update from the map**.
+
 - **Dashboard Studio** (first phase). Project › Create dashboard, Open dashboard, Dashboard templates and Import dashboard, and Modes › Dashboard Studio, replace the "Account · coming soon" Dashboard Builder. No account is needed.
   - **Start** blank, from the current map (the map, record count, sum and average, a filter, bar and line charts and the table for the first queryable layer), or from a template (Spatial Explorer, Spatial Analytics, Executive Intelligence). Templates ask for kinds of field, not field names; a widget with no suitable field says it needs setup instead of showing a number.
   - **Widgets:** map, metric, bar chart, line chart, attribute table (only visible rows are drawn), text (Markdown), image and category filter. Drag by the title bar, resize from the corner, or use arrow keys; Undo and Redo cover every edit.

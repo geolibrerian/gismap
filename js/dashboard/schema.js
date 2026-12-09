@@ -2,9 +2,10 @@
 // with no rendering state, credentials or code. Everything that enters the
 // studio from a file, a link or an agent passes validateDashboard first.
 import { stripUrlCredentials } from "../project-privacy.js?v=0.62.7-save-all";
-import { normalizeFilter } from "./filters.js?v=0.1.0-dashboard3";
-import { mobileLayout, normalizeCell } from "./layout.js?v=0.1.0-dashboard3";
-import { safeUrl } from "./widgets.js?v=0.1.0-dashboard3";
+import { STORY_TYPES, normalizeStops } from "./story.js?v=0.2.2-story";
+import { normalizeFilter } from "./filters.js?v=0.2.2-story";
+import { mobileLayout, normalizeCell } from "./layout.js?v=0.2.2-story";
+import { safeUrl } from "./widgets.js?v=0.2.2-story";
 
 export const DASHBOARD_FORMAT = "gisdashboard";
 export const DASHBOARD_SCHEMA_VERSION = 1;
@@ -94,7 +95,10 @@ function validateWidget(widget, index, registry, errors, warnings) {
   }
   const problems = registry.validateConfig(base.type, config);
   problems.forEach((message) => errors.push({ path: `${path}.config`, message: `${entry.displayName} “${widget.id}”: ${message}` }));
-  return { ...base, config: registry.defaults(base.type, config) };
+  const result = { ...base, config: registry.defaults(base.type, config) };
+  // A story widget's places are checked one by one: bounded text, safe addresses, no credentials.
+  if (STORY_TYPES.includes(base.type)) result.config.stops = normalizeStops(result.config.stops);
+  return result;
 }
 
 /**
