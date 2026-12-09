@@ -1,0 +1,52 @@
+{
+  "header": {
+    "share": "Share"
+  },
+  "layers": {
+    "addArcgis": "ArcGIS service",
+    "addFile": "Local file",
+    "addGeoUrl": "Geo URL",
+    "basemap": "Basemap",
+    "count_one": "{{count}} loaded",
+    "count_other": "{{count}} loaded",
+    "empty": "No layers yet. Add data to start.",
+    "mine": "Your map layers",
+    "tryExample": "Try an example"
+  },
+  "layout": {
+    "help": "Pin panels to keep them visible as you switch workspaces.",
+    "previous": "Previous workspace",
+    "reset": "Reset workspace",
+    "title": "Workspace layout"
+  },
+  "project": {
+    "details": "Project details and export",
+    "local": "Local",
+    "saved": "Saved"
+  },
+  "rail": {
+    "ai": "Ask GISMap Online",
+    "briefs": "Briefings",
+    "cinematic": "Cinematic mode",
+    "draw": "Draw",
+    "explore": "Explore",
+    "label": "Workspaces",
+    "layers": "Layers",
+    "notes": "Notes & tasks",
+    "print": "Print Editor",
+    "settings": "Settings",
+    "tours": "Tours",
+    "welcome": "Open welcome panel",
+    "welcomeShort": "Welcome · open anytime"
+  },
+  "search": {
+    "label": "Search for a place",
+    "placeholder": "City, address, or coordinates",
+    "submit": "Search"
+  },
+  "tabs": {
+    "collapse": "Collapse workspace",
+    "label": "Workspace panels",
+    "resize": "Resize workspace"
+  }
+}

@@ -1,5 +1,5 @@
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
-import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.65.0-paths";
+import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.91.0-spanish";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { renderNotesHub } from "./notes-hub.js?v=0.55.0-fieldwork1";
 import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
@@ -79,6 +79,7 @@ import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } 
 import { normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
 import { defaultRun } from "./text-boxes.js?v=0.65.0-paths";
+import { t } from "./i18n/index.js?v=0.2.0";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 const DISPLAY_SETTINGS_KEY = "gismap-online:display:v1";
@@ -4269,28 +4270,28 @@ export class UIController {
     const defaultBasemap = this.mapController.getDefaultBasemapId();
     const basemapOptions = this.#basemapOptionsMarkup(defaultBasemap);
     this.openDialog({
-      eyebrow: "Interface preferences",
-      title: "Display settings",
+      eyebrow: t("settings:display.eyebrow", { defaultValue: "Interface preferences" }),
+      title: t("settings:display.title", { defaultValue: "Display settings" }),
       content: `<div class="display-settings-grid">
-        <label class="field"><span>Appearance <small>${escapeHtml(INTERFACE_SKINS.find(({ id }) => id === normalizeSkin(document.documentElement.dataset.skin))?.label || "")}</small></span><select id="appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-        <label class="field"><span>Application navigation</span><select id="navigation-layout"><option value="side">Side panel</option><option value="top">Top navigation bar</option></select></label>
-        <label class="field"><span>Map Insight position</span><select id="insight-position"><optgroup label="Floating"><option value="upper-left">Upper left</option><option value="lower-left">Lower left</option><option value="bottom">Bottom overlay</option></optgroup><optgroup label="Dashboard"><option value="dock-left">Dock left</option><option value="dock-right">Dock right</option><option value="dock-top">Dock top</option><option value="dock-bottom">Dock bottom</option></optgroup></select></label>
-        <label class="field"><span>Attribute table position</span><select id="table-position"><option value="overlay-bottom">Bottom overlay</option><option value="dock-left">Dock left</option><option value="dock-right">Dock right</option><option value="dock-top">Dock top</option><option value="dock-bottom">Dock bottom</option></select></label>
-        <label class="field display-basemap"><span>Default basemap</span><select id="default-basemap">${basemapOptions}</select></label>
-        <label class="field"><span>Map engine</span><select id="map-engine">${this.#engineOptionsMarkup()}</select></label>
+        <label class="field"><span><span data-i18n="settings:display.appearance">Appearance</span> <small>${escapeHtml(INTERFACE_SKINS.find(({ id }) => id === normalizeSkin(document.documentElement.dataset.skin))?.label || "")}</small></span><select id="appearance"><option value="system" data-i18n="settings:display.system">System</option><option value="light" data-i18n="settings:display.light">Light</option><option value="dark" data-i18n="settings:display.dark">Dark</option></select></label>
+        <label class="field"><span data-i18n="settings:display.navigation">Application navigation</span><select id="navigation-layout"><option value="side" data-i18n="settings:display.sidePanel">Side panel</option><option value="top" data-i18n="settings:display.topBar">Top navigation bar</option></select></label>
+        <label class="field"><span data-i18n="settings:display.insightPosition">Map Insight position</span><select id="insight-position"><optgroup label="Floating" data-i18n-label="settings:display.floating"><option value="upper-left" data-i18n="settings:display.upperLeft">Upper left</option><option value="lower-left" data-i18n="settings:display.lowerLeft">Lower left</option><option value="bottom" data-i18n="settings:display.bottomOverlay">Bottom overlay</option></optgroup><optgroup label="Dashboard" data-i18n-label="settings:display.dashboard"><option value="dock-left" data-i18n="settings:display.dockLeft">Dock left</option><option value="dock-right" data-i18n="settings:display.dockRight">Dock right</option><option value="dock-top" data-i18n="settings:display.dockTop">Dock top</option><option value="dock-bottom" data-i18n="settings:display.dockBottom">Dock bottom</option></optgroup></select></label>
+        <label class="field"><span data-i18n="settings:display.tablePosition">Attribute table position</span><select id="table-position"><option value="overlay-bottom" data-i18n="settings:display.bottomOverlay">Bottom overlay</option><option value="dock-left" data-i18n="settings:display.dockLeft">Dock left</option><option value="dock-right" data-i18n="settings:display.dockRight">Dock right</option><option value="dock-top" data-i18n="settings:display.dockTop">Dock top</option><option value="dock-bottom" data-i18n="settings:display.dockBottom">Dock bottom</option></select></label>
+        <label class="field display-basemap"><span data-i18n="settings:display.defaultBasemap">Default basemap</span><select id="default-basemap">${basemapOptions}</select></label>
+        <label class="field"><span data-i18n="settings:display.mapEngine">Map engine</span><select id="map-engine">${this.#engineOptionsMarkup()}</select></label>
       </div>
-      <label class="display-checkbox"><input id="dark-basemap-enabled" type="checkbox" ${current.darkBasemapEnabled ? "checked" : ""} /><span>Use a dark basemap when dark mode is enabled</span></label>
-      <fieldset class="feedback-settings"><legend>Map Insight while navigating</legend><label class="display-checkbox"><input id="insight-dismiss-enabled" type="checkbox" ${current.insightDismissEnabled ? "checked" : ""} /><span>Close Map Insight after panning beyond a distance</span></label><label class="field"><span>Distance (miles)</span><input id="insight-dismiss-miles" type="number" min="1" max="12450" step="1" value="${current.insightDismissMiles}" /></label><p class="form-note">Measured from the map center when the feature was identified. Zooming to a feature from Map Insight keeps it open. Intelligence clears after any pan.</p></fieldset>
-      <fieldset class="feedback-settings"><legend>Map click feedback</legend><label class="display-checkbox"><input id="click-marker-enabled" type="checkbox" ${current.clickMarkerEnabled ? "checked" : ""} /><span>Show a crosshair where the map is clicked</span></label><label class="display-checkbox"><input id="highlight-enabled" type="checkbox" ${current.highlightEnabled ? "checked" : ""} /><span>Highlight the feature selected in Map Insight</span></label><label class="field"><span>Selection style</span><select id="highlight-style"><option value="fill"${current.highlightStyle === "outline" ? "" : " selected"}>Filled polygon with outline</option><option value="outline"${current.highlightStyle === "outline" ? " selected" : ""}>Outline only</option></select></label><label class="highlight-color"><span>Feedback color</span><input id="highlight-color" type="color" value="${current.highlightColor}" /><output>${current.highlightColor.toUpperCase()}</output></label></fieldset>
-      <label class="display-checkbox"><input id="apply-default-basemap" type="checkbox" /><span>Apply the default basemap to the current map</span></label><p class="form-note">Docked panels resize the map instead of covering it. Sizes, navigation, appearance, and feedback preferences are saved in this browser.</p>`,
-      actions: [{ label: "Save settings", primary: true, handler: async () => {
+      <label class="display-checkbox"><input id="dark-basemap-enabled" type="checkbox" ${current.darkBasemapEnabled ? "checked" : ""} /><span data-i18n="settings:display.darkBasemap">Use a dark basemap when dark mode is enabled</span></label>
+      <fieldset class="feedback-settings"><legend data-i18n="settings:display.insightNavigating">Map Insight while navigating</legend><label class="display-checkbox"><input id="insight-dismiss-enabled" type="checkbox" ${current.insightDismissEnabled ? "checked" : ""} /><span data-i18n="settings:display.insightDismiss">Close Map Insight after panning beyond a distance</span></label><label class="field"><span data-i18n="settings:display.distanceMiles">Distance (miles)</span><input id="insight-dismiss-miles" type="number" min="1" max="12450" step="1" value="${current.insightDismissMiles}" /></label><p class="form-note" data-i18n="settings:display.insightNote">Measured from the map center when the feature was identified. Zooming to a feature from Map Insight keeps it open. Intelligence clears after any pan.</p></fieldset>
+      <fieldset class="feedback-settings"><legend data-i18n="settings:display.clickFeedback">Map click feedback</legend><label class="display-checkbox"><input id="click-marker-enabled" type="checkbox" ${current.clickMarkerEnabled ? "checked" : ""} /><span data-i18n="settings:display.crosshair">Show a crosshair where the map is clicked</span></label><label class="display-checkbox"><input id="highlight-enabled" type="checkbox" ${current.highlightEnabled ? "checked" : ""} /><span data-i18n="settings:display.highlight">Highlight the feature selected in Map Insight</span></label><label class="field"><span data-i18n="settings:display.selectionStyle">Selection style</span><select id="highlight-style"><option value="fill"${current.highlightStyle === "outline" ? "" : " selected"} data-i18n="settings:display.filled">Filled polygon with outline</option><option value="outline"${current.highlightStyle === "outline" ? " selected" : ""} data-i18n="settings:display.outline">Outline only</option></select></label><label class="highlight-color"><span data-i18n="settings:display.feedbackColor">Feedback color</span><input id="highlight-color" type="color" value="${current.highlightColor}" /><output>${current.highlightColor.toUpperCase()}</output></label></fieldset>
+      <label class="display-checkbox"><input id="apply-default-basemap" type="checkbox" /><span data-i18n="settings:display.applyDefault">Apply the default basemap to the current map</span></label><p class="form-note" data-i18n="settings:display.dockNote">Docked panels resize the map instead of covering it. Sizes, navigation, appearance, and feedback preferences are saved in this browser.</p>`,
+      actions: [{ label: t("settings:display.save", { defaultValue: "Save settings" }), primary: true, handler: async () => {
         const insightPosition = this.dialog.querySelector("#insight-position").value;
         const tablePosition = this.dialog.querySelector("#table-position").value;
         const navigationLayout = this.dialog.querySelector("#navigation-layout").value;
         const appearance = this.dialog.querySelector("#appearance").value;
         const defaultBasemap = this.dialog.querySelector("#default-basemap").value;
         const insightDismissMiles = Number(this.dialog.querySelector("#insight-dismiss-miles").value);
-        if (!Number.isFinite(insightDismissMiles) || insightDismissMiles < 1 || insightDismissMiles > 12450) { this.error("Choose a Map Insight distance between 1 and 12,450 miles."); return; }
+        if (!Number.isFinite(insightDismissMiles) || insightDismissMiles < 1 || insightDismissMiles > 12450) { this.error(t("settings:display.distanceError", { defaultValue: "Choose a Map Insight distance between 1 and 12,450 miles." })); return; }
         const activeSkin = normalizeSkin(document.documentElement.dataset.skin);
         const base = this.#readDisplaySettings();
         // Appearance belongs to the active skin; "System" follows the device for any skin.
@@ -4307,7 +4308,7 @@ export class UIController {
           await this.#switchEngine(engine);
           return;
         }
-        this.toast("Display settings saved.");
+        this.toast(t("settings:display.saved", { defaultValue: "Display settings saved." }));
       }}],
     });
     this.dialog.querySelector("#insight-position").value = insightPosition;
@@ -9595,7 +9596,9 @@ export class UIController {
     const launchSuppressed = welcomePanel.dataset.launchSuppressed === "true";
     welcomePanel.hidden = welcomePanel.dataset.reopened !== "true" && (welcomePanel.dataset.dismissed === "true" || launchSuppressed || applicationPreset !== "standard");
     const exportable = new Set(this.exportController.listExportableLayers().map((layer) => layer.uid));
-    document.querySelector("#layer-count").textContent = `${layers.length} loaded`;
+    const layerCount = document.querySelector("#layer-count");
+    layerCount.dataset.i18nOptions = JSON.stringify({ count: layers.length });
+    layerCount.textContent = `${layers.length} loaded`;
     const container = document.querySelector("#layers-list");
     const exampleGuide = this.activeExampleGuide;
     const guide = exampleGuide ? `<section class="example-guide" aria-label="Example tutorial"><div><span class="eyebrow">Example loaded</span><strong>${escapeHtml(exampleGuide.title || "Explore this map")}</strong><p>${escapeHtml(exampleGuide.summary || "See how the data, map symbols, and controls fit together.")}</p></div><button type="button" data-example-guide>Start tutorial</button><button type="button" class="example-guide__close" data-example-guide-close aria-label="Close the tutorial card" title="Close">×</button></section>` : "";
@@ -9614,7 +9617,7 @@ export class UIController {
           <details class="layer-card__more" ${this.expandedLayerCards.has(layer.uid) ? "open" : ""}><summary>More layer tools</summary><div class="layer-card__actions">${layer.queryable && this.mapController.getCapabilities().includes("three-3d") ? '<button data-layer-action="animate" title="Suggested animations for this layer: a looping effect, a timeline or a sweep">Animate</button>' : ""}<button data-layer-action="filter" title="Show only matching features on the map">Filter map</button>${layer.queryable || config.sourceType === "geoparquet" ? '<button data-layer-action="query-duckdb" title="Query, join or run spatial analysis on a copy of this layer">Query data</button>' : ''}${layer.queryable ? '<button data-layer-action="chart" title="Chart this layer in a panel linked to the map">Chart</button>' : ""}${layer.queryable ? '<button data-layer-action="flow" title="Make a flow graphic from this layer’s origin and destination fields">Flow graphic</button>' : ""}${layer.queryable && /point/i.test(layer.geometryType || "") ? '<button data-layer-action="hexbin" title="Summarise these points in hexagons: counts, density or a field\'s statistics">Hexagon map</button>' : ""}${layer.queryable && /polygon/i.test(layer.geometryType || "") && numericLayerFields(layer).length ? '<button data-layer-action="random-points" title="Place random points inside each polygon from a numeric field, such as one per 100 people">Random points</button>' : ""}${layer.queryable ? '<button data-layer-action="labels" title="Label features from their fields, a template or fixed text">Labels</button>' : ""}<button data-layer-action="source" title="Inspect this data source and open its publisher page">Source</button><button data-layer-action="refresh">Refresh</button><button data-layer-action="advanced-style">Advanced style</button></div></details>
         </article>`;
       }).join("")}`
-      : '<div class="empty-state empty-state--layers"><p>No layers yet. Add data to start.</p><div class="empty-state__actions"><button type="button" data-empty-action="data-arcgis">ArcGIS service</button><button type="button" data-empty-action="data-geojson">Geo URL</button><button type="button" data-empty-action="data-file">Local file</button><button type="button" data-empty-action="data-popular">Try an example</button></div></div>';
+      : '<div class="empty-state empty-state--layers"><p data-i18n="workspace:layers.empty">No layers yet. Add data to start.</p><div class="empty-state__actions"><button type="button" data-empty-action="data-arcgis" data-i18n="workspace:layers.addArcgis">ArcGIS service</button><button type="button" data-empty-action="data-geojson" data-i18n="workspace:layers.addGeoUrl">Geo URL</button><button type="button" data-empty-action="data-file" data-i18n="workspace:layers.addFile">Local file</button><button type="button" data-empty-action="data-popular" data-i18n="workspace:layers.tryExample">Try an example</button></div></div>';
     container.querySelector("[data-example-guide]")?.addEventListener("click", () => this.#startExampleWalkthrough());
     container.querySelector("[data-example-guide-close]")?.addEventListener("click", () => {
       this.activeExampleGuide = null;
@@ -10721,7 +10724,9 @@ export class UIController {
 
   #showProject(project, state = "Local") {
     document.querySelector("#project-name").textContent = project.name;
-    document.querySelector("#save-state").textContent = state;
+    const saveState = document.querySelector("#save-state");
+    saveState.dataset.i18n = state === "Saved" ? "workspace:project.saved" : "workspace:project.local";
+    saveState.textContent = state;
   }
 
   #showNotesHub() {

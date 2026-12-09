@@ -11,7 +11,7 @@ import { IdentifyController } from "./identify.js?v=0.54.0-pan2";
 import { AttributeTableController } from "./attribute-table.js?v=0.61.2-layer-tools";
 import { AIController } from "./ai.js?v=0.90.0-assistants";
 import { ToolManager } from "./tool-manager.js?v=0.37.0";
-import { UIController } from "./ui.js?v=0.90.0-assistants";
+import { UIController } from "./ui.js?v=0.91.0-spanish";
 import { ExportController } from "./export/export-controller.js?v=0.37.0";
 import { SHARE_BASEMAPS, parseShareParameters } from "./share.js?v=0.71.0-subsurface";
 import { readShareLocation } from "./map-share.js?v=0.80.0-grow";
@@ -23,7 +23,7 @@ import { ApplicationRuntime } from "./application-runtime.js?v=0.68.0-charts1";
 import { PanelManager } from "./panel-manager.js?v=0.18.2";
 import { MobilePanelManager } from "./mobile-panel-manager.js?v=0.18.2";
 import { MobileWorkflowRouter } from "./mobile-workflow-router.js?v=0.82.0-geopdf";
-import { createClientApi } from "./briefing-api.js?v=0.90.0-assistants";
+import { createClientApi } from "./briefing-api.js?v=0.91.0-spanish";
 import { createPrintApi, hasWebgl, registerPrintTools, webglIssue } from "./print-api.js?v=0.54.0-print";
 import { MAP_TEMPLATES } from "./map-templates.js?v=0.82.0-geopdf";
 import { readProjectFromPng } from "./smart-image.js?v=0.82.0-geopdf";
@@ -39,7 +39,7 @@ import { LOCATION_REPORT_SECTIONS, locationReportPrompt, normalizeLocationReport
 import { MAP_TUTORIALS } from "./workspace-walkthrough.js?v=0.77.0-tutorial";
 import { GisMapError, ERROR_CODES } from "./gismap-errors.js?v=0.54.0-print";
 import { createAeoMeasurement } from "./aeo-measurement.js?v=0.1.0";
-import { startInterfaceLanguage } from "./i18n/index.js?v=0.1.0";
+import { startInterfaceLanguage } from "./i18n/index.js?v=0.2.0";
 
 import { loadSharedLayer } from "./shared-layer-loader.js?v=0.71.0-subsurface";
 import { probeArcGisDirectory } from "./enterprise-catalog.js?v=0.71.0-subsurface";

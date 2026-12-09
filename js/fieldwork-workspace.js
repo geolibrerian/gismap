@@ -39,27 +39,31 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
   const header = document.createElement('header');
   header.className = 'studio-header';
   header.setAttribute('aria-label', 'GISMap Online workspace');
-  header.innerHTML = '<div class="studio-header__search"></div><button type="button" class="studio-header__project" title="Project details and export"></button><button type="button" class="studio-theme" title="Switch to Observatory" aria-label="Switch to Observatory">' + workspaceIcon('moon') + '</button><button type="button" class="studio-share button--primary">Share</button>';
+  header.innerHTML = '<div class="studio-header__search"></div><button type="button" class="studio-header__project" title="Project details and export" data-i18n-title="workspace:project.details"></button><button type="button" class="studio-theme" title="Switch to Observatory" aria-label="Switch to Observatory">' + workspaceIcon('moon') + '</button><button type="button" class="studio-share button--primary" data-i18n="workspace:header.share">Share</button>';
   const rail = document.createElement('nav');
   rail.className = 'workspace-rail';
   rail.setAttribute('aria-label', 'Workspaces');
-  rail.innerHTML = [['explore','Explore'],['layers','Layers'],['notes','Notes & tasks'],['draw','Draw'],['briefs','Briefings'],['tours','Tours'],['cinematic','Cinematic mode'],['print','Print Editor'],['ai','Ask GISMap Online']].map(([id,label]) => `<button type="button" data-workspace="${id}" aria-label="${label}" title="${label}" aria-pressed="false">${workspaceIcon(id)}<span>${label}</span></button>`).join('') + `<button type="button" class="workspace-rail__welcome" aria-label="Open welcome panel" title="Open welcome panel" aria-controls="welcome-panel" aria-expanded="false" hidden>${workspaceIcon('welcome')}<span>Welcome · open anytime</span></button><button type="button" class="workspace-rail__settings" aria-label="Display settings" title="Display settings">${workspaceIcon('settings')}<span>Settings</span></button>`;
+  rail.dataset.i18nAriaLabel = 'workspace:rail.label';
+  // [id, translation key, English]; tests/i18n-locales.test.mjs matches each pair to locales/en.
+  const railItems = [['explore', 'workspace:rail.explore', 'Explore'], ['layers', 'workspace:rail.layers', 'Layers'], ['notes', 'workspace:rail.notes', 'Notes & tasks'], ['draw', 'workspace:rail.draw', 'Draw'], ['briefs', 'workspace:rail.briefs', 'Briefings'], ['tours', 'workspace:rail.tours', 'Tours'], ['cinematic', 'workspace:rail.cinematic', 'Cinematic mode'], ['print', 'workspace:rail.print', 'Print Editor'], ['ai', 'workspace:rail.ai', 'Ask GISMap Online']];
+  rail.innerHTML = railItems.map(([id, key, label]) => `<button type="button" data-workspace="${id}" aria-label="${label}" title="${label}" data-i18n-aria-label="${key}" data-i18n-title="${key}" aria-pressed="false">${workspaceIcon(id)}<span data-i18n="${key}">${label}</span></button>`).join('') + `<button type="button" class="workspace-rail__welcome" aria-label="Open welcome panel" title="Open welcome panel" data-i18n-aria-label="workspace:rail.welcome" data-i18n-title="workspace:rail.welcome" aria-controls="welcome-panel" aria-expanded="false" hidden>${workspaceIcon('welcome')}<span data-i18n="workspace:rail.welcomeShort">Welcome · open anytime</span></button><button type="button" class="workspace-rail__settings" aria-label="Display settings" title="Display settings" data-i18n-aria-label="settings:display.title" data-i18n-title="settings:display.title">${workspaceIcon('settings')}<span data-i18n="workspace:rail.settings">Settings</span></button>`;
   const tabs = document.createElement('nav');
   tabs.className = 'workspace-tabs';
   tabs.setAttribute('aria-label', 'Workspace panels');
-  tabs.innerHTML = '<button type="button" data-workspace="layers">Layers</button><button type="button" data-workspace="notes">Notes & tasks</button><button type="button" data-workspace="explore">Explore</button><button type="button" class="workspace-collapse" aria-label="Collapse workspace" title="Collapse workspace">‹</button>';
+  tabs.dataset.i18nAriaLabel = 'workspace:tabs.label';
+  tabs.innerHTML = '<button type="button" data-workspace="layers" data-i18n="workspace:rail.layers">Layers</button><button type="button" data-workspace="notes" data-i18n="workspace:rail.notes">Notes & tasks</button><button type="button" data-workspace="explore" data-i18n="workspace:rail.explore">Explore</button><button type="button" class="workspace-collapse" aria-label="Collapse workspace" title="Collapse workspace" data-i18n-aria-label="workspace:tabs.collapse" data-i18n-title="workspace:tabs.collapse">‹</button>';
   sidebar.prepend(tabs);
   const resizer = document.createElement('div');
   resizer.className = 'workspace-resizer';
-  resizer.tabIndex = 0; resizer.setAttribute('role', 'separator'); resizer.setAttribute('aria-label', 'Resize workspace'); resizer.setAttribute('aria-orientation', 'vertical');
+  resizer.tabIndex = 0; resizer.setAttribute('role', 'separator'); resizer.setAttribute('aria-label', 'Resize workspace'); resizer.dataset.i18nAriaLabel = 'workspace:tabs.resize'; resizer.setAttribute('aria-orientation', 'vertical');
   sidebar.append(resizer);
   const layerActions = document.createElement('div');
   layerActions.className = 'workspace-layer-actions';
-  layerActions.innerHTML = '<span>Your map layers</span>';
+  layerActions.innerHTML = '<span data-i18n="workspace:layers.mine">Your map layers</span>';
   document.querySelector('#layers-panel > .panel__body').prepend(layerActions);
   const basemaps = document.createElement('section');
   basemaps.className = 'workspace-basemaps';
-  basemaps.innerHTML = '<label class="field"><span>Basemap</span><select aria-label="Basemap"></select></label>';
+  basemaps.innerHTML = '<label class="field"><span data-i18n="workspace:layers.basemap">Basemap</span><select aria-label="Basemap" data-i18n-aria-label="workspace:layers.basemap"></select></label>';
   document.querySelector('#layers-panel > .panel__body').append(basemaps);
   const basemapSelect = basemaps.querySelector('select');
   for (const item of basemapsForEngine(ui.mapController.getEngineId())) basemapSelect.add(new Option(item.label, item.id));
@@ -95,7 +99,7 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
   let selected = preferences.snapshot().selected;
   const layoutControls = document.createElement('details');
   layoutControls.className = 'workspace-layout-controls';
-  layoutControls.innerHTML = '<summary>Workspace layout</summary><p>Pin panels to keep them visible as you switch workspaces.</p><button type="button" data-layout-restore>Previous workspace</button><button type="button" data-layout-reset>Reset workspace</button>';
+  layoutControls.innerHTML = '<summary data-i18n="workspace:layout.title">Workspace layout</summary><p data-i18n="workspace:layout.help">Pin panels to keep them visible as you switch workspaces.</p><button type="button" data-layout-restore data-i18n="workspace:layout.previous">Previous workspace</button><button type="button" data-layout-reset data-i18n="workspace:layout.reset">Reset workspace</button>';
   sidebar.querySelector('.sidebar__footer').before(layoutControls);
   const pinButtons = new Map();
   sidebar.querySelectorAll('.sidebar__scroll > .panel').forEach(panel => {

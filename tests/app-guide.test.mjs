@@ -12,7 +12,8 @@ test("every menu item the guide names is in the app", () => {
   for (const { path } of APP_GUIDE) {
     const [menu, items] = path.split(" → ");
     if (menu === "Side panel") {
-      assert.ok(html.includes(`<span>${items.split(" (")[0]}</span>`), `${path}: no such panel`);
+      const panel = items.split(" (")[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      assert.match(html, new RegExp(`<span(?: data-i18n="[^"]+")?>${panel}</span>`), `${path}: no such panel`);
       continue;
     }
     assert.match(html, new RegExp(`class="menu__trigger"[^>]*>${menu}(?: <span>⌄</span>)?</button>`), `${menu}: no such menu`);
