@@ -87,7 +87,7 @@
     <link rel="preconnect" href="https://js.arcgis.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="./css/app.css?v=0.92.1-intel-zoom-close" />
+    <link rel="stylesheet" href="./css/app.css?v=0.93.0-spanish-panels" />
     <link rel="stylesheet" href="./css/fieldwork.css?v=0.66.1-finish2" />
     <link rel="stylesheet" href="./css/si-maps.css?v=0.72.0-si-maps" />
     <!-- three.js for point clouds, models and 3D animation; loaded only when a 3D layer is added. -->
@@ -276,7 +276,7 @@
         <div class="sidebar__scroll">
           <div id="application-left-dock" class="application-dock application-dock--left" aria-label="Left application panels" hidden></div>
           <details id="places-panel" class="panel is-mobile-active" open>
-            <summary><span>Places</span><small>Search</small></summary>
+            <summary><span data-i18n="workspace:places.title">Places</span><small data-i18n="workspace:places.subtitle">Search</small></summary>
             <div class="panel__body">
               <div class="place-search-combobox">
                 <form id="place-search" class="search-row">
@@ -284,51 +284,51 @@
                   <input id="place-query" type="search" placeholder="City, address, or coordinates" data-i18n-placeholder="workspace:search.placeholder" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" />
                   <button type="submit" title="Search" data-i18n-title="workspace:search.submit">→</button>
                 </form>
-                <div id="search-results" class="compact-list search-suggestions" role="listbox" aria-label="Place suggestions" aria-live="polite" hidden></div>
+                <div id="search-results" class="compact-list search-suggestions" role="listbox" aria-label="Place suggestions" data-i18n-aria-label="workspace:places.suggestions" aria-live="polite" hidden></div>
               </div>
               <section id="recent-places" class="recent-places" aria-labelledby="recent-places-title" hidden>
-                <div class="recent-places__header"><h3 id="recent-places-title">Recent places</h3><button id="recent-places-clear" type="button" class="text-button">Clear</button></div>
+                <div class="recent-places__header"><h3 id="recent-places-title" data-i18n="workspace:places.recent">Recent places</h3><button id="recent-places-clear" type="button" class="text-button" data-i18n="workspace:places.clear">Clear</button></div>
                 <div id="recent-places-list" class="compact-list"></div>
               </section>
             </div>
           </details>
 
           <details id="bookmarks-panel" class="panel">
-            <summary><span>Bookmarks</span><small>Saved views</small></summary>
+            <summary><span data-i18n="workspace:bookmarks.title">Bookmarks</span><small data-i18n="workspace:bookmarks.savedViews">Saved views</small></summary>
             <div class="panel__body">
               <div class="section-heading">
-                <span>Saved views</span>
-                <span><button id="bookmark-manage" class="text-button" title="Manage bookmarks">•••</button><button id="bookmark-add" class="text-button">+ Current view</button></span>
+                <span data-i18n="workspace:bookmarks.savedViews">Saved views</span>
+                <span><button id="bookmark-manage" class="text-button" title="Manage bookmarks" data-i18n-title="workspace:bookmarks.manage">•••</button><button id="bookmark-add" class="text-button" data-i18n="workspace:bookmarks.add">+ Current view</button></span>
               </div>
-              <div id="bookmarks-list" class="compact-list muted">No saved locations yet.</div>
+              <div id="bookmarks-list" class="compact-list muted"><span data-i18n="workspace:bookmarks.empty">No saved locations yet.</span></div>
             </div>
           </details>
 
           <details id="draw-panel" class="panel">
-            <summary><span>Draw</span><small>Graphics layer</small></summary>
+            <summary><span data-i18n="workspace:draw.title">Draw</span><small data-i18n="workspace:draw.subtitle">Graphics layer</small></summary>
             <div class="panel__body draw-tools">
-              <button data-draw="point">Point</button>
-              <button data-draw="polyline">Line</button>
-              <button data-draw="polygon">Polygon</button>
-              <button data-draw="rectangle">Rectangle</button>
-              <button id="draw-text-box" type="button">Text box</button>
-              <button id="draw-style">Advanced style</button>
-              <button id="draw-export">Export</button>
-              <button data-draw="clear" class="button--quiet">Clear</button>
-              <p class="form-note">For a line or polygon, click to add vertices and double-click to finish. Drag to draw a rectangle. Text box: click the map to place a label, then style its text, halo, and rectangle.</p>
+              <button data-i18n="workspace:draw.point" data-draw="point">Point</button>
+              <button data-i18n="workspace:draw.line" data-draw="polyline">Line</button>
+              <button data-i18n="workspace:draw.polygon" data-draw="polygon">Polygon</button>
+              <button data-i18n="workspace:draw.rectangle" data-draw="rectangle">Rectangle</button>
+              <button id="draw-text-box" type="button" data-i18n="workspace:draw.textBox">Text box</button>
+              <button id="draw-style" data-i18n="workspace:draw.advancedStyle">Advanced style</button>
+              <button id="draw-export" data-i18n="workspace:draw.export">Export</button>
+              <button data-i18n="workspace:draw.clear" data-draw="clear" class="button--quiet">Clear</button>
+              <p class="form-note" data-i18n="workspace:draw.help">For a line or polygon, click to add vertices and double-click to finish. Drag to draw a rectangle. Text box: click the map to place a label, then style its text, halo, and rectangle.</p>
               <div id="text-box-list" class="text-box-list" hidden></div>
             </div>
           </details>
 
           <details id="intelligence-panel" class="panel" open>
-            <summary><span>Intelligence</span><small>Click the map</small></summary>
+            <summary><span data-i18n="workspace:intel.title">Intelligence</span><small data-i18n="workspace:intel.subtitle">Click the map</small></summary>
             <div id="intelligence-content" class="panel__body intelligence-empty">
-              Click the map to inspect a place or feature.
+              <span data-i18n="workspace:intel.start">Click the map to inspect a place or feature.</span>
             </div>
           </details>
 
           <details id="observations-panel" class="panel is-sidebar-optional-hidden" open>
-            <summary><span>Notes &amp; Tasks</span><small id="observations-count">0 items</small></summary>
+            <summary><span data-i18n="workspace:notes.title">Notes &amp; Tasks</span><small id="observations-count" data-i18n="workspace:notes.count" data-i18n-options='{"count":0}'>0 items</small></summary>
             <div id="observations-content" class="panel__body notes-hub"></div>
           </details>
 
@@ -579,6 +579,6 @@
     </section>
     <noscript>GISMap Online is a geospatial application and needs JavaScript. Without it, a map can still be described as a link: see <a href="./llms.txt">/llms.txt</a> and the <a href="./guides/ai-agents/">guide for AI agents</a>.</noscript>
 <script src="./installation-config.js"></script>
-<script type="module" src="./js/app.js?v=0.92.1-intel-zoom-close"></script>
+<script type="module" src="./js/app.js?v=0.93.0-spanish-panels"></script>
   </body>
 </html>

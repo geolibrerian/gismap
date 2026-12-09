@@ -1,6 +1,42 @@
 {
+  "bookmarks": {
+    "title": "Marcadores",
+    "savedViews": "Vistas guardadas",
+    "manage": "Gestionar marcadores",
+    "add": "+ Vista actual",
+    "empty": "Aún no hay ubicaciones guardadas.",
+    "edit": "Editar marcador",
+    "remove": "Quitar marcador"
+  },
+  "draw": {
+    "title": "Dibujo",
+    "subtitle": "Capa de gráficos",
+    "point": "Punto",
+    "line": "Línea",
+    "polygon": "Polígono",
+    "rectangle": "Rectángulo",
+    "textBox": "Cuadro de texto",
+    "advancedStyle": "Estilo avanzado",
+    "export": "Exportar",
+    "clear": "Borrar",
+    "help": "Para una línea o un polígono, haz clic para añadir vértices y doble clic para terminar. Arrastra para dibujar un rectángulo. Cuadro de texto: haz clic en el mapa para colocar una etiqueta y luego da estilo a su texto, su halo y su rectángulo."
+  },
   "header": {
     "share": "Compartir"
+  },
+  "intel": {
+    "title": "Inteligencia",
+    "subtitle": "Haz clic en el mapa",
+    "start": "Haz clic en el mapa para inspeccionar un lugar o una entidad.",
+    "empty": "Haz clic en una ubicación para ver su dirección, sus coordenadas y el contexto disponible.",
+    "location": "Ubicación",
+    "zoom": "Acercar a la ubicación",
+    "zoomTitle": "Acerca el mapa a esta ubicación",
+    "addNote": "Añadir una nota",
+    "downloadReport": "Descargar informe de la ubicación",
+    "downloadThisReport": "Descargar este informe",
+    "writeReport": "Redactar informe con IA",
+    "writingReport": "Redactando informe…"
   },
   "layers": {
     "addArcgis": "Servicio ArcGIS",
@@ -18,6 +54,18 @@
     "previous": "Espacio de trabajo anterior",
     "reset": "Restablecer el espacio de trabajo",
     "title": "Disposición del espacio de trabajo"
+  },
+  "notes": {
+    "title": "Notas y tareas",
+    "count_one": "{{count}} elemento",
+    "count_other": "{{count}} elementos"
+  },
+  "places": {
+    "title": "Lugares",
+    "subtitle": "Búsqueda",
+    "suggestions": "Sugerencias de lugares",
+    "recent": "Lugares recientes",
+    "clear": "Borrar"
   },
   "project": {
     "details": "Detalles del proyecto y exportación",

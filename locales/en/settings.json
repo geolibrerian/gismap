@@ -38,6 +38,7 @@
     "tablePosition": "Attribute table position",
     "title": "Display settings",
     "topBar": "Top navigation bar",
-    "upperLeft": "Upper left"
+    "upperLeft": "Upper left",
+    "language": "Language"
   }
 }

@@ -6,6 +6,8 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Language setting.** Display settings has a Language choice, with each language named in itself (English, Español). The interface switches at once, and the choice is kept for later visits. A `?lang=` in the address is removed when you choose, so it can't override the setting on the next load.
+- Spanish now covers the Places, Bookmarks, Draw, Intelligence and Notes & Tasks panels: titles, buttons, empty states, the draw help, and the Intelligence location card (Zoom to location, Add a note, the report buttons). These are machine drafts that passed the automated checks. The Notes & Tasks count now says "1 item" rather than "1 items".
 - **Zoom to location** on the Intelligence card hides once the map is already at street level and returns when you zoom back out. It is disabled while the map is flying there, and a flight cut short by touching the map no longer shows a "Could not zoom to this location: Aborted" message.
 - The Intelligence location card has a **Zoom to location** button on its right side, on desktop and mobile. It flies the map to the inspected point at street level (zoom 16) and keeps the card open; panning the map yourself still clears it.
 - Spanish (`?lang=es`) now covers the Project, Data, Map, Modes and Tools menus: every item, group heading and tooltip, in a new `menu` namespace. These are machine drafts too. The panel show/hide items under Modes › Panels, the engine hint and the engine, basemap and terrain choices are built by code and stay in English for now.
