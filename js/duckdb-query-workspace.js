@@ -167,7 +167,7 @@ export function openDuckdbQueryWorkspace(ui, client, { selectedRelation = "", me
   };
   // Choosing a map layer copies it into the session once; repeated choices reuse it.
   const prepareLayer = async (uid) => {
-    const { registerLayerSnapshot, restoreGeoParquetRelation } = await import('./layer-duckdb.js?v=0.90.0-assistants');
+    const { registerLayerSnapshot, restoreGeoParquetRelation } = await import('./layer-duckdb.js?v=0.95.4-menus');
     const layer = ui.mapController.getLayer(uid); const remote = !ui.mapController.getLayerConfig(layer)?.local && !runtime.geoParquetLayers?.has(uid);
     output.textContent = remote ? `Reading ${layer?.title || 'the layer'} from its service…` : 'Preparing the layer locally…';
     const entry = runtime.geoParquetLayers?.has(uid) ? await restoreGeoParquetRelation(runtime, ui.mapController, uid) : await registerLayerSnapshot(runtime, ui.mapController, uid);

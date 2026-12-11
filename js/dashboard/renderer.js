@@ -2,23 +2,26 @@
 // renderer lays widgets on a CSS grid and mounts each widget's own module,
 // loaded on first use. A widget that fails shows its error in its own frame;
 // the rest of the dashboard keeps working.
-import { widgetNeedsSetup } from "./commands.js?v=0.1.0-dashboard3";
-import { DashboardEventBus } from "./events.js?v=0.1.0-dashboard3";
-import { whereFor } from "./filters.js?v=0.1.0-dashboard3";
+import { widgetNeedsSetup } from "./commands.js?v=0.2.2-story";
+import { DashboardEventBus } from "./events.js?v=0.2.2-story";
+import { whereFor } from "./filters.js?v=0.2.2-story";
 
 export const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
 /** Widget modules, registered by type and imported only when a dashboard uses them. */
 const COMPONENTS = new Map();
 export function registerWidgetComponent(type, load) { COMPONENTS.set(type, load); }
-registerWidgetComponent("map", () => import("./widgets/map.js?v=0.1.0-dashboard3"));
-registerWidgetComponent("metric", () => import("./widgets/metric.js?v=0.1.0-dashboard3"));
-registerWidgetComponent("bar-chart", () => import("./widgets/chart.js?v=0.1.0-dashboard3"));
-registerWidgetComponent("line-chart", () => import("./widgets/chart.js?v=0.1.0-dashboard3"));
-registerWidgetComponent("table", () => import("./widgets/table.js?v=0.1.0-dashboard3"));
-registerWidgetComponent("text", () => import("./widgets/text.js?v=0.1.0-dashboard3"));
-registerWidgetComponent("image", () => import("./widgets/image.js?v=0.1.0-dashboard3"));
-registerWidgetComponent("filter", () => import("./widgets/filter.js?v=0.1.0-dashboard3"));
+registerWidgetComponent("map", () => import("./widgets/map.js?v=0.2.2-story"));
+registerWidgetComponent("metric", () => import("./widgets/metric.js?v=0.2.2-story"));
+registerWidgetComponent("bar-chart", () => import("./widgets/chart.js?v=0.2.2-story"));
+registerWidgetComponent("line-chart", () => import("./widgets/chart.js?v=0.2.2-story"));
+registerWidgetComponent("table", () => import("./widgets/table.js?v=0.2.2-story"));
+registerWidgetComponent("text", () => import("./widgets/text.js?v=0.2.2-story"));
+registerWidgetComponent("image", () => import("./widgets/image.js?v=0.2.2-story"));
+registerWidgetComponent("filter", () => import("./widgets/filter.js?v=0.2.2-story"));
+registerWidgetComponent("bookmarks", () => import("./widgets/story.js?v=0.2.2-story"));
+registerWidgetComponent("tour", () => import("./widgets/story.js?v=0.2.2-story"));
+registerWidgetComponent("briefing", () => import("./widgets/story.js?v=0.2.2-story"));
 
 const STATUS_TEXT = { loading: "Loading", current: "", stale: "Stale", error: "Error", unavailable: "Unavailable", setup: "Needs setup", partial: "Partial data" };
 
@@ -30,9 +33,11 @@ export class DashboardRenderer {
    * host: element to draw into. session: DashboardSession. data: DashboardData.
    * mapHost: { attach(element), detach() } for the live GISMap map.
    * appEvents: the GISMap Online event bus (map clicks).
+   * story: { showStop(widget, stop), saveBookmark(name) } for Bookmarks, Tour and
+   * Briefing widgets; without it they list their places but can't move the map.
    */
-  constructor({ host, session, registry, data, mapController, mapHost, appEvents, mode = "view", device = "desktop", onSelect = null }) {
-    Object.assign(this, { host, session, registry, data, mapController, mapHost, appEvents, mode, device, onSelect });
+  constructor({ host, session, registry, data, mapController, mapHost, appEvents, story = null, mode = "view", device = "desktop", onSelect = null }) {
+    Object.assign(this, { host, session, registry, data, mapController, mapHost, appEvents, story, mode, device, onSelect });
     this.bus = new DashboardEventBus();
     this.selectedId = null;
     this.grid = host.ownerDocument.createElement("div");
@@ -75,6 +80,8 @@ export class DashboardRenderer {
       mapController: this.mapController,
       mapHost: this.mapHost,
       appEvents: this.appEvents,
+      story: this.story,
+      hasMap: dashboard.widgets.some((item) => item.type === "map"),
       mode: this.mode,
       dispatch: (name, args) => this.session.dispatch(name, args),
       setStatus: (status, note = "") => this.#status(frame, status, note),

@@ -1,4 +1,4 @@
-import { createLoader, escapeHtml, formatNumber } from "./common.js?v=0.1.0-dashboard3";
+import { createLoader, escapeHtml, formatNumber } from "./common.js?v=0.2.2-story";
 
 const LABEL = { count: "Count", sum: "Sum", avg: "Average", min: "Minimum", max: "Maximum" };
 

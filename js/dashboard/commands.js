@@ -2,10 +2,11 @@
 // from the editor, a template or an agent, is a named command with validated
 // input. Each one either commits a new valid document (and an undo step) or
 // returns an actionable error and changes nothing.
-import { normalizeFilter, upsertFilter } from "./filters.js?v=0.1.0-dashboard3";
-import { compact, findFreeCell, mobileLayout, normalizeCell, resolveCollisions } from "./layout.js?v=0.1.0-dashboard3";
-import { createDashboard, newId, serializeDashboard, THEMES, validateDashboard } from "./schema.js?v=0.1.0-dashboard3";
-import { BUILT_IN_TEMPLATES, instantiateTemplate, suggestFields } from "./templates.js?v=0.1.0-dashboard3";
+import { normalizeFilter, upsertFilter } from "./filters.js?v=0.2.2-story";
+import { compact, findFreeCell, mobileLayout, normalizeCell, resolveCollisions } from "./layout.js?v=0.2.2-story";
+import { createDashboard, newId, serializeDashboard, THEMES, validateDashboard } from "./schema.js?v=0.2.2-story";
+import { STORY_TYPES, stopsFor } from "./story.js?v=0.2.2-story";
+import { BUILT_IN_TEMPLATES, instantiateTemplate, suggestFields } from "./templates.js?v=0.2.2-story";
 
 const HISTORY_LIMIT = 100;
 const s = (description, properties = {}, required = []) => ({ description, input: { type: "object", properties, required, additionalProperties: false } });
@@ -28,6 +29,7 @@ export const DASHBOARD_COMMANDS = Object.freeze({
   "dashboard.setInteraction": s("Turn a cross-widget interaction on or off (crossfilter, table-to-map).", { id: { type: "string" }, enabled: { type: "boolean" } }, ["id", "enabled"]),
   "dashboard.listTemplates": s("The templates that can be applied."),
   "dashboard.applyTemplate": s("Replace the widgets with a template's, bound to a data source or map layer.", { templateId: { type: "string" }, dataSourceId: { type: "string" }, layer: LAYER_REF }, ["templateId"]),
+  "dashboard.syncStory": s("Refresh Bookmarks, Tour and Briefing widgets from the GISMap project's bookmarks, tour and briefing. Without widgetId, every story widget that follows the project.", { widgetId: { type: "string" } }),
   "dashboard.validate": s("Check the dashboard and list widgets that still need setup."),
   "dashboard.export": s("The portable .gisdashboard text, without credentials."),
 });
@@ -46,6 +48,8 @@ export function widgetNeedsSetup(widget, registry) {
   if (["bar-chart", "line-chart"].includes(widget.type) && config.aggregation !== "count" && !config.field) return "Choose the value field.";
   if (widget.type === "filter" && !config.field) return "Choose the field to filter by.";
   if (widget.type === "image" && !config.url) return "Add an image address.";
+  if (widget.type === "tour" && !config.stops?.length) return "This map has no tour yet. Build one in Modes › Tours mode, then come back.";
+  if (widget.type === "briefing" && !config.stops?.length) return "This map has no briefing yet. Build one in Modes › Briefing mode, then come back.";
   return null;
 }
 
@@ -75,8 +79,13 @@ export class DashboardSession {
    * [{ uid, title, url, fileName, serviceLayerId, queryable, fields: [{ name, alias, type }] }].
    * `mapState()` returns { view, basemap, projectName } for "from current map".
    */
-  constructor({ registry, dashboard = null, layers = () => [], mapState = () => null } = {}) {
+  /**
+   * stories(): the project's bookmarks, tour and briefing as stops
+   * (story.js projectStories) plus `briefingLayerUid`, or null outside the app.
+   */
+  constructor({ registry, dashboard = null, layers = () => [], mapState = () => null, stories = () => null } = {}) {
     this.registry = registry;
+    this.stories = stories;
     this.layers = layers;
     this.mapState = mapState;
     this.#dashboard = dashboard ? this.#validated(dashboard).dashboard || createDashboard() : createDashboard();
@@ -180,6 +189,30 @@ export class DashboardSession {
     page.layouts.mobile = mobileLayout(page.layouts.desktop, page.layouts.mobile);
   }
 
+  /**
+   * Copies the project's bookmarks, tour or briefing into a story widget.
+   * An empty project list replaces the copy only when it came from this same
+   * project, so an imported dashboard keeps its places. Returns whether the widget changed.
+   */
+  #fillStory(doc, widget, { force = false } = {}) {
+    if (!STORY_TYPES.includes(widget.type) || (!force && widget.config?.follow === false)) return false;
+    const stories = this.stories?.();
+    if (!stories) return false;
+    const stops = stopsFor(stories, widget.type);
+    // A copy made in another project (an imported dashboard) is kept until someone asks to update it.
+    const otherProject = Boolean(stories.projectId && widget.config?.projectId) && widget.config.projectId !== stories.projectId;
+    const sameProject = Boolean(stories.projectId) && widget.config?.projectId === stories.projectId;
+    if (!force && otherProject && widget.config?.stops?.length) return false;
+    if (!stops.length && !sameProject && widget.config?.stops?.length) return false;
+    const before = JSON.stringify([widget.config?.stops || [], widget.dataSourceId]);
+    widget.config = { ...widget.config, stops: structuredClone(stops), ...(stories.projectId ? { projectId: stories.projectId } : {}) };
+    // A briefing's slides are about features of one layer: connect it, so facts and figures can read it.
+    if (widget.type === "briefing" && stories.briefingLayerUid) {
+      try { widget.dataSourceId = this.#sourceFor(doc, stories.briefingLayerUid); } catch { /* Not queryable here; facts stay empty. */ }
+    }
+    return JSON.stringify([widget.config.stops, widget.dataSourceId]) !== before;
+  }
+
   #replaceWidgets(doc, template, sourceId) {
     const { widgets, unresolved } = instantiateTemplate(template, { dataSourceId: sourceId, fields: sourceId ? this.#fields(doc, sourceId) : [] });
     doc.widgets = [];
@@ -189,11 +222,34 @@ export class DashboardSession {
       const id = newId("w");
       ids[spec.key] = id;
       doc.widgets.push({ id, type: spec.type, version: 1, dataSourceId: spec.dataSourceId, config: this.registry.defaults(spec.type, spec.config) });
+      this.#fillStory(doc, doc.widgets.at(-1), { force: true });
       doc.pages[0].layouts.desktop[id] = spec.cell;
     }
     doc.pages[0].layouts.mobile = mobileLayout(doc.pages[0].layouts.desktop, {});
     doc.filters = [];
     return unresolved.map((item) => ({ ...item, widgetId: ids[item.key] }));
+  }
+
+  /** A Briefing and Tour widget when the project has them, and Bookmarks. */
+  #addStoryWidgets(doc) {
+    const stories = this.stories?.();
+    if (!stories) return;
+    // Bookmarks always come along: Save view starts the list from the dashboard.
+    const types = ["briefing", "tour", "bookmarks"].filter((type) => (type === "bookmarks" || stopsFor(stories, type).length) && !doc.widgets.some((widget) => widget.type === type));
+    if (!types.length) return;
+    // In one row right under the map, which they move; what was below shifts down.
+    const page = doc.pages[0];
+    const mapCell = Object.entries(page.layouts.desktop).find(([id]) => doc.widgets.find((widget) => widget.id === id)?.type === "map")?.[1];
+    const y = mapCell ? mapCell.y + mapCell.h : 0;
+    const widths = { 1: [12], 2: [7, 5], 3: [5, 4, 3] }[types.length];
+    let x = 0;
+    types.forEach((type, index) => {
+      const id = newId("w");
+      doc.widgets.push({ id, type, version: 1, dataSourceId: null, config: this.registry.defaults(type, {}) });
+      this.#fillStory(doc, doc.widgets.at(-1), { force: true });
+      this.#place(doc, id, type, { x, y, w: widths[index], h: 7 });
+      x += widths[index];
+    });
   }
 
   /** "From current map": the map, a count, a chart and the table for the first queryable layer. */
@@ -220,6 +276,7 @@ export class DashboardSession {
       doc.widgets.push({ id: tableId, type: "table", version: 1, dataSourceId: sourceId, config: this.registry.defaults("table", { title: primary.title }) });
       this.#place(doc, tableId, "table", { w: 12, h: 6 });
     }
+    this.#addStoryWidgets(doc);
     return unresolved;
   }
 
@@ -289,6 +346,7 @@ export class DashboardSession {
       if (args.type === "line-chart" && !config.category) config.category = suggestFields(fields, "timestamp")[0] || undefined;
       const id = newId("w");
       doc.widgets.push({ id, type: args.type, version: entry.version, dataSourceId, config });
+      if (!args.config?.stops) this.#fillStory(doc, doc.widgets.at(-1), { force: true });
       this.#place(doc, id, args.type, args.cell || null);
       return this.#commit(doc, "dashboard.addWidget", { result: { widgetId: id } });
     },
@@ -402,6 +460,17 @@ export class DashboardSession {
       if (!sourceId && doc.dataSources.length) sourceId = doc.dataSources[0].id;
       const unresolved = this.#replaceWidgets(doc, template, sourceId);
       return this.#commit(doc, "dashboard.applyTemplate", { result: { unresolved } });
+    },
+
+    "dashboard.syncStory"(args) {
+      const doc = this.dashboard;
+      if (!this.stories?.()) return fail("There's no GISMap project to read bookmarks, a tour or a briefing from.", "Open the dashboard in GISMap Online.");
+      const targets = args.widgetId ? [this.#widget(doc, args.widgetId)] : doc.widgets.filter((widget) => STORY_TYPES.includes(widget.type));
+      if (args.widgetId && !STORY_TYPES.includes(targets[0].type)) return fail(`“${args.widgetId}” isn't a Bookmarks, Tour or Briefing widget.`);
+      const changed = targets.filter((widget) => this.#fillStory(doc, widget, { force: Boolean(args.widgetId) })).map((widget) => widget.id);
+      if (!changed.length) return { ok: true, result: { changed: [] }, warnings: [] };
+      // Following the project is not an edit of the dashboard, so it has no undo step.
+      return this.#commit(doc, "dashboard.syncStory", { history: false, result: { changed } });
     },
 
     "dashboard.validate"() {
