@@ -12,10 +12,10 @@ import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
 import { POPULAR_SERVICES } from "./catalog.js?v=0.71.0-subsurface";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
-import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.90.0-assistants";
-import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.90.0-assistants";
-import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.90.0-assistants";
-import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.90.0-assistants";
+import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.95.4-menus";
+import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.95.4-menus";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.95.4-menus";
+import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.95.4-menus";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsurface";
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.82.0-geopdf";
@@ -53,7 +53,7 @@ import { listedOrder, spatialChartColor, spatialChartGroupColor, spreadColors } 
 import { saveEngine } from "./engine-preference.js?v=0.52.1";
 import { BASEMAPS } from "./basemap-catalog.js?v=0.53.0-gallery1";
 import { CartographyLab } from "./cartography-lab.js?v=0.80.0-grow";
-import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=6";
+import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=7";
 import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.77.0-tutorial";
 import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.80.0-grow";
 import { CinematicModeController } from "./cinematic/mode.js?v=0.80.0-grow";
@@ -514,6 +514,10 @@ export class UIController {
     const mobileMenu = desktopMenu.cloneNode(true);
     // Dashboard Studio (the old dashboard-builder item) is a desktop editor: phones keep the map workflows.
     mobileMenu.querySelectorAll('[data-action^="dashboard-"]').forEach((item) => item.remove());
+    mobileMenu.querySelectorAll('[data-i18n="menu:tools.dashboards"]').forEach((label) => {
+      if (label.nextElementSibling?.tagName === "HR") label.nextElementSibling.remove();
+      label.remove();
+    });
     // Phones take notes in the field: Field notes stays; Map notes (desktop data annotation) does not.
     mobileMenu.querySelectorAll('[data-action="mode-data-map-notes"]').forEach((item) => item.remove());
     const workflows = mobileMenu.querySelector(".desktop-workflows-menu");
@@ -523,7 +527,7 @@ export class UIController {
     if (workflowTrigger) {
       workflowTrigger.firstChild.textContent = "Modes";
     }
-    workflows?.querySelector('[data-action="map-presentation"]')?.replaceChildren(document.createTextNode("Instant Dashboard…"));
+    workflows?.querySelector('[data-action="map-presentation"]')?.replaceChildren(document.createTextNode("Interface Skin…"));
     workflows?.querySelector('[data-mobile-workflow="briefing"]')?.replaceChildren(document.createTextNode("Briefing"));
     workflows?.querySelector('[data-mobile-workflow="tours"]')?.replaceChildren(document.createTextNode("Tours"));
     workflows?.querySelector(".menu__link--field")?.replaceChildren(document.createTextNode("Field Mode"));
@@ -2111,12 +2115,12 @@ export class UIController {
           this.#serviceDialog("vector-tiles");
           break;
         case "data-pmtiles": {
-          const { openPmtilesPanel } = await import("./data-connections-panel.js?v=0.90.0-assistants");
+          const { openPmtilesPanel } = await import("./data-connections-panel.js?v=0.95.4-menus");
           openPmtilesPanel(this, this.mapController, (engine) => this.#switchEngine(engine));
           break;
         }
         case "data-duckdb": {
-          const { openDuckdbPanel } = await import("./data-connections-panel.js?v=0.90.0-assistants");
+          const { openDuckdbPanel } = await import("./data-connections-panel.js?v=0.95.4-menus");
           openDuckdbPanel(this, this.applicationRuntime.duckdb);
           break;
         }
@@ -2137,12 +2141,12 @@ export class UIController {
           break;
         }
         case "tools-duckdb-query": {
-          const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.90.0-assistants");
+          const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.95.4-menus");
           openDuckdbQueryWorkspace(this, this.applicationRuntime.duckdb);
           break;
         }
         case "data-postgis": {
-          const { openPostgisPanel } = await import("./data-connections-panel.js?v=0.90.0-assistants");
+          const { openPostgisPanel } = await import("./data-connections-panel.js?v=0.95.4-menus");
           openPostgisPanel(this);
           break;
         }
@@ -3300,7 +3304,7 @@ export class UIController {
   #analysisSqlHost() {
     const runtime = this.applicationRuntime;
     const client = runtime.duckdb;
-    const workspace = () => import("./duckdb-query-workspace.js?v=0.90.0-assistants");
+    const workspace = () => import("./duckdb-query-workspace.js?v=0.95.4-menus");
     const rowsOf = (result) => result.toArray().map((row) => row.toJSON?.() || row);
     const loaded = (table) => {
       if (!client.loadedRelations.has(table)) throw Object.assign(new Error(`There is no SQL table "${table}".`), { hint: `Tables: ${[...client.loadedRelations].join(", ") || "none yet; use prepare_layer"}.` });
@@ -3319,7 +3323,7 @@ export class UIController {
         };
       },
       prepare: async (uid) => {
-        const { registerLayerSnapshot, restoreGeoParquetRelation } = await import("./layer-duckdb.js?v=0.90.0-assistants");
+        const { registerLayerSnapshot, restoreGeoParquetRelation } = await import("./layer-duckdb.js?v=0.95.4-menus");
         const entry = runtime.geoParquetLayers?.has(uid) ? await restoreGeoParquetRelation(runtime, this.mapController, uid) : await registerLayerSnapshot(runtime, this.mapController, uid);
         return { table: entry.relation, rows: entry.count, total: entry.total ?? null, completeness: entry.completeness || (entry.truncated ? "partial" : "complete"), ...(client.relationProvenance?.get(entry.relation) ? { provenance: client.relationProvenance.get(entry.relation) } : {}) };
       },
@@ -3531,7 +3535,7 @@ export class UIController {
     this.openDialog({
       eyebrow: "Chart panel",
       title: "Chart panel settings",
-      content: `<section class="chart-panel-settings"><p class="form-note">Choose where this chart sits in the workspace. Top overlay panels can be dragged and resized directly on the map.</p><div class="field-grid"><label class="field"><span>Placement</span><select data-chart-panel-placement><option value="right"${placement === "right" ? " selected" : ""}>Right side</option><option value="left"${placement === "left" ? " selected" : ""}>Left side</option><option value="bottom"${placement === "bottom" ? " selected" : ""}>Bottom strip</option><option value="floating-top"${placement === "floating-top" ? " selected" : ""}>Top overlay</option></select></label><label class="field"><span>Panel size</span><select data-chart-panel-size><option value="compact"${initialSize === "compact" ? " selected" : ""}>Compact</option><option value="regular"${initialSize === "regular" ? " selected" : ""}>Regular</option><option value="expanded"${initialSize === "expanded" ? " selected" : ""}>Expanded</option></select></label>${style ? `<label class="field"><span>Look</span><select data-chart-panel-theme><option value="auto"${style.theme === "auto" ? " selected" : ""}>Match the skin</option><option value="standard"${style.theme === "standard" ? " selected" : ""}>Standard</option><option value="futuristic"${style.theme === "futuristic" ? " selected" : ""}>Futuristic HUD</option></select></label><label class="field"><span>Colours</span><select data-chart-panel-palette><option value="inherit"${style.palette === "inherit" ? " selected" : ""}>Match the map style</option><option value="theme"${style.palette === "theme" ? " selected" : ""}>Dashboard skin</option><option value="neon"${style.palette === "neon" ? " selected" : ""}>Neon</option></select></label>` : ""}</div>${style ? `<p class="form-note">“Match the map style” uses the layer's own category colours or colour ramp, so the chart and the map read the same way. Top N, Other and hidden categories are set on the chart itself.</p>` : ""}</section>`,
+      content: `<section class="chart-panel-settings"><p class="form-note">Choose where this chart sits in the workspace. Top overlay panels can be dragged and resized directly on the map.</p><div class="field-grid"><label class="field"><span>Placement</span><select data-chart-panel-placement><option value="right"${placement === "right" ? " selected" : ""}>Right side</option><option value="left"${placement === "left" ? " selected" : ""}>Left side</option><option value="bottom"${placement === "bottom" ? " selected" : ""}>Bottom strip</option><option value="floating-top"${placement === "floating-top" ? " selected" : ""}>Top overlay</option></select></label><label class="field"><span>Panel size</span><select data-chart-panel-size><option value="compact"${initialSize === "compact" ? " selected" : ""}>Compact</option><option value="regular"${initialSize === "regular" ? " selected" : ""}>Regular</option><option value="expanded"${initialSize === "expanded" ? " selected" : ""}>Expanded</option></select></label>${style ? `<label class="field"><span>Look</span><select data-chart-panel-theme><option value="auto"${style.theme === "auto" ? " selected" : ""}>Match the skin</option><option value="standard"${style.theme === "standard" ? " selected" : ""}>Standard</option><option value="futuristic"${style.theme === "futuristic" ? " selected" : ""}>Futuristic HUD</option></select></label><label class="field"><span>Colours</span><select data-chart-panel-palette><option value="inherit"${style.palette === "inherit" ? " selected" : ""}>Match the map style</option><option value="theme"${style.palette === "theme" ? " selected" : ""}>Interface skin</option><option value="neon"${style.palette === "neon" ? " selected" : ""}>Neon</option></select></label>` : ""}</div>${style ? `<p class="form-note">“Match the map style” uses the layer's own category colours or colour ramp, so the chart and the map read the same way. Top N, Other and hidden categories are set on the chart itself.</p>` : ""}</section>`,
       actions: [
         { label: "Cancel", handler: () => this.dialog.close() },
         { label: "Apply", primary: true, handler: async () => {
@@ -4681,7 +4685,7 @@ export class UIController {
           if (isGeoJson && isParquetName(sourceUrl)) {
             const result = await addGeoParquetLayer(this, { url: sourceUrl, title: this.dialog.querySelector("#service-title").value });
             if (result.tableOnly) {
-              const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.90.0-assistants");
+              const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.95.4-menus");
               openDuckdbQueryWorkspace(this, this.applicationRuntime.duckdb, { selectedRelation: result.relation, message: "This Parquet file has no recognized GeoParquet geometry metadata. It was loaded as a table, not a map layer." });
               return;
             }
@@ -4813,7 +4817,7 @@ export class UIController {
         const { addGeoParquetLayer } = await import("./geoparquet-layer.js?v=0.54.0-queryui1");
         const result = await addGeoParquetLayer(this, { url, title });
         if (result.tableOnly) {
-          const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.90.0-assistants");
+          const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.95.4-menus");
           openDuckdbQueryWorkspace(this, this.applicationRuntime.duckdb, { selectedRelation: result.relation, message: "This Parquet file has no recognized GeoParquet geometry metadata. It was loaded as a table, not a map layer." });
           return;
         }
@@ -4852,13 +4856,13 @@ export class UIController {
         await this.#enterpriseCatalogDialog({ id: "external-directory", title: `${new URL(rootUrl).hostname} services`, rootUrl, version: "Live ArcGIS server directory" });
       },
       openOgcApi: async (url) => {
-        const { openPostgisPanel } = await import("./data-connections-panel.js?v=0.90.0-assistants");
+        const { openPostgisPanel } = await import("./data-connections-panel.js?v=0.95.4-menus");
         // OGC API landing page: strip /collections… so the panel discovers every collection.
         openPostgisPanel(this);
         fillAndRun(url.replace(/\/collections(\/.*)?$/i, ""));
       },
       openPmtiles: async (url) => {
-        const { openPmtilesPanel } = await import("./data-connections-panel.js?v=0.90.0-assistants");
+        const { openPmtilesPanel } = await import("./data-connections-panel.js?v=0.95.4-menus");
         openPmtilesPanel(this, this.mapController, (engine) => this.#switchEngine(engine));
         fillAndRun(url);
       },
@@ -8704,9 +8708,9 @@ export class UIController {
     if (maplibre) this.mapColorPreview = mapPalettes;
     let applied = false;
     this.openDialog({
-      eyebrow: "Dashboard",
-      title: "Instant Dashboard",
-      content: `<div class="presentation-picker"><p class="form-note">Choose a look for your map and dashboard. Your mode, layers, map symbols, and camera stay as they are.</p><fieldset class="skin-picker"><legend>Dashboard skin</legend>${INTERFACE_SKINS.map(({ id,label,description }) => `<button type="button" class="skin-card skin-card--${id}" data-skin-choice="${id}" aria-pressed="false"><span class="skin-mini"><i></i><b></b><em></em><small></small></span><strong>${label}</strong><small>${description}</small></button>`).join("")}<select id="presentation-skin" hidden>${skinOptionsMarkup(current.skin)}</select></fieldset><fieldset class="skin-customize"><legend>Customize skin colors</legend><p class="form-note">Adjust the interface accents. Colors are saved with this project.</p><div>${["primary", "secondary", "tertiary"].map((name) => `<label><span>${name[0].toUpperCase() + name.slice(1)}</span><input type="color" data-skin-color="${name}" aria-label="${name} color"></label>`).join("")}</div><button type="button" class="button--quiet" data-skin-reset>Reset colors</button></fieldset>${maplibre ? `<fieldset class="skin-customize map-color-customize"><legend>Customize map colors</legend><p class="form-note">Choose which components to override for this skin. These colors apply to the MapLibre Skin basemap, including 3D buildings—not imagery, other basemaps, or your data layers. Colors are saved with this project. Selecting the Skin basemap changes the map immediately, even if you cancel. Check label contrast after changing colors.</p><button type="button" class="button--quiet" data-use-skin-basemap>Use Skin basemap</button><div>${Object.entries(MAP_COLOR_COMPONENTS).map(([key, label]) => `<label><input type="checkbox" data-map-toggle="${key}"><span>${label}</span><input type="color" data-map-color="${key}" aria-label="${label} color"></label>`).join("")}</div><button type="button" class="button--quiet" data-map-reset>Reset map colors</button></fieldset>` : `<fieldset class="skin-customize map-engine-offer"><legend>Customize map colors</legend><p class="form-note">Map colors for land, water, roads, buildings, parks and labels can be set on the MapLibre engine. Switching keeps this page, your layers and the camera; layers stored only in this browser stay on ArcGIS.</p><button type="button" class="button--quiet" data-switch-maplibre>Switch to MapLibre</button></fieldset>`}</div>`,
+      eyebrow: "Appearance",
+      title: "Interface Skin",
+      content: `<div class="presentation-picker"><p class="form-note">Choose a look for the app's panels and menus, and on MapLibre the Skin basemap. Your mode, layers, map symbols, and camera stay as they are.</p><fieldset class="skin-picker"><legend>Interface skin</legend>${INTERFACE_SKINS.map(({ id,label,description }) => `<button type="button" class="skin-card skin-card--${id}" data-skin-choice="${id}" aria-pressed="false"><span class="skin-mini"><i></i><b></b><em></em><small></small></span><strong>${label}</strong><small>${description}</small></button>`).join("")}<select id="presentation-skin" hidden>${skinOptionsMarkup(current.skin)}</select></fieldset><fieldset class="skin-customize"><legend>Customize skin colors</legend><p class="form-note">Adjust the interface accents. Colors are saved with this project.</p><div>${["primary", "secondary", "tertiary"].map((name) => `<label><span>${name[0].toUpperCase() + name.slice(1)}</span><input type="color" data-skin-color="${name}" aria-label="${name} color"></label>`).join("")}</div><button type="button" class="button--quiet" data-skin-reset>Reset colors</button></fieldset>${maplibre ? `<fieldset class="skin-customize map-color-customize"><legend>Customize map colors</legend><p class="form-note">Choose which components to override for this skin. These colors apply to the MapLibre Skin basemap, including 3D buildings—not imagery, other basemaps, or your data layers. Colors are saved with this project. Selecting the Skin basemap changes the map immediately, even if you cancel. Check label contrast after changing colors.</p><button type="button" class="button--quiet" data-use-skin-basemap>Use Skin basemap</button><div>${Object.entries(MAP_COLOR_COMPONENTS).map(([key, label]) => `<label><input type="checkbox" data-map-toggle="${key}"><span>${label}</span><input type="color" data-map-color="${key}" aria-label="${label} color"></label>`).join("")}</div><button type="button" class="button--quiet" data-map-reset>Reset map colors</button></fieldset>` : `<fieldset class="skin-customize map-engine-offer"><legend>Customize map colors</legend><p class="form-note">Map colors for land, water, roads, buildings, parks and labels can be set on the MapLibre engine. Switching keeps this page, your layers and the camera; layers stored only in this browser stay on ArcGIS.</p><button type="button" class="button--quiet" data-switch-maplibre>Switch to MapLibre</button></fieldset>`}</div>`,
       actions: [
         { label: "Cancel", handler: () => this.dialog.close() },
         { label: "Apply", primary: true, handler: () => {
@@ -8717,7 +8721,7 @@ export class UIController {
           applyInterfaceSkin(skin, { colors: palettes[skin] });
           this.syncBasemapTheme?.();
           this.dialog.close();
-          this.toast("Dashboard skin applied.");
+          this.toast("Interface skin applied.");
         } },
       ],
     });
@@ -9336,7 +9340,7 @@ export class UIController {
         const { isParquetName, addGeoParquetLayer } = await import("./geoparquet-layer.js?v=0.54.0-queryui1");
         const result = isParquetName(file.name) ? await addGeoParquetLayer(this, { file }) : null;
         if (result?.tableOnly) {
-          const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.90.0-assistants");
+          const { openDuckdbQueryWorkspace } = await import("./duckdb-query-workspace.js?v=0.95.4-menus");
           openDuckdbQueryWorkspace(this, this.applicationRuntime.duckdb, { selectedRelation: result.relation, message: "This Parquet file has no recognized GeoParquet geometry metadata. It was loaded as a table, not a map layer." });
           continue;
         }
@@ -9725,7 +9729,7 @@ export class UIController {
           button.disabled = true;
           try {
             this.utilityQueryLayerUid = uid;
-            const { openLayerInDuckdb } = await import("./layer-duckdb.js?v=0.90.0-assistants");
+            const { openLayerInDuckdb } = await import("./layer-duckdb.js?v=0.95.4-menus");
             await openLayerInDuckdb(this, uid);
           } catch (error) { this.utilityQueryLayerUid = null; this.error(error.message); }
           finally { button.disabled = false; }

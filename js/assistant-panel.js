@@ -3,7 +3,7 @@
 // (Map, Analysis, Charts) through a profile: its name, words, tools and
 // instructions. The engine is js/map-assistant.js; the model call is
 // AIController.chat (js/ai.js).
-import { ASSISTANT_TOOLS, SI_ASSISTANT_TOOLS, buildAssistantInstructions, runAssistantTurn } from "./map-assistant.js?v=0.90.0-assistants";
+import { ASSISTANT_TOOLS, SI_ASSISTANT_TOOLS, buildAssistantInstructions, runAssistantTurn } from "./map-assistant.js?v=0.95.4-menus";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);

@@ -16,7 +16,9 @@ All notable changes to GIS Map Online are documented here. This project follows
   - Commands for agents driving the open studio: `dashboard.syncStory`, `dashboard.goToStop` and `dashboard.saveBookmark` (listed by `dashboard.describe`).
   - A dashboard imported from another project keeps its own places until you choose **Update from the map**.
 
-- **Dashboard Studio** (first phase). Project › Create dashboard, Open dashboard, Dashboard templates and Import dashboard, and Modes › Dashboard Studio, replace the "Account · coming soon" Dashboard Builder. No account is needed.
+- **Menus:** the dashboard commands (Dashboard Studio, Create dashboard, Open dashboard, Dashboard templates, Import dashboard) now sit together under **Tools › Dashboards** instead of the Project and Modes menus. **Modes › Instant Dashboard…** is now **Modes › Interface Skin…**, since it only changes the app's look (and the Skin basemap); it no longer shares a name with Dashboard Studio.
+
+- **Dashboard Studio** (first phase). Tools › Dashboards (Create dashboard, Open dashboard, Dashboard templates, Import dashboard and Dashboard Studio) replaces the "Account · coming soon" Dashboard Builder. No account is needed.
   - **Start** blank, from the current map (the map, record count, sum and average, a filter, bar and line charts and the table for the first queryable layer), or from a template (Spatial Explorer, Spatial Analytics, Executive Intelligence). Templates ask for kinds of field, not field names; a widget with no suitable field says it needs setup instead of showing a number.
   - **Widgets:** map, metric, bar chart, line chart, attribute table (only visible rows are drawn), text (Markdown), image and category filter. Drag by the title bar, resize from the corner, or use arrow keys; Undo and Redo cover every edit.
   - **Linked:** clicking a bar or choosing a filter value filters every widget on that data and the map; a table row flies the map to its record; clicking a map feature selects its row. Active filters show as chips with Clear filters. Each widget notes its record count, source and filters, and marks partial, stale and failed data.

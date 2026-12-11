@@ -9,9 +9,9 @@
 // Later, with GISMap SI, the same assistant will also drive ETL pipelines: those
 // tools join through the `si` seam, offered only while the user is signed in.
 
-import { createAssistantTools, findLayer, textToolInstructions } from "./map-assistant.js?v=0.90.0-assistants";
+import { createAssistantTools, findLayer, textToolInstructions } from "./map-assistant.js?v=0.95.4-menus";
 import { SPATIAL_OPERATIONS as TURF_OPERATIONS } from "./spatial-analysis.js?v=0.69.0-extent";
-import { SPATIAL_OPERATIONS as SQL_OPERATIONS, boundedSql } from "./duckdb-query-workspace.js?v=0.90.0-assistants";
+import { SPATIAL_OPERATIONS as SQL_OPERATIONS, boundedSql } from "./duckdb-query-workspace.js?v=0.95.4-menus";
 
 /** Rows the model sees from one query; the rest are counted. */
 const MODEL_ROWS = 30;
