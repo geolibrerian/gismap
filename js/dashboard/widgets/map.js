@@ -3,8 +3,8 @@
 // map's layers while the dashboard is open and the layers' own filters are
 // put back when it closes. Selecting a feature tells linked tables;
 // selecting a table row flies the map to that record.
-import { whereFor } from "../filters.js?v=0.1.0-dashboard3";
-import { resolveLayer } from "../commands.js?v=0.1.0-dashboard3";
+import { whereFor } from "../filters.js?v=0.2.2-story";
+import { resolveLayer } from "../commands.js?v=0.2.2-story";
 
 export function mount(initial) {
   const { mapController, mapHost, bus, appEvents, body } = initial;

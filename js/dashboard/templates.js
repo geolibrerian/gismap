@@ -43,6 +43,18 @@ export const BUILT_IN_TEMPLATES = Object.freeze([
     id: "blank", version: TEMPLATE_VERSION, title: "Blank canvas", description: "An empty dashboard with the full widget library.", widgets: [],
   },
   {
+    id: "map-story", version: TEMPLATE_VERSION, title: "Map Story",
+    description: "The map with this project's briefing, tour and bookmarks beside it, and the records below. Each slide, chapter or bookmark moves the map.",
+    widgets: [
+      { key: "map", type: "map", config: { title: "" }, cell: { x: 0, y: 0, w: 8, h: 9 } },
+      { key: "briefing", type: "briefing", config: { title: "Briefing" }, cell: { x: 8, y: 0, w: 4, h: 9 } },
+      { key: "tour", type: "tour", config: { title: "Tour" }, cell: { x: 0, y: 9, w: 5, h: 6 } },
+      { key: "bookmarks", type: "bookmarks", config: { title: "Bookmarks" }, cell: { x: 5, y: 9, w: 3, h: 6 } },
+      { key: "count", type: "metric", config: { title: "Records", aggregation: "count" }, cell: { x: 8, y: 9, w: 4, h: 2 } },
+      { key: "table", type: "table", config: { title: "Records" }, cell: { x: 8, y: 11, w: 4, h: 4 } },
+    ],
+  },
+  {
     id: "spatial-explorer", version: TEMPLATE_VERSION, title: "Spatial Explorer",
     description: "A large map with a filter and the attribute table.",
     widgets: [
@@ -95,7 +107,9 @@ export function instantiateTemplate(template, { dataSourceId = null, fields = []
       else unresolved.push({ key: spec.key, setting, role });
     }
     // A sum with no field left empty is drawn as "needs setup", never as 0 (renderer.js).
-    return { key: spec.key, type: spec.type, config, cell: { ...spec.cell }, dataSourceId: spec.type === "text" || spec.type === "image" || spec.type === "map" ? null : dataSourceId };
+    // Story widgets find their own data: the briefing's layer, or none.
+    const unbound = ["text", "image", "map", "bookmarks", "tour", "briefing"].includes(spec.type);
+    return { key: spec.key, type: spec.type, config, cell: { ...spec.cell }, dataSourceId: unbound ? null : dataSourceId };
   });
   return { widgets, unresolved };
 }

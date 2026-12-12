@@ -7,10 +7,6 @@
     "copyShareLink": "Copy share link",
     "saveToGismapSi": "Save to GISMap SI",
     "publishWithGismapSi": "Publish with GISMap SI…",
-    "createDashboard": "Create dashboard",
-    "openDashboard": "Open dashboard…",
-    "dashboardTemplates": "Dashboard templates",
-    "importDashboard": "Import dashboard (.gisdashboard)",
     "installationBranding": "Installation branding…",
     "shareExport": "Share & export…",
     "shareMapLinkQr": "Share map link & QR…",
@@ -46,8 +42,7 @@
     "basemapGallery": "Basemap gallery"
   },
   "modes": {
-    "instantDashboard": "Instant Dashboard…",
-    "dashboardStudio": "Dashboard Studio",
+    "interfaceSkin": "Interface Skin…",
     "briefingMode": "Briefing mode",
     "toursMode": "Tours mode",
     "cinematicMode": "Cinematic mode",
@@ -67,6 +62,12 @@
   "tools": {
     "cartography": "Cartography",
     "cartographyLab": "Cartography Lab",
+    "dashboards": "Dashboards",
+    "dashboardStudio": "Dashboard Studio",
+    "createDashboard": "Create dashboard",
+    "openDashboard": "Open dashboard…",
+    "dashboardTemplates": "Dashboard templates",
+    "importDashboard": "Import dashboard (.gisdashboard)",
     "export": "Export",
     "shareExport": "Share & export…",
     "printEditor": "Print Editor…",

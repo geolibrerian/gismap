@@ -1,6 +1,6 @@
 // A virtualized attribute table: only the rows in view are in the DOM, so a
 // table of 100,000 records scrolls as quickly as one of 100 (spec §6.5).
-import { createLoader, escapeHtml } from "./common.js?v=0.1.0-dashboard3";
+import { createLoader, escapeHtml } from "./common.js?v=0.2.2-story";
 
 const ROW_HEIGHT = 30;
 const OVERSCAN = 8;

@@ -23,7 +23,7 @@ export const APP_GUIDE = Object.freeze([
   // Project menu
   { path: "Project → Select project · Create project · Save project", keywords: "project open new save", text: "Projects keep layers, styles, views, briefings and tours. Save project stores the current map in this browser." },
   { path: "Project → Copy share link", keywords: "share link url copy", text: "Copies a link that opens the map as it is now." },
-  { path: "Project → Create dashboard", keywords: "dashboard studio charts metrics table builder", text: "Opens Dashboard Studio: build a dashboard of the map, numbers, charts and a table from the current map or a template, saved in this browser and exported as a .gisdashboard file." },
+  { path: "Tools → Dashboard Studio · Create dashboard", keywords: "dashboard studio charts metrics table builder", text: "Opens Dashboard Studio: build a dashboard of the map, numbers, charts and a table from the current map or a template, saved in this browser and exported as a .gisdashboard file." },
   { path: "Project → Share & export… · Share map link & QR… · Map PDF", keywords: "share export qr code pdf print image", text: "Share a link or QR code, or export the map as a PDF." },
   { path: "Project → Download project… · Import project, tour, or Smart Image · Export guided tour (.gisatlas)", keywords: "download import export file gmo gmop gmoatlas backup", text: "Save the project or a tour as a file, and open one again." },
   { path: "Project → Open from a photo or QR code…", keywords: "photo qr scan image", text: "Opens a map from a Smart Image or a photo of its QR code." },
@@ -48,7 +48,7 @@ export const APP_GUIDE = Object.freeze([
   { path: "Map → 3D buildings", keywords: "buildings 3d extruded heights city skyline", text: "Shows or hides extruded 3D buildings on MapLibre basemaps (on by default; tilt the map and zoom to a city to see them). They take the skin's colours on the Skin basemap." },
   { path: "Map → Add Bookmarks panel · Add Draw panel", keywords: "bookmarks saved views draw sketch graphics", text: "Adds the Bookmarks or Draw panel to the side panel." },
   // Modes menu
-  { path: "Modes → Instant Dashboard…", keywords: "dashboard presentation skin theme look style colours colors interface " + INTERFACE_SKINS.map(({ id, label }) => `${id} ${label}`).join(" ").toLowerCase(), text: `Dashboard skins change the app's look (on MapLibre the Skin basemap follows it): ${INTERFACE_SKINS.map(({ label, description }) => `${label} (${description})`).join(", ")}.` },
+  { path: "Modes → Interface Skin…", keywords: "interface appearance presentation skin theme look style colours colors interface " + INTERFACE_SKINS.map(({ id, label }) => `${id} ${label}`).join(" ").toLowerCase(), text: `Interface skins change the app's look (on MapLibre the Skin basemap follows it): ${INTERFACE_SKINS.map(({ label, description }) => `${label} (${description})`).join(", ")}.` },
   { path: "Modes → Briefing mode · Tours mode · Field collection · Field tasks · Standard map", keywords: "briefing tour atlas field task offline observation data collection mode workflow", text: "Switches the app between its modes. Field collection opens the installable, offline-first observation collector; it can work without a map or network connection." },
   // Tools menu
   { path: "Tools → Map assistant", keywords: "assistant chat ai", text: "Opens this assistant." },

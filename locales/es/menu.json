@@ -42,7 +42,7 @@
     "basemapGallery": "Galería de mapas base"
   },
   "modes": {
-    "instantDashboard": "Panel instantáneo…",
+    "interfaceSkin": "Apariencia de la interfaz…",
     "briefingMode": "Modo informe",
     "toursMode": "Modo visitas",
     "cinematicMode": "Modo cinemático",

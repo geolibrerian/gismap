@@ -13,6 +13,8 @@ const GRID_COLUMNS = 12;
 const text = (title, maxLength = 160, extra = {}) => ({ type: "string", title, maxLength, ...extra });
 const field = (title, roles = []) => ({ type: "string", title, format: "field", roles, maxLength: 128 });
 const AGGREGATIONS = ["count", "sum", "avg", "min", "max"];
+/** A story widget's places; edited in GISMap's Bookmarks, Tour and Briefing tools, not in the settings panel. */
+const STOPS = { type: "array", title: "Places", maxItems: 100, hidden: true, default: [] };
 
 export class WidgetRegistry {
   #types = new Map();
@@ -78,6 +80,10 @@ export class WidgetRegistry {
         else if (schema.minimum != null && value < schema.minimum) errors.push(`${label} must be at least ${schema.minimum}.`);
         else if (schema.maximum != null && value > schema.maximum) errors.push(`${label} must be at most ${schema.maximum}.`);
       } else if (schema.type === "boolean" && typeof value !== "boolean") errors.push(`${label} must be true or false.`);
+      else if (schema.type === "array") {
+        if (!Array.isArray(value)) errors.push(`${label} must be a list.`);
+        else if (schema.maxItems && value.length > schema.maxItems) errors.push(`${label} can have at most ${schema.maxItems} entries.`);
+      }
     }
     return errors;
   }
@@ -194,6 +200,44 @@ export const BUILT_IN_WIDGETS = Object.freeze([
     dataTypes: ["features", "table"], fieldRoles: ["category"], needsData: true,
     defaultSize: { w: 3, h: 2 }, minSize: { w: 2, h: 2 }, maxSize: { w: 12, h: 3 },
     emits: ["filter.changed"], subscribes: ["filter.changed"],
+  },
+  // Story widgets show the GISMap project's bookmarks, tour and briefing and
+  // move the dashboard's map. `stops` is their own copy, kept current by
+  // dashboard.syncStory while the project is open, so exports carry it.
+  {
+    type: "bookmarks", displayName: "Bookmarks", icon: "🔖", category: "Story",
+    description: "The map's bookmarks as a list of places. Choosing one moves the map there; Save view adds a bookmark to the map.",
+    configSchema: { type: "object", properties: {
+      title: text("Title", 160, { default: "Bookmarks" }),
+      allowSave: { type: "boolean", title: "Show the Save view button", default: true },
+      follow: { type: "boolean", title: "Follow the map's bookmarks", default: true },
+      stops: STOPS,
+    } },
+    defaultSize: { w: 3, h: 5 }, minSize: { w: 2, h: 2 },
+    emits: ["story.stop.selected"], resources: { movesMap: true },
+  },
+  {
+    type: "tour", displayName: "Tour", icon: "🧭", category: "Story",
+    description: "The map's tour, chapter by chapter, with Play. Each chapter moves the map to its view, basemap and layers.",
+    configSchema: { type: "object", properties: {
+      title: text("Title", 160, { default: "Tour" }),
+      showImages: { type: "boolean", title: "Show chapter pictures", default: true },
+      follow: { type: "boolean", title: "Follow the map's tour", default: true },
+      stops: STOPS,
+    } },
+    defaultSize: { w: 4, h: 6 }, minSize: { w: 3, h: 3 },
+    emits: ["story.stop.selected"], resources: { movesMap: true },
+  },
+  {
+    type: "briefing", displayName: "Briefing", icon: "📰", category: "Story",
+    description: "The map's briefing, slide by slide: text, facts about the slide's feature, figures, lists and links. Each slide moves the map and selects its feature.",
+    configSchema: { type: "object", properties: {
+      title: text("Title", 160, { default: "Briefing" }),
+      follow: { type: "boolean", title: "Follow the map's briefing", default: true },
+      stops: STOPS,
+    } },
+    defaultSize: { w: 4, h: 8 }, minSize: { w: 3, h: 4 },
+    emits: ["story.stop.selected", "map.feature.selected"], resources: { movesMap: true },
   },
 ]);
 

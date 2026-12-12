@@ -1,5 +1,5 @@
-import { safeUrl } from "../widgets.js?v=0.1.0-dashboard3";
-import { escapeHtml } from "./common.js?v=0.1.0-dashboard3";
+import { safeUrl } from "../widgets.js?v=0.2.2-story";
+import { escapeHtml } from "./common.js?v=0.2.2-story";
 
 export function mount() {
   return {

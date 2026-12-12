@@ -4,7 +4,7 @@
 // the chart cannot loop.
 export const DASHBOARD_EVENTS = Object.freeze([
   "map.extent.changed", "map.feature.selected", "chart.category.selected", "table.record.selected",
-  "filter.changed", "filter.cleared", "data.updated", "widget.config.changed", "dashboard.state.changed",
+  "filter.changed", "filter.cleared", "story.stop.selected", "data.updated", "widget.config.changed", "dashboard.state.changed",
 ]);
 
 export class DashboardEventBus {
