@@ -6,6 +6,15 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **ArcGIS sign-in works with the default map engine.** Secured ArcGIS Online, ArcGIS Enterprise and standalone ArcGIS Server services now open under MapLibre, not just the ArcGIS engine.
+  - A service that answers "token required" asks you to sign in once, then loads. A standalone ArcGIS Server shows its own sign-in dialog. A federated server or an ArcGIS Online hosted service signs in through its Portal connection.
+  - The token goes in request bodies, and on map and image service tiles as each tile is requested. It stays in memory and is never saved with a project or a layer.
+  - A federated Enterprise server now signs in through its owning Portal's OAuth instead of asking for a username and password. This applies to both engines.
+  - **Full-page redirect** sign-in now finishes its code exchange when you come back to the app, whichever engine is drawing the map.
+  - **Popup** sign-in loads the ArcGIS identity runtime when Add a Server opens, so the browser doesn't block the popup. If a browser still blocks it, a confirmation dialog asks for one more click.
+  - The popup callback address is always the site root's `oauth-callback.html`, so it matches the registered redirect URI from any app path, including `/m/<id>`.
+  - Sign-in errors are clearer: a cancelled sign-in, a blocked popup and a redirect URI mismatch each have their own message.
+
 - **Language setting.** Display settings has a Language choice, with each language named in itself (English, Español). The interface switches at once, and the choice is kept for later visits. A `?lang=` in the address is removed when you choose, so it can't override the setting on the next load.
 - Spanish now covers the Places, Bookmarks, Draw, Intelligence and Notes & Tasks panels: titles, buttons, empty states, the draw help, and the Intelligence location card (Zoom to location, Add a note, the report buttons). These are machine drafts that passed the automated checks. The Notes & Tasks count now says "1 item" rather than "1 items".
 - **Zoom to location** on the Intelligence card hides once the map is already at street level and returns when you zoom back out. It is disabled while the map is flying there, and a flight cut short by touching the map no longer shows a "Could not zoom to this location: Aborted" message.

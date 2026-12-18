@@ -5127,6 +5127,8 @@ export class UIController {
   }
 
   #connectionsDialog() {
+    // Load the ArcGIS identity runtime now, so Connect opens the sign-in popup inside its click.
+    this.authController.prepare?.().catch(() => {});
     const callbackUrl = this.authController.getCallbackUrl();
     const redirectUrl = this.authController.getRedirectUrl();
     const connections = this.authController.list();
