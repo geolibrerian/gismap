@@ -626,14 +626,6 @@
       "status": "checked",
       "src": "a927a1477f47"
     },
-    "project.accountComingSoon": {
-      "status": "checked",
-      "src": "94f73b1ba280"
-    },
-    "project.dashboardBuilder": {
-      "status": "checked",
-      "src": "6c52e825febe"
-    },
     "project.installationBranding": {
       "status": "checked",
       "src": "b2c82cf94f4e"
@@ -750,9 +742,9 @@
       "status": "checked",
       "src": "7cc405a74652"
     },
-    "modes.instantDashboard": {
+    "modes.interfaceSkin": {
       "status": "checked",
-      "src": "c0e123ca4cca"
+      "src": "3166ba3730a6"
     },
     "modes.briefingMode": {
       "status": "checked",

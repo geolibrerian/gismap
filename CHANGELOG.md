@@ -14,6 +14,26 @@ All notable changes to GIS Map Online are documented here. This project follows
   - **Popup** sign-in loads the ArcGIS identity runtime when Add a Server opens, so the browser doesn't block the popup. If a browser still blocks it, a confirmation dialog asks for one more click.
   - The popup callback address is always the site root's `oauth-callback.html`, so it matches the registered redirect URI from any app path, including `/m/<id>`.
   - Sign-in errors are clearer: a cancelled sign-in, a blocked popup and a redirect URI mismatch each have their own message.
+- **Dashboard Studio: Briefing, Tour and Bookmarks widgets.** A dashboard's map can now tell the project's story.
+  - **Briefing** shows the map's briefing slide by slide: text, facts about the slide's feature, figures (worked out over the briefing's layer, or pinned figures with their date), lists, links and pictures. Each slide moves the map, selects its feature and selects the matching table row.
+  - **Tour** plays the map's tour chapter by chapter, with Play, Back and Next. Each chapter brings its view, basemap and layer visibility.
+  - **Bookmarks** lists the map's bookmarks; choosing one moves the map there. **Save view** adds a bookmark to the map itself, so it also shows in the Bookmarks panel and can go into a tour.
+  - The widgets follow the project while the dashboard is open, and keep a copy, so an exported or imported dashboard still has its places. A dashboard opened in another project keeps its copy.
+  - **Create from current map** adds them in a row under the map when the project has a briefing or a tour (Bookmarks always). New **Map Story** template: the map, briefing, tour, bookmarks and records together.
+  - Exit to map puts the basemap and layer visibility back as they were, as well as the view.
+  - Commands for agents driving the open studio: `dashboard.syncStory`, `dashboard.goToStop` and `dashboard.saveBookmark` (listed by `dashboard.describe`).
+  - A dashboard imported from another project keeps its own places until you choose **Update from the map**.
+
+- **Menus:** the dashboard commands (Dashboard Studio, Create dashboard, Open dashboard, Dashboard templates, Import dashboard) now sit together under **Tools › Dashboards** instead of the Project and Modes menus. **Modes › Instant Dashboard…** is now **Modes › Interface Skin…**, since it only changes the app's look (and the Skin basemap); it no longer shares a name with Dashboard Studio.
+
+- **Dashboard Studio** (first phase). Tools › Dashboards (Create dashboard, Open dashboard, Dashboard templates, Import dashboard and Dashboard Studio) replaces the "Account · coming soon" Dashboard Builder. No account is needed.
+  - **Start** blank, from the current map (the map, record count, sum and average, a filter, bar and line charts and the table for the first queryable layer), or from a template (Spatial Explorer, Spatial Analytics, Executive Intelligence). Templates ask for kinds of field, not field names; a widget with no suitable field says it needs setup instead of showing a number.
+  - **Widgets:** map, metric, bar chart, line chart, attribute table (only visible rows are drawn), text (Markdown), image and category filter. Drag by the title bar, resize from the corner, or use arrow keys; Undo and Redo cover every edit.
+  - **Linked:** clicking a bar or choosing a filter value filters every widget on that data and the map; a table row flies the map to its record; clicking a map feature selects its row. Active filters show as chips with Clear filters. Each widget notes its record count, source and filters, and marks partial, stale and failed data.
+  - **Saved in this browser** (IndexedDB) as you work, with a dashboard library (open, duplicate, delete). **Export/Import** `.gisdashboard` files: validated on import, credentials never written, unknown widget types kept.
+  - Desktop and phone layouts (the phone order follows desktop until you set your own), Preview mode, and GISMap, Light, Dark and High-contrast themes.
+  - Every change goes through `dashboard.*` commands with input schemas and actionable errors, ready for agents. The studio's code (`js/dashboard/`) loads only when opened; large aggregations run in a worker.
+  - One map widget per dashboard: it shows the live GISMap map and returns it, with its own filters, on Exit to map.
 
 - **Language setting.** Display settings has a Language choice, with each language named in itself (English, Español). The interface switches at once, and the choice is kept for later visits. A `?lang=` in the address is removed when you choose, so it can't override the setting on the next load.
 - Spanish now covers the Places, Bookmarks, Draw, Intelligence and Notes & Tasks panels: titles, buttons, empty states, the draw help, and the Intelligence location card (Zoom to location, Add a note, the report buttons). These are machine drafts that passed the automated checks. The Notes & Tasks count now says "1 item" rather than "1 items".
