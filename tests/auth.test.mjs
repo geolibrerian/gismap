@@ -38,7 +38,7 @@ assert.equal(portal.portalUrl, "https://gis.acme.example/portal");
 assert.equal(portal.loginMode, "popup");
 assert.equal(registrations.oauth[0].flowType, "auto");
 assert.equal(registrations.oauth[0].popup, true);
-assert.equal(registrations.oauth[0].popupCallbackUrl, "oauth-callback.html");
+assert.match(registrations.oauth[0].popupCallbackUrl, /^file:.*\/oauth-callback\.html$|^https?:.*\/oauth-callback\.html$/);
 
 // Re-importing a project definition must not register the same OAuthInfo twice.
 auth.importConnections([portal]);
@@ -83,6 +83,13 @@ const serverReport = await auth.inspectServer("https://gis.acme.example/server/r
 assert.equal(serverReport.federated, true);
 assert.equal(serverReport.owningSystemUrl, portal.portalUrl);
 assert.equal(serverReport.portalConnectionId, portal.id);
+
+// A federated server is left for IdentityManager to route through its owning
+// Portal's OAuth; registering it as a plain server would ask for a password.
+const serversBefore = registrations.servers.length;
+const federatedReport = await auth.prepareService("https://gis.acme.example/hosting/rest/services/Roads/FeatureServer/0");
+assert.equal(federatedReport.federated, true);
+assert.equal(registrations.servers.length, serversBefore);
 globalThis.fetch = originalFetch;
 
 const status = await auth.connect(portal.id);

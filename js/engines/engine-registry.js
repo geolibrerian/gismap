@@ -30,9 +30,9 @@ registerEngine({
   label: "MapLibre (preview)",
   // Kept in step with MAPLIBRE_CAPABILITIES in maplibre-engine.js (a test checks).
   capabilities: ["view-2d", "view-3d", "spatial-chart-3d", "three-3d", "basemaps", "basemap-themes", "ground", "layers-arcgis", "layers-files", "query", "feature-filter", "renderer-spec", "renderer-native", "identify", "highlight", "capture", "geocode", "buildings-3d", "subsurface", "draw", "measurement", "legend", "tour-markers", "native"],
-  load: async ({ events }) => {
-    const { MaplibreEngine } = await import("./maplibre/maplibre-engine.js?v=0.85.0-flow3d");
-    return new MaplibreEngine(events);
+  load: async ({ events, authController }) => {
+    const { MaplibreEngine } = await import("./maplibre/maplibre-engine.js?v=0.96.0-arcgis-sign-in");
+    return new MaplibreEngine(events, authController);
   },
 });
 

@@ -59,6 +59,39 @@ function serverAuthMode(value) {
   return value === "web-tier" ? "web-tier" : "token";
 }
 
+/**
+ * The portal URL a full-page OAuth redirect is returning from (`?code=&state=`
+ * for PKCE, `#access_token=&state=` for the implicit flow), or null. The SDK
+ * reads these from the address when IdentityManager is first imported, so the
+ * runtime has to load before anything else rewrites the URL.
+ */
+export function pendingOAuthPortal(loc = globalThis.location) {
+  try {
+    const search = new URLSearchParams(loc?.search || "");
+    const hash = new URLSearchParams(String(loc?.hash || "").replace(/^#/, ""));
+    const params = search.has("state") ? search : hash.has("state") ? hash : null;
+    if (!params || !["code", "access_token", "error"].some((key) => params.has(key))) return null;
+    const portalUrl = JSON.parse(params.get("state"))?.portalUrl;
+    return portalUrl ? normalizePortalUrl(portalUrl) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** IdentityManager's terse errors in words a person can act on. */
+function friendlySignInError(error) {
+  const name = String(error?.name || "");
+  if (name === "identity-manager:user-aborted") return new Error("Sign-in was cancelled.");
+  if (name === "identity-manager:popup-blocked") {
+    return new Error("The browser blocked the sign-in window. Allow pop-ups for this site, or set the connection to use a full-page redirect.");
+  }
+  if (name === "identity-manager:not-authorized") return new Error("That account is not allowed to use this resource.");
+  if (name === "identity-manager:invalid-request" || /invalid.*redirect/i.test(String(error?.message))) {
+    return new Error(`Sign-in failed: ${error.message} Check that the application's redirect URIs include this site's callback address.`);
+  }
+  return error instanceof Error ? error : new Error(String(error?.message || error || "Sign-in failed."));
+}
+
 function publicCredentialSummary(credential) {
   return {
     signedIn: true,
@@ -87,8 +120,111 @@ export class AuthController {
    */
   async initialize({ runtime = true } = {}) {
     this.connections = this.#readStore();
-    if (runtime) await this.#runtime();
+    const returningFrom = pendingOAuthPortal();
+    const portal = returningFrom && this.connections.find((item) => item.type === "portal" && item.portalUrl === returningFrom);
+    if (runtime || portal) {
+      try {
+        await this.#runtime();
+      } catch (error) {
+        if (runtime) throw error;
+        this.events.publish("app:error", { message: `ArcGIS sign-in could not finish: ${error.message}` });
+      }
+    }
     this.events.publish("auth:ready", { connections: this.list() });
+    if (portal && this.identityManager) void this.#finishRedirect(portal);
+  }
+
+  /** Loads the identity runtime ahead of a click, so a sign-in popup opens inside the click's user activation. */
+  async prepare() {
+    await this.#runtime();
+  }
+
+  async #finishRedirect(connection) {
+    try {
+      const credential = await this.identityManager.checkSignInStatus(this.#resourceUrl(connection));
+      this.events.publish("auth:status-changed", { connection: structuredClone(connection), status: publicCredentialSummary(credential) });
+    } catch (error) {
+      this.events.publish("app:error", { message: `ArcGIS sign-in did not complete: ${friendlySignInError(error).message}` });
+    }
+  }
+
+  /**
+   * A token this tab already holds for an ArcGIS REST URL, or null. Never
+   * prompts. Engines that fetch services themselves (MapLibre) add it to
+   * requests; the token stays in memory and is never saved with a project.
+   */
+  async tokenFor(url) {
+    if (!this.identityManager) {
+      // Load the SDK only for a host a saved connection names; a public service never pays for it.
+      if (!this.#sharesHost(url)) return null;
+      try {
+        await this.#runtime();
+      } catch {
+        return null;
+      }
+    }
+    const credential = this.identityManager.findCredential(String(url));
+    if (credential?.token && (!credential.expires || credential.expires > Date.now() + 60_000)) return credential.token;
+    // A portal session restored from browser storage (OAuth) becomes a credential once checked.
+    const owner = this.#connectionFor(url);
+    if (owner?.type !== "portal") return null;
+    try {
+      await this.identityManager.checkSignInStatus(this.#resourceUrl(owner));
+      return this.identityManager.findCredential(String(url))?.token || null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Signs in for an ArcGIS REST URL that answered "token required" and returns
+   * the token. IdentityManager decides how: its own dialog for a standalone
+   * ArcGIS Server, the owning Portal's OAuth sign-in for a federated server or
+   * an ArcGIS Online hosted service.
+   */
+  async challenge(url, rejectedToken = null) {
+    await this.#runtime();
+    await this.prepareService(url);
+    try {
+      // Passing the rejected token makes IdentityManager sign in again rather than return it.
+      const credential = await this.identityManager.getCredential(String(url), rejectedToken ? { token: rejectedToken } : undefined);
+      this.events.publish("auth:status-changed", { connection: null, status: publicCredentialSummary(credential) });
+      return credential?.token || null;
+    } catch (error) {
+      throw friendlySignInError(error);
+    }
+  }
+
+  /** The token held in memory for a URL, synchronously (for tile requests), or null. */
+  heldToken(url) {
+    const credential = this.identityManager?.findCredential?.(String(url));
+    return credential?.token && (!credential.expires || credential.expires > Date.now()) ? credential.token : null;
+  }
+
+  #sharesHost(url) {
+    try {
+      const { hostname } = new URL(String(url));
+      const arcgisOnline = /(^|\.)arcgis\.com$/i.test(hostname);
+      return this.connections.some((connection) => {
+        const host = new URL(connection.type === "portal" ? connection.portalUrl : connection.serverUrl).hostname;
+        return host === hostname || (arcgisOnline && /(^|\.)arcgis\.com$/i.test(host));
+      });
+    } catch {
+      return false;
+    }
+  }
+
+  #connectionFor(url) {
+    let target;
+    try {
+      target = new URL(String(url));
+    } catch {
+      return null;
+    }
+    return this.connections.find((connection) => {
+      const base = new URL(connection.type === "portal" ? connection.portalUrl : connection.serverUrl);
+      return base.host === target.host && target.pathname.toLowerCase().startsWith(base.pathname.toLowerCase());
+    }) || null;
   }
 
   async #runtime() {
@@ -108,7 +244,8 @@ export class AuthController {
   }
 
   getCallbackUrl() {
-    return new URL("oauth-callback.html", document.baseURI).href;
+    // The site root's callback page, whatever path the app is open at.
+    return new URL("../../../oauth-callback.html", import.meta.url).href;
   }
 
   getRedirectUrl() {
@@ -165,8 +302,20 @@ export class AuthController {
     }
     await this.#runtime();
     const resource = this.#resourceUrl(connection);
-    const options = connection.type === "portal" ? { oAuthPopupConfirmation: false } : undefined;
-    const credential = await this.identityManager.getCredential(resource, options);
+    let credential;
+    try {
+      // The Connect click is the user gesture, so the popup opens straight away.
+      credential = await this.identityManager.getCredential(resource, connection.type === "portal" ? { oAuthPopupConfirmation: false } : undefined);
+    } catch (error) {
+      if (error?.name !== "identity-manager:popup-blocked") throw friendlySignInError(error);
+      // The gesture expired (e.g. the SDK was still loading): IdentityManager's
+      // own confirmation dialog supplies a fresh click that opens the popup.
+      try {
+        credential = await this.identityManager.getCredential(resource, { oAuthPopupConfirmation: true });
+      } catch (retryError) {
+        throw friendlySignInError(retryError);
+      }
+    }
     const status = publicCredentialSummary(credential);
     this.events.publish("auth:status-changed", { connection: structuredClone(connection), status });
     return status;
@@ -234,6 +383,8 @@ export class AuthController {
       return null;
     }
     if (this.discoveredServers.has(serverUrl)) return this.discoveredServers.get(serverUrl);
+    // A saved standalone connection is already registered with its own token service.
+    if (this.connections.some((item) => item.type === "server" && item.serverUrl === serverUrl)) return null;
     let report;
     try {
       report = await this.inspectServer(value);
@@ -241,6 +392,14 @@ export class AuthController {
       return null;
     }
     await this.#runtime();
+    // A federated server (or an ArcGIS Online hosted service) signs in through
+    // its owning Portal. IdentityManager discovers that from the server's
+    // rest/info; registering it here as a plain server would make it ask for a
+    // username and password instead of using the Portal's OAuth sign-in.
+    if (report.federated) {
+      this.discoveredServers.set(report.url, report);
+      return report;
+    }
     const info = new this.ServerInfo({
       server: report.url,
       tokenServiceUrl: report.tokenServiceUrl || undefined,
@@ -262,7 +421,15 @@ export class AuthController {
         return { signedIn: false, userId: null, expires: null };
       }
     }
-    if (!this.identityManager) return { signedIn: false, userId: null, expires: null };
+    if (!this.identityManager) {
+      // An OAuth session saved by the SDK survives a reload; loading the runtime restores it.
+      if (connection.type !== "portal") return { signedIn: false, userId: null, expires: null };
+      try {
+        await this.#runtime();
+      } catch {
+        return { signedIn: false, userId: null, expires: null };
+      }
+    }
     try {
       const credential = await this.identityManager.checkSignInStatus(this.#resourceUrl(connection));
       return publicCredentialSummary(credential);
@@ -329,7 +496,8 @@ export class AuthController {
         appId: connection.clientId,
         portalUrl: connection.portalUrl,
         popup: connection.loginMode !== "redirect",
-        popupCallbackUrl: "oauth-callback.html",
+        // Absolute, so it matches the registered URI from any app path (e.g. /m/<id>).
+        popupCallbackUrl: this.getCallbackUrl(),
         flowType: "auto",
         authNamespace: `gismap-online:${connection.id}`,
       });

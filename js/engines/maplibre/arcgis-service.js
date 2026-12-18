@@ -1,7 +1,9 @@
 // ArcGIS REST services for engines that draw data themselves (MapLibre): what
 // a URL is, its fields in the contract's words, its features as GeoJSON
 // (paged), and raster tile URLs for map image and imagery services. Talks to
-// the services with fetch (public services only); no map SDK.
+// the services with fetch; no map SDK. Secured services work through an auth
+// provider (the ArcGIS AuthController): its token goes on each request, and a
+// "token required" answer asks it to sign in once and retries.
 import { geometryToGeoJSON } from "../../export/export-core.js?v=0.18.2";
 
 /** Esri field types in the names the app uses (the ArcGIS SDK's). */
@@ -48,21 +50,70 @@ export function parseQueryUrl(value) {
   }
 }
 
-async function getJson(url, params = {}, { fetchImpl = globalThis.fetch } = {}) {
+let authProvider = null;
+
+/**
+ * Sets who supplies tokens for secured services: { tokenFor(url) → token|null
+ * without prompting, heldToken(url) → the same, synchronously, from memory,
+ * challenge(url, rejectedToken) → token after signing in }. null for none.
+ */
+export function setArcGISAuth(provider) {
+  authProvider = provider || null;
+}
+
+/**
+ * Whether an answer asks for a sign-in: "token required" (499), "invalid or
+ * expired token" (498), HTTP 401, or a 403 to a request that carried no token.
+ * A 403 to a signed-in request is a permission the account lacks.
+ */
+function needsSignIn(status, error, hadToken = false) {
+  const code = Number(error?.code);
+  if ([401, 498, 499].includes(Number(status)) || [401, 498, 499].includes(code)) return true;
+  if (hadToken) return false;
+  return code === 403 || /token required|not authorized/i.test(String(error?.message || ""));
+}
+
+async function send(url, params, token, fetchImpl) {
   const target = new URL(url);
   for (const [key, value] of Object.entries({ f: "json", ...params })) if (value !== undefined && value !== null) target.searchParams.set(key, value);
-  // Long object ID lists go as a form POST; ArcGIS accepts both.
-  const long = target.href.length > 1800;
+  // The token goes in a POST body rather than the address, so it stays out of logs and history.
+  if (token) target.searchParams.set("token", token);
+  const long = token || target.href.length > 1800;
   const response = long
     ? await fetchImpl(`${target.origin}${target.pathname}`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: target.searchParams.toString() })
     : await fetchImpl(target.href);
-  if (!response.ok) throw new Error(`The service answered HTTP ${response.status}.`);
-  const json = await response.json();
+  const json = response.ok ? await response.json() : null;
+  return { status: response.status, ok: response.ok, json };
+}
+
+async function request(url, params = {}, { fetchImpl = globalThis.fetch, auth = authProvider } = {}) {
+  let token = auth ? await auth.tokenFor(url).catch(() => null) : null;
+  let answer = await send(url, params, token, fetchImpl);
+  if (auth && needsSignIn(answer.status, answer.json?.error, Boolean(token))) {
+    token = await auth.challenge(url, token);
+    if (token) answer = await send(url, params, token, fetchImpl);
+  }
+  if (!answer.ok) throw new Error(`The service answered HTTP ${answer.status}.`);
+  const { json } = answer;
   if (json?.error) {
     const message = json.error.message || "The service returned an error.";
-    throw new Error(/token|authoriz|permission/i.test(message) ? `${message} Secured services need the ArcGIS engine and an ArcGIS connection.` : message);
+    throw new Error(needsSignIn(null, json.error, Boolean(token)) && !auth ? `${message} Add an ArcGIS connection (Settings → Add a Server) to open secured services.` : message);
   }
   return json;
+}
+
+const getJson = request;
+
+/**
+ * A tile or image request URL with the token this tab holds for its service,
+ * or the URL unchanged. Called as each tile is requested (MapLibre's
+ * transformRequest), so the token is never stored in the layer or the project
+ * and a refreshed token is used as soon as it exists.
+ */
+export function withHeldToken(url) {
+  const token = authProvider?.heldToken?.(url);
+  if (!token || /[?&]token=/.test(url)) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
 }
 
 /** Fields in the contract's shape (engine-interface.js Field). */

@@ -6,6 +6,14 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **ArcGIS sign-in works with the default map engine.** Secured ArcGIS Online, ArcGIS Enterprise and standalone ArcGIS Server services now open under MapLibre, not just the ArcGIS engine.
+  - A service that answers "token required" asks you to sign in once, then loads. A standalone ArcGIS Server shows its own sign-in dialog. A federated server or an ArcGIS Online hosted service signs in through its Portal connection.
+  - The token goes in request bodies, and on map and image service tiles as each tile is requested. It stays in memory and is never saved with a project or a layer.
+  - A federated Enterprise server now signs in through its owning Portal's OAuth instead of asking for a username and password. This applies to both engines.
+  - **Full-page redirect** sign-in now finishes its code exchange when you come back to the app, whichever engine is drawing the map.
+  - **Popup** sign-in loads the ArcGIS identity runtime when Add a Server opens, so the browser doesn't block the popup. If a browser still blocks it, a confirmation dialog asks for one more click.
+  - The popup callback address is always the site root's `oauth-callback.html`, so it matches the registered redirect URI from any app path, including `/m/<id>`.
+  - Sign-in errors are clearer: a cancelled sign-in, a blocked popup and a redirect URI mismatch each have their own message.
 - **Dashboard Studio: Briefing, Tour and Bookmarks widgets.** A dashboard's map can now tell the project's story.
   - **Briefing** shows the map's briefing slide by slide: text, facts about the slide's feature, figures (worked out over the briefing's layer, or pinned figures with their date), lists, links and pictures. Each slide moves the map, selects its feature and selects the matching table row.
   - **Tour** plays the map's tour chapter by chapter, with Play, Back and Next. Each chapter brings its view, basemap and layer visibility.
