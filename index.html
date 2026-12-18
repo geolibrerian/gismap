@@ -15,6 +15,18 @@
         robots.content = "noindex";
         document.head.append(base, robots);
       })();
+      // The desktop layout is built by script once the app starts; until then keep the shell
+      // hidden so the classic arrangement of the markup never flashes (css/fieldwork.css).
+      (() => {
+        let classic = false;
+        try { classic = JSON.parse(localStorage.getItem("gismap-online:display:v1"))?.classicLayout === true; } catch { /* Defaults to the new layout. */ }
+        const root = document.documentElement;
+        root.dataset.layout = classic ? "classic" : "studio";
+        // Same breakpoint as js/viewport.js COMPACT_QUERY: phones keep their own layout.
+        if (classic || matchMedia("(max-width: 640px), (max-width: 880px) and (orientation: portrait)").matches) return;
+        root.classList.add("layout-pending");
+        setTimeout(() => root.classList.remove("layout-pending"), 10000);
+      })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>GISMap Online – Free GIS &amp; AI Interactive Map Generator</title>
@@ -88,7 +100,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="./css/app.css?v=0.96.0-arcgis-sign-in" />
-    <link rel="stylesheet" href="./css/fieldwork.css?v=0.66.1-finish2" />
+    <link rel="stylesheet" href="./css/fieldwork.css?v=0.66.3-no-classic-flash" />
     <link rel="stylesheet" href="./css/si-maps.css?v=0.72.0-si-maps" />
     <!-- three.js for point clouds, models and 3D animation; loaded only when a 3D layer is added. -->
     <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
@@ -586,6 +598,6 @@
     </section>
     <noscript>GISMap Online is a geospatial application and needs JavaScript. Without it, a map can still be described as a link: see <a href="./llms.txt">/llms.txt</a> and the <a href="./guides/ai-agents/">guide for AI agents</a>.</noscript>
 <script src="./installation-config.js"></script>
-<script type="module" src="./js/app.js?v=0.96.0-arcgis-sign-in"></script>
+<script type="module" src="./js/app.js?v=0.96.1-no-classic-flash"></script>
   </body>
 </html>

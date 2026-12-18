@@ -192,6 +192,7 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
     }
     syncPanels();
     if (!active) syncPanelMenu(false);
+    document.documentElement.classList.remove('layout-pending');
     requestAnimationFrame(() => ui.mapController.resize());
   };
   ui.mobileMedia.addEventListener('change', sync);
