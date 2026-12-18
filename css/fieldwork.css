@@ -396,6 +396,8 @@ body.fieldwork-desktop .layer-card__more summary::after { display: none; }
   --scrollbar-thumb: #31564c; --scrollbar-thumb-hover: #4d7a6e;
   color-scheme: dark;
 }
+/* Set by the inline script in index.html; removed once js/fieldwork-workspace.js has built the desktop layout. */
+.layout-pending #app { visibility: hidden; }
 :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) ::selection { color: var(--text-primary); background: color-mix(in srgb, var(--pine-500) 38%, transparent); }
 :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) * { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
 

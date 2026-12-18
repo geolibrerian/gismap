@@ -1,5 +1,5 @@
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
-import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.92.1-intel-zoom-close";
+import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.92.2-no-classic-flash";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { renderNotesHub } from "./notes-hub.js?v=0.55.0-fieldwork1";
 import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
