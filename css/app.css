@@ -820,6 +820,8 @@ body.mobile-workflow-open .field-task-banner { left:auto; right:calc(min(440px,1
 .opacity-row output { text-align: right; }
 .layer-card__actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 8px; }
 .layer-card__actions button { padding: 6px 2px; font-size: 10px; }
+/* Tiled layers have no Table button: let Zoom and Style share the row. */
+.layer-card__primary:has(> button:nth-child(2):last-child) { grid-template-columns: repeat(2, 1fr); }
 .layer-card__actions button:disabled { opacity: .45; cursor: not-allowed; }
 
 .result-card { border: 1px solid var(--line); border-radius: 7px; background: var(--surface); margin-top: 8px; overflow: hidden; }
