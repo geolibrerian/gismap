@@ -747,8 +747,8 @@ export class MaplibreEngine {
   /** Adds or removes the open DEM, subtle hillshade and sky after a style is ready. */
   async #applyGround({ styleReady = false } = {}) {
     if (!this.map) return;
-    if (!styleReady && !this.map.isStyleLoaded?.()) {
-      await new Promise((resolve) => { this.map.once("style.load", resolve); setTimeout(resolve, 10000); });
+    if (!styleReady && !this.#styleReady()) {
+      await this.#whenStyleReady(10000);
       if (!this.map) return;
     }
     const option = maplibreGround(this.groundId);
@@ -850,7 +850,24 @@ export class MaplibreEngine {
   /** Resolves once any basemap swap in progress has finished and the style can take new sources. */
   async #styleSettled() {
     await this.#styleSwap;
-    if (this.map && !this.map.isStyleLoaded()) await new Promise((resolve) => { this.map.once("style.load", resolve); setTimeout(resolve, 3000); });
+    await this.#whenStyleReady(3000);
+  }
+
+  /**
+   * Whether the style document has loaded, so it can be diffed and take new sources.
+   * Not map.isStyleLoaded(): that also waits for every tile, and "style.load" never
+   * fires again for a style that has loaded, so waiting on it would sit out the timeout.
+   */
+  #styleReady() {
+    if (!this.map) return true;
+    const loaded = this.map.style?._loaded;
+    return typeof loaded === "boolean" ? loaded : this.map.isStyleLoaded?.() !== false;
+  }
+
+  /** Resolves once the style document has loaded (at most `timeout` ms). */
+  async #whenStyleReady(timeout) {
+    if (this.#styleReady()) return;
+    await new Promise((resolve) => { this.map.once("style.load", resolve); setTimeout(resolve, timeout); });
   }
 
   /** Swaps in the current basemap's style, carrying the data layers over (only what changed is redrawn). */
@@ -858,7 +875,7 @@ export class MaplibreEngine {
     const token = ++this.#styleToken;
     const style = await this.#styleFor(this.basemapId);
     // A style still loading cannot be diffed (MapLibre would rebuild from scratch); wait for it.
-    if (this.map && !this.map.isStyleLoaded()) await new Promise((resolve) => { this.map.once("style.load", resolve); setTimeout(resolve, 10000); });
+    await this.#whenStyleReady(10000);
     if (token !== this.#styleToken || !this.map) return;
     this.map.once?.("style.load", () => { if (token === this.#styleToken) { void this.#applyGround({ styleReady: true }); this.three?.attach(); this.#applyUnderground(); } });
     this.map.setStyle(style, {
@@ -880,7 +897,7 @@ export class MaplibreEngine {
         };
       },
     });
-    if (!this.map.isStyleLoaded()) await new Promise((resolve) => { this.map.once("style.load", resolve); setTimeout(resolve, 10000); });
+    await this.#whenStyleReady(10000);
   }
 
   async whenBasemapLoaded(timeout = 15000) {
@@ -1493,7 +1510,7 @@ export class MaplibreEngine {
     }
     const parsed = await parseLocalVectorFile(file);
     // A basemap may still be swapping in when an address runs analysis or adds a file.
-    if (!this.map.isStyleLoaded()) await new Promise((resolve) => { this.map.once("style.load", resolve); setTimeout(resolve, 3000); });
+    await this.#whenStyleReady(3000);
     const parts = options.collectionKey != null ? parsed.collections.filter((part) => part.key === options.collectionKey) : parsed.collections;
     if (!parts.length) throw new Error("The requested shapefile was not found in the archive.");
     let first;
