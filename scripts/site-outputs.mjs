@@ -10,7 +10,7 @@ import { buildManifest, PUBLIC_STATE_SCHEMA } from "../js/application-manifest.j
 // `readText(path)` (relative to the repository root).
 import { EXAMPLE_CATEGORIES, POPULAR_SERVICES } from "../js/catalog.js";
 import { CORN_LINK, CORN_SPEC, CORN_URL, MCP_ENDPOINT, agentGuide, buildAgentOutputs, layerLink, renderGuideHtml } from "./agent-docs.mjs";
-import { AI_EXAMPLES, aiExampleLinks, aiExamplePath, aiExamplesMarkdown, toolCallJson, turnDrawLink } from "./ai-examples.mjs";
+import { AI_EXAMPLES, aiExampleLinks, aiExamplePath, aiExamplesMarkdown, toolCallJson } from "./ai-examples.mjs";
 import { FIRE_BASE, FIRE_YEAR, FIRE_ACRES, FIRE_START_LINK, fireLink } from "./fire-refinement.mjs";
 import { WORKFLOW_EXAMPLES, workflowExampleLinks, workflowExamplePath, workflowExamplesMarkdown } from "./workflow-examples.mjs";
 import { CONTRACT_FILES } from "./contracts.mjs";
@@ -203,7 +203,7 @@ const MCP_CLIENTS = [
   ["VS Code", `\`.vscode/mcp.json\`: \`${JSON.stringify({ servers: { gismap: { type: "http", url: MCP_ENDPOINT } } })}\``],
   ["Cursor", `\`~/.cursor/mcp.json\`: \`${JSON.stringify({ mcpServers: { gismap: { url: MCP_ENDPOINT } } })}\``],
 ];
-const MCP_BUILDS = ["Maps from public HTTPS layers", "Layer styles: choropleth, graduated symbols, categories, heat map (drawn by the ArcGIS engine)", "Filters and camera", "Linked charts", "Themes", "3D strata", "LiDAR layers", "Refinements of an existing map"];
+const MCP_BUILDS = ["Maps from public HTTPS layers", "Layer styles: choropleth, graduated symbols, categories, heat map", "Filters and camera", "Linked charts", "Themes", "3D strata", "LiDAR layers", "Refinements of an existing map"];
 const MCP_NOT_YET = ["Briefings", "Guided tours", "Field tasks", "Embed links", "Location reports", "Analysis steps"];
 // Without clipboard access the address is selected, ready to copy by hand.
 const COPY_SCRIPT = `<script>document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(button.dataset.copy);button.textContent='Copied'}catch{getSelection().selectAllChildren(button.previousElementSibling);button.textContent='Selected'}setTimeout(()=>{button.textContent='Copy'},1600)}))</script>`;
@@ -223,7 +223,7 @@ function aiExamplesIndex() {
 
 /** The middle of a worked example made in a conversation with an MCP client. */
 function turnSections(example, path) {
-  const result = (turn) => `<h3>${esc(turn.label)}</h3><div class="ai-result"><figure class="ai-qr"><img src="${path}${turn.qr.file}" alt="QR code that opens the map: ${esc(turn.label)}" width="380" loading="lazy"><figcaption>${esc(turn.qr.caption)} <a href="${path}${turn.qr.file}" download>Download the QR code</a></figcaption></figure><div><a href="${esc(turnDrawLink(turn))}"><img src="${path}${turn.screenshot}" alt="Screenshot of the map: ${esc(turn.label)}" width="1200" height="663" loading="lazy" style="max-width:100%;height:auto"></a><p><a href="${esc(turn.link)}">Open this map</a> in GISMap Online. The link is exactly what the server returned (${turn.link.length.toLocaleString("en-US")} characters).</p>${turn.engine ? `<p>${esc(turn.engineNote)} <a href="${esc(turnDrawLink(turn))}">Open it with the ArcGIS engine</a>.</p>` : ""}<details><summary>Show the full link</summary><pre class="endpoint ai-link"><code>${esc(turn.link)}</code></pre></details></div></div>`;
+  const result = (turn) => `<h3>${esc(turn.label)}</h3><div class="ai-result"><figure class="ai-qr"><img src="${path}${turn.qr.file}" alt="QR code that opens the map: ${esc(turn.label)}" width="380" loading="lazy"><figcaption>${esc(turn.qr.caption)} <a href="${path}${turn.qr.file}" download>Download the QR code</a></figcaption></figure><div><a href="${esc(turn.link)}"><img src="${path}${turn.screenshot}" alt="Screenshot of the map: ${esc(turn.label)}" width="1200" height="663" loading="lazy" style="max-width:100%;height:auto"></a><p><a href="${esc(turn.link)}">Open this map</a> in GISMap Online. The link is exactly what the server returned (${turn.link.length.toLocaleString("en-US")} characters).</p><details><summary>Show the full link</summary><pre class="endpoint ai-link"><code>${esc(turn.link)}</code></pre></details></div></div>`;
   return `<h2>Ask your client</h2><p>${esc(example.setup)}</p>${example.turns.map((turn) => `<blockquote class="prompt">${esc(turn.prompt)}</blockquote>`).join("")}<p>Other clients: <a href="/examples/ai/#mcp">connect an AI client</a>.</p>
 <h2>What the client calls</h2>${example.turns.map((turn, index) => `<details><summary>Turn ${index + 1}: <code>${esc(turn.tool)}</code></summary><pre><code class="language-json">${esc(toolCallJson(turn))}</code></pre></details><p>${esc(turn.note)}</p>`).join("")}
 <h2>The result</h2>${example.turns.map(result).join("")}

@@ -34,7 +34,7 @@ Connect to `https://mcp.gismap.online/mcp` (Streamable HTTP, no authentication) 
 
 - `gismap_create_map`: a map-v1 spec in, a checked link out
 - `gismap_add_layer`: add a public HTTPS layer to a map
-- `gismap_style_layer`: restyle one layer of a map. A heat map style needs the ArcGIS engine, so add `?engine=arcgis` before the `#` in the link
+- `gismap_style_layer`: restyle one layer of a map. Keep the `?engine=arcgis` that a heat map link includes: the default engine cannot draw heat maps
 - `gismap_validate_config`: check a spec without making a link
 
 Each edit takes the whole map and returns a new one; nothing is stored. The links are prepared, not verified: the server does not load the data. Guided tours, briefings, field tasks and location reports still use links, written as described below. Setup for each client: https://mcp.gismap.online/. Worked example: [earthquakes in two turns](https://gismap.online/examples/ai/mcp-earthquakes/).
@@ -190,7 +190,7 @@ GISMap Online opens a map from a link. An agent that can only write text can mak
 
 ### 0. MCP client: call the tools
 
-If your client supports MCP, connect it to `https://mcp.gismap.online/mcp` (Streamable HTTP, no authentication) and call the tools instead of writing the link yourself. `gismap_create_map` takes a map-v1 spec and returns a checked link. `gismap_add_layer` and `gismap_style_layer` take the whole map back and return a new one. A heat map style needs the ArcGIS engine, so add `?engine=arcgis` before the `#` in that link. `gismap_validate_config` checks a spec without making a link.
+If your client supports MCP, connect it to `https://mcp.gismap.online/mcp` (Streamable HTTP, no authentication) and call the tools instead of writing the link yourself. `gismap_create_map` takes a map-v1 spec and returns a checked link. `gismap_add_layer` and `gismap_style_layer` take the whole map back and return a new one. Open its links as returned: a heat map link includes `?engine=arcgis`, because the default engine cannot draw heat maps. `gismap_validate_config` checks a spec without making a link.
 
 The server keeps nothing between calls and never fetches the data, so its links are prepared, not verified. Briefings, guided tours, field tasks, embed links, location reports and analysis steps are not available over MCP yet: write those links with the workflows below.
 
@@ -689,17 +689,14 @@ The client calls `gismap_style_layer`:
 }
 ```
 
-The client sends the first map back with a new renderer. Only the renderer changes: source, title and basemap stay.
+The client sends the first map back with a new renderer. Only the renderer changes: source, title and basemap stay. The server adds ?engine=arcgis to the link, because GISMap Online's default map engine cannot draw heat maps.
 
-Link returned: https://gismap.online/#map=json:%7B%22version%22%3A1%2C%22basemap%22%3A%22dark-gray-vector%22%2C%22layers%22%3A%5B%7B%22url%22%3A%22https%3A%2F%2Fearthquake.usgs.gov%2Fearthquakes%2Ffeed%2Fv1.0%2Fsummary%2Fall_week.geojson%22%2C%22type%22%3A%22geojson%22%2C%22title%22%3A%22USGS%20earthquakes%2C%20past%20week%22%2C%22renderer%22%3A%7B%22type%22%3A%22heatmap%22%2C%22field%22%3A%22mag%22%7D%7D%5D%7D
+Link returned: https://gismap.online/?engine=arcgis#map=json:%7B%22version%22%3A1%2C%22basemap%22%3A%22dark-gray-vector%22%2C%22layers%22%3A%5B%7B%22url%22%3A%22https%3A%2F%2Fearthquake.usgs.gov%2Fearthquakes%2Ffeed%2Fv1.0%2Fsummary%2Fall_week.geojson%22%2C%22type%22%3A%22geojson%22%2C%22title%22%3A%22USGS%20earthquakes%2C%20past%20week%22%2C%22renderer%22%3A%7B%22type%22%3A%22heatmap%22%2C%22field%22%3A%22mag%22%7D%7D%5D%7D
 
-GISMap Online's default map engine, MapLibre, cannot draw a link's heat map style yet. The server's link therefore opens with a notice and plain points. The ArcGIS engine draws the heat map, as in the screenshot. Link with that engine: https://gismap.online/?engine=arcgis#map=json:%7B%22version%22%3A1%2C%22basemap%22%3A%22dark-gray-vector%22%2C%22layers%22%3A%5B%7B%22url%22%3A%22https%3A%2F%2Fearthquake.usgs.gov%2Fearthquakes%2Ffeed%2Fv1.0%2Fsummary%2Fall_week.geojson%22%2C%22type%22%3A%22geojson%22%2C%22title%22%3A%22USGS%20earthquakes%2C%20past%20week%22%2C%22renderer%22%3A%7B%22type%22%3A%22heatmap%22%2C%22field%22%3A%22mag%22%7D%7D%5D%7D
-
-Status reached in headless Chrome: loaded, but without the heat map style, 2026-12-18.
+Status reached in headless Chrome: loaded, 2026-12-18.
 
 Caveats:
 
-- A prepared link can still need the right engine: the heat map draws with the ArcGIS engine, not the default one.
 - The server says prepared: it checked the map's structure, not the data or the drawing. Open the link before you share it.
 - Magnitudes in the feed mix several scales and can be revised by USGS.
 - A heat map shows where reported events cluster, weighted by magnitude. It is not a hazard map.

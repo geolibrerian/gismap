@@ -29,11 +29,10 @@ export const WILDFIRE_CHART_SPEC = Object.freeze({
 
 const QUAKES_WEEK = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson";
 const MCP_QUAKES_CONFIG = { version: 1, basemap: "dark-gray-vector", layers: [{ url: QUAKES_WEEK, type: "geojson", title: "USGS earthquakes, past week", renderer: { type: "graduated-symbols", field: "mag" } }] };
-// Two calls to the live MCP server on 2026-12-17. The links are its answers, stored
+// Two calls to the live MCP server (0.3.0) on 2026-12-18. The links are its answers, stored
 // byte for byte: do not rebuild them with readableLink, so the page shows real output.
-// `status` and `checked` are what scripts/capture-prompt-examples.mjs reached with that
-// exact link, and when. `engine` names the map engine a turn needs to draw as asked: its
-// screenshot and QR code use the same link with ?engine= added (turnDrawLink).
+// scripts/check-mcp-coverage.mjs repeats the calls and reports a link that has changed.
+// `status` and `checked` are what scripts/capture-prompt-examples.mjs reached, and when.
 const MCP_QUAKES_TURNS = [
   {
     prompt: "Show me this week's earthquakes, sized by magnitude.",
@@ -51,14 +50,12 @@ const MCP_QUAKES_TURNS = [
     prompt: "Make it a heat map instead.",
     tool: "gismap_style_layer",
     arguments: { config: MCP_QUAKES_CONFIG, layer_index: 0, renderer: { type: "heatmap", field: "mag" } },
-    note: "The client sends the first map back with a new renderer. Only the renderer changes: source, title and basemap stay.",
+    note: "The client sends the first map back with a new renderer. Only the renderer changes: source, title and basemap stay. The server adds ?engine=arcgis to the link, because GISMap Online's default map engine cannot draw heat maps.",
     label: "Earthquakes as a heat map",
-    link: "https://gismap.online/#map=json:%7B%22version%22%3A1%2C%22basemap%22%3A%22dark-gray-vector%22%2C%22layers%22%3A%5B%7B%22url%22%3A%22https%3A%2F%2Fearthquake.usgs.gov%2Fearthquakes%2Ffeed%2Fv1.0%2Fsummary%2Fall_week.geojson%22%2C%22type%22%3A%22geojson%22%2C%22title%22%3A%22USGS%20earthquakes%2C%20past%20week%22%2C%22renderer%22%3A%7B%22type%22%3A%22heatmap%22%2C%22field%22%3A%22mag%22%7D%7D%5D%7D",
+    link: "https://gismap.online/?engine=arcgis#map=json:%7B%22version%22%3A1%2C%22basemap%22%3A%22dark-gray-vector%22%2C%22layers%22%3A%5B%7B%22url%22%3A%22https%3A%2F%2Fearthquake.usgs.gov%2Fearthquakes%2Ffeed%2Fv1.0%2Fsummary%2Fall_week.geojson%22%2C%22type%22%3A%22geojson%22%2C%22title%22%3A%22USGS%20earthquakes%2C%20past%20week%22%2C%22renderer%22%3A%7B%22type%22%3A%22heatmap%22%2C%22field%22%3A%22mag%22%7D%7D%5D%7D",
     screenshot: "screenshot-heatmap.png",
-    qr: { file: "qr-heatmap.png", caption: "Scan to open the heat map on a phone, drawn by the ArcGIS engine." },
-    engine: "arcgis",
-    engineNote: "GISMap Online's default map engine, MapLibre, cannot draw a link's heat map style yet. The server's link therefore opens with a notice and plain points. The ArcGIS engine draws the heat map, as in the screenshot.",
-    status: "loaded, but without the heat map style",
+    qr: { file: "qr-heatmap.png", caption: "Scan to open the heat map on a phone." },
+    status: "loaded",
     checked: "2026-12-18",
   },
 ];
@@ -77,7 +74,7 @@ export const AI_EXAMPLES = Object.freeze([
     kind: "MCP client",
     eyebrow: "MCP client · two tool calls · two links",
     description: "A two-turn conversation with an AI client connected to the GISMap Online MCP server: this week's earthquakes sized by magnitude, then the same map as a heat map.",
-    intro: "Ask for a map, then ask for a change. The client calls GISMap Online's tools directly, and each answer is a complete new link. These are the real calls and the exact links the server returned on 2026-12-17.",
+    intro: "Ask for a map, then ask for a change. The client calls GISMap Online's tools directly, and each answer is a complete new link. These are the real calls and the exact links the server returned on 2026-12-18.",
     shows: [
       "gismap_create_map turns a map-v1 spec into a link, checked against the production schema",
       "gismap_style_layer changes one layer's style and returns a new map, so the first link still opens the first map",
@@ -87,7 +84,6 @@ export const AI_EXAMPLES = Object.freeze([
     setup: `In Claude, choose Settings → Connectors → Add custom connector and paste ${MCP_ENDPOINT}. Then ask:`,
     turns: MCP_QUAKES_TURNS,
     caveats: [
-      "A prepared link can still need the right engine: the heat map draws with the ArcGIS engine, not the default one.",
       "The server says prepared: it checked the map's structure, not the data or the drawing. Open the link before you share it.",
       "Magnitudes in the feed mix several scales and can be revised by USGS.",
       "A heat map shows where reported events cluster, weighted by magnitude. It is not a hazard map.",
@@ -321,9 +317,6 @@ export async function aiExampleLinks(readText) {
   return links;
 }
 
-/** The link that draws a turn as asked: the server's own, plus ?engine= when it needs one. */
-export const turnDrawLink = ({ link, engine }) => engine ? link.replace(`${SITE}/#`, `${SITE}/?engine=${engine}#`) : link;
-
 /** A turn's tool call as an MCP client sends it. */
 export const toolCallJson = ({ tool, arguments: input }) => JSON.stringify({ name: tool, arguments: input }, null, 2);
 
@@ -338,7 +331,6 @@ const turnsMarkdown = (example) => [
     `The client calls \`${turn.tool}\`:\n\n\`\`\`json\n${toolCallJson(turn)}\n\`\`\``,
     turn.note,
     `Link returned: ${turn.link}`,
-    ...(turn.engine ? [`${turn.engineNote} Link with that engine: ${turnDrawLink(turn)}`] : []),
     `Status reached in headless Chrome: ${turn.status}, ${turn.checked}.`,
   ]),
   "Caveats:",
