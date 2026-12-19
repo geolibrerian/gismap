@@ -1717,6 +1717,7 @@ dialog::backdrop { background: rgb(12 28 23 / 48%); backdrop-filter: blur(3px); 
 .connection-card__actions button, .inline-primary, .copy-field button { border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; background: var(--surface); cursor: pointer; font-size: 11px; }
 .connection-card__actions button:first-child, .inline-primary { border-color: var(--green); color: white; background: var(--green); }
 .connection-card__actions button:disabled, .inline-primary:disabled { opacity: .6; cursor: wait; }
+a.inline-primary { display: inline-block; margin-top: 10px; text-decoration: none; }
 .connection-badge { flex: 0 0 auto; padding: 4px 7px; border-radius: 999px; color: #71520e; background: #f8ebc8; font-size: 9px; }
 .connection-badge.is-connected { color: #145642; background: #dff2ea; }
 .connection-setup { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }

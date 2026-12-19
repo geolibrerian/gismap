@@ -396,7 +396,7 @@
     "lastmod": "2026-11-02"
   },
   "/privacy/": {
-    "hash": "8d9ead17b4966e6f",
+    "hash": "cf12ba156ad0ba1e",
     "lastmod": "2026-12-19"
   },
   "/terms/": {
@@ -405,6 +405,10 @@
   },
   "/support/": {
     "hash": "5536d31190ba7bad",
+    "lastmod": "2026-12-19"
+  },
+  "/gismap-si/": {
+    "hash": "36c7473ee0a2db87",
     "lastmod": "2026-12-19"
   },
   "/llms.txt": {
