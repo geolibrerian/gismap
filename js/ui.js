@@ -39,6 +39,7 @@ import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImag
 import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.71.0-subsurface";
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
+import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.25.2";
 import { BriefingSlides } from "./briefing-slides.js?v=0.82.0-geopdf";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.80.0-grow";
@@ -9686,13 +9687,7 @@ export class UIController {
 
   #layerScaleMessage(layer) {
     if (!layer?.visible || !this.mapController.isReady()) return "";
-    const scale = Number(this.mapController.getScale());
-    const minScale = Number(layer.minScale) || 0;
-    const maxScale = Number(layer.maxScale) || 0;
-    const formatScale = (value) => `1:${Math.round(value).toLocaleString()}`;
-    if (minScale && scale > minScale) return `Hidden at this zoom (publisher limit ${formatScale(minScale)}). Zoom in or show anyway.`;
-    if (maxScale && scale < maxScale) return `Hidden at this zoom (publisher limit ${formatScale(maxScale)}). Zoom out or show anyway.`;
-    return "";
+    return layerScaleNote(this.mapController.scaleState(layer), Number(this.mapController.getScale()));
   }
 
   #updateLayerScaleIndicators() {
