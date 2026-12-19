@@ -2,11 +2,11 @@
 // from the editor, a template or an agent, is a named command with validated
 // input. Each one either commits a new valid document (and an undo step) or
 // returns an actionable error and changes nothing.
-import { normalizeFilter, upsertFilter } from "./filters.js?v=0.2.2-story";
-import { compact, findFreeCell, mobileLayout, normalizeCell, resolveCollisions } from "./layout.js?v=0.2.2-story";
-import { createDashboard, newId, serializeDashboard, THEMES, validateDashboard } from "./schema.js?v=0.2.2-story";
-import { STORY_TYPES, stopsFor } from "./story.js?v=0.2.2-story";
-import { BUILT_IN_TEMPLATES, instantiateTemplate, suggestFields } from "./templates.js?v=0.2.2-story";
+import { normalizeFilter, upsertFilter } from "./filters.js?v=0.3.4-polish";
+import { compact, findFreeCell, mobileLayout, normalizeCell, resolveCollisions } from "./layout.js?v=0.3.4-polish";
+import { createDashboard, newId, serializeDashboard, THEMES, validateDashboard } from "./schema.js?v=0.3.4-polish";
+import { STORY_TYPES, stopsFor } from "./story.js?v=0.3.4-polish";
+import { BUILT_IN_TEMPLATES, instantiateTemplate, suggestFields } from "./templates.js?v=0.3.4-polish";
 
 const HISTORY_LIMIT = 100;
 const s = (description, properties = {}, required = []) => ({ description, input: { type: "object", properties, required, additionalProperties: false } });
@@ -242,12 +242,14 @@ export class DashboardSession {
     const mapCell = Object.entries(page.layouts.desktop).find(([id]) => doc.widgets.find((widget) => widget.id === id)?.type === "map")?.[1];
     const y = mapCell ? mapCell.y + mapCell.h : 0;
     const widths = { 1: [12], 2: [7, 5], 3: [5, 4, 3] }[types.length];
+    // Bookmarks on their own need only a short row: shorter still with none saved yet.
+    const h = types.length > 1 || types[0] !== "bookmarks" ? 7 : stopsFor(stories, "bookmarks").length ? 5 : 3;
     let x = 0;
     types.forEach((type, index) => {
       const id = newId("w");
       doc.widgets.push({ id, type, version: 1, dataSourceId: null, config: this.registry.defaults(type, {}) });
       this.#fillStory(doc, doc.widgets.at(-1), { force: true });
-      this.#place(doc, id, type, { x, y, w: widths[index], h: 7 });
+      this.#place(doc, id, type, { x, y, w: widths[index], h });
       x += widths[index];
     });
   }

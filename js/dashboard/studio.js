@@ -2,15 +2,16 @@
 // GISMap Online's Project and Modes menus. Everything the toolbar, panels and
 // canvas do goes through the DashboardSession command dispatcher, so the
 // editor, templates and agents share one validated path.
-import { DashboardSession, DASHBOARD_COMMANDS, resolveLayer, widgetNeedsSetup } from "./commands.js?v=0.2.2-story";
-import { DashboardData } from "./data.js?v=0.2.2-story";
-import { DashboardRenderer, escapeHtml } from "./renderer.js?v=0.2.2-story";
-import { DASHBOARD_FILE_EXTENSION, parseDashboard, THEMES } from "./schema.js?v=0.2.2-story";
-import { DashboardLibrary } from "./storage.js?v=0.2.2-story";
-import { BUILT_IN_TEMPLATES } from "./templates.js?v=0.2.2-story";
-import { createWidgetRegistry } from "./widgets.js?v=0.2.2-story";
+import { DashboardSession, DASHBOARD_COMMANDS, resolveLayer, widgetNeedsSetup } from "./commands.js?v=0.3.4-polish";
+import { DashboardData } from "./data.js?v=0.3.4-polish";
+import { DashboardRenderer, escapeHtml } from "./renderer.js?v=0.3.4-polish";
+import { DASHBOARD_FILE_EXTENSION, parseDashboard, THEMES } from "./schema.js?v=0.3.4-polish";
+import { DashboardLibrary } from "./storage.js?v=0.3.4-polish";
+import { BUILT_IN_TEMPLATES } from "./templates.js?v=0.3.4-polish";
+import { hasIcon, icon } from "./icons.js?v=0.3.4-polish";
+import { createWidgetRegistry } from "./widgets.js?v=0.3.4-polish";
 import { BASEMAPS } from "../basemap-catalog.js?v=0.53.0-gallery1";
-import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.2.2-story";
+import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.3.4-polish";
 
 const BASEMAP_IDS = new Set(BASEMAPS.map(({ id }) => id));
 /** Project events after which story widgets re-read bookmarks, the tour and the briefing. */
@@ -28,6 +29,16 @@ export const STUDIO_COMMANDS = Object.freeze({
 
 const THEME_LABELS = { gismap: "GISMap", light: "Light", dark: "Dark", "high-contrast": "High contrast" };
 let open = null;
+
+/** A widget type's icon; a type from elsewhere falls back to its registered symbol. */
+const typeIcon = (entry, type) => hasIcon(type) ? icon(type) : `<span class="dash-icon" aria-hidden="true">${escapeHtml(entry?.icon || "?")}</span>`;
+
+/** A template's layout as a small picture, drawn from its own grid cells. */
+function templateThumb(template) {
+  const rows = Math.max(8, ...template.widgets.map(({ cell }) => cell.y + cell.h));
+  const cells = template.widgets.map(({ type, cell }) => `<rect class="${type === "map" ? "is-map" : /chart/.test(type) ? "is-chart" : ""}" x="${cell.x * 10 + 1}" y="${(cell.y * 64 / rows + 1).toFixed(1)}" width="${cell.w * 10 - 2}" height="${(cell.h * 64 / rows - 2).toFixed(1)}" rx="1.5"/>`).join("");
+  return `<svg class="dash-thumb" viewBox="0 0 120 64" aria-hidden="true" focusable="false">${cells || '<rect class="is-blank" x="1" y="1" width="118" height="62" rx="2"/>'}</svg>`;
+}
 
 /** The live map's layers as plain data for the session and data manager. */
 function mapLayers(mapController) {
@@ -79,6 +90,8 @@ class DashboardStudio {
   #keydown = null;
   #storySubscriptions = [];
   #storySync = null;
+  #narrow = null;
+  #onNarrow = null;
 
   constructor({ mapController, projectManager, events, documentRef }) {
     Object.assign(this, { mapController, projectManager, events, document: documentRef });
@@ -105,7 +118,7 @@ class DashboardStudio {
     if (!this.document.querySelector("link[data-dashboard-css]")) {
       const link = this.document.createElement("link");
       link.rel = "stylesheet";
-      link.href = new URL("../../css/dashboard.css?v=0.2.2-story", import.meta.url).href;
+      link.href = new URL("../../css/dashboard.css?v=0.3.4-polish", import.meta.url).href;
       link.dataset.dashboardCss = "";
       this.document.head.append(link);
     }
@@ -115,26 +128,33 @@ class DashboardStudio {
     root.setAttribute("aria-modal", "true");
     root.setAttribute("aria-label", "Dashboard Studio");
     root.innerHTML = `
-      <header class="dash-bar">
-        <span class="dash-bar__brand" aria-hidden="true">▦</span>
-        <label class="dash-bar__title"><span class="dash-sr-only">Dashboard title</span><input type="text" maxlength="160" data-title /></label>
-        <span class="dash-bar__saved" data-saved aria-live="polite"></span>
-        <span class="dash-bar__group">
-          <button type="button" class="dash-icon-button" data-undo title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
-          <button type="button" class="dash-icon-button" data-redo title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
-        </span>
-        <span class="dash-segmented" role="group" aria-label="Device preview">
-          <button type="button" data-device="desktop" aria-pressed="true">Desktop</button>
-          <button type="button" data-device="mobile" aria-pressed="false">Mobile</button>
-        </span>
-        <button type="button" class="dash-button" data-mode-toggle aria-pressed="false">Preview</button>
-        <label class="dash-bar__theme"><span>Theme</span><select data-theme>${THEMES.map((theme) => `<option value="${theme}">${THEME_LABELS[theme]}</option>`).join("")}</select></label>
-        <span class="dash-bar__group">
-          <button type="button" class="dash-button" data-library>Dashboards</button>
-          <button type="button" class="dash-button" data-import>Import</button>
-          <button type="button" class="dash-button" data-export>Export</button>
-        </span>
-        <button type="button" class="dash-button dash-button--primary" data-exit>Exit to map</button>
+      <header class="dash-top">
+        <div class="dash-top__zone">
+          <button type="button" class="dash-icon-button" data-collapse="left" data-editing aria-expanded="true" title="Tools panel" aria-label="Tools panel">${icon("panel-left")}</button>
+          <span class="dash-top__brand" aria-hidden="true">${icon("dashboard")}</span>
+          <label class="dash-top__title" data-started><span class="dash-sr-only">Dashboard title</span><input type="text" maxlength="160" data-title /></label>
+          <strong class="dash-top__name">Dashboard Studio</strong>
+          <span class="dash-top__saved" data-saved data-started aria-live="polite"></span>
+        </div>
+        <div class="dash-top__zone dash-top__zone--center" data-editing>
+          <span class="dash-segmented" role="group" aria-label="Device preview">
+            <button type="button" data-device="desktop" aria-pressed="true">${icon("desktop")}Desktop</button>
+            <button type="button" data-device="mobile" aria-pressed="false">${icon("mobile")}Mobile</button>
+          </span>
+          <button type="button" class="dash-icon-button" data-undo title="Undo (Ctrl+Z)" aria-label="Undo">${icon("undo")}</button>
+          <button type="button" class="dash-icon-button" data-redo title="Redo (Ctrl+Shift+Z)" aria-label="Redo">${icon("redo")}</button>
+        </div>
+        <div class="dash-top__zone dash-top__zone--end">
+          <label class="dash-top__theme" data-editing><span>Theme</span><select data-theme>${THEMES.map((theme) => `<option value="${theme}">${THEME_LABELS[theme]}</option>`).join("")}</select></label>
+          <span class="dash-top__files">
+            <button type="button" class="dash-button dash-button--quiet" data-library title="Your dashboards" aria-label="Dashboards">${icon("library")}<span>Dashboards</span></button>
+            <button type="button" class="dash-button dash-button--quiet" data-import title="Import a .gisdashboard file" aria-label="Import">${icon("import")}<span>Import</span></button>
+            <button type="button" class="dash-button dash-button--quiet" data-export data-editing title="Export a .gisdashboard file" aria-label="Export">${icon("export")}<span>Export</span></button>
+          </span>
+          <button type="button" class="dash-button" data-mode-toggle data-started>${icon("preview")}<span>Preview</span></button>
+          <button type="button" class="dash-button dash-button--primary" data-exit>Exit to map</button>
+          <button type="button" class="dash-icon-button" data-collapse="right" data-editing aria-expanded="true" title="Settings panel" aria-label="Settings panel">${icon("panel-right")}</button>
+        </div>
       </header>
       <div class="dash-body">
         <aside class="dash-side dash-side--left" aria-label="Dashboard tools">
@@ -145,12 +165,10 @@ class DashboardStudio {
             <button type="button" role="tab" data-tab="filters">Filters <span data-filter-count></span></button>
           </nav>
           <div class="dash-side__content" data-left role="tabpanel"></div>
-          <button type="button" class="dash-side__collapse" data-collapse="left" aria-label="Collapse the tools panel" title="Collapse">‹</button>
         </aside>
         <main class="dash-canvas"><div class="dash-filterbar" data-filterbar hidden></div><div class="dash-canvas__page" data-canvas></div></main>
         <aside class="dash-side dash-side--right" aria-label="Widget settings">
           <div class="dash-side__content" data-right></div>
-          <button type="button" class="dash-side__collapse" data-collapse="right" aria-label="Collapse the settings panel" title="Collapse">›</button>
         </aside>
       </div>
       <div class="dash-toast" role="status" aria-live="polite" hidden></div>
@@ -180,11 +198,13 @@ class DashboardStudio {
     $("[data-exit]").addEventListener("click", () => this.close());
     this.root.querySelectorAll("[data-tab]").forEach((button) => button.addEventListener("click", () => { this.leftTab = button.dataset.tab; this.#renderLeft(); }));
     this.root.querySelectorAll("[data-collapse]").forEach((button) => button.addEventListener("click", () => {
-      const side = button.closest(".dash-side");
-      const collapsed = side.classList.toggle("is-collapsed");
-      button.textContent = (button.dataset.collapse === "left") === collapsed ? "›" : "‹";
-      requestAnimationFrame(() => this.mapController.resize?.());
+      this.#setPanel(button.dataset.collapse, this.$(`.dash-side--${button.dataset.collapse}`).classList.contains("is-collapsed"));
     }));
+    // On a narrow screen the panels lie over the canvas: start with them closed.
+    this.#narrow = this.document.defaultView.matchMedia?.("(max-width: 900px)") || null;
+    this.#onNarrow = () => ["left", "right"].forEach((side) => this.#setPanel(side, !this.#narrow.matches));
+    if (this.#narrow?.matches) this.#onNarrow();
+    this.#narrow?.addEventListener?.("change", this.#onNarrow);
     this.#wireCanvas();
     this.#keydown = (event) => {
       if (!this.root.isConnected) return;
@@ -209,9 +229,22 @@ class DashboardStudio {
     this.document.addEventListener("keydown", this.#keydown);
   }
 
+  #setPanel(side, open) {
+    if (open && this.#narrow?.matches) this.#setPanel(side === "left" ? "right" : "left", false);
+    this.$(`.dash-side--${side}`).classList.toggle("is-collapsed", !open);
+    this.$(`[data-collapse="${side}"]`).setAttribute("aria-expanded", String(open));
+    requestAnimationFrame(() => this.mapController.resize?.());
+  }
+
   /** Drag a widget by its header; resize it from the corner. One undo step per gesture. */
   #wireCanvas() {
     const canvas = this.$("[data-canvas]");
+    canvas.addEventListener("click", (event) => {
+      const action = event.target.closest("[data-widget-action]")?.dataset.widgetAction;
+      const id = action && event.target.closest("[data-widget-id]")?.dataset.widgetId;
+      if (action === "remove") this.#removeWidget(id);
+      if (action === "duplicate") this.#duplicateWidget(id);
+    });
     canvas.addEventListener("pointerdown", (event) => {
       if (this.mode !== "edit" || this.device !== "desktop" || event.button !== 0) return;
       const frame = event.target.closest("[data-widget-id]");
@@ -269,8 +302,8 @@ class DashboardStudio {
     let recent = [];
     let storageNote = "";
     try { recent = await this.library.list(); } catch (error) { storageNote = error.message; }
-    const card = (action, icon, title, text, disabled = false) => `<button type="button" class="dash-start__card" data-start="${action}"${disabled ? " disabled" : ""}><span aria-hidden="true">${icon}</span><strong>${title}</strong><small>${text}</small></button>`;
-    const templates = BUILT_IN_TEMPLATES.filter((template) => template.id !== "blank").map((template) => `<button type="button" class="dash-start__template" data-template="${template.id}"><strong>${escapeHtml(template.title)}</strong><small>${escapeHtml(template.description)}</small></button>`).join("");
+    const card = (action, glyph, title, text, disabled = false) => `<button type="button" class="dash-start__card" data-start="${action}"${disabled ? " disabled" : ""}><span class="dash-start__icon">${icon(glyph)}</span><strong>${title}</strong><small>${text}</small></button>`;
+    const templates = BUILT_IN_TEMPLATES.filter((template) => template.id !== "blank").map((template) => `<button type="button" class="dash-start__template" data-template="${template.id}">${templateThumb(template)}<strong>${escapeHtml(template.title)}</strong><small>${escapeHtml(template.description)}</small></button>`).join("");
     const list = recent.length
       ? `<ul class="dash-library">${recent.map((item) => `<li><button type="button" class="dash-library__open" data-open="${escapeHtml(item.id)}"><strong>${escapeHtml(item.title)}</strong><small>${item.widgets} widget${item.widgets === 1 ? "" : "s"} · ${escapeHtml(new Date(item.updatedAt).toLocaleString())}</small></button><button type="button" class="dash-link" data-duplicate="${escapeHtml(item.id)}">Duplicate</button><button type="button" class="dash-link dash-link--danger" data-delete="${escapeHtml(item.id)}">Delete</button></li>`).join("")}</ul>`
       : `<p class="dash-muted">No saved dashboards yet.</p>`;
@@ -279,10 +312,10 @@ class DashboardStudio {
       <h2 id="dash-start-title">${view === "library" ? "Your dashboards" : view === "templates" ? "Start from a template" : "Create a dashboard"}</h2>
       ${view === "start" ? `<p class="dash-muted">No account needed. Dashboards are saved in this browser as you work; use Export to keep a copy.</p>
       <div class="dash-start__cards">
-        ${card("from-map", "🗺", "From current map", layers.length ? `Map, numbers, charts and a table for “${escapeHtml(layers[0].title)}”.` : "Brings in the map. Add a data layer first for charts and numbers.")}
-        ${card("blank", "▢", "Blank dashboard", "An empty canvas and the full widget library.")}
-        ${card("templates", "▦", "From template", "Spatial Explorer, Spatial Analytics or Executive layouts.")}
-        ${card("ai", "✦", "Create with AI", "Coming soon: describe a dashboard in words. Agents can already use the dashboard commands.", true)}
+        ${card("from-map", "map", "From current map", layers.length ? `Map, numbers, charts and a table for “${escapeHtml(layers[0].title)}”.` : "Brings in the map. Add a data layer first for charts and numbers.")}
+        ${card("blank", "blank", "Blank dashboard", "An empty canvas and the full widget library.")}
+        ${card("templates", "library", "From template", "Spatial Explorer, Spatial Analytics or Executive layouts.")}
+        ${card("ai", "sparkle", "Create with AI", "Coming soon: describe a dashboard in words. Agents can already use the dashboard commands.", true)}
       </div>` : ""}
       ${view === "templates" ? `<div class="dash-start__templates">${templates}</div>${layers.length ? `<p class="dash-muted">Widgets are bound to “${escapeHtml(layers[0].title)}”; change the data per widget afterwards.</p>` : `<p class="dash-muted">There's no data layer on the map yet, so data widgets will ask you to choose their data.</p>`}` : ""}
       ${view !== "templates" ? `<h3>${view === "library" ? "Saved in this browser" : "Recent dashboards"}</h3>${storageNote ? `<p class="dash-muted">${escapeHtml(storageNote)}</p>` : list}<p class="dash-muted dash-small">Saved dashboards live in this browser's storage. Clearing site data removes them.</p>` : ""}
@@ -386,7 +419,8 @@ class DashboardStudio {
     this.#autosave = setTimeout(async () => {
       try {
         await this.library.put(this.session.dashboard);
-        this.$("[data-saved]").textContent = `Saved in this browser · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+        this.$("[data-saved]").textContent = `Saved ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+        this.$("[data-saved]").title = "Saved in this browser. Use Export to keep a copy elsewhere.";
       } catch (error) {
         this.$("[data-saved]").textContent = "Not saved";
         this.#toast(`Couldn't save in this browser: ${error.message}`, 9000);
@@ -424,8 +458,7 @@ class DashboardStudio {
     this.mode = mode;
     this.root.dataset.mode = mode;
     const button = this.$("[data-mode-toggle]");
-    button.textContent = mode === "edit" ? "Preview" : "Edit";
-    button.setAttribute("aria-pressed", String(mode !== "edit"));
+    button.innerHTML = mode === "edit" ? `${icon("preview")}<span>Preview</span>` : `${icon("edit")}<span>Edit</span>`;
     if (mode !== "edit") this.renderer.select(null);
     this.renderer.setMode(mode === "edit" ? "edit" : "view");
     requestAnimationFrame(() => this.mapController.resize?.());
@@ -447,7 +480,7 @@ class DashboardStudio {
     this.$("[data-theme]").value = doc.theme.mode;
     this.$("[data-undo]").disabled = !this.session.canUndo;
     this.$("[data-redo]").disabled = !this.session.canRedo;
-    this.$("[data-filter-count]").textContent = doc.filters.length ? `(${doc.filters.length})` : "";
+    this.$("[data-filter-count]").textContent = doc.filters.length ? String(doc.filters.length) : "";
     const bar = this.$("[data-filterbar]");
     bar.hidden = !doc.filters.length;
     bar.innerHTML = doc.filters.length ? `<span>Filtered:</span>${doc.filters.map((filter) => `<button type="button" class="dash-chip" data-clear-filter="${escapeHtml(filter.id)}" title="Remove this filter">${escapeHtml(filter.field)} = ${escapeHtml(filter.label)} <span aria-hidden="true">×</span><span class="dash-sr-only">Remove</span></button>`).join("")}<button type="button" class="dash-link" data-clear-all>Clear filters</button>` : "";
@@ -468,12 +501,12 @@ class DashboardStudio {
     const layers = this.layers();
     if (this.leftTab === "widgets") {
       const groups = Map.groupBy ? Map.groupBy(this.registry.list(), (entry) => entry.category) : this.registry.list().reduce((map, entry) => map.set(entry.category, [...(map.get(entry.category) || []), entry]), new Map());
-      panel.innerHTML = `<p class="dash-muted dash-small">Click to add. Drag a widget by its title bar; resize from its corner. Arrow keys move the selected widget; Shift + arrows resize.</p>${[...groups].map(([category, entries]) => `<h4>${escapeHtml(category)}</h4><div class="dash-palette">${entries.map((entry) => `<button type="button" class="dash-palette__item" data-add="${entry.type}" title="${escapeHtml(entry.description)}"><span aria-hidden="true">${entry.icon}</span>${escapeHtml(entry.displayName)}</button>`).join("")}</div>`).join("")}`;
+      panel.innerHTML = `${[...groups].map(([category, entries]) => `<h4>${escapeHtml(category)}</h4><div class="dash-palette">${entries.map((entry) => `<button type="button" class="dash-palette__item" data-add="${entry.type}" title="${escapeHtml(entry.description)}">${typeIcon(entry, entry.type)}<span>${escapeHtml(entry.displayName)}</span></button>`).join("")}</div>`).join("")}<p class="dash-hint">Click a widget to add it. Drag its title bar to move it and its corner to resize it, or use the arrow keys (Shift to resize).</p>`;
       panel.onclick = (event) => {
         const type = event.target.closest("[data-add]")?.dataset.add;
         if (!type) return;
         const result = this.#run("dashboard.addWidget", { type });
-        if (result.ok) requestAnimationFrame(() => { this.renderer.select(result.result.widgetId); this.root.querySelector(`[data-widget-id="${result.result.widgetId}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+        if (result.ok) this.#reveal(result.result.widgetId);
       };
     } else if (this.leftTab === "data") {
       const used = new Set(doc.dataSources.map((source) => resolveLayer(source, layers)?.uid).filter(Boolean));
@@ -486,7 +519,7 @@ class DashboardStudio {
         if (use) this.#run("dashboard.addWidget", { type: "table", layer: use, config: { title: layers.find((layer) => layer.uid === use)?.title || "Records" } });
       };
     } else if (this.leftTab === "templates") {
-      panel.innerHTML = `<p class="dash-muted dash-small">Applying a template replaces this page's widgets (Undo brings them back).</p>${BUILT_IN_TEMPLATES.map((template) => `<button type="button" class="dash-start__template" data-apply="${template.id}"><strong>${escapeHtml(template.title)}</strong><small>${escapeHtml(template.description)}</small></button>`).join("")}`;
+      panel.innerHTML = `<p class="dash-muted dash-small">Applying a template replaces this page's widgets (Undo brings them back).</p>${BUILT_IN_TEMPLATES.map((template) => `<button type="button" class="dash-start__template" data-apply="${template.id}">${templateThumb(template)}<strong>${escapeHtml(template.title)}</strong><small>${escapeHtml(template.description)}</small></button>`).join("")}`;
       panel.onclick = (event) => {
         const id = event.target.closest("[data-apply]")?.dataset.apply;
         if (!id) return;
@@ -514,8 +547,12 @@ class DashboardStudio {
     const doc = this.session.dashboard;
     const widget = doc.widgets.find((item) => item.id === widgetId);
     if (!widget) {
-      const problems = doc.widgets.map((item) => [item, widgetNeedsSetup(item, this.registry)]).filter(([, problem]) => problem);
-      panel.innerHTML = `<h3>Dashboard</h3><label class="dash-field"><span>Description</span><textarea rows="3" maxlength="2000" data-meta="description">${escapeHtml(doc.description)}</textarea></label><label class="dash-field"><span>Source attribution</span><input type="text" maxlength="500" data-meta="attribution" value="${escapeHtml(doc.attribution)}" /></label>${problems.length ? `<h4>Needs setup</h4><ul class="dash-list">${problems.map(([item, problem]) => `<li><button type="button" class="dash-link" data-pick="${item.id}">${escapeHtml(item.config?.title || this.registry.get(item.type)?.displayName || item.type)}</button><small>${escapeHtml(problem)}</small></li>`).join("")}</ul>` : ""}<p class="dash-muted dash-small">Select a widget to change its data and settings.</p>`;
+      const outline = doc.widgets.map((item) => {
+        const entry = this.registry.get(item.type);
+        const problem = widgetNeedsSetup(item, this.registry);
+        return `<li><button type="button" class="dash-outline__item" data-pick="${escapeHtml(item.id)}"${problem ? ` title="${escapeHtml(problem)}"` : ""}>${typeIcon(entry, item.type)}<span>${escapeHtml(item.config?.title || entry?.displayName || item.type)}</span>${problem ? '<em>Needs setup</em>' : ""}</button></li>`;
+      }).join("");
+      panel.innerHTML = `<h3>Dashboard</h3><h4>Details</h4><label class="dash-field"><span>Description</span><textarea rows="3" maxlength="2000" data-meta="description" placeholder="What this dashboard shows">${escapeHtml(doc.description)}</textarea></label><label class="dash-field"><span>Source attribution</span><input type="text" maxlength="500" data-meta="attribution" placeholder="Who the data comes from" value="${escapeHtml(doc.attribution)}" /></label><h4>Widgets</h4>${outline ? `<ul class="dash-outline">${outline}</ul><p class="dash-hint">Select a widget, here or on the canvas, to change its data and settings.</p>` : '<p class="dash-hint">Widgets you add are listed here.</p>'}`;
       panel.querySelectorAll("[data-meta]").forEach((input) => input.addEventListener("change", () => this.#run("dashboard.updateMetadata", { [input.dataset.meta]: input.value })));
       panel.onclick = (event) => { const id = event.target.closest("[data-pick]")?.dataset.pick; if (id) this.renderer.select(id); };
       return;
@@ -537,15 +574,16 @@ class DashboardStudio {
     };
     const dataPicker = entry?.needsData ? `<label class="dash-field" for="dash-cfg-source"><span>Data</span><select id="dash-cfg-source" data-source><option value="">Choose…</option>${doc.dataSources.map((item) => `<option value="src:${escapeHtml(item.id)}"${item.id === widget.dataSourceId ? " selected" : ""}>${escapeHtml(item.title)}</option>`).join("")}${layers.filter((layer) => layer.queryable && !doc.dataSources.some((item) => resolveLayer(item, [layer]))).map((layer) => `<option value="layer:${escapeHtml(layer.uid)}">${escapeHtml(layer.title)} (map layer)</option>`).join("")}</select></label>${source && !resolveLayer(source, layers) ? `<p class="dash-muted dash-small">“${escapeHtml(source.title)}” isn't on the map, so its fields can't be listed.</p>` : ""}` : "";
     const problem = widgetNeedsSetup(widget, this.registry);
-    panel.innerHTML = `<h3><span aria-hidden="true">${entry?.icon || "?"}</span> ${escapeHtml(entry?.displayName || widget.type)}</h3>
+    panel.innerHTML = `<h3>${typeIcon(entry, widget.type)}${escapeHtml(entry?.displayName || widget.type)}<button type="button" class="dash-icon-button" data-done title="Back to the dashboard's settings" aria-label="Back to the dashboard's settings">×</button></h3>
       ${widget.unsupported ? `<p class="dash-muted">This widget came from a newer version of GISMap Online. Its settings are kept and saved unchanged.</p>` : `${problem ? `<p class="dash-callout">${escapeHtml(problem)}</p>` : ""}${dataPicker}${Object.entries(entry.configSchema.properties).filter(([, schema]) => !schema.hidden).map(([key, schema]) => control(key, schema)).join("")}${STORY_TYPES.includes(widget.type) ? this.#storySettings(widget) : ""}`}
       <h4>On phones</h4>
       <label class="dash-check"><input type="checkbox" data-mobile-hidden${mobile.hidden ? " checked" : ""} /> Hide on phones</label>
       <label class="dash-field"><span>Position on phones</span><input type="number" min="1" max="${doc.widgets.length}" data-mobile-order value="${(mobile.order ?? 0) + 1}" /></label>
       <p class="dash-muted dash-small">${this.device === "mobile" ? "You're previewing the phone layout." : "Switch the device preview to Mobile to see the phone layout."}</p>
-      <hr /><button type="button" class="dash-button dash-button--danger" data-remove>Remove widget</button>`;
+      <hr /><button type="button" class="dash-button dash-button--danger" data-remove>${icon("remove")}Remove widget</button>`;
     panel.onclick = (event) => {
       if (event.target.closest("[data-remove]")) this.#removeWidget(widget.id);
+      if (event.target.closest("[data-done]")) this.renderer.select(null);
       if (event.target.closest("[data-story-sync]")) {
         const result = this.#run("dashboard.syncStory", { widgetId: widget.id });
         if (result.ok) this.#toast(result.result.changed.length ? "Updated from the map." : "Already up to date.");
@@ -573,6 +611,18 @@ class DashboardStudio {
     const count = widget.config.stops?.length || 0;
     const layer = widget.type === "briefing" ? this.session.dashboard.dataSources.find((item) => item.id === widget.dataSourceId) : null;
     return `<h4>Places</h4><p class="dash-muted dash-small">${count} from this map's ${what}. ${widget.config.follow !== false ? "Changes there show here while the dashboard is open." : "Following is off: the list stays as it is."} Exported dashboards keep a copy.</p>${widget.type === "briefing" ? `<p class="dash-muted dash-small">${layer ? `Facts and figures read “${escapeHtml(layer.title)}”.` : "Its layer isn't on the map, so facts and figures can't be shown."}</p>` : ""}<button type="button" class="dash-button" data-story-sync>Update from the map</button>`;
+  }
+
+  #duplicateWidget(widgetId) {
+    const widget = this.session.dashboard.widgets.find((item) => item.id === widgetId);
+    if (!widget) return;
+    const { x, y, w, h } = this.session.dashboard.pages[0].layouts.desktop[widgetId] || {};
+    const result = this.#run("dashboard.addWidget", { type: widget.type, config: structuredClone(widget.config || {}), ...(widget.dataSourceId ? { dataSourceId: widget.dataSourceId } : {}), ...(w ? { cell: { x, y: y + h, w, h } } : {}) });
+    if (result.ok) this.#reveal(result.result.widgetId);
+  }
+
+  #reveal(widgetId) {
+    requestAnimationFrame(() => { this.renderer.select(widgetId); this.root.querySelector(`[data-widget-id="${widgetId}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
   }
 
   #removeWidget(widgetId) {
@@ -652,6 +702,7 @@ class DashboardStudio {
     if (this.started) this.library.put(this.session.dashboard).catch(() => {});
     this.#unsubscribe?.();
     this.document.removeEventListener("keydown", this.#keydown);
+    this.#narrow?.removeEventListener?.("change", this.#onNarrow);
     clearTimeout(this.#storySync);
     this.#storySubscriptions.forEach((subscription) => subscription?.remove?.());
     this.renderer.destroy();

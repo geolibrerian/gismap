@@ -6,6 +6,14 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Dashboard Studio has a new look.** The top bar is one row again: bar charts and the toolbar shared a style name, which broke it into three.
+  - One set of line icons replaces the emoji and symbols. The widget library is a compact grid in four groups, and templates show a picture of their layout.
+  - The settings panel lists the dashboard's widgets, so you can select one there and see which still need setup.
+  - Widgets have **Duplicate** and **Remove** buttons on hover. The column guides show only while you move or resize.
+  - Panels open and close from the top bar. On narrow screens they start closed and open one at a time.
+  - Numbers, filters, tables and the map's credits are readable in every skin and in dark.
+  - Fixed: **Hide on phones** now hides the widget in the phone preview, and an empty filter strip no longer shows above the canvas.
+
 - **Connect an AI client over MCP.** The [AI examples page](https://gismap.online/examples/ai/) now shows how to connect Claude, Claude Code, VS Code or Cursor to the GISMap Online MCP server at `https://mcp.gismap.online/mcp`, and what it can and cannot build.
   - An **MCP** label marks the ten plain-request examples the server can make. `scripts/check-mcp-coverage.mjs` compares the labels with the live server, weekly and by hand.
   - New worked example: [earthquakes in two turns](https://gismap.online/examples/ai/mcp-earthquakes/), with the real tool calls and links.
