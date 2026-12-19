@@ -6,6 +6,10 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Connect an AI client over MCP.** The [AI examples page](https://gismap.online/examples/ai/) now shows how to connect Claude, Claude Code, VS Code or Cursor to the GISMap Online MCP server at `https://mcp.gismap.online/mcp`, and what it can and cannot build.
+  - An **MCP** label marks the ten plain-request examples the server can make. `scripts/check-mcp-coverage.mjs` compares the labels with the live server, weekly and by hand.
+  - New worked example: [earthquakes in two turns](https://gismap.online/examples/ai/mcp-earthquakes/), with the real tool calls and links.
+  - `llms.txt`, the agent guide and the agent skill (0.4.1) point to the server.
 - **ArcGIS sign-in works with the default map engine.** Secured ArcGIS Online, ArcGIS Enterprise and standalone ArcGIS Server services now open under MapLibre, not just the ArcGIS engine.
   - A service that answers "token required" asks you to sign in once, then loads. A standalone ArcGIS Server shows its own sign-in dialog. A federated server or an ArcGIS Online hosted service signs in through its Portal connection.
   - The token goes in request bodies, and on map and image service tiles as each tile is requested. It stays in memory and is never saved with a project or a layer.

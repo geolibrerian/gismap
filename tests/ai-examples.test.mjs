@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { AI_EXAMPLES, CORN_EXAMPLE_SPEC, WILDFIRE_CHART_SPEC, aiExampleLinks } from "../scripts/ai-examples.mjs";
-import { CORN_LINK } from "../scripts/agent-docs.mjs";
+import { AI_EXAMPLES, CORN_EXAMPLE_SPEC, WILDFIRE_CHART_SPEC, aiExampleLinks, turnDrawLink } from "../scripts/ai-examples.mjs";
+import { CORN_LINK, MCP_ENDPOINT } from "../scripts/agent-docs.mjs";
+import { PROMPT_EXAMPLES, mcpLine } from "../scripts/ai-prompt-examples.mjs";
+import { checkCoverage } from "../scripts/check-mcp-coverage.mjs";
 import { mapSpec } from "../js/gismap-core.js";
 import { normalizeBriefing } from "../js/briefing-document.js";
 // Pages link relative to themselves; these checks read them as root paths.
@@ -21,6 +23,7 @@ const canonical = (value) => Array.isArray(value) ? value.map(canonical)
 test("every AI example has its files, a gismap.online link and a QR code", async () => {
   for (const item of AI_EXAMPLES) {
     assert.match(links[item.slug], /^https:\/\/gismap\.online\//, item.slug);
+    if (item.turns) continue; // a conversation: checked below
     for (const file of item.files) await text(`examples/ai/${item.slug}/${file.file}`);
     const png = await readFile(new URL(`../examples/ai/${item.slug}/${item.qr.file}`, import.meta.url));
     assert.deepEqual([...png.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47], `${item.slug} QR is a PNG`);
@@ -95,4 +98,68 @@ test("the wildfire example is a readable link whose charts follow the map's cate
   assert.equal(bar.style.palette, undefined, "inherit (the default) takes the map's colours");
   assert.deepEqual([bar.placement, column.placement], ["right", "bottom"]);
   assert.deepEqual(column.measure, { field: "DailyAcres", aggregation: "sum" });
+});
+
+const escaped = (value) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const code = (value) => escaped(value).replace(/`([^`]+)`/g, "<code>$1</code>");
+
+test("the MCP example shows the server's own links, with a screenshot and QR code for each turn", async () => {
+  const item = example("mcp-earthquakes");
+  // What https://mcp.gismap.online/mcp returned on 2026-12-17, byte for byte.
+  const returned = [
+    "https://gismap.online/#map=json:%7B%22version%22%3A1%2C%22basemap%22%3A%22dark-gray-vector%22%2C%22layers%22%3A%5B%7B%22url%22%3A%22https%3A%2F%2Fearthquake.usgs.gov%2Fearthquakes%2Ffeed%2Fv1.0%2Fsummary%2Fall_week.geojson%22%2C%22type%22%3A%22geojson%22%2C%22title%22%3A%22USGS%20earthquakes%2C%20past%20week%22%2C%22renderer%22%3A%7B%22type%22%3A%22graduated-symbols%22%2C%22field%22%3A%22mag%22%7D%7D%5D%7D",
+    "https://gismap.online/#map=json:%7B%22version%22%3A1%2C%22basemap%22%3A%22dark-gray-vector%22%2C%22layers%22%3A%5B%7B%22url%22%3A%22https%3A%2F%2Fearthquake.usgs.gov%2Fearthquakes%2Ffeed%2Fv1.0%2Fsummary%2Fall_week.geojson%22%2C%22type%22%3A%22geojson%22%2C%22title%22%3A%22USGS%20earthquakes%2C%20past%20week%22%2C%22renderer%22%3A%7B%22type%22%3A%22heatmap%22%2C%22field%22%3A%22mag%22%7D%7D%5D%7D",
+  ];
+  assert.deepEqual(item.turns.map((turn) => turn.link), returned);
+  const page = await text("examples/ai/mcp-earthquakes/index.html");
+  const full = await text("llms-full.txt");
+  for (const turn of item.turns) {
+    assert.ok(page.includes(`href="${turn.link}"`) && full.includes(`Link returned: ${turn.link}\n`));
+    const spec = await mapSpec.decode(turn.link.split("#map=")[1]);
+    assert.equal(mapSpec.validate(spec).valid, true);
+    assert.deepEqual(spec.layers[0].renderer, turn.arguments.renderer || turn.arguments.config.layers[0].renderer);
+    assert.match(turn.checked, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(page.includes(`<strong>${turn.status}</strong>, checked <time datetime="${turn.checked}">`));
+    for (const file of [turn.screenshot, turn.qr.file]) {
+      const png = await readFile(new URL(`../examples/ai/${item.slug}/${file}`, import.meta.url));
+      assert.deepEqual([...png.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47], `${file} is a PNG`);
+    }
+  }
+  // Only the query string differs: the map in the link is still the server's.
+  assert.equal(turnDrawLink(item.turns[0]), returned[0]);
+  assert.equal(turnDrawLink(item.turns[1]), returned[1].replace("/#", "/?engine=arcgis#"));
+});
+
+test("the AI examples page offers the MCP server and marks the examples it can make", async () => {
+  const page = await text("examples/ai/index.html");
+  assert.match(page, /<\/section><section id="mcp">/, "directly under the hero");
+  assert.match(page, /href="#mcp">Connect via MCP<\/a>/);
+  assert.ok(page.includes(`<code>${MCP_ENDPOINT}</code><button type="button" data-copy="${MCP_ENDPOINT}"`));
+  assert.equal(MCP_ENDPOINT, "https://mcp.gismap.online/mcp");
+  assert.equal(page.match(/<div class="eyebrow">Prompt · \w+ <span class="pill">MCP<\/span><\/div>/g).length, 10);
+  for (const item of PROMPT_EXAMPLES) {
+    assert.equal(typeof item.mcp, "boolean", item.slug);
+    assert.ok(item.mcp || item.mcpNote, `${item.slug} says why not`);
+    const card = page.split('<article class="card">').find((part) => part.includes(`href="/examples/ai/${item.slug}/"`));
+    assert.equal(card.includes('<span class="pill">MCP</span>'), item.mcp, item.slug);
+    assert.ok((await text(`examples/ai/${item.slug}/index.html`)).includes(`<p>${code(mcpLine(item))}</p>`), `${item.slug} has its MCP line`);
+  }
+  const { "@graph": graph } = JSON.parse(page.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+  assert.ok(graph.find((node) => node["@type"] === "ItemList").itemListElement.some((entry) => entry.url === "https://gismap.online/examples/ai/mcp-earthquakes/"));
+  assert.equal(graph.find((node) => node["@type"] === "WebPage").mentions.url, "https://mcp.gismap.online/");
+});
+
+test("the coverage check catches any flipped mcp value, and an outage is not a verdict", async () => {
+  // The live server refuses briefings and accepts the other maps.
+  const fetcher = async (url, { body }) => {
+    const valid = !JSON.parse(body).briefing;
+    return new Response(JSON.stringify(valid ? { valid } : { valid, error: { code: "INVALID_CONFIG", message: "Invalid property at /briefing" } }));
+  };
+  const wrong = (rows) => rows.filter((row) => row.able !== row.expected).map((row) => row.name);
+  assert.deepEqual(wrong(await checkCoverage({ fetcher })), []);
+  for (const { slug } of PROMPT_EXAMPLES) {
+    const examples = PROMPT_EXAMPLES.map((item) => item.slug === slug ? { ...item, mcp: !item.mcp } : item);
+    assert.deepEqual(wrong(await checkCoverage({ examples, fetcher })), [slug]);
+  }
+  await assert.rejects(checkCoverage({ fetcher: async () => new Response("Bad gateway", { status: 502 }) }), /no verdict \(HTTP 502\)/);
 });

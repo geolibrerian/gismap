@@ -28,6 +28,17 @@ Curated datasets (the link needs no field names):
 
 The map in a link is one JSON object (map-v1): layers with filters and styles, basemap, camera. It can also carry "analysis" steps the browser runs after loading, such as [{"operation":"buffer","input":0,"options":{"distanceKm":5}}]; the operations are in /api/capabilities.json under map.analysisOperations. It can open linked chart panels beside the map with "charts", such as [{"type":"bar","layer":0,"dimension":"POOState","style":{"topN":10}}]: field names only, and the numbers are computed from the layer when the link opens. It can offer a Location Intelligence Report (PDF) about one place with "report": {"type":"location","at":[lon,lat],"sections":{"summary":"…","inferences":[{"statement":"…","basis":["<layer>"],"confidence":"medium"}],"context":"…"}}: you write the analysis after reading the layers at the place, and the viewer's browser adds the data there, the sources and links back to the map (https://gismap.online/skills/gismap/references/location-report.md). Write it after #map=json: in the URL. Invalid parts are skipped and reported; the rest of the map still opens.
 
+## If your client supports MCP
+
+Connect to `https://mcp.gismap.online/mcp` (Streamable HTTP, no authentication) and call the tools instead of writing links by hand:
+
+- `gismap_create_map`: a map-v1 spec in, a checked link out
+- `gismap_add_layer`: add a public HTTPS layer to a map
+- `gismap_style_layer`: restyle one layer of a map. A heat map style needs the ArcGIS engine, so add `?engine=arcgis` before the `#` in the link
+- `gismap_validate_config`: check a spec without making a link
+
+Each edit takes the whole map and returns a new one; nothing is stored. The links are prepared, not verified: the server does not load the data. Guided tours, briefings, field tasks and location reports still use links, written as described below. Setup for each client: https://mcp.gismap.online/. Worked example: [earthquakes in two turns](https://gismap.online/examples/ai/mcp-earthquakes/).
+
 ## Links a chatbot can write (no code, no account)
 
 Every GISMap Online artifact can be written as one link: URI-encode the JSON (encodeURIComponent) after `json:`. Return the link to the user; it opens the finished result. To credit the agent that wrote it, start the link with `?via=<agent>`, as in `https://gismap.online/?via=<agent>#map=json:…` (lowercase letters, digits and hyphens; aggregate counts only, never personal data).
@@ -127,6 +138,7 @@ Follow-up refinement: [derive year and acreage maps from one filtered California
 - [ArcGIS FeatureServer viewer](https://gismap.online/arcgis-feature-service-viewer/)
 
 ## Worked examples
+- [Earthquakes in two turns, through the MCP server](https://gismap.online/examples/ai/mcp-earthquakes/): A two-turn conversation with an AI client connected to the GISMap Online MCP server: this week's earthquakes sized by magnitude, then the same map as a heat map.
 - [A police divisions briefing, from one prompt or one click](https://gismap.online/examples/ai/philadelphia-police-divisions/): Philadelphia's six police divisions, with the police districts inside them, as a nine-slide interactive briefing on a dark 3D map, opened from one link or QR code.
 - [A two-layer briefing with spatial queries, built by an agent](https://gismap.online/examples/ai/mlb-ballparks-by-state/): An AI agent built a ten-slide briefing that shows each state with only the Major League ballparks inside it, using a spatial query per slide, an automatic style and cut transitions.
 - [A map with linked charts, in one link](https://gismap.online/examples/ai/wildfires-by-state-chart/): Current U.S. wildfire incidents coloured by state, with a bar chart of incidents by state and a column chart of today's acres, wildfire against prescribed fire, both opened and linked to the map by one readable link.

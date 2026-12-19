@@ -1,16 +1,28 @@
-// Opens each prompt example in headless Chrome against a local copy of the site,
-// waits for it to settle, saves its screenshot and prints the state it reached and
-// any issues. Run with the site on localhost:8765.
-// Usage: node scripts/capture-prompt-examples.mjs [slug…]
+// Opens each prompt example, and each turn of a worked conversation, in headless
+// Chrome against a local copy of the site, waits for it to settle, saves its
+// screenshot and prints the state it reached and any issues. Run with the site on
+// localhost:8765, or name another address in SITE.
+// Usage: [SITE=http://localhost:8791] node scripts/capture-prompt-examples.mjs [slug…]
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
+import { AI_EXAMPLES, turnDrawLink } from "./ai-examples.mjs";
 import { PROMPT_EXAMPLES } from "./ai-prompt-examples.mjs";
 
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const PORT = 9333;
+const SITE = process.env.SITE || "http://localhost:8765";
+const CAPTURES = [
+  ...PROMPT_EXAMPLES.map(({ slug, link }) => ({ slug, link, file: "screenshot.png" })),
+  // A turn that needs another engine is opened twice: its own link for the status, then
+  // the link with that engine for the screenshot.
+  ...AI_EXAMPLES.flatMap(({ slug, turns = [] }) => turns.flatMap((turn) => [
+    ...(turn.engine ? [{ slug, link: turn.link, file: null }] : []),
+    { slug, link: turnDrawLink(turn), file: turn.screenshot },
+  ])),
+];
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const only = process.argv.slice(2);
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -34,21 +46,23 @@ function connect(url) {
 }
 
 try {
-  for (const example of PROMPT_EXAMPLES.filter((item) => !only.length || only.includes(item.slug))) {
+  for (const example of CAPTURES.filter((item) => !only.length || only.includes(item.slug))) {
     const target = await devtools();
     const page = await connect(target.webSocketDebuggerUrl);
     const evaluate = async (expression) => (await page.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result?.value;
     await page.send("Page.enable");
-    await page.send("Page.navigate", { url: example.link.replace("https://gismap.online", "http://localhost:8765") });
+    await page.send("Page.navigate", { url: example.link.replace("https://gismap.online", SITE) });
     let state = "loading";
     for (let waited = 0; waited < 45 && state === "loading"; waited += 1) { await sleep(1000); state = await evaluate("document.documentElement.dataset.gismapState || 'loading'"); }
     await sleep(example.link.includes("#tour=") ? 20000 : 6000); // a tour flies to its first stop
     const report = await evaluate(`JSON.stringify({ issues: (globalThis.gisMapOnline?.describe?.().state?.issues || []).map((issue) => issue.code + ': ' + issue.message), layers: (globalThis.gisMapOnline?.layers?.list?.() || []).length, credit: !!document.querySelector('.gismap-made-with'), toast: [...document.querySelectorAll('[role=alert],.toast')].map((node) => node.textContent.trim()).filter(Boolean).slice(0, 2) })`);
-    const { data } = await page.send("Page.captureScreenshot", { format: "png" });
-    const directory = join(root, "examples/ai", example.slug);
-    await mkdir(directory, { recursive: true });
-    await writeFile(join(directory, "screenshot.png"), Buffer.from(data, "base64"));
-    console.log(`${example.slug}\t${state}\t${report}`);
+    if (example.file) {
+      const { data } = await page.send("Page.captureScreenshot", { format: "png" });
+      const directory = join(root, "examples/ai", example.slug);
+      await mkdir(directory, { recursive: true });
+      await writeFile(join(directory, example.file), Buffer.from(data, "base64"));
+    }
+    console.log(`${example.slug}/${example.file || "(status only)"}\t${state}\t${report}`);
     page.close();
     await fetch(`http://127.0.0.1:${PORT}/json/close/${target.id}`).catch(() => {});
   }

@@ -3,7 +3,7 @@
 // spec here was opened in GISMap Online and checked slide by slide; the
 // committed files beside each page (link.txt, map.json, briefing.json, qr.png)
 // are what the pages offer, and tests/ai-examples.test.mjs keeps them in step.
-import { CORN_LINK, CORN_SPEC, CORN_URL, readableLink } from "./agent-docs.mjs";
+import { CORN_LINK, CORN_SPEC, CORN_URL, MCP_ENDPOINT, readableLink } from "./agent-docs.mjs";
 
 const SITE = "https://gismap.online";
 const PHILLY_DIVISIONS = "https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Philadelphia_Crime_Map_WFL1/FeatureServer/1";
@@ -27,7 +27,74 @@ export const WILDFIRE_CHART_SPEC = Object.freeze({
   ],
 });
 
+const QUAKES_WEEK = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson";
+const MCP_QUAKES_CONFIG = { version: 1, basemap: "dark-gray-vector", layers: [{ url: QUAKES_WEEK, type: "geojson", title: "USGS earthquakes, past week", renderer: { type: "graduated-symbols", field: "mag" } }] };
+// Two calls to the live MCP server on 2026-12-17. The links are its answers, stored
+// byte for byte: do not rebuild them with readableLink, so the page shows real output.
+// `status` and `checked` are what scripts/capture-prompt-examples.mjs reached with that
+// exact link, and when. `engine` names the map engine a turn needs to draw as asked: its
+// screenshot and QR code use the same link with ?engine= added (turnDrawLink).
+const MCP_QUAKES_TURNS = [
+  {
+    prompt: "Show me this week's earthquakes, sized by magnitude.",
+    tool: "gismap_create_map",
+    arguments: { config: MCP_QUAKES_CONFIG },
+    note: "The server answers with the link, status: prepared and executionStatus: not_opened, and one warning: fields, CORS and rendering were not checked.",
+    label: "Earthquakes sized by magnitude",
+    link: "https://gismap.online/#map=json:%7B%22version%22%3A1%2C%22basemap%22%3A%22dark-gray-vector%22%2C%22layers%22%3A%5B%7B%22url%22%3A%22https%3A%2F%2Fearthquake.usgs.gov%2Fearthquakes%2Ffeed%2Fv1.0%2Fsummary%2Fall_week.geojson%22%2C%22type%22%3A%22geojson%22%2C%22title%22%3A%22USGS%20earthquakes%2C%20past%20week%22%2C%22renderer%22%3A%7B%22type%22%3A%22graduated-symbols%22%2C%22field%22%3A%22mag%22%7D%7D%5D%7D",
+    screenshot: "screenshot-symbols.png",
+    qr: { file: "qr-symbols.png", caption: "Scan to open the sized earthquakes on a phone." },
+    status: "loaded",
+    checked: "2026-12-18",
+  },
+  {
+    prompt: "Make it a heat map instead.",
+    tool: "gismap_style_layer",
+    arguments: { config: MCP_QUAKES_CONFIG, layer_index: 0, renderer: { type: "heatmap", field: "mag" } },
+    note: "The client sends the first map back with a new renderer. Only the renderer changes: source, title and basemap stay.",
+    label: "Earthquakes as a heat map",
+    link: "https://gismap.online/#map=json:%7B%22version%22%3A1%2C%22basemap%22%3A%22dark-gray-vector%22%2C%22layers%22%3A%5B%7B%22url%22%3A%22https%3A%2F%2Fearthquake.usgs.gov%2Fearthquakes%2Ffeed%2Fv1.0%2Fsummary%2Fall_week.geojson%22%2C%22type%22%3A%22geojson%22%2C%22title%22%3A%22USGS%20earthquakes%2C%20past%20week%22%2C%22renderer%22%3A%7B%22type%22%3A%22heatmap%22%2C%22field%22%3A%22mag%22%7D%7D%5D%7D",
+    screenshot: "screenshot-heatmap.png",
+    qr: { file: "qr-heatmap.png", caption: "Scan to open the heat map on a phone, drawn by the ArcGIS engine." },
+    engine: "arcgis",
+    engineNote: "GISMap Online's default map engine, MapLibre, cannot draw a link's heat map style yet. The server's link therefore opens with a notice and plain points. The ArcGIS engine draws the heat map, as in the screenshot.",
+    status: "loaded, but without the heat map style",
+    checked: "2026-12-18",
+  },
+];
+
+// An example has either a chatbot prompt and agent code (`chat`, `agent`, one link
+// and QR code), or `turns`: a conversation with an MCP client, each turn with its
+// tool call, link, screenshot and QR code.
 export const AI_EXAMPLES = Object.freeze([
+  {
+    slug: "mcp-earthquakes",
+    openLabel: "Open the first map",
+    title: "Earthquakes in two turns, through the MCP server",
+    seoTitle: "Earthquake map made by an MCP client",
+    seoDescription: "An AI client connected to the GISMap Online MCP server maps this week's earthquakes, then turns them into a heat map: prompts, tool calls and links.",
+    short: "This week's earthquakes through MCP",
+    kind: "MCP client",
+    eyebrow: "MCP client · two tool calls · two links",
+    description: "A two-turn conversation with an AI client connected to the GISMap Online MCP server: this week's earthquakes sized by magnitude, then the same map as a heat map.",
+    intro: "Ask for a map, then ask for a change. The client calls GISMap Online's tools directly, and each answer is a complete new link. These are the real calls and the exact links the server returned on 2026-12-17.",
+    shows: [
+      "gismap_create_map turns a map-v1 spec into a link, checked against the production schema",
+      "gismap_style_layer changes one layer's style and returns a new map, so the first link still opens the first map",
+      "No session to keep: the client sends the whole map with each edit, and the server stores nothing",
+    ],
+    link: MCP_QUAKES_TURNS[0].link,
+    setup: `In Claude, choose Settings → Connectors → Add custom connector and paste ${MCP_ENDPOINT}. Then ask:`,
+    turns: MCP_QUAKES_TURNS,
+    caveats: [
+      "A prepared link can still need the right engine: the heat map draws with the ArcGIS engine, not the default one.",
+      "The server says prepared: it checked the map's structure, not the data or the drawing. Open the link before you share it.",
+      "Magnitudes in the feed mix several scales and can be revised by USGS.",
+      "A heat map shows where reported events cluster, weighted by magnitude. It is not a hazard map.",
+    ],
+    dataNote: "The feed covers the past 7 days, so the map changes every time it opens.",
+    sources: [{ label: "USGS earthquake feed, all events, past 7 days (GeoJSON)", url: QUAKES_WEEK }],
+  },
   {
     slug: "philadelphia-police-divisions",
     openLabel: "Present the briefing",
@@ -254,8 +321,32 @@ export async function aiExampleLinks(readText) {
   return links;
 }
 
+/** The link that draws a turn as asked: the server's own, plus ?engine= when it needs one. */
+export const turnDrawLink = ({ link, engine }) => engine ? link.replace(`${SITE}/#`, `${SITE}/?engine=${engine}#`) : link;
+
+/** A turn's tool call as an MCP client sends it. */
+export const toolCallJson = ({ tool, arguments: input }) => JSON.stringify({ name: tool, arguments: input }, null, 2);
+
+const turnsMarkdown = (example) => [
+  `### ${example.title}`,
+  `${example.kind}. ${example.description}`,
+  `Page: ${SITE}${aiExamplePath(example)}`,
+  "What it shows:",
+  example.shows.map((item) => `- ${item}`).join("\n"),
+  ...example.turns.flatMap((turn, index) => [
+    `Turn ${index + 1}:\n\n> ${turn.prompt}`,
+    `The client calls \`${turn.tool}\`:\n\n\`\`\`json\n${toolCallJson(turn)}\n\`\`\``,
+    turn.note,
+    `Link returned: ${turn.link}`,
+    ...(turn.engine ? [`${turn.engineNote} Link with that engine: ${turnDrawLink(turn)}`] : []),
+    `Status reached in headless Chrome: ${turn.status}, ${turn.checked}.`,
+  ]),
+  "Caveats:",
+  [...example.caveats, example.dataNote].map((item) => `- ${item}`).join("\n"),
+].join("\n\n");
+
 export function aiExamplesMarkdown(links) {
-  return AI_EXAMPLES.map((example) => [
+  return AI_EXAMPLES.map((example) => example.turns ? turnsMarkdown(example) : [
     `### ${example.title}`,
     `${example.kind}. ${example.description}`,
     `Open it: ${links[example.slug]}`,
