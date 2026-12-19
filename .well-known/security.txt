@@ -1,0 +1,7 @@
+# GISMap Online security contact. Policy: https://gismap.online/trust/#report
+Contact: https://github.com/geolibrerian/gismap/security/advisories/new
+Contact: https://github.com/geolibrerian/gismap-mcp/security/advisories/new
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en
+Canonical: https://gismap.online/.well-known/security.txt
+Policy: https://gismap.online/trust/#report

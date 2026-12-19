@@ -1,6 +1,9 @@
-// The privacy, terms and support pages. Plain HTML, reviewed by the operator.
+// The privacy, terms and support pages, and the list that puts them and the Trust
+// Center (trust-page.mjs) in page footers. Plain HTML, reviewed by the operator.
 // When the app starts storing something new or contacting a new kind of service,
 // update PRIVACY here and change UPDATED.
+import { TRUST, TRUST_UPDATED } from "./trust-page.mjs";
+
 const OPERATOR = "Silas Toms";
 const ISSUES = "https://github.com/geolibrerian/gismap/issues";
 const UPDATED = "December 18, 2026";
@@ -128,7 +131,7 @@ const SUPPORT = `
 <h2 id="contact">Contact us</h2>
 <p>Open an issue on GitHub to report a problem, ask a question or suggest a change. You need a free GitHub account.</p>
 <div class="actions"><a class="button" href="${ISSUES}/new">Open an issue</a><a class="button button--secondary" href="${ISSUES}">See existing issues</a></div>
-<div class="callout"><strong>Issues are public.</strong> Leave out passwords, access tokens, personal details and links to private data.</div>
+<div class="callout"><strong>Issues are public.</strong> Leave out passwords, access tokens, personal details and links to private data. To report a security problem, use the ${link("/trust/#report", "private report form")} instead.</div>
 <h3>What to include</h3>
 ${list([
   "What you were trying to do, and what happened instead.",
@@ -155,19 +158,23 @@ ${list([
   link("/examples/", "Examples"),
   link("/privacy/", "Privacy policy"),
   link("/terms/", "Terms of use"),
+  link("/trust/", "Trust Center"),
 ])}`;
 
 export const POLICY_PAGES = [
-  { path: "/privacy/", label: "Privacy", title: "Privacy policy", dated: true, html: PRIVACY,
+  { path: "/trust/", label: "Trust", title: "Trust Center", updated: TRUST_UPDATED, html: TRUST,
+    description: "How GISMap Online handles data, sign-in and AI assistant requests, how to check service status, and how to report a security problem privately.",
+    lede: "How the map app and its MCP server handle your data, and how to check for yourself." },
+  { path: "/privacy/", label: "Privacy", title: "Privacy policy", updated: UPDATED, html: PRIVACY,
     description: "What GISMap Online and its MCP server collect, what stays in your browser, which services your browser contacts, and how long data is kept.",
     lede: "What we collect, what stays on your device, and who else is involved." },
-  { path: "/terms/", label: "Terms", title: "Terms of use", dated: true, html: TERMS,
+  { path: "/terms/", label: "Terms", title: "Terms of use", updated: UPDATED, html: TERMS,
     description: "The terms for using GISMap Online and its MCP server: map data rights, acceptable use, accuracy limits, source code licenses and liability.",
     lede: "The rules for using GISMap Online, in plain language." },
-  { path: "/support/", label: "Support", title: "Support", dated: false, html: SUPPORT,
+  { path: "/support/", label: "Support", title: "Support", html: SUPPORT,
     description: "Get help with GISMap Online and its MCP server: how to contact support, what to include, and fixes for common map and AI assistant problems.",
     lede: "Get help with the map app or with GISMap Online in your AI assistant." },
 ];
 
-export const policyBody = (page) => `<main><section class="hero hero--compact"><div class="wrap"><h1>${page.title}</h1><p class="lede">${page.lede}</p>${page.dated ? `<p>Last updated ${UPDATED}</p>` : ""}</div></section><section><article class="wrap prose">${page.html}</article></section></main>`;
+export const policyBody = (page) => `<main><section class="hero hero--compact"><div class="wrap"><h1>${page.title}</h1><p class="lede">${page.lede}</p>${page.updated ? `<p>Last updated ${page.updated}</p>` : ""}</div></section><section><article class="wrap prose">${page.html}</article></section></main>`;
 export const policyFooterLinks = () => `<nav class="site-footer__links" aria-label="Policies and support">${POLICY_PAGES.map((page) => link(page.path, page.label)).join("")}</nav>`;
