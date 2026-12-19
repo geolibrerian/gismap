@@ -7,6 +7,7 @@ import { MAP_SPEC_JSON_LIMIT, QR_SAFE_LENGTH } from "../js/map-share.js";
 import { SHARE_BASEMAPS, SHARE_CAMERA_ZOOM_MODES, SHARE_LAYER_TYPES, SHARE_LIMITS, SHARE_STYLE_NAMES } from "../js/share.js";
 
 const SITE = "https://gismap.online";
+export const MCP_ENDPOINT = "https://mcp.gismap.online/mcp";
 export const CORN_URL = "https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Corn/FeatureServer/0";
 
 /** The worked example: U.S. county corn sales, with -1 ("Not Disclosed") kept out of the classes. */
@@ -135,6 +136,15 @@ export function agentGuide({ errorCodes = {} } = {}) {
     intro: "GISMap Online opens a map from a link. An agent that can only write text can make a map by writing one JSON object into a URL; agents that run code or drive a browser get validation, statistics and live control. No API key, account or server call is needed.",
     sections: [
       {
+        heading: "0. MCP client: call the tools",
+        paragraphs: [
+          `If your client supports MCP, connect it to \`${MCP_ENDPOINT}\` (Streamable HTTP, no authentication) and call the tools instead of writing the link yourself. \`gismap_create_map\` takes a map-v1 spec and returns a checked link. \`gismap_add_layer\` and \`gismap_style_layer\` take the whole map back and return a new one. \`gismap_validate_config\` checks a spec without making a link.`,
+          "The server keeps nothing between calls and never fetches the data, so its links are prepared, not verified. Briefings, guided tours, field tasks, embed links, location reports and analysis steps are not available over MCP yet: write those links with the workflows below.",
+        ],
+        ...code("json", JSON.stringify({ name: "gismap_create_map", arguments: { config: CORN_SPEC } }, null, 2)),
+        after: [`Worked example, two turns with the real calls and links: ${SITE}/examples/ai/mcp-earthquakes/`, "Setup for Claude, VS Code, Cursor and other clients: https://mcp.gismap.online/"],
+      },
+      {
         heading: "1. Chat-only model: write a link",
         paragraphs: [
           "Look at the service's fields first by opening the layer URL with ?f=pjson appended, and pick a numeric field. Then write a map-v1 spec and put it after #map=json: in the address (URI-encode it when you can).",
@@ -176,7 +186,7 @@ const { options } = await gisMapOnline.layers.suggestStyles(layer.id, { field: "
 await gisMapOnline.layers.update(layer.id, { renderer: options[0].pinnedSpec }); // the recommended style
 console.log(gisMapOnline.describe().state); // layers, basemap, camera, issues
 const { url } = await gisMapOnline.mapSpec.createLink(gisMapOnline.mapSpec.fromCurrent());`),
-        after: ["Discover the live registry with gisMapOnline.actions.list() and actions.describe(id). Execute an action with actions.execute({ id, input, expectedRevision }); the revision is optional and only detects changes in the public state projection, not all private or camera changes. Inputs are checked against the declared schema and the existing tool validator before execution; unsupported schema keywords fail closed. Tools without input schemas remain available through the legacy application.runTool but cannot be executed through actions.execute. Outputs are not yet schema-validated; action results can contain session data, so invoke explicitly in a trusted page context. The public state snapshot remains privacy-preserving. This does not provide REST or MCP endpoints."],
+        after: ["Discover the live registry with gisMapOnline.actions.list() and actions.describe(id). Execute an action with actions.execute({ id, input, expectedRevision }); the revision is optional and only detects changes in the public state projection, not all private or camera changes. Inputs are checked against the declared schema and the existing tool validator before execution; unsupported schema keywords fail closed. Tools without input schemas remain available through the legacy application.runTool but cannot be executed through actions.execute. Outputs are not yet schema-validated; action results can contain session data, so invoke explicitly in a trusted page context. The public state snapshot remains privacy-preserving. The in-page action registry has no REST or MCP endpoint. For remote MCP, use `https://mcp.gismap.online/mcp`."],
       },
       {
         heading: "Verify the artifact: Michigan county health",
@@ -235,7 +245,8 @@ for (const spec of [year, acres]) {
 }
 
 const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-const linkify = (text) => escapeHtml(text).replace(/(https:\/\/[^\s<]+)/g, (url) => `<a href="${url}">${url.length > 90 ? `${url.slice(0, 87)}…` : url}</a>`);
+// Text in backticks becomes code and is never a link; other URLs become links.
+const linkify = (text) => escapeHtml(text).replace(/`([^`]+)`|(https:\/\/[^\s<]+)/g, (_, codeText, url) => codeText ? `<code>${codeText}</code>` : `<a href="${url}">${url.length > 90 ? `${url.slice(0, 87)}…` : url}</a>`);
 
 export function renderGuideHtml(guide) {
   return guide.sections.map((section) => [
@@ -275,6 +286,17 @@ export function buildLlmsTxt({ capabilities, examples = null }) {
 ${noToolsPath()}
 
 The map in a link is one JSON object (map-v1): layers with filters and styles, basemap, camera. It can also carry "analysis" steps the browser runs after loading, such as [{"operation":"buffer","input":0,"options":{"distanceKm":5}}]; the operations are in /api/capabilities.json under map.analysisOperations. It can open linked chart panels beside the map with "charts", such as [{"type":"bar","layer":0,"dimension":"POOState","style":{"topN":10}}]: field names only, and the numbers are computed from the layer when the link opens. It can offer a Location Intelligence Report (PDF) about one place with "report": {"type":"location","at":[lon,lat],"sections":{"summary":"…","inferences":[{"statement":"…","basis":["<layer>"],"confidence":"medium"}],"context":"…"}}: you write the analysis after reading the layers at the place, and the viewer's browser adds the data there, the sources and links back to the map (${SITE}/skills/gismap/references/location-report.md). Write it after #map=json: in the URL. Invalid parts are skipped and reported; the rest of the map still opens.
+
+## If your client supports MCP
+
+Connect to \`${MCP_ENDPOINT}\` (Streamable HTTP, no authentication) and call the tools instead of writing links by hand:
+
+- \`gismap_create_map\`: a map-v1 spec in, a checked link out
+- \`gismap_add_layer\`: add a public HTTPS layer to a map
+- \`gismap_style_layer\`: restyle one layer of a map
+- \`gismap_validate_config\`: check a spec without making a link
+
+Each edit takes the whole map and returns a new one; nothing is stored. The links are prepared, not verified: the server does not load the data. Guided tours, briefings, field tasks and location reports still use links, written as described below. Setup for each client: https://mcp.gismap.online/. Worked example: [earthquakes in two turns](${SITE}/examples/ai/mcp-earthquakes/).
 
 ## Links a chatbot can write (no code, no account)
 

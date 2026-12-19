@@ -128,7 +128,7 @@ export const BUYER_GUIDES = {
     related: [["/ai-connection-guide/", "Connect the in-app assistant"], ["/agent-recipes/interactive-briefing/", "Create a map briefing"], ["/arcgis-feature-service-viewer/", "Open the source without AI"]],
   },
   "ai-agents": {
-    fit: "For people asking an assistant to make a map, and developers integrating a code-running or browser-driving agent. Choose the interface that the agent actually has: writing a link, importing the standalone JavaScript utilities, or controlling an open GISMap Online page.",
+    fit: "For people asking an assistant to make a map, and developers integrating a code-running or browser-driving agent. Choose the interface that the agent actually has: calling the GISMap Online MCP server, writing a link, importing the standalone JavaScript utilities, or controlling an open GISMap Online page.",
     alternative: "A text-only assistant cannot prove that a remote source loaded or that a map rendered. Use an agent with the required tools or verify those steps yourself. The in-page API needs a browser session; it is not a hosted authoring endpoint.",
     faqs: [
       ["Can a text-only chatbot make a map?", "It can prepare a supported JSON map link using known source details. If it cannot inspect the publisher metadata or open a browser, source access and rendering remain unverified."],

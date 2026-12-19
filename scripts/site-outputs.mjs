@@ -9,17 +9,19 @@ import { buildManifest, PUBLIC_STATE_SCHEMA } from "../js/application-manifest.j
 // the same code can run in a browser. Inputs that are files are read through
 // `readText(path)` (relative to the repository root).
 import { EXAMPLE_CATEGORIES, POPULAR_SERVICES } from "../js/catalog.js";
-import { CORN_LINK, CORN_SPEC, CORN_URL, agentGuide, buildAgentOutputs, layerLink, renderGuideHtml } from "./agent-docs.mjs";
-import { AI_EXAMPLES, aiExampleLinks, aiExamplePath, aiExamplesMarkdown } from "./ai-examples.mjs";
+import { CORN_LINK, CORN_SPEC, CORN_URL, MCP_ENDPOINT, agentGuide, buildAgentOutputs, layerLink, renderGuideHtml } from "./agent-docs.mjs";
+import { AI_EXAMPLES, aiExampleLinks, aiExamplePath, aiExamplesMarkdown, toolCallJson, turnDrawLink } from "./ai-examples.mjs";
 import { FIRE_BASE, FIRE_YEAR, FIRE_ACRES, FIRE_START_LINK, fireLink } from "./fire-refinement.mjs";
 import { WORKFLOW_EXAMPLES, workflowExampleLinks, workflowExamplePath, workflowExamplesMarkdown } from "./workflow-examples.mjs";
 import { CONTRACT_FILES } from "./contracts.mjs";
-import { PROMPT_EXAMPLES, promptExamplePath } from "./ai-prompt-examples.mjs";
+import { PROMPT_EXAMPLES, mcpLine, promptExamplePath } from "./ai-prompt-examples.mjs";
 import { AGENT_RECIPE_SCHEMA, agentRecipeLinks, agentRecipes } from "./agent-recipes.mjs";
 
 // TODO: add official profiles to the Organization sameAs as the maintainer creates them.
 const SOFTWARE_APPLICATION = Object.freeze({"@type": "SoftwareApplication", "name": BRAND.name, "alternateName": BRAND.alternateName, "url": BRAND.url, "publisher": {"@type": "Organization", "name": BRAND.name, "url": BRAND.url, "logo": `${BRAND.url}${BRAND.logo}`, "sameAs": ["https://github.com/geolibrerian/gismap"]}, "applicationCategory": "DesignApplication", "operatingSystem": "Web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "isAccessibleForFree": true, "license": "https://github.com/geolibrerian/gismap/blob/main/LICENSE", "sameAs": ["https://github.com/geolibrerian/gismap"], "description": "Free, no-key interactive map maker for people and AI agents."});
 const esc = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+/** Escaped text with `backticks` as code. */
+const escCode = (value) => esc(value).replace(/`([^`]+)`/g, "<code>$1</code>");
 const appLink = (item) => `/?example=${encodeURIComponent(item.slug || item.id)}`;
 const briefingTutorialLink = (item) => item.briefingTutorial ? `/?briefingExample=${encodeURIComponent(item.briefingTutorial)}&tutorial=1` : null;
 const typeLabel = (type) => ({ feature: "ArcGIS FeatureServer", "map-image": "ArcGIS MapServer", imagery: "ArcGIS ImageServer", geojson: "GeoJSON" }[type] || type);
@@ -102,7 +104,7 @@ function serviceDescription(item) {
   return full.length <= 160 ? full : item.description;
 }
 
-function shell({ title, description, path, body, breadcrumbs = [], structuredData = null, ui = null, alternates = [] }) {
+function shell({ title, description, path, body, breadcrumbs = [], structuredData = null, pageData = {}, ui = null, alternates = [] }) {
   const canonical = `https://gismap.online${path}`;
   const trail = [{ name: ui ? ui.home : "Home", path: "/" }, ...breadcrumbs];
   const alternateLinks = alternates.map(([hreflang, href]) => `<link rel="alternate" hreflang="${hreflang}" href="https://gismap.online${href}">`).join("");
@@ -114,7 +116,7 @@ function shell({ title, description, path, body, breadcrumbs = [], structuredDat
       item: `https://gismap.online${item.path}`,
     })),
   };
-  const graph = [{ "@type": "WebPage", name: title, description, url: canonical }, breadcrumbSchema];
+  const graph = [{ "@type": "WebPage", name: title, description, url: canonical, ...pageData }, breadcrumbSchema];
   if (structuredData) graph.push(structuredData);
   const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
   const breadcrumbHtml = `<nav class="breadcrumbs wrap" aria-label="${ui ? ui.breadcrumbLabel : "Breadcrumb"}"><ol>${trail.map((item, index) => `<li>${index === trail.length - 1 ? `<span aria-current="page">${esc(item.name)}</span>` : `<a href="${index === 0 && ui ? ui.nav[0][0] : item.path}">${esc(item.name)}</a>`}</li>`).join("")}</ol></nav>`;
@@ -171,7 +173,7 @@ function examplePage(item) {
 const aiExampleCard = (example) => `<article class="card"><div class="eyebrow">${esc(example.kind)}</div><h3>${esc(example.title)}</h3><p>${esc(example.description)}</p><div class="card__links"><a href="${aiExamplePath(example)}">See how it was made</a></div></article>`;
 
 function aiExampleSection() {
-  return `<section id="ai"><div class="wrap"><h2>Made with chatbots and AI agents</h2><p>For a FeatureServer-to-shareable-map walkthrough, see the <a href="/ai-arcgis-map-generator/">AI ArcGIS map generator guide</a>. Worked examples of a chatbot or an AI agent making a GISMap Online map or briefing from public data: the prompt, the code, the finished link and QR code, and what to check. <a href="/examples/ai/">All AI examples</a> · <a href="/guides/ai-agents/">Guide for AI agents</a> · <a href="/agent-recipes/">What AI agents can create</a></p><div class="grid">${AI_EXAMPLES.map(aiExampleCard).join("")}${fireExampleCard()}</div></div></section>`;
+  return `<section id="ai"><div class="wrap"><h2>Made with chatbots and AI agents</h2><p>For a FeatureServer-to-shareable-map walkthrough, see the <a href="/ai-arcgis-map-generator/">AI ArcGIS map generator guide</a>. Worked examples of a chatbot or an AI agent making a GISMap Online map or briefing from public data: the prompt, the code, the finished link and QR code, and what to check. <a href="/examples/ai/">All AI examples</a> · <a href="/guides/ai-agents/">Guide for AI agents</a> · <a href="/agent-recipes/">What AI agents can create</a></p><p>Or <a href="/examples/ai/#mcp">connect an AI client over MCP</a>.</p><div class="grid">${AI_EXAMPLES.map(aiExampleCard).join("")}${fireExampleCard()}</div></div></section>`;
 }
 
 function fireExampleCard() {
@@ -187,28 +189,58 @@ ${esc(acres)}</code></pre><h2>How to refine</h2><p>Inspect the source metadata a
 }
 
 function promptExamplePage(example) {
-  const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">AI prompt example</div><h1>${esc(example.title)}</h1><p class="lede">${esc(example.prompt)}</p><div class="actions"><a class="button" href="${esc(example.link)}">Open the result</a><a class="button button--secondary" href="/examples/ai/">All AI examples</a></div></div></section><section><div class="wrap prose"><img src="${promptExamplePath(example)}screenshot.png" alt="Screenshot of ${esc(example.title)} in GISMap Online" width="1200" height="663" loading="lazy" style="max-width:100%;height:auto"><h2>Prompt</h2><blockquote>${esc(example.prompt)}</blockquote><h2>Link</h2><pre><code>${esc(example.link)}</code></pre><h2>What the agent says</h2><p>${esc(example.reply)}</p><h2>Status reached</h2><p><strong>${esc(example.status)}</strong>, checked ${esc(example.checked)} in headless Chrome. Live services change, and intended features, filter and reopening were not separately verified.</p></div></section></main>`;
+  const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">AI prompt example</div><h1>${esc(example.title)}</h1><p class="lede">${esc(example.prompt)}</p><div class="actions"><a class="button" href="${esc(example.link)}">Open the result</a><a class="button button--secondary" href="/examples/ai/">All AI examples</a></div></div></section><section><div class="wrap prose"><img src="${promptExamplePath(example)}screenshot.png" alt="Screenshot of ${esc(example.title)} in GISMap Online" width="1200" height="663" loading="lazy" style="max-width:100%;height:auto"><h2>Prompt</h2><blockquote>${esc(example.prompt)}</blockquote><h2>Link</h2><pre><code>${esc(example.link)}</code></pre><p>${escCode(mcpLine(example))}</p><h2>What the agent says</h2><p>${esc(example.reply)}</p><h2>Status reached</h2><p><strong>${esc(example.status)}</strong>, checked ${esc(example.checked)} in headless Chrome. Live services change, and intended features, filter and reopening were not separately verified.</p></div></section></main>`;
   return shell({ title: example.title, description: `A worked AI prompt for GISMap Online: ${example.prompt}`.slice(0, 300), path: promptExamplePath(example), breadcrumbs: [{ name: "Examples", path: "/examples/" }, { name: "AI examples", path: "/examples/ai/" }, { name: example.title, path: promptExamplePath(example) }], body });
 }
 
-const promptExampleCard = (example) => `<article class="card"><div class="eyebrow">Prompt · ${esc(example.status)}</div><h3>${esc(example.title)}</h3><p>${esc(example.prompt)}</p><div class="card__links"><a href="${promptExamplePath(example)}">See the result</a></div></article>`;
+const promptExampleCard = (example) => `<article class="card"><div class="eyebrow">Prompt · ${esc(example.status)}${example.mcp ? ' <span class="pill">MCP</span>' : ""}</div><h3>${esc(example.title)}</h3><p>${esc(example.prompt)}</p><div class="card__links"><a href="${promptExamplePath(example)}">See the result</a></div></article>`;
+
+const MCP_SITE = "https://mcp.gismap.online/";
+const MCP_CLIENTS = [
+  ["Claude", `Settings → Connectors → Add custom connector, then paste the address above.`],
+  ["Claude Code", `\`claude mcp add --transport http gismap ${MCP_ENDPOINT}\``],
+  ["VS Code", `\`.vscode/mcp.json\`: \`${JSON.stringify({ servers: { gismap: { type: "http", url: MCP_ENDPOINT } } })}\``],
+  ["Cursor", `\`~/.cursor/mcp.json\`: \`${JSON.stringify({ mcpServers: { gismap: { url: MCP_ENDPOINT } } })}\``],
+];
+const MCP_BUILDS = ["Maps from public HTTPS layers", "Layer styles: choropleth, graduated symbols, categories, heat map (drawn by the ArcGIS engine)", "Filters and camera", "Linked charts", "Themes", "3D strata", "LiDAR layers", "Refinements of an existing map"];
+const MCP_NOT_YET = ["Briefings", "Guided tours", "Field tasks", "Embed links", "Location reports", "Analysis steps"];
+// Without clipboard access the address is selected, ready to copy by hand.
+const COPY_SCRIPT = `<script>document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(button.dataset.copy);button.textContent='Copied'}catch{getSelection().selectAllChildren(button.previousElementSibling);button.textContent='Selected'}setTimeout(()=>{button.textContent='Copy'},1600)}))</script>`;
+
+function mcpSection() {
+  const list = (items) => `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>`;
+  return `<section id="mcp"><div class="wrap"><div class="eyebrow">MCP server</div><h2>Connect an AI client</h2><p>Your assistant calls GISMap Online's tools directly and hands back a map link.</p><div class="endpoint mcp-endpoint"><code>${MCP_ENDPOINT}</code><button type="button" data-copy="${MCP_ENDPOINT}" aria-label="Copy the MCP server address" aria-live="polite">Copy</button></div><ul class="mcp-clients">${MCP_CLIENTS.map(([name, how]) => `<li><strong>${esc(name)}:</strong> ${escCode(how)}</li>`).join("")}</ul><p><a href="${MCP_SITE}">Full setup</a> · <a href="/examples/ai/mcp-earthquakes/">See a two-turn example</a></p><div class="grid mcp-coverage"><div><h3>Builds</h3>${list(MCP_BUILDS)}</div><div><h3>Not yet</h3>${list(MCP_NOT_YET)}</div></div><p>No account is needed and nothing is stored. Data loads in the reader's browser, and links come back as prepared, not verified.</p></div></section>`;
+}
 
 function aiExamplesIndex() {
-  const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">AI examples</div><h1>Maps and briefings made by chatbots and agents.</h1><p class="lede">GISMap Online opens a map, its styles and its slides from a link. A chatbot can write that link; an agent can check the data first and build richer briefings. Each example below has the prompt, the agent's code, and the finished result to open or scan.</p><div class="actions"><a class="button" href="/guides/ai-agents/">Guide for AI agents</a><a class="button button--secondary" href="/llms.txt">llms.txt</a></div></div></section><section><div class="wrap"><div class="grid">${AI_EXAMPLES.map(aiExampleCard).join("")}${fireExampleCard()}</div></div></section><section id="prompts"><div class="wrap"><h2>Start from a plain request</h2><p>Fifteen everyday requests, each with its link, a screenshot and the status it reached, including one that fails and what to tell the user.</p><div class="grid">${PROMPT_EXAMPLES.map(promptExampleCard).join("")}</div></div></section></main>`;
-  return shell({ title: "Maps made with chatbots and AI agents", description: "Worked examples of chatbots and AI agents making GISMap Online maps and briefings from public data, with prompts, code, links and QR codes.", path: "/examples/ai/", breadcrumbs: [{ name: "Examples", path: "/examples/" }, { name: "AI examples", path: "/examples/ai/" }], body });
+  const listed = [...AI_EXAMPLES.map((example) => [example.title, aiExamplePath(example)]), ["California fires: two views from one map", "/examples/ai/california-fire-refinement/"], ...PROMPT_EXAMPLES.map((example) => [example.title, promptExamplePath(example)])];
+  const structuredData = { "@type": "ItemList", name: "AI examples", numberOfItems: listed.length, itemListElement: listed.map(([name, path], index) => ({ "@type": "ListItem", position: index + 1, name, url: `https://gismap.online${path}` })) };
+  const pageData = { mentions: { "@type": "SoftwareApplication", name: "GISMap Online MCP server", url: MCP_SITE, applicationCategory: "DeveloperApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } } };
+  const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">AI examples</div><h1>Maps and briefings made by chatbots and agents.</h1><p class="lede">GISMap Online opens a map, its styles and its slides from a link. A chatbot can write that link; an AI client can make one with GISMap Online's MCP tools; an agent can check the data first and build richer briefings. Each example below has the prompt, the agent's code, and the finished result to open or scan.</p><div class="actions"><a class="button" href="/guides/ai-agents/">Guide for AI agents</a><a class="button button--secondary" href="/llms.txt">llms.txt</a><a class="button button--secondary" href="#mcp">Connect via MCP</a></div></div></section>${mcpSection()}<section><div class="wrap"><div class="grid">${AI_EXAMPLES.map(aiExampleCard).join("")}${fireExampleCard()}</div></div></section><section id="prompts"><div class="wrap"><h2>Start from a plain request</h2><p>Fifteen everyday requests, each with its link, a screenshot and the status it reached, including one that fails and what to tell the user. <span class="pill">MCP</span> marks the ones the MCP server can make too.</p><div class="grid">${PROMPT_EXAMPLES.map(promptExampleCard).join("")}</div></div></section></main>${COPY_SCRIPT}`;
+  return shell({ title: "Maps made with chatbots and AI agents", description: "Worked examples of chatbots and AI agents making GISMap Online maps and briefings from public data, with prompts, code, links and QR codes.", path: "/examples/ai/", breadcrumbs: [{ name: "Examples", path: "/examples/" }, { name: "AI examples", path: "/examples/ai/" }], body, structuredData, pageData });
+}
+
+/** The middle of a worked example made in a conversation with an MCP client. */
+function turnSections(example, path) {
+  const result = (turn) => `<h3>${esc(turn.label)}</h3><div class="ai-result"><figure class="ai-qr"><img src="${path}${turn.qr.file}" alt="QR code that opens the map: ${esc(turn.label)}" width="380" loading="lazy"><figcaption>${esc(turn.qr.caption)} <a href="${path}${turn.qr.file}" download>Download the QR code</a></figcaption></figure><div><a href="${esc(turnDrawLink(turn))}"><img src="${path}${turn.screenshot}" alt="Screenshot of the map: ${esc(turn.label)}" width="1200" height="663" loading="lazy" style="max-width:100%;height:auto"></a><p><a href="${esc(turn.link)}">Open this map</a> in GISMap Online. The link is exactly what the server returned (${turn.link.length.toLocaleString("en-US")} characters).</p>${turn.engine ? `<p>${esc(turn.engineNote)} <a href="${esc(turnDrawLink(turn))}">Open it with the ArcGIS engine</a>.</p>` : ""}<details><summary>Show the full link</summary><pre class="endpoint ai-link"><code>${esc(turn.link)}</code></pre></details></div></div>`;
+  return `<h2>Ask your client</h2><p>${esc(example.setup)}</p>${example.turns.map((turn) => `<blockquote class="prompt">${esc(turn.prompt)}</blockquote>`).join("")}<p>Other clients: <a href="/examples/ai/#mcp">connect an AI client</a>.</p>
+<h2>What the client calls</h2>${example.turns.map((turn, index) => `<details><summary>Turn ${index + 1}: <code>${esc(turn.tool)}</code></summary><pre><code class="language-json">${esc(toolCallJson(turn))}</code></pre></details><p>${esc(turn.note)}</p>`).join("")}
+<h2>The result</h2>${example.turns.map(result).join("")}
+<h2>Check before you share</h2><p>Status reached in headless Chrome: ${example.turns.map((turn, index) => `turn ${index + 1} <strong>${esc(turn.status)}</strong>, checked <time datetime="${turn.checked}">${turn.checked}</time>`).join("; ")}.</p>`;
 }
 
 function aiExamplePage(example, link) {
   const path = aiExamplePath(example);
   const code = (lang, text) => `<pre><code class="language-${lang}">${esc(text)}</code></pre>`;
-  const files = example.files.map((item) => `<a href="${path}${item.file}" download>${esc(item.label)}</a>`).join(" · ");
-  const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">${esc(example.eyebrow)}</div><h1>${esc(example.title)}</h1><p class="lede">${esc(example.intro)}</p><div class="actions"><a class="button" href="${esc(link)}">${esc(example.openLabel)}</a><a class="button button--secondary" href="/examples/ai/">All AI examples</a></div></div></section><section><div class="wrap prose">
-${exampleContext(example.slug)}<h2>What it shows off</h2><ul>${example.shows.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
-<h2>Ask a chatbot</h2><p>${esc(example.chat.intro)}</p><blockquote class="prompt">${esc(example.chat.prompt)}</blockquote>
+  const files = (example.files || []).map((item) => `<a href="${path}${item.file}" download>${esc(item.label)}</a>`).join(" · ");
+  const chatSections = () => `<h2>Ask a chatbot</h2><p>${esc(example.chat.intro)}</p><blockquote class="prompt">${esc(example.chat.prompt)}</blockquote>
 <h2>${esc(example.agent.heading)}</h2><p>${esc(example.agent.intro)}</p>${code(example.agent.lang, example.agent.code)}${example.agent.after ? `<p>${esc(example.agent.after)}</p>` : ""}${example.agent.extra ? code(example.agent.extra.lang, example.agent.extra.code) : ""}
 <h2>The result</h2><div class="ai-result">${example.qr ? `<figure class="ai-qr"><img src="${path}${example.qr.file}" alt="QR code that opens the ${esc(example.short)}" width="380" loading="lazy"><figcaption>${esc(example.qr.caption)} <a href="${path}${example.qr.file}" download>Download the QR code</a></figcaption></figure>` : ""}<div><p><a href="${esc(link)}">Open the ${esc(example.short)}</a> in GISMap Online. The map configuration is in the link (${link.length.toLocaleString("en-US")} characters); the referenced public data and basemap still load from their publishers. No GISMap Online account or separate hosting project is required.</p><p>${files}</p><details><summary>Show the full link</summary><pre class="endpoint ai-link"><code>${esc(link)}</code></pre></details></div></div>
-<h2>Check before you share</h2><ul>${example.caveats.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
-<h2>Data</h2><ul>${example.sources.map((source) => `<li><a href="${esc(source.url)}">${esc(source.label)}</a></li>`).join("")}</ul>
+<h2>Check before you share</h2>`;
+  const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">${esc(example.eyebrow)}</div><h1>${esc(example.title)}</h1><p class="lede">${esc(example.intro)}</p><div class="actions"><a class="button" href="${esc(link)}">${esc(example.openLabel)}</a><a class="button button--secondary" href="/examples/ai/">All AI examples</a></div></div></section><section><div class="wrap prose">
+${exampleContext(example.slug)}<h2>What it shows off</h2><ul>${example.shows.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
+${example.turns ? turnSections(example, path) : chatSections()}<ul>${example.caveats.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
+<h2>Data</h2>${example.dataNote ? `<p>${esc(example.dataNote)}</p>` : ""}<ul>${example.sources.map((source) => `<li><a href="${esc(source.url)}">${esc(source.label)}</a></li>`).join("")}</ul>
 <div class="callout"><strong>Make your own.</strong> The <a href="/guides/ai-agents/">guide for AI agents</a> and <a href="/llms.txt">llms.txt</a> explain the link formats, the map and briefing schemas, and the in-page API, for chatbots and agents alike.</div></div></section></main>`;
   const structuredData = { "@type": "TechArticle", headline: example.title, description: example.description, url: `https://gismap.online${path}`, about: example.sources.map((source) => ({ "@type": "Dataset", name: source.label, url: source.url })) };
   return shell({ title: example.seoTitle || example.title, description: example.seoDescription || example.description, path, breadcrumbs: [{ name: "Examples", path: "/examples/" }, { name: "AI examples", path: "/examples/ai/" }, { name: example.short, path }], body, structuredData });

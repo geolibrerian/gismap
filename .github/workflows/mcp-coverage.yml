@@ -1,0 +1,29 @@
+name: MCP coverage
+
+# The AI examples page says which examples the MCP server can make. This asks the
+# live server, so it runs on a schedule and not on a push: an outage there must
+# never block a deploy of the site.
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Compare the examples with the live server
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check MCP coverage
+        run: node scripts/check-mcp-coverage.mjs

@@ -35,7 +35,7 @@ test("the worked example is the published example, and it validates and opens", 
 
 test("recipe 2 runs: inspect finds the sentinel, the spec validates, the link opens", async () => {
   const guide = agentGuide();
-  const recipe = guide.sections[1];
+  const recipe = guide.sections.find((section) => section.heading.startsWith("2. "));
   const layer = await json("tests/fixtures/corn-layer.json");
   const fetchImpl = async (href) => {
     const url = new URL(href);
@@ -63,7 +63,7 @@ test("recipe 2 runs: inspect finds the sentinel, the spec validates, the link op
 
 test("recipe 3 uses only the in-page API that capabilities.json publishes", async () => {
   const capabilities = await json("api/capabilities.json");
-  const recipe = agentGuide().sections[2].code.text;
+  const recipe = agentGuide().sections.find((section) => section.heading.startsWith("3. ")).code.text;
   for (const [, namespace, method] of recipe.matchAll(/gisMapOnline\.(\w+)\.(\w+)\(/g)) {
     assert.ok(capabilities.namespaces[namespace]?.includes(method), `${namespace}.${method} is published`);
   }

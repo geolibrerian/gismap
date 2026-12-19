@@ -52,8 +52,8 @@
     "lastmod": "2026-11-02"
   },
   "/examples/": {
-    "hash": "a72089788f03d7df",
-    "lastmod": "2026-12-04"
+    "hash": "1a8e2efca95ba132",
+    "lastmod": "2026-12-19"
   },
   "/examples/data-connections/local-postgis/": {
     "hash": "5e88d704404ad446",
@@ -64,64 +64,64 @@
     "lastmod": "2026-12-08"
   },
   "/examples/ai/trip-tour/": {
-    "hash": "a18792ef1481fd00",
-    "lastmod": "2026-11-01"
+    "hash": "4188f5463bf1cd71",
+    "lastmod": "2026-12-19"
   },
   "/examples/ai/coffee-crawl-tour/": {
-    "hash": "f8f35210eb93340e",
-    "lastmod": "2026-11-01"
+    "hash": "72af2a9a08fee509",
+    "lastmod": "2026-12-19"
   },
   "/examples/ai/colour-states/": {
-    "hash": "c432bd7cbdd014e8",
-    "lastmod": "2026-11-01"
+    "hash": "bc431d99a3ec804f",
+    "lastmod": "2026-12-19"
   },
   "/examples/ai/earthquakes-this-week/": {
-    "hash": "831efa8e43182737",
-    "lastmod": "2026-11-01"
+    "hash": "5a37ce423d0fd043",
+    "lastmod": "2026-12-19"
   },
   "/examples/ai/wildfire-perimeters/": {
-    "hash": "ff4ab712f1f25fdf",
-    "lastmod": "2026-11-01"
+    "hash": "6c48aa730ff5fc12",
+    "lastmod": "2026-12-19"
   },
   "/examples/ai/county-choropleth-sentinels/": {
-    "hash": "df279d9a9cc9dd15",
-    "lastmod": "2026-11-01"
+    "hash": "6e2d8b60c9396ece",
+    "lastmod": "2026-12-19"
   },
   "/examples/ai/two-layer-map/": {
-    "hash": "c03b3ebcf06da0b4",
-    "lastmod": "2026-11-01"
+    "hash": "8787b26d7046c918",
+    "lastmod": "2026-12-19"
   },
   "/examples/ai/state-briefing/": {
-    "hash": "8c34d7ade4525de8",
-    "lastmod": "2026-11-01"
+    "hash": "b54dbcca2897bbe8",
+    "lastmod": "2026-12-19"
   },
   "/examples/ai/contact-page-embed/": {
-    "hash": "3952819053c7f859",
-    "lastmod": "2026-11-01"
+    "hash": "0e9b05fd448d8950",
+    "lastmod": "2026-12-19"
   },
   "/examples/ai/3d-extrusion/": {
-    "hash": "fdadf3d54e09ea73",
-    "lastmod": "2026-11-07"
+    "hash": "164c1ea0f1671769",
+    "lastmod": "2026-12-19"
   },
   "/examples/ai/vibe-map/": {
-    "hash": "31ccfc0175cc8ed1",
-    "lastmod": "2026-11-01"
+    "hash": "1c061916d259f691",
+    "lastmod": "2026-12-19"
   },
   "/examples/ai/lidar-view/": {
-    "hash": "af770d367f79dc33",
-    "lastmod": "2026-11-01"
+    "hash": "8b5c486b58e250ba",
+    "lastmod": "2026-12-19"
   },
   "/examples/ai/field-task/": {
-    "hash": "caa12ec56ca0e2d5",
-    "lastmod": "2026-11-01"
+    "hash": "69b3fe45f6c19ae5",
+    "lastmod": "2026-12-19"
   },
   "/examples/ai/refine-a-link/": {
-    "hash": "7a46aba7774e5831",
-    "lastmod": "2026-11-01"
+    "hash": "a3385da7b5c3e529",
+    "lastmod": "2026-12-19"
   },
   "/examples/ai/cors-blocked/": {
-    "hash": "052a2a6f74f6c428",
-    "lastmod": "2026-11-02"
+    "hash": "55d3cbde103b46b9",
+    "lastmod": "2026-12-19"
   },
   "/examples/usa-wildfires/": {
     "hash": "1fac4a6bb69fd5c0",
@@ -196,8 +196,8 @@
     "lastmod": "2026-12-08"
   },
   "/guides/ai-agents/": {
-    "hash": "52d571525bcf924d",
-    "lastmod": "2026-11-30"
+    "hash": "df17fc771f847614",
+    "lastmod": "2026-12-19"
   },
   "/ai-connection-guide/": {
     "hash": "24486a4dafa52f6e",
@@ -288,8 +288,12 @@
     "lastmod": "2026-12-09"
   },
   "/examples/ai/": {
-    "hash": "cefa8eb2877f5847",
-    "lastmod": "2026-11-06"
+    "hash": "ef5674055bc30908",
+    "lastmod": "2026-12-19"
+  },
+  "/examples/ai/mcp-earthquakes/": {
+    "hash": "5a26ec507125b9c0",
+    "lastmod": "2026-12-19"
   },
   "/examples/ai/philadelphia-police-divisions/": {
     "hash": "6f08b13f55895f21",
@@ -380,8 +384,8 @@
     "lastmod": "2026-11-02"
   },
   "/skills/": {
-    "hash": "a8dff11150d3eebd",
-    "lastmod": "2026-11-21"
+    "hash": "e82c4c3e66de03cc",
+    "lastmod": "2026-12-19"
   },
   "/api/explorer/": {
     "hash": "7f24cad94b444c70",
@@ -392,12 +396,12 @@
     "lastmod": "2026-11-02"
   },
   "/llms.txt": {
-    "hash": "13970bb53075afc0",
-    "lastmod": "2026-12-02"
+    "hash": "ed5cc6f989e10e52",
+    "lastmod": "2026-12-19"
   },
   "/llms-full.txt": {
-    "hash": "668e2982455f1e01",
-    "lastmod": "2026-12-02"
+    "hash": "7642f719189ee4f3",
+    "lastmod": "2026-12-19"
   },
   "/api/catalog.json": {
     "hash": "a8574e593ac4a509",

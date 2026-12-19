@@ -3,7 +3,7 @@ name: gismap
 description: Make an interactive, shareable map or add one to a website — no API key. Use when a user asks to map, plot or pin places, a trip or a spreadsheet; colour countries, states or counties by a value; show public data (ArcGIS, GeoJSON, WMS, WFS, KML) on a map; embed a map in a site; or build a map briefing, guided tour, 3D or LiDAR view. Returns a link, QR code and iframe.
 metadata:
   author: GISMap Online
-version: "0.4.0"
+version: "0.4.1"
 ---
 
 # GISMap Online
@@ -16,6 +16,10 @@ version: "0.4.0"
 3. Return the URL itself, say it is *prepared*, and list anything you could not check.
 
 Example, U.S. county corn sales: `https://gismap.online/?layer=https%3A%2F%2Fservices.arcgis.com%2FP3ePLMYs2RVChkJx%2FArcGIS%2Frest%2Fservices%2FCorn%2FFeatureServer%2F0&style=auto&field=CORN_SALES_IN_DOLLARS`
+
+## If the GISMap MCP tools are connected
+
+Prefer them to writing links by hand: `gismap_create_map` builds a map and its link, `gismap_add_layer` and `gismap_style_layer` change one, and `gismap_validate_config` checks one. The server is `https://mcp.gismap.online/mcp` (Streamable HTTP, no authentication). When the tools are not connected, or the request is a briefing, guided tour, field task, embed, location report or analysis step, write the link as described here.
 
 ## If you have no tools
 

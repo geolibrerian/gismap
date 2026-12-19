@@ -63,6 +63,8 @@ jobs:
           node --check scripts/site-outputs.mjs
           node --check scripts/agent-docs.mjs
           node --check scripts/ai-examples.mjs
+          node --check scripts/ai-prompt-examples.mjs
+          node --check scripts/check-mcp-coverage.mjs
           node --check scripts/workflow-examples.mjs
           node --check scripts/contracts.mjs
           node --check scripts/check-contracts.mjs
