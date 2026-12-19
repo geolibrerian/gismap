@@ -198,11 +198,14 @@ function promptExamplePage(example) {
 const promptExampleCard = (example) => `<article class="card"><div class="eyebrow">Prompt · ${esc(example.status)}${example.mcp ? ' <span class="pill">MCP</span>' : ""}</div><h3>${esc(example.title)}</h3><p>${esc(example.prompt)}</p><div class="card__links"><a href="${promptExamplePath(example)}">See the result</a></div></article>`;
 
 const MCP_SITE = "https://mcp.gismap.online/";
+// Read from each vendor's documentation on 2026-12-19. Cursor was renamed Grok Build in November 2026.
 const MCP_CLIENTS = [
-  ["Claude", `Settings → Connectors → Add custom connector, then paste the address above.`],
+  ["Claude", "On the connectors page (`claude.ai/customize/connectors`), choose Add → Add custom connector. Paste the address above and choose No sign-in."],
   ["Claude Code", `\`claude mcp add --transport http gismap ${MCP_ENDPOINT}\``],
-  ["VS Code", `\`.vscode/mcp.json\`: \`${JSON.stringify({ servers: { gismap: { type: "http", url: MCP_ENDPOINT } } })}\``],
-  ["Cursor", `\`~/.cursor/mcp.json\`: \`${JSON.stringify({ mcpServers: { gismap: { url: MCP_ENDPOINT } } })}\``],
+  ["ChatGPT", "In Business, Enterprise and Edu workspaces, open `chatgpt.com/plugins` and choose + → Add custom MCP server. Paste the address and choose No authentication."],
+  ["Codex", `\`codex mcp add gismap --url ${MCP_ENDPOINT}\``],
+  ["VS Code", `In Copilot, run Chat: Open Customizations and add an HTTP server under MCP Servers. Or use \`~/.copilot/mcp-config.json\`: \`${JSON.stringify({ mcpServers: { gismap: { type: "http", url: MCP_ENDPOINT, tools: ["*"] } } })}\``],
+  ["Cursor (now Grok Build)", `\`~/.cursor/mcp.json\`: \`${JSON.stringify({ mcpServers: { gismap: { url: MCP_ENDPOINT } } })}\``],
 ];
 const MCP_BUILDS = ["Maps from public HTTPS layers", "Layer styles: choropleth, graduated symbols, categories, heat map", "Filters and camera", "Linked charts", "Themes", "3D strata", "LiDAR layers", "Refinements of an existing map"];
 const MCP_NOT_YET = ["Briefings", "Guided tours", "Field tasks", "Embed links", "Location reports", "Analysis steps"];

@@ -9,6 +9,7 @@ All notable changes to GIS Map Online are documented here. This project follows
 - **Connect your AI** on the welcome panel opens the setup steps for the [GISMap Online MCP server](https://mcp.gismap.online/). The AI guides, Discover, About, agent recipes, agent skill page and README link to it too.
   - The application manifest has an `mcp` block with the server's address, transport and capabilities.
   - Fixed: the Claude guide said there was no hosted connector for Claude.
+  - The AI examples page has current setup steps for Claude and VS Code, and new ones for ChatGPT and Codex.
 - **GISMap SI beta signup.** **Tools › Add a Server** now lists **GISMap SI (beta)**, which links to a new page, [/gismap-si/](https://gismap.online/gismap-si/), where people can leave an email address to hear about the beta. GISMap SI stores the address; this site keeps nothing. The privacy policy covers it.
 - **New pages:** [privacy policy](https://gismap.online/privacy/), [terms of use](https://gismap.online/terms/) and [support](https://gismap.online/support/), for the app and the MCP server. They are linked from the footer of the English guide and example pages, and from the About page.
 - Fixed: the Layers panel no longer says **Hidden at this zoom** for a layer that is drawn because its publisher's zoom limit is ignored, from a link or after **Show anyway**.
