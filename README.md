@@ -31,6 +31,8 @@ https://gismap.online/?workflow=tasks#fieldTask=json:{"title":"…","lat":37.76,
 
 Briefings go inside the map JSON (`"briefing": {...}`). Start with [llms.txt](https://gismap.online/llms.txt), the [agent skill](https://gismap.online/skills/) (Claude Code, Codex), the [agent recipes](https://gismap.online/agent-recipes/) ([JSON](https://gismap.online/api/agent-recipes/index.json)) and the [map-v1 schema](https://gismap.online/schemas/map-v1.schema.json). In an open page, `globalThis.gisMapOnline` is the [in-page API](#agent-api).
 
+**Connect your AI:** the [GISMap Online MCP server](https://mcp.gismap.online/) gives Claude, ChatGPT, Cursor and other MCP clients tools to make, style, chart and check maps. The address is `https://mcp.gismap.online/mcp` (Streamable HTTP, no account or key). Its source is in [geolibrerian/gismap-mcp](https://github.com/geolibrerian/gismap-mcp).
+
 ### Under the hood
 
 GISMap Online supports MapLibre (the default, with three.js for point clouds and models) and the ArcGIS Maps SDK. It uses native ES modules, local browser project storage and portable project packages; no application login or database is required. The interface uses a layered globe-and-analysis mark with an editable HTML wordmark and the descriptor “Spatial intelligence studio.”

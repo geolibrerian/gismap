@@ -49,3 +49,20 @@ test('layer changes are observed and unsubscription works', async () => {
   assert.equal(calls, 1);
   assert.equal(f.api.snapshot().revision, 2);
 });
+
+test('the manifest describes the MCP server the agent guide documents', async () => {
+  const { MCP_ENDPOINT } = await import('../scripts/agent-docs.mjs');
+  const { mcp } = buildManifest();
+  assert.equal(mcp.endpoint, MCP_ENDPOINT);
+  assert.equal(mcp.transport, 'streamable-http');
+  assert.equal(mcp.authentication, 'none');
+});
+
+test('the homepage and AI guides link to the MCP server', async () => {
+  const page = (path) => readFile(new URL(`../${path}index.html`, import.meta.url), 'utf8');
+  assert.match(await page(''), /href="https:\/\/mcp\.gismap\.online\/#connect"[^>]*data-i18n="welcome\.connect"/);
+  for (const path of ['ai-map-generator/', 'ai-arcgis-map-generator/', 'chatgpt-map-generator/', 'claude-map-generator/', 'ai-gis/', 'ai-connection-guide/', 'discover/ai/', 'discover/about/', 'agent-recipes/', 'skills/', 'examples/']) {
+    assert.match(await page(path), /href="https:\/\/mcp\.gismap\.online\/"/, path);
+  }
+  assert.doesNotMatch(await page('claude-map-generator/'), /does not provide a Claude-specific/);
+});

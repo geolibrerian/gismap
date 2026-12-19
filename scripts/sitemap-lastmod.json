@@ -1,7 +1,7 @@
 {
   "/": {
-    "hash": "384f7d2bd40c9dbc",
-    "lastmod": "2026-12-18"
+    "hash": "e2c8bcf7ed9bac7b",
+    "lastmod": "2026-12-19"
   },
   "/discover/": {
     "hash": "e9bcb2bcc8c9ce6c",
@@ -24,8 +24,8 @@
     "lastmod": "2026-11-02"
   },
   "/discover/ai/": {
-    "hash": "96aa5dbf6fe25e90",
-    "lastmod": "2026-11-17"
+    "hash": "20035a6bb595b4b8",
+    "lastmod": "2026-12-19"
   },
   "/discover/ai/publish-with-gismap-si/": {
     "hash": "cd61e82659194276",
@@ -44,7 +44,7 @@
     "lastmod": "2026-11-02"
   },
   "/discover/about/": {
-    "hash": "c1b8751bccdecd1e",
+    "hash": "004459aafea36576",
     "lastmod": "2026-12-19"
   },
   "/discover/get-involved/": {
@@ -52,7 +52,7 @@
     "lastmod": "2026-11-02"
   },
   "/examples/": {
-    "hash": "ff6f777a33d6ae46",
+    "hash": "5e01986c98bfd608",
     "lastmod": "2026-12-19"
   },
   "/examples/data-connections/local-postgis/": {
@@ -164,7 +164,7 @@
     "lastmod": "2026-12-19"
   },
   "/ai-map-generator/": {
-    "hash": "244f16e956e48d3f",
+    "hash": "7ee7aebdf9774cf9",
     "lastmod": "2026-12-19"
   },
   "/share-embed-gis-map/": {
@@ -180,7 +180,7 @@
     "lastmod": "2026-12-19"
   },
   "/ai-arcgis-map-generator/": {
-    "hash": "eba8ed46f0afd8fc",
+    "hash": "36a1d705c368f8de",
     "lastmod": "2026-12-19"
   },
   "/arcgis-map-service-viewer/": {
@@ -200,19 +200,19 @@
     "lastmod": "2026-12-19"
   },
   "/ai-connection-guide/": {
-    "hash": "5b34b18fbfd0927b",
+    "hash": "fe8b9efd08a2467f",
     "lastmod": "2026-12-19"
   },
   "/chatgpt-map-generator/": {
-    "hash": "c5f64be611148454",
+    "hash": "b7005671965ca08f",
     "lastmod": "2026-12-19"
   },
   "/claude-map-generator/": {
-    "hash": "3f05cda76ad0e6d7",
+    "hash": "fd2e758eee4b6421",
     "lastmod": "2026-12-19"
   },
   "/ai-gis/": {
-    "hash": "4ab8d00839e08fa2",
+    "hash": "9108b3f741ce2a3b",
     "lastmod": "2026-12-19"
   },
   "/ai-dashboard-map-generator/": {
@@ -324,7 +324,7 @@
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/": {
-    "hash": "798a67510de8eca7",
+    "hash": "cf6a8134301cd167",
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/interactive-map/": {
@@ -384,7 +384,7 @@
     "lastmod": "2026-12-19"
   },
   "/skills/": {
-    "hash": "e82c4c3e66de03cc",
+    "hash": "2b8fc2811d990e3e",
     "lastmod": "2026-12-19"
   },
   "/api/explorer/": {

@@ -1547,6 +1547,7 @@ body.si-preview-embed .si-embed-rail { display:grid; }
 .welcome-panel p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
 .welcome-panel__actions { display: grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px; margin-top:15px; }
 .welcome-panel__actions :is(a, button) { display:flex; align-items:center; justify-content:center; min-height:38px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; color:var(--ink); background:var(--surface-2); cursor:pointer; font:600 12px/1.3 var(--ui-font, sans-serif); text-align:center; text-decoration:none; }
+.welcome-panel__actions > :last-child:nth-child(odd) { grid-column:1 / -1; }
 .welcome-panel__actions button { border-color:var(--green); color:white; background:var(--green); }
 .welcome-panel__actions :is(a, button):hover { border-color:var(--green-2); color:var(--green-2); }
 .welcome-panel__actions button:hover { color:white; background:var(--green-2); }
