@@ -57,7 +57,7 @@ const MCP_QUAKES_TURNS = [
     screenshot: "screenshot-heatmap.png",
     qr: { file: "qr-heatmap.png", caption: "Scan to open the heat map on a phone, drawn by the ArcGIS engine." },
     engine: "arcgis",
-    engineNote: "GISMap Online's default map engine, MapLibre, cannot draw heat maps yet. The server's link therefore opens with a notice and plain points. The ArcGIS engine draws the heat map, as in the screenshot.",
+    engineNote: "GISMap Online's default map engine, MapLibre, cannot draw a link's heat map style yet. The server's link therefore opens with a notice and plain points. The ArcGIS engine draws the heat map, as in the screenshot.",
     status: "loaded, but without the heat map style",
     checked: "2026-12-18",
   },
