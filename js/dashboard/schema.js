@@ -2,10 +2,10 @@
 // with no rendering state, credentials or code. Everything that enters the
 // studio from a file, a link or an agent passes validateDashboard first.
 import { stripUrlCredentials } from "../project-privacy.js?v=0.62.7-save-all";
-import { STORY_TYPES, normalizeStops } from "./story.js?v=0.2.2-story";
-import { normalizeFilter } from "./filters.js?v=0.2.2-story";
-import { mobileLayout, normalizeCell } from "./layout.js?v=0.2.2-story";
-import { safeUrl } from "./widgets.js?v=0.2.2-story";
+import { STORY_TYPES, normalizeStops } from "./story.js?v=0.3.4-polish";
+import { normalizeFilter } from "./filters.js?v=0.3.4-polish";
+import { mobileLayout, normalizeCell } from "./layout.js?v=0.3.4-polish";
+import { safeUrl } from "./widgets.js?v=0.3.4-polish";
 
 export const DASHBOARD_FORMAT = "gisdashboard";
 export const DASHBOARD_SCHEMA_VERSION = 1;

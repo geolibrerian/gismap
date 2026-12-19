@@ -1,6 +1,7 @@
 // A virtualized attribute table: only the rows in view are in the DOM, so a
 // table of 100,000 records scrolls as quickly as one of 100 (spec §6.5).
-import { createLoader, escapeHtml } from "./common.js?v=0.2.2-story";
+import { icon } from "../icons.js?v=0.3.4-polish";
+import { createLoader, escapeHtml } from "./common.js?v=0.3.4-polish";
 
 const ROW_HEIGHT = 30;
 const OVERSCAN = 8;
@@ -19,7 +20,7 @@ export function mount(initial) {
   const { body, frame } = initial;
 
   const toolbar = frame.querySelector(".dash-widget__tools");
-  toolbar.innerHTML = `<button type="button" class="dash-icon-button" data-table-csv data-interactive title="Download these rows as CSV" aria-label="Download these rows as CSV">⤓</button>`;
+  toolbar.innerHTML = `<button type="button" class="dash-icon-button" data-table-csv data-interactive title="Download these rows as CSV" aria-label="Download these rows as CSV">${icon("download")}</button>`;
   toolbar.querySelector("[data-table-csv]").addEventListener("click", () => downloadCsv(current, columns, rows));
 
   body.innerHTML = `<div class="dash-table" data-interactive><div class="dash-table__head" role="row"></div><div class="dash-table__scroll" tabindex="0" aria-label="Table rows"><div class="dash-table__spacer"><div class="dash-table__rows" role="rowgroup"></div></div></div></div>`;

@@ -3,9 +3,10 @@
 // slides) and move the dashboard's map when a viewer chooses one. Moving the
 // map, saving a bookmark and reading a slide's feature go through
 // context.story, which the studio provides.
+import { icon } from "../icons.js?v=0.3.4-polish";
 import { renderMarkdown } from "../../markdown.js?v=0.18.2";
-import { aggregateMetric } from "../aggregate.js?v=0.2.2-story";
-import { escapeHtml, formatNumber } from "./common.js?v=0.2.2-story";
+import { aggregateMetric } from "../aggregate.js?v=0.3.4-polish";
+import { escapeHtml, formatNumber } from "./common.js?v=0.3.4-polish";
 
 const LABELS = {
   bookmarks: { one: "Bookmark", empty: "No bookmarks yet. Move the map to a place, then save the view." },
@@ -115,10 +116,10 @@ export function mount(initial) {
     const stop = list[index];
     const label = LABELS[type()].one;
     const controls = `<div class="dash-story__nav">
-      <button type="button" class="dash-icon-button" data-prev aria-label="Previous ${label.toLowerCase()}"${index <= 0 ? " disabled" : ""}>‹</button>
+      <button type="button" class="dash-icon-button" data-prev aria-label="Previous ${label.toLowerCase()}"${index <= 0 ? " disabled" : ""}>${icon("previous")}</button>
       <span class="dash-story__position">${label} ${index + 1} of ${list.length}</span>
-      ${type() === "tour" && list.length > 1 ? `<button type="button" class="dash-button" data-play aria-pressed="${playing}">${playing ? "■ Stop" : "▶ Play"}</button>` : ""}
-      <button type="button" class="dash-icon-button" data-next aria-label="Next ${label.toLowerCase()}"${index >= list.length - 1 ? " disabled" : ""}>›</button>
+      ${type() === "tour" && list.length > 1 ? `<button type="button" class="dash-button" data-play aria-pressed="${playing}">${playing ? `${icon("stop")}Stop` : `${icon("play")}Play`}</button>` : ""}
+      <button type="button" class="dash-icon-button" data-next aria-label="Next ${label.toLowerCase()}"${index >= list.length - 1 ? " disabled" : ""}>${icon("next")}</button>
     </div>`;
     const dots = list.length > 1 && list.length <= 30 ? `<div class="dash-story__dots" role="group" aria-label="${label}s">${list.map((item, i) => `<button type="button" data-stop="${i}" aria-label="${escapeHtml(item.title || `${label} ${i + 1}`)}" aria-current="${i === index ? "step" : "false"}"></button>`).join("")}</div>` : "";
     const image = type() === "tour" && context.widget.config.showImages !== false && stop.image ? `<img class="dash-story__image" src="${escapeHtml(stop.image)}" alt="${escapeHtml(stop.title)}" loading="lazy" referrerpolicy="no-referrer" />` : "";

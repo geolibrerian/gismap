@@ -2,26 +2,27 @@
 // renderer lays widgets on a CSS grid and mounts each widget's own module,
 // loaded on first use. A widget that fails shows its error in its own frame;
 // the rest of the dashboard keeps working.
-import { widgetNeedsSetup } from "./commands.js?v=0.2.2-story";
-import { DashboardEventBus } from "./events.js?v=0.2.2-story";
-import { whereFor } from "./filters.js?v=0.2.2-story";
+import { widgetNeedsSetup } from "./commands.js?v=0.3.4-polish";
+import { DashboardEventBus } from "./events.js?v=0.3.4-polish";
+import { icon } from "./icons.js?v=0.3.4-polish";
+import { whereFor } from "./filters.js?v=0.3.4-polish";
 
 export const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
 /** Widget modules, registered by type and imported only when a dashboard uses them. */
 const COMPONENTS = new Map();
 export function registerWidgetComponent(type, load) { COMPONENTS.set(type, load); }
-registerWidgetComponent("map", () => import("./widgets/map.js?v=0.2.2-story"));
-registerWidgetComponent("metric", () => import("./widgets/metric.js?v=0.2.2-story"));
-registerWidgetComponent("bar-chart", () => import("./widgets/chart.js?v=0.2.2-story"));
-registerWidgetComponent("line-chart", () => import("./widgets/chart.js?v=0.2.2-story"));
-registerWidgetComponent("table", () => import("./widgets/table.js?v=0.2.2-story"));
-registerWidgetComponent("text", () => import("./widgets/text.js?v=0.2.2-story"));
-registerWidgetComponent("image", () => import("./widgets/image.js?v=0.2.2-story"));
-registerWidgetComponent("filter", () => import("./widgets/filter.js?v=0.2.2-story"));
-registerWidgetComponent("bookmarks", () => import("./widgets/story.js?v=0.2.2-story"));
-registerWidgetComponent("tour", () => import("./widgets/story.js?v=0.2.2-story"));
-registerWidgetComponent("briefing", () => import("./widgets/story.js?v=0.2.2-story"));
+registerWidgetComponent("map", () => import("./widgets/map.js?v=0.3.4-polish"));
+registerWidgetComponent("metric", () => import("./widgets/metric.js?v=0.3.4-polish"));
+registerWidgetComponent("bar-chart", () => import("./widgets/chart.js?v=0.3.4-polish"));
+registerWidgetComponent("line-chart", () => import("./widgets/chart.js?v=0.3.4-polish"));
+registerWidgetComponent("table", () => import("./widgets/table.js?v=0.3.4-polish"));
+registerWidgetComponent("text", () => import("./widgets/text.js?v=0.3.4-polish"));
+registerWidgetComponent("image", () => import("./widgets/image.js?v=0.3.4-polish"));
+registerWidgetComponent("filter", () => import("./widgets/filter.js?v=0.3.4-polish"));
+registerWidgetComponent("bookmarks", () => import("./widgets/story.js?v=0.3.4-polish"));
+registerWidgetComponent("tour", () => import("./widgets/story.js?v=0.3.4-polish"));
+registerWidgetComponent("briefing", () => import("./widgets/story.js?v=0.3.4-polish"));
 
 const STATUS_TEXT = { loading: "Loading", current: "", stale: "Stale", error: "Error", unavailable: "Unavailable", setup: "Needs setup", partial: "Partial data" };
 
@@ -104,7 +105,7 @@ export class DashboardRenderer {
     frame.className = "dash-widget";
     frame.dataset.widgetId = widget.id;
     frame.dataset.type = widget.type;
-    frame.innerHTML = `<header class="dash-widget__head"><h3 class="dash-widget__title"></h3><span class="dash-widget__status" hidden></span><span class="dash-widget__tools"></span></header><div class="dash-widget__body"></div><p class="dash-widget__note" hidden></p><span class="dash-resize" data-resize aria-hidden="true"></span>`;
+    frame.innerHTML = `<header class="dash-widget__head"><h3 class="dash-widget__title"></h3><span class="dash-widget__status" hidden></span><span class="dash-widget__tools"></span><span class="dash-widget__actions">${this.registry.get(widget.type)?.resources?.singleton ? "" : `<button type="button" class="dash-icon-button" data-widget-action="duplicate" title="Duplicate" aria-label="Duplicate widget">${icon("duplicate")}</button>`}<button type="button" class="dash-icon-button" data-widget-action="remove" title="Remove" aria-label="Remove widget">${icon("remove")}</button></span></header><div class="dash-widget__body"></div><p class="dash-widget__note" hidden></p><span class="dash-resize" data-resize aria-hidden="true"></span>`;
     return frame;
   }
 

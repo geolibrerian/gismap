@@ -1,7 +1,7 @@
 // Grid placement for Dashboard Studio (spec §5.1, §5.3). A desktop layout is
 // a 12-column grid of {x, y, w, h} cells; the mobile layout is an ordered
 // single column that can hide widgets. Pure functions, no DOM.
-import { clampInt } from "./widgets.js?v=0.2.2-story";
+import { clampInt } from "./widgets.js?v=0.3.4-polish";
 
 export const GRID_COLUMNS = 12;
 export const DEVICES = Object.freeze(["desktop", "mobile"]);

@@ -109,7 +109,7 @@ export function safeUrl(value) {
 
 export const BUILT_IN_WIDGETS = Object.freeze([
   {
-    type: "map", displayName: "Map", icon: "🗺", category: "Geographic",
+    type: "map", displayName: "Map", icon: "🗺", category: "Map and data",
     description: "The GISMap Online map, with its layers, styles and selection. Selecting a feature highlights it in linked tables.",
     configSchema: { type: "object", properties: {
       title: text("Title", 160, { default: "" }),
@@ -120,7 +120,7 @@ export const BUILT_IN_WIDGETS = Object.freeze([
     exports: ["png"], resources: { live: true, singleton: true },
   },
   {
-    type: "metric", displayName: "Metric", icon: "#", category: "Metrics",
+    type: "metric", displayName: "Metric", icon: "#", category: "Numbers and charts",
     description: "One number: a record count, or the sum, average, minimum or maximum of a field, recalculated for the active filters.",
     configSchema: { type: "object", properties: {
       title: text("Title", 160, { default: "Records" }),
@@ -134,7 +134,7 @@ export const BUILT_IN_WIDGETS = Object.freeze([
     subscribes: ["filter.changed"], exports: ["csv"],
   },
   {
-    type: "bar-chart", displayName: "Bar chart", icon: "▥", category: "Charts",
+    type: "bar-chart", displayName: "Bar chart", icon: "▥", category: "Numbers and charts",
     description: "Records grouped by a category field. Click a bar to filter the map and every other widget on the same data.",
     configSchema: { type: "object", properties: {
       title: text("Title", 160, { default: "By category" }),
@@ -148,7 +148,7 @@ export const BUILT_IN_WIDGETS = Object.freeze([
     emits: ["chart.category.selected"], subscribes: ["filter.changed"], exports: ["csv", "png"],
   },
   {
-    type: "line-chart", displayName: "Line chart", icon: "📈", category: "Charts",
+    type: "line-chart", displayName: "Line chart", icon: "📈", category: "Numbers and charts",
     description: "A value over an ordered field such as a year or date.",
     configSchema: { type: "object", properties: {
       title: text("Title", 160, { default: "Over time" }),
@@ -161,7 +161,7 @@ export const BUILT_IN_WIDGETS = Object.freeze([
     subscribes: ["filter.changed"], exports: ["csv", "png"],
   },
   {
-    type: "table", displayName: "Attribute table", icon: "☰", category: "Data",
+    type: "table", displayName: "Attribute table", icon: "☰", category: "Map and data",
     description: "The records behind the dashboard. Only the visible rows are drawn, so large tables stay quick. Click a row to find it on the map.",
     configSchema: { type: "object", properties: {
       title: text("Title", 160, { default: "Records" }),
@@ -172,7 +172,7 @@ export const BUILT_IN_WIDGETS = Object.freeze([
     emits: ["table.record.selected"], subscribes: ["filter.changed", "map.feature.selected"], exports: ["csv"],
   },
   {
-    type: "text", displayName: "Text", icon: "¶", category: "Narrative",
+    type: "text", displayName: "Text", icon: "¶", category: "Text and media",
     description: "A heading and Markdown text. Links open in a new tab; no HTML or scripts.",
     configSchema: { type: "object", properties: {
       title: text("Heading", 160, { default: "" }),
@@ -181,7 +181,7 @@ export const BUILT_IN_WIDGETS = Object.freeze([
     defaultSize: { w: 4, h: 3 }, minSize: { w: 2, h: 1 },
   },
   {
-    type: "image", displayName: "Image", icon: "🖼", category: "Narrative",
+    type: "image", displayName: "Image", icon: "🖼", category: "Text and media",
     description: "A picture from an https:// address, with alternative text and an optional credit.",
     configSchema: { type: "object", properties: {
       url: text("Image address", 2000, { format: "uri", default: "" }),
@@ -191,7 +191,7 @@ export const BUILT_IN_WIDGETS = Object.freeze([
     defaultSize: { w: 3, h: 4 }, minSize: { w: 1, h: 1 },
   },
   {
-    type: "filter", displayName: "Category filter", icon: "⏷", category: "Filters",
+    type: "filter", displayName: "Category filter", icon: "⏷", category: "Map and data",
     description: "A list of a field's values. Choosing one filters every widget on the same data.",
     configSchema: { type: "object", properties: {
       title: text("Label", 160, { default: "Filter" }),
