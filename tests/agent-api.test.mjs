@@ -241,7 +241,7 @@ test("the app signals readiness, zooms links to their data, and explains hidden 
   assert.match(app, /mapSpecFromShareParameters\(shared\)/);
   assert.match(await read("../js/map-spec-api.js"), /layers\.zoomTo\(null, \{ animate: false \}\)/);
   assert.match(map, /!this\.map\.allLayers\.includes\(layer\)/, "errors from a replaced basemap's layers are not reported");
-  assert.match(ui, /Hidden at this zoom \(publisher limit/);
+  assert.match(await read("../js/layer-scale-note.js"), /Hidden at this zoom \(publisher limit/);
   assert.match(ui, /data-layer-action="ignore-scale"/);
   assert.match(ai, /are codes, not measurements/);
 });

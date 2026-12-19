@@ -8,6 +8,7 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 - **GISMap SI beta signup.** **Tools › Add a Server** now lists **GISMap SI (beta)**, which links to a new page, [/gismap-si/](https://gismap.online/gismap-si/), where people can leave an email address to hear about the beta. GISMap SI stores the address; this site keeps nothing. The privacy policy covers it.
 - **New pages:** [privacy policy](https://gismap.online/privacy/), [terms of use](https://gismap.online/terms/) and [support](https://gismap.online/support/), for the app and the MCP server. They are linked from the footer of the English guide and example pages, and from the About page.
+- Fixed: the Layers panel no longer says **Hidden at this zoom** for a layer that is drawn because its publisher's zoom limit is ignored, from a link or after **Show anyway**.
 - **Dashboard Studio has a new look.** The top bar is one row again: bar charts and the toolbar shared a style name, which broke it into three.
   - One set of line icons replaces the emoji and symbols. The widget library is a compact grid in four groups, and templates show a picture of their layout.
   - The settings panel lists the dashboard's widgets, so you can select one there and see which still need setup.
