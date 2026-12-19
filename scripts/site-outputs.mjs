@@ -15,6 +15,7 @@ import { FIRE_BASE, FIRE_YEAR, FIRE_ACRES, FIRE_START_LINK, fireLink } from "./f
 import { WORKFLOW_EXAMPLES, workflowExampleLinks, workflowExamplePath, workflowExamplesMarkdown } from "./workflow-examples.mjs";
 import { CONTRACT_FILES } from "./contracts.mjs";
 import { PROMPT_EXAMPLES, mcpLine, promptExamplePath } from "./ai-prompt-examples.mjs";
+import { POLICY_PAGES, policyBody, policyFooterLinks } from "./policy-pages.mjs";
 import { AGENT_RECIPE_SCHEMA, agentRecipeLinks, agentRecipes } from "./agent-recipes.mjs";
 
 // TODO: add official profiles to the Organization sameAs as the maintainer creates them.
@@ -125,7 +126,7 @@ function shell({ title, description, path, body, breadcrumbs = [], structuredDat
 <title>${esc(title)} | GISMap Online</title><meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${canonical}">${alternateLinks}<meta name="robots" content="index, follow, max-image-preview:large"><meta property="og:type" content="website"><meta property="og:site_name" content="GISMap Online"><meta property="og:title" content="${esc(title)} | GISMap Online"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="https://gismap.online/assets/gis-map-online-mark-v2.png"><meta property="og:image:width" content="1254"><meta property="og:image:height" content="1254"><meta property="og:image:alt" content="GISMap Online"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)} | GISMap Online"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="https://gismap.online/assets/gis-map-online-mark-v2.png"><meta name="twitter:image:alt" content="GISMap Online">
 <link rel="icon" href="/assets/gis-map-online-mark-v2.png" type="image/png"><link rel="stylesheet" href="/css/content.css"><script type="application/ld+json">${jsonLd}</script></head>
-<body><header class="site-header"><div class="site-header__inner"><a class="brand" href="${ui ? ui.nav[0][0] : "/"}">GISMap Online</a><nav class="site-nav" aria-label="${ui ? ui.navLabel : "Main navigation"}">${nav}</nav></div></header>${breadcrumbHtml}${body}<footer class="site-footer"><div class="wrap">${ui ? ui.footer : "GISMap Online is a free, browser-based spatial intelligence studio. Public data remains subject to its publisher’s terms."}</div></footer></body></html>`;
+<body><header class="site-header"><div class="site-header__inner"><a class="brand" href="${ui ? ui.nav[0][0] : "/"}">GISMap Online</a><nav class="site-nav" aria-label="${ui ? ui.navLabel : "Main navigation"}">${nav}</nav></div></header>${breadcrumbHtml}${body}<footer class="site-footer"><div class="wrap">${ui ? ui.footer : "GISMap Online is a free, browser-based spatial intelligence studio. Public data remains subject to its publisher’s terms."}${ui ? "" : policyFooterLinks()}</div></footer></body></html>`;
 }
 
 function exampleCard(item) {
@@ -467,6 +468,7 @@ export async function buildSiteOutputs({ readText: readRepositoryText }) {
   outputs.set("examples/index.html", examplesIndex());
   for (const item of POPULAR_SERVICES.filter((entry) => entry.featured)) outputs.set(`examples/${item.slug}/index.html`, examplePage(item));
   outputs.set("guides/index.html", guidesIndex());
+  for (const page of POLICY_PAGES) outputs.set(`${page.path.slice(1)}index.html`, shell({ title: page.title, description: page.description, path: page.path, breadcrumbs: [{ name: page.title, path: page.path }], body: policyBody(page) }));
   outputs.set("es/index.html", spanishHub());
   for (const page of ES_PAGES) outputs.set(`${page.path.slice(1)}index.html`, spanishGuidePage(page));
   const capabilities = JSON.parse(await readText("api/capabilities.json"));
@@ -492,7 +494,7 @@ export async function buildSiteOutputs({ readText: readRepositoryText }) {
   };
   for (const [path, contents] of Object.entries(await buildAgentOutputs({ readText, examples }))) outputs.set(path, contents);
   const discoverPaths = ["/discover/", "/discover/examples/", "/discover/examples/3d-strata/", "/discover/engines/", "/discover/learn/", "/discover/ai/", "/discover/ai/publish-with-gismap-si/", "/discover/data/", "/discover/demos/", "/discover/embed/", "/discover/about/", "/discover/get-involved/"];
-  const urls = ["/", ...discoverPaths, "/examples/", "/examples/data-connections/local-postgis/", "/guides/", ...PROMPT_EXAMPLES.map(promptExamplePath), ...POPULAR_SERVICES.filter((item) => item.featured).map((item) => `/examples/${item.slug}/`), ...GUIDES.map(guidePath), "/es/", ...ES_PAGES.map((page) => page.path), "/examples/ai/", ...AI_EXAMPLES.map(aiExamplePath), "/examples/ai/california-fire-refinement/", ...WORKFLOW_EXAMPLES.map(workflowExamplePath), "/agent-recipes/", ...recipes.map(agentRecipePath), "/skills/", "/api/explorer/", "/field/", "/llms.txt", "/llms-full.txt", "/api/catalog.json"];
+  const urls = ["/", ...discoverPaths, "/examples/", "/examples/data-connections/local-postgis/", "/guides/", ...PROMPT_EXAMPLES.map(promptExamplePath), ...POPULAR_SERVICES.filter((item) => item.featured).map((item) => `/examples/${item.slug}/`), ...GUIDES.map(guidePath), "/es/", ...ES_PAGES.map((page) => page.path), "/examples/ai/", ...AI_EXAMPLES.map(aiExamplePath), "/examples/ai/california-fire-refinement/", ...WORKFLOW_EXAMPLES.map(workflowExamplePath), "/agent-recipes/", ...recipes.map(agentRecipePath), "/skills/", "/api/explorer/", "/field/", ...POLICY_PAGES.map((page) => page.path), "/llms.txt", "/llms-full.txt", "/api/catalog.json"];
   const dates = await sitemapDates(urls, outputs, readText);
   outputs.set("scripts/sitemap-lastmod.json", `${JSON.stringify(dates, null, 2)}\n`);
   outputs.set("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((path) => `  <url><loc>https://gismap.online${path}</loc><lastmod>${dates[path].lastmod}</lastmod></url>`).join("\n")}\n</urlset>\n`);
