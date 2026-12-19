@@ -24,6 +24,8 @@ ${list([
   "<strong>Connection data.</strong> Cloudflare carries these requests, so it processes the IP address they come from. For a hosted assistant, that is usually the assistant company’s address, not yours.",
 ])}
 <p>The server does not ask for your name, your email address or your conversation. Your assistant’s provider handles the conversation under its own privacy policy.</p>
+<h3>When you sign up for the GISMap SI beta</h3>
+<p>If you enter your email address on the ${link("/gismap-si/", "GISMap SI beta page")}, we store the address and the date in the GISMap SI database. We use it only to contact you about the beta.</p>
 <h3>When you contact us</h3>
 <p>Support questions are GitHub issues. They are public, and GitHub handles them under its own privacy policy.</p>
 
@@ -47,19 +49,20 @@ ${list([
   "<strong>An AI provider, if you set one up in the app:</strong> it receives your question and details of the map, under your own account with that provider.",
   "<strong>GISMap SI, if you sign in:</strong> a separate service that stores the maps and notes you publish to it.",
 ])}
-<p>This policy does not cover those services. Check with each one for how it handles data.</p>
+<p>This policy does not cover those services, apart from the beta signup addresses described above. Check with each one for how it handles data.</p>
 
 <h2 id="sharing">Map links are not private</h2>
 <p>A shared map link contains the map: its dataset addresses, titles, filters and notes you include. Anyone with the link can read them. Don’t put private information in a map you share.</p>
 
 <h2 id="use">How we use and share data</h2>
-<p>We use connection data to deliver and protect the service, visit statistics to see which pages are used and how fast they load, and support messages to answer you. The recipients are Cloudflare and, for support, GitHub. We don’t sell personal data or use it for advertising or profiling.</p>
+<p>We use connection data to deliver and protect the service, visit statistics to see which pages are used and how fast they load, support messages to answer you, and beta signup addresses to contact you about the GISMap SI beta. The recipients are Cloudflare and, for support, GitHub. We don’t sell personal data or use it for advertising or profiling.</p>
 
 <h2 id="retention">How long data is kept</h2>
 ${list([
   "<strong>MCP map requests:</strong> only while the request is answered.",
   "<strong>Visit statistics:</strong> available to us for up to six months.",
   "<strong>Connection data:</strong> kept by Cloudflare under its own retention rules.",
+  "<strong>Beta signup addresses:</strong> until you ask us to remove yours, or the beta ends.",
   "<strong>Support issues:</strong> public on GitHub until they are deleted.",
   "<strong>Data in your browser:</strong> until you delete it.",
 ])}

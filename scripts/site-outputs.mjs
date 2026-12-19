@@ -16,6 +16,7 @@ import { WORKFLOW_EXAMPLES, workflowExampleLinks, workflowExamplePath, workflowE
 import { CONTRACT_FILES } from "./contracts.mjs";
 import { PROMPT_EXAMPLES, mcpLine, promptExamplePath } from "./ai-prompt-examples.mjs";
 import { POLICY_PAGES, policyBody, policyFooterLinks } from "./policy-pages.mjs";
+import { SI_BETA_PAGE, siBetaBody } from "./si-beta-page.mjs";
 import { AGENT_RECIPE_SCHEMA, agentRecipeLinks, agentRecipes } from "./agent-recipes.mjs";
 
 // TODO: add official profiles to the Organization sameAs as the maintainer creates them.
@@ -473,6 +474,7 @@ export async function buildSiteOutputs({ readText: readRepositoryText }) {
   for (const item of POPULAR_SERVICES.filter((entry) => entry.featured)) outputs.set(`examples/${item.slug}/index.html`, examplePage(item));
   outputs.set("guides/index.html", guidesIndex());
   for (const page of POLICY_PAGES) outputs.set(`${page.path.slice(1)}index.html`, shell({ title: page.title, description: page.description, path: page.path, breadcrumbs: [{ name: page.title, path: page.path }], body: policyBody(page) }));
+  outputs.set("gismap-si/index.html", shell({ title: SI_BETA_PAGE.title, description: SI_BETA_PAGE.description, path: SI_BETA_PAGE.path, breadcrumbs: [{ name: SI_BETA_PAGE.name, path: SI_BETA_PAGE.path }], body: `${siBetaBody()}<script type="module" src="${SI_BETA_PAGE.script}"></script>` }));
   outputs.set("es/index.html", spanishHub());
   for (const page of ES_PAGES) outputs.set(`${page.path.slice(1)}index.html`, spanishGuidePage(page));
   const capabilities = JSON.parse(await readText("api/capabilities.json"));
@@ -498,7 +500,7 @@ export async function buildSiteOutputs({ readText: readRepositoryText }) {
   };
   for (const [path, contents] of Object.entries(await buildAgentOutputs({ readText, examples }))) outputs.set(path, contents);
   const discoverPaths = ["/discover/", "/discover/examples/", "/discover/examples/3d-strata/", "/discover/engines/", "/discover/learn/", "/discover/ai/", "/discover/ai/publish-with-gismap-si/", "/discover/data/", "/discover/demos/", "/discover/embed/", "/discover/about/", "/discover/get-involved/"];
-  const urls = ["/", ...discoverPaths, "/examples/", "/examples/data-connections/local-postgis/", "/guides/", ...PROMPT_EXAMPLES.map(promptExamplePath), ...POPULAR_SERVICES.filter((item) => item.featured).map((item) => `/examples/${item.slug}/`), ...GUIDES.map(guidePath), "/es/", ...ES_PAGES.map((page) => page.path), "/examples/ai/", ...AI_EXAMPLES.map(aiExamplePath), "/examples/ai/california-fire-refinement/", ...WORKFLOW_EXAMPLES.map(workflowExamplePath), "/agent-recipes/", ...recipes.map(agentRecipePath), "/skills/", "/api/explorer/", "/field/", ...POLICY_PAGES.map((page) => page.path), "/llms.txt", "/llms-full.txt", "/api/catalog.json"];
+  const urls = ["/", ...discoverPaths, "/examples/", "/examples/data-connections/local-postgis/", "/guides/", ...PROMPT_EXAMPLES.map(promptExamplePath), ...POPULAR_SERVICES.filter((item) => item.featured).map((item) => `/examples/${item.slug}/`), ...GUIDES.map(guidePath), "/es/", ...ES_PAGES.map((page) => page.path), "/examples/ai/", ...AI_EXAMPLES.map(aiExamplePath), "/examples/ai/california-fire-refinement/", ...WORKFLOW_EXAMPLES.map(workflowExamplePath), "/agent-recipes/", ...recipes.map(agentRecipePath), "/skills/", "/api/explorer/", "/field/", ...POLICY_PAGES.map((page) => page.path), SI_BETA_PAGE.path, "/llms.txt", "/llms-full.txt", "/api/catalog.json"];
   const dates = await sitemapDates(urls, outputs, readText);
   outputs.set("scripts/sitemap-lastmod.json", `${JSON.stringify(dates, null, 2)}\n`);
   outputs.set("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((path) => `  <url><loc>https://gismap.online${path}</loc><lastmod>${dates[path].lastmod}</lastmod></url>`).join("\n")}\n</urlset>\n`);

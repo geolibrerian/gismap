@@ -5172,7 +5172,7 @@ export class UIController {
       content: `<section class="connection-manager">
           <div id="connection-list" class="connection-list">${connectionCards}</div>
 
-          <label class="field"><span>Server configuration</span><select id="connection-kind"><option value="">Choose a configuration…</option><option value="portal">ArcGIS Portal or ArcGIS Online</option><option value="standalone">Standalone server</option></select></label>
+          <label class="field"><span>Server configuration</span><select id="connection-kind"><option value="">Choose a configuration…</option><option value="portal">ArcGIS Portal or ArcGIS Online</option><option value="standalone">Standalone server</option><option value="gismap-si">GISMap SI (beta)</option></select></label>
 
           <section class="connection-setup" data-connection-config="portal" hidden>
             <h3>ArcGIS Portal or ArcGIS Online</h3>
@@ -5199,6 +5199,14 @@ export class UIController {
               <label class="field" data-token-service-field><span>Token service URL <small>discovered automatically when possible</small></span><input id="standalone-server-token-url" type="url" placeholder="https://gis.example.com/server/tokens/generateToken" /></label>
               <button type="button" id="add-standalone-server" class="inline-primary">Save &amp; connect</button>
               <p class="form-note" data-standalone-help>Use this only for a secured, non-federated server. IdentityManager owns the credential challenge and token; this application does not read or serialize usernames, passwords, or tokens.</p>
+            </div>
+          </section>
+
+          <section class="connection-setup" data-connection-config="gismap-si" hidden>
+            <h3>GISMap SI</h3>
+            <div class="connection-setup__body">
+              <p class="form-note">GISMap SI is a separate service for storing map data and publishing maps. It is still being built. Leave your email to hear about the beta.</p>
+              <a class="inline-primary" href="https://gismap.online/gismap-si/" target="_blank" rel="noopener">Join the beta list</a>
             </div>
           </section>
 
