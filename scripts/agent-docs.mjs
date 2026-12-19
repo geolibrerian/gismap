@@ -138,7 +138,7 @@ export function agentGuide({ errorCodes = {} } = {}) {
       {
         heading: "0. MCP client: call the tools",
         paragraphs: [
-          `If your client supports MCP, connect it to \`${MCP_ENDPOINT}\` (Streamable HTTP, no authentication) and call the tools instead of writing the link yourself. \`gismap_create_map\` takes a map-v1 spec and returns a checked link. \`gismap_add_layer\` and \`gismap_style_layer\` take the whole map back and return a new one. A heat map style needs the ArcGIS engine, so add \`?engine=arcgis\` before the \`#\` in that link. \`gismap_validate_config\` checks a spec without making a link.`,
+          `If your client supports MCP, connect it to \`${MCP_ENDPOINT}\` (Streamable HTTP, no authentication) and call the tools instead of writing the link yourself. \`gismap_create_map\` takes a map-v1 spec and returns a checked link. \`gismap_add_layer\` and \`gismap_style_layer\` take the whole map back and return a new one. Open its links as returned: a heat map link includes \`?engine=arcgis\`, because the default engine cannot draw heat maps. \`gismap_validate_config\` checks a spec without making a link.`,
           "The server keeps nothing between calls and never fetches the data, so its links are prepared, not verified. Briefings, guided tours, field tasks, embed links, location reports and analysis steps are not available over MCP yet: write those links with the workflows below.",
         ],
         ...code("json", JSON.stringify({ name: "gismap_create_map", arguments: { config: CORN_SPEC } }, null, 2)),
@@ -293,7 +293,7 @@ Connect to \`${MCP_ENDPOINT}\` (Streamable HTTP, no authentication) and call the
 
 - \`gismap_create_map\`: a map-v1 spec in, a checked link out
 - \`gismap_add_layer\`: add a public HTTPS layer to a map
-- \`gismap_style_layer\`: restyle one layer of a map. A heat map style needs the ArcGIS engine, so add \`?engine=arcgis\` before the \`#\` in the link
+- \`gismap_style_layer\`: restyle one layer of a map. Keep the \`?engine=arcgis\` that a heat map link includes: the default engine cannot draw heat maps
 - \`gismap_validate_config\`: check a spec without making a link
 
 Each edit takes the whole map and returns a new one; nothing is stored. The links are prepared, not verified: the server does not load the data. Guided tours, briefings, field tasks and location reports still use links, written as described below. Setup for each client: https://mcp.gismap.online/. Worked example: [earthquakes in two turns](${SITE}/examples/ai/mcp-earthquakes/).

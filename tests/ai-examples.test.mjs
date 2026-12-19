@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { AI_EXAMPLES, CORN_EXAMPLE_SPEC, WILDFIRE_CHART_SPEC, aiExampleLinks, turnDrawLink } from "../scripts/ai-examples.mjs";
+import { AI_EXAMPLES, CORN_EXAMPLE_SPEC, WILDFIRE_CHART_SPEC, aiExampleLinks } from "../scripts/ai-examples.mjs";
 import { CORN_LINK, MCP_ENDPOINT } from "../scripts/agent-docs.mjs";
 import { PROMPT_EXAMPLES, mcpLine } from "../scripts/ai-prompt-examples.mjs";
-import { checkCoverage } from "../scripts/check-mcp-coverage.mjs";
+import { BUILD_URL, checkCoverage } from "../scripts/check-mcp-coverage.mjs";
 import { mapSpec } from "../js/gismap-core.js";
 import { normalizeBriefing } from "../js/briefing-document.js";
 // Pages link relative to themselves; these checks read them as root paths.
@@ -105,10 +105,10 @@ const code = (value) => escaped(value).replace(/`([^`]+)`/g, "<code>$1</code>");
 
 test("the MCP example shows the server's own links, with a screenshot and QR code for each turn", async () => {
   const item = example("mcp-earthquakes");
-  // What https://mcp.gismap.online/mcp returned on 2026-12-17, byte for byte.
+  // What https://mcp.gismap.online/mcp returned on 2026-12-18, byte for byte.
   const returned = [
     "https://gismap.online/#map=json:%7B%22version%22%3A1%2C%22basemap%22%3A%22dark-gray-vector%22%2C%22layers%22%3A%5B%7B%22url%22%3A%22https%3A%2F%2Fearthquake.usgs.gov%2Fearthquakes%2Ffeed%2Fv1.0%2Fsummary%2Fall_week.geojson%22%2C%22type%22%3A%22geojson%22%2C%22title%22%3A%22USGS%20earthquakes%2C%20past%20week%22%2C%22renderer%22%3A%7B%22type%22%3A%22graduated-symbols%22%2C%22field%22%3A%22mag%22%7D%7D%5D%7D",
-    "https://gismap.online/#map=json:%7B%22version%22%3A1%2C%22basemap%22%3A%22dark-gray-vector%22%2C%22layers%22%3A%5B%7B%22url%22%3A%22https%3A%2F%2Fearthquake.usgs.gov%2Fearthquakes%2Ffeed%2Fv1.0%2Fsummary%2Fall_week.geojson%22%2C%22type%22%3A%22geojson%22%2C%22title%22%3A%22USGS%20earthquakes%2C%20past%20week%22%2C%22renderer%22%3A%7B%22type%22%3A%22heatmap%22%2C%22field%22%3A%22mag%22%7D%7D%5D%7D",
+    "https://gismap.online/?engine=arcgis#map=json:%7B%22version%22%3A1%2C%22basemap%22%3A%22dark-gray-vector%22%2C%22layers%22%3A%5B%7B%22url%22%3A%22https%3A%2F%2Fearthquake.usgs.gov%2Fearthquakes%2Ffeed%2Fv1.0%2Fsummary%2Fall_week.geojson%22%2C%22type%22%3A%22geojson%22%2C%22title%22%3A%22USGS%20earthquakes%2C%20past%20week%22%2C%22renderer%22%3A%7B%22type%22%3A%22heatmap%22%2C%22field%22%3A%22mag%22%7D%7D%5D%7D",
   ];
   assert.deepEqual(item.turns.map((turn) => turn.link), returned);
   const page = await text("examples/ai/mcp-earthquakes/index.html");
@@ -125,9 +125,6 @@ test("the MCP example shows the server's own links, with a screenshot and QR cod
       assert.deepEqual([...png.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47], `${file} is a PNG`);
     }
   }
-  // Only the query string differs: the map in the link is still the server's.
-  assert.equal(turnDrawLink(item.turns[0]), returned[0]);
-  assert.equal(turnDrawLink(item.turns[1]), returned[1].replace("/#", "/?engine=arcgis#"));
 });
 
 test("the AI examples page offers the MCP server and marks the examples it can make", async () => {
@@ -150,8 +147,10 @@ test("the AI examples page offers the MCP server and marks the examples it can m
 });
 
 test("the coverage check catches any flipped mcp value, and an outage is not a verdict", async () => {
-  // The live server refuses briefings and accepts the other maps.
+  // The live server refuses briefings, accepts the other maps and builds the page's links.
+  const links = AI_EXAMPLES.flatMap(({ turns = [] }) => turns.map((turn) => turn.link));
   const fetcher = async (url, { body }) => {
+    if (url === BUILD_URL) return new Response(JSON.stringify({ shareUrl: links.find((link) => link.endsWith(encodeURIComponent(body))) }));
     const valid = !JSON.parse(body).briefing;
     return new Response(JSON.stringify(valid ? { valid } : { valid, error: { code: "INVALID_CONFIG", message: "Invalid property at /briefing" } }));
   };
@@ -161,5 +160,7 @@ test("the coverage check catches any flipped mcp value, and an outage is not a v
     const examples = PROMPT_EXAMPLES.map((item) => item.slug === slug ? { ...item, mcp: !item.mcp } : item);
     assert.deepEqual(wrong(await checkCoverage({ examples, fetcher })), [slug]);
   }
+  const changed = async (url, init) => url === BUILD_URL ? new Response(JSON.stringify({ shareUrl: "https://gismap.online/#map=json:%7B%7D" })) : fetcher(url, init);
+  assert.deepEqual(wrong(await checkCoverage({ fetcher: changed })), ["mcp-earthquakes, turn 1", "mcp-earthquakes, turn 2"]);
   await assert.rejects(checkCoverage({ fetcher: async () => new Response("Bad gateway", { status: 502 }) }), /no verdict \(HTTP 502\)/);
 });

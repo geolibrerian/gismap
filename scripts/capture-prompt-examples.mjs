@@ -8,7 +8,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
-import { AI_EXAMPLES, turnDrawLink } from "./ai-examples.mjs";
+import { AI_EXAMPLES } from "./ai-examples.mjs";
 import { PROMPT_EXAMPLES } from "./ai-prompt-examples.mjs";
 
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -16,12 +16,7 @@ const PORT = 9333;
 const SITE = process.env.SITE || "http://localhost:8765";
 const CAPTURES = [
   ...PROMPT_EXAMPLES.map(({ slug, link }) => ({ slug, link, file: "screenshot.png" })),
-  // A turn that needs another engine is opened twice: its own link for the status, then
-  // the link with that engine for the screenshot.
-  ...AI_EXAMPLES.flatMap(({ slug, turns = [] }) => turns.flatMap((turn) => [
-    ...(turn.engine ? [{ slug, link: turn.link, file: null }] : []),
-    { slug, link: turnDrawLink(turn), file: turn.screenshot },
-  ])),
+  ...AI_EXAMPLES.flatMap(({ slug, turns = [] }) => turns.map(({ link, screenshot }) => ({ slug, link, file: screenshot }))),
 ];
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const only = process.argv.slice(2);
@@ -56,13 +51,11 @@ try {
     for (let waited = 0; waited < 45 && state === "loading"; waited += 1) { await sleep(1000); state = await evaluate("document.documentElement.dataset.gismapState || 'loading'"); }
     await sleep(example.link.includes("#tour=") ? 20000 : 6000); // a tour flies to its first stop
     const report = await evaluate(`JSON.stringify({ issues: (globalThis.gisMapOnline?.describe?.().state?.issues || []).map((issue) => issue.code + ': ' + issue.message), layers: (globalThis.gisMapOnline?.layers?.list?.() || []).length, credit: !!document.querySelector('.gismap-made-with'), toast: [...document.querySelectorAll('[role=alert],.toast')].map((node) => node.textContent.trim()).filter(Boolean).slice(0, 2) })`);
-    if (example.file) {
-      const { data } = await page.send("Page.captureScreenshot", { format: "png" });
-      const directory = join(root, "examples/ai", example.slug);
-      await mkdir(directory, { recursive: true });
-      await writeFile(join(directory, example.file), Buffer.from(data, "base64"));
-    }
-    console.log(`${example.slug}/${example.file || "(status only)"}\t${state}\t${report}`);
+    const { data } = await page.send("Page.captureScreenshot", { format: "png" });
+    const directory = join(root, "examples/ai", example.slug);
+    await mkdir(directory, { recursive: true });
+    await writeFile(join(directory, example.file), Buffer.from(data, "base64"));
+    console.log(`${example.slug}/${example.file}\t${state}\t${report}`);
     page.close();
     await fetch(`http://127.0.0.1:${PORT}/json/close/${target.id}`).catch(() => {});
   }
