@@ -11,7 +11,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 export const HAND_WRITTEN_PAGES = Object.freeze([
   "discover/index.html",
-  ...["about", "ai", "ai/publish-with-gismap-si", "data", "demos", "embed", "engines", "examples", "examples/3d-strata", "get-involved", "learn", "save-share"].map((name) => `discover/${name}/index.html`),
+  ...["about", "ai", "ai/publish-with-gismap-si", "data", "demos", "embed", "engines", "examples/3d-strata", "get-involved", "learn", "save-share"].map((name) => `discover/${name}/index.html`),
   "skills/index.html",
   "examples/data-connections/local-postgis/index.html",
 ]);

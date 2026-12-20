@@ -13,6 +13,7 @@ const fileFor = (loc) => `${new URL(loc).pathname.slice(1)}index.html`;
 // Deliberately outside the sitemap.
 const EXCLUDED = new Set([
   "dragons/index.html", // A hidden page.
+  "discover/examples/index.html", // Moved to /examples/: redirects there.
 ]);
 const SKIPPED_DIRS = new Set(["tests", "docs", "node_modules", "tmp", ".git", ".claude", ".wrangler"]);
 

@@ -3,7 +3,8 @@
 // relative to that page ("../examples/"), which works at any install location.
 import { posix } from "node:path";
 
-const ROOT_LINK = /(\b(?:href|src|action|poster)\s*=\s*)(["'])(\/(?!\/)[^"']*)\2/g;
+// A value runs to its closing quote: a double-quoted link may hold ' (as in where=STATE = 'AZ').
+const ROOT_LINK = /(\b(?:href|src|action|poster)\s*=\s*)(["'])(\/(?!\/)(?:(?!\2)[^\n])*)\2/g;
 
 /** `target` ("/examples/?x#y") as a link from the page at `page` ("discover/index.html"). */
 export function relativeLink(page, target) {
@@ -21,7 +22,7 @@ export function relativizeHtml(page, html) {
   return html.replace(ROOT_LINK, (_, attribute, quote, target) => `${attribute}${quote}${relativeLink(page, target)}${quote}`);
 }
 
-const RELATIVE_LINK = /(\b(?:href|src|action|poster)\s*=\s*)(["'])(\.{1,2}\/[^"']*)\2/g;
+const RELATIVE_LINK = /(\b(?:href|src|action|poster)\s*=\s*)(["'])(\.{1,2}\/(?:(?!\2)[^\n])*)\2/g;
 
 /** The reverse, for checks written against root paths: "../examples/" in `page` becomes "/examples/". */
 export function rootLinksHtml(page, html) {

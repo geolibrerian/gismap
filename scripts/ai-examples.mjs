@@ -101,6 +101,7 @@ export const AI_EXAMPLES = Object.freeze([
     kind: "Chatbot",
     eyebrow: "Chatbot or agent · two layers · briefing link and QR code",
     description: "Philadelphia's six police divisions, with the police districts inside them, as a nine-slide interactive briefing on a dark 3D map, opened from one link or QR code.",
+    cardNote: "A briefing made from a public service, with the prompt and artifacts included.",
     intro: "Nine slides on a dark 3D map: a title slide, a count, one slide framed on each of Philadelphia's six police divisions with the police districts drawn over them, and a sources slide. This version was drafted in GISMap Online itself, with Make a briefing from this view; the prompt and the agent recipe below make the same kind of briefing from scratch. Either way, the whole presentation travels in one link: layers, styles, basemap, look and slides.",
     shows: [
       "Two layers in one briefing: the divisions it is about, and the districts as context",

@@ -224,3 +224,10 @@ section#mcp{scroll-margin-top:76px}
   .ai-qr{max-width:300px}
   .prose h2[id]{scroll-margin-top:24px}
 }
+
+/* "On this page" links under a hero, and the short intro under a section heading. */
+.jump-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+.jump-links a{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;text-decoration:none}
+.jump-links a:hover{border-color:var(--accent);color:var(--accent)}
+.section-lede{max-width:760px;margin:0 0 24px;color:var(--muted)}
+section[id]{scroll-margin-top:64px}

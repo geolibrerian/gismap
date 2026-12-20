@@ -10,13 +10,13 @@ export const stylesheetLink = (css) => `<link rel="stylesheet" href="/css/conten
 
 const esc = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
-export const SITE_NAV = Object.freeze([["/", "Open map"], ["/discover/examples/", "Examples"], ["/guides/", "Guides"], ["/discover/", "Discover"], ["/discover/about/", "About"]]);
+export const SITE_NAV = Object.freeze([["/", "Open map"], ["/examples/", "Examples"], ["/guides/", "Guides"], ["/discover/", "Discover"], ["/discover/about/", "About"]]);
 export const FOOTER_LINKS = Object.freeze([["/discover/", "Discover"], ["/discover/learn/", "Learn"], ["/philosophy/", "Why we built it this way"], ["https://github.com/geolibrerian/gismap", "GitHub"]]);
 export const FOOTER_TEXT = "GISMap Online is free and open source: a browser-based spatial intelligence studio. Public data remains subject to its publisher’s terms.";
 
 /** The nav entry a page belongs under, by its path; null when none fits. */
 export function currentSection(path) {
-  if (/^\/(?:discover\/)?examples\//.test(path)) return "/discover/examples/";
+  if (/^\/(?:discover\/)?examples\//.test(path)) return "/examples/";
   if (/^\/discover\/about\//.test(path)) return "/discover/about/";
   if (/^\/discover\//.test(path)) return "/discover/";
   if (/^\/(?:guides|es)\//.test(path)) return "/guides/";

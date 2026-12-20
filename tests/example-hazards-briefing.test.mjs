@@ -56,7 +56,7 @@ test('briefing entry point preserves an existing briefing and uses the bounded s
 test('the public Historical Quakes URL launches the finished briefing and its walkthrough', async () => {
   const [app, examples, learn] = await Promise.all([
     readFile(new URL('../js/app.js', import.meta.url), 'utf8'),
-    readFile(new URL('../discover/examples/index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../examples/index.html', import.meta.url), 'utf8'),
     readFile(new URL('../discover/learn/index.html', import.meta.url), 'utf8'),
   ]);
   assert.match(app, /briefingExample"\) === "historical-quakes"/);
