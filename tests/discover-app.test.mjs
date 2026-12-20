@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { rootLinksHtml } from "../scripts/relative-links.mjs";
 import { readFile, stat } from 'node:fs/promises';
 
-const routes = ['/', '/examples/', '/examples/3d-strata/', '/engines/', '/learn/', '/ai/', '/data/', '/demos/', '/embed/', '/about/', '/get-involved/'];
+const routes = ['/', '/examples/', '/examples/3d-strata/', '/engines/', '/learn/', '/ai/', '/data/', '/demos/', '/embed/', '/save-share/', '/about/', '/get-involved/'];
 
 test('Discover is a standalone static application with all public routes', async () => {
   const root = new URL('../discover/', import.meta.url);
@@ -59,4 +59,21 @@ test('Embed guide distinguishes maps, briefings, and tours with public-source sa
   assert.match(page, /Guided tour/);
   assert.match(page, /Only public remote layers/);
   assert.match(page, /Keep the generated URL intact/);
+});
+
+test('Save and share guide covers every format and states what each leaves out', async () => {
+  const page = await readFile(new URL('../discover/save-share/index.html', import.meta.url), 'utf8');
+  for (const id of ['browser', 'files', 'links', 'qr', 'smart-map', 'pdf']) {
+    assert.ok(page.includes(`<section id="${id}">`), `missing ${id}`);
+    assert.ok(page.includes(`href="#${id}"`), `${id} is not linked from the format table`);
+  }
+  assert.match(page, /A browser save is not a backup/);
+  assert.match(page, /What stays behind/);
+  assert.match(page, /Send the original/);
+  // The guide names menu items, so they must exist in the app.
+  const app = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  for (const label of ['Save project', 'Select project', 'Download project…', 'Copy share link', 'Share map link &amp; QR…', 'Import project, tour, or Smart Image', 'Open from a photo or QR code…']) {
+    assert.ok(page.includes(label), `guide lacks ${label}`);
+    assert.ok(app.includes(`>${label}</button>`), `app lacks ${label}`);
+  }
 });

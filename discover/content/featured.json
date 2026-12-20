@@ -20,6 +20,12 @@
       "href": "/guides/"
     },
     {
+      "collection": "learn",
+      "title": "Save and share a project",
+      "summary": "Browser saves, .gis and .gisx files, links, QR codes, PDFs and Smart map images.",
+      "href": "/discover/save-share/"
+    },
+    {
       "collection": "ai",
       "title": "Create and share a map with AI",
       "summary": "A public FeatureServer-to-map walkthrough with a reviewable output.",
