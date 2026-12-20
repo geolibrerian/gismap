@@ -16,6 +16,7 @@ test("only GISMap Online links in a QR code are opened, and they open in this co
     assert.equal(gisMapLinkFrom(text, { here }), null, text);
   }
   assert.equal(describeGisMapLink("https://gismap.online/#map=z"), "map");
+  assert.equal(describeGisMapLink("https://gismap.online/#dashboard=z"), "dashboard");
   assert.equal(describeGisMapLink("https://gismap.online/?workflow=tasks#fieldTask=x"), "field task");
   assert.equal(describeGisMapLink("https://gismap.online/#briefing=z&slide=s-1"), "briefing");
 });

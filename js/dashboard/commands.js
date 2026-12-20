@@ -2,11 +2,11 @@
 // from the editor, a template or an agent, is a named command with validated
 // input. Each one either commits a new valid document (and an undo step) or
 // returns an actionable error and changes nothing.
-import { normalizeFilter, upsertFilter } from "./filters.js?v=0.3.6-data";
-import { compact, findFreeCell, mobileLayout, normalizeCell, resolveCollisions } from "./layout.js?v=0.3.6-data";
-import { createDashboard, newId, serializeDashboard, THEMES, validateDashboard } from "./schema.js?v=0.3.6-data";
-import { STORY_TYPES, stopsFor } from "./story.js?v=0.3.6-data";
-import { BUILT_IN_TEMPLATES, instantiateTemplate, suggestFields } from "./templates.js?v=0.3.6-data";
+import { normalizeFilter, upsertFilter } from "./filters.js?v=0.3.8-share";
+import { compact, findFreeCell, mobileLayout, normalizeCell, resolveCollisions } from "./layout.js?v=0.3.8-share";
+import { createDashboard, newId, serializeDashboard, THEMES, validateDashboard } from "./schema.js?v=0.3.8-share";
+import { STORY_TYPES, stopsFor } from "./story.js?v=0.3.8-share";
+import { BUILT_IN_TEMPLATES, instantiateTemplate, suggestFields } from "./templates.js?v=0.3.8-share";
 
 const HISTORY_LIMIT = 100;
 const s = (description, properties = {}, required = []) => ({ description, input: { type: "object", properties, required, additionalProperties: false } });

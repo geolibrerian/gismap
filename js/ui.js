@@ -19,7 +19,7 @@ import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsurface";
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.82.0-geopdf";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.80.0-grow";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.98.6-dashboard-share";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
 import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.82.0-geopdf";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
@@ -40,7 +40,7 @@ import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.71.0-sub
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
-import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.25.2";
+import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.6-dashboard-share";
 import { BriefingSlides } from "./briefing-slides.js?v=0.82.0-geopdf";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.80.0-grow";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
@@ -1550,7 +1550,7 @@ export class UIController {
   #welcomeIsSharedLaunch() {
     const params = new URLSearchParams(location.search);
     if (["example", "layer", "url", "briefing", "briefingExample", "workflow", "application"].some((key) => params.has(key))) return true;
-    return /(?:^#|&)(?:map|briefing|tour|fieldTask|fieldNote|at)=/.test(location.hash);
+    return /(?:^#|&)(?:map|briefing|dashboard|tour|fieldTask|fieldNote|at)=/.test(location.hash);
   }
 
   #welcomeIsExplicitlyRequested() {
@@ -8699,10 +8699,10 @@ export class UIController {
   }
 
   /** Dashboard Studio (js/dashboard/) loads only when it is first opened. */
-  async #openDashboardStudio(intent = "start") {
+  async #openDashboardStudio(intent = "start", shared = null) {
     try {
-      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.3.6-data");
-      await openDashboardStudio({ mapController: this.mapController, projectManager: this.projectManager, events: this.events, intent, addData: (action) => {
+      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.3.8-share");
+      await openDashboardStudio({ mapController: this.mapController, projectManager: this.projectManager, events: this.events, intent, shared, share: (parts) => this.#shareDashboard(parts), addData: (action) => {
         // A dialog docked beside the map would open behind the studio.
         if (this.dialog.open) this.dialog.close();
         return this.#handleAction(action);
@@ -8711,6 +8711,35 @@ export class UIController {
       console.error(error);
       this.toast(`Dashboard Studio couldn't open: ${error.message}`);
     }
+  }
+
+  /** A dashboard as one link and QR code: its widgets, and the map's layers with their styles. */
+  async #shareDashboard({ title, dashboard, layers, missing = [], unfinished = 0 }) {
+    const state = {
+      baseUrl: location.href,
+      kind: "dashboard",
+      title,
+      skin: document.documentElement.dataset.skin || this.projectManager.current.presentation?.skin,
+      basemap: this.mapController.getBasemapId(),
+      camera: this.mapController.getViewState(),
+      engine: this.mapController.getEngineId(),
+      ground: this.mapController.getGroundId(),
+      dashboard,
+    };
+    let link = await createShareLink({ ...state, layers });
+    // A layer nobody restyled loads with its own look anyway: leave that out before giving up on a QR code.
+    if (!link.qr) link = await createShareLink({ ...state, layers: layers.map((layer) => layer.styled ? layer : { ...layer, renderer: null }) });
+    await this.shareMobileWorkflow("dashboard", {
+      url: link.url,
+      title,
+      kind: "dashboard",
+      eyebrow: "Share dashboard",
+      qr: link.qr,
+      notice: [missing.length ? `${missing.map((name) => `“${name}”`).join(", ")} ${missing.length === 1 ? "is a file" : "are files"} on this device and can't travel in a link, so the widgets that use ${missing.length === 1 ? "it" : "them"} will be empty.` : "", unfinished ? `${unfinished === 1 ? "One widget still needs" : `${unfinished} widgets still need`} setup and will look unfinished.` : ""].filter(Boolean).join(" "),
+      message: "Scan to open this dashboard on a phone, arranged for a small screen. The link holds the whole dashboard; nothing is uploaded.",
+      card: { lines: ["Scan to open this dashboard, or long-click the QR code", "to open it in a browser."], footer: "Complete dashboard encoded in this QR" },
+    });
+    this.events.publish("artifact:created", { artifactType: "share-link" });
   }
 
   /** `draft` carries an unsaved skin choice across the engine switch offered in the dialog. */
@@ -9136,6 +9165,7 @@ export class UIController {
   async openSharedState(shared, { loadLayer, embed = false } = {}) {
     if (embed) this.activateSharedEmbed(shared.kind === "briefing" || shared.kind === "briefing-document" ? "briefing" : "map");
     if (shared.kind === "briefing-document") return this.#openSharedBriefingDocument(shared);
+    if (shared.kind === "dashboard") this.toast(`Opening “${shared.title || "dashboard"}”…`);
     if (shared.basemap) this.mapController.setBasemap(shared.basemap);
     if (shared.ground) this.mapController.setGround(shared.ground);
     if (shared.underground) await Promise.resolve(this.mapController.setUndergroundView(shared.underground)).catch(() => {});
@@ -9144,6 +9174,12 @@ export class UIController {
       try {
         added.push((await loadLayer(config))[0] || null);
       } catch (error) {
+        if (shared.kind === "dashboard") {
+          // The rest of the dashboard still works; widgets for this layer say it is missing.
+          added.push(null);
+          this.error(`“${config.title || config.url}” could not be loaded: ${error.message}`);
+          continue;
+        }
         throw new Error(`Shared layer ${config.title || config.url} failed to restore: ${error.message}`);
       }
     }
@@ -9156,6 +9192,16 @@ export class UIController {
       this.projectManager.setPresentation({ ...current, template: "standard", skin: shared.skin, title: shared.title || current.title });
       await goToCamera();
       this.toast(`${shared.title || "Shared map"} opened.${filterNote}`);
+      return;
+    }
+    if (shared.kind === "dashboard") {
+      this.projectManager.setPresentation({ ...current, template: "standard", skin: shared.skin, title: shared.title || current.title });
+      await goToCamera();
+      const layers = shared.layers.map((config, index) => {
+        const loaded = added[index] ? this.mapController.getLayerConfig(added[index]) : null;
+        return { title: added[index]?.title || config.title, url: loaded?.url || config.url, serviceLayerId: loaded?.layerId ?? null };
+      });
+      await this.#openDashboardStudio("shared", { dashboard: shared.dashboard, layers });
       return;
     }
     const layer = added[shared.primary] || added.find(Boolean);
