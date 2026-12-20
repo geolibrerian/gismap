@@ -1,7 +1,7 @@
 {
   "/": {
-    "hash": "384f7d2bd40c9dbc",
-    "lastmod": "2026-12-18"
+    "hash": "e2c8bcf7ed9bac7b",
+    "lastmod": "2026-12-20"
   },
   "/discover/": {
     "hash": "9bf4f762ebe042e5",
@@ -24,8 +24,8 @@
     "lastmod": "2026-12-19"
   },
   "/discover/ai/": {
-    "hash": "96aa5dbf6fe25e90",
-    "lastmod": "2026-11-17"
+    "hash": "20035a6bb595b4b8",
+    "lastmod": "2026-12-20"
   },
   "/discover/ai/publish-with-gismap-si/": {
     "hash": "cd61e82659194276",
@@ -48,16 +48,16 @@
     "lastmod": "2026-12-19"
   },
   "/discover/about/": {
-    "hash": "e46dd833d1572f59",
-    "lastmod": "2026-12-19"
+    "hash": "dfbf71accec9d2a8",
+    "lastmod": "2026-12-20"
   },
   "/discover/get-involved/": {
     "hash": "78eb454a376a5d1b",
     "lastmod": "2026-11-02"
   },
   "/examples/": {
-    "hash": "cc6a3bebbb2ccb8e",
-    "lastmod": "2026-12-19"
+    "hash": "b8c85c510835470f",
+    "lastmod": "2026-12-20"
   },
   "/examples/data-connections/local-postgis/": {
     "hash": "5e88d704404ad446",
@@ -168,8 +168,8 @@
     "lastmod": "2026-12-19"
   },
   "/ai-map-generator/": {
-    "hash": "ab0b3dec0c7a2472",
-    "lastmod": "2026-12-19"
+    "hash": "ab35869299b768f3",
+    "lastmod": "2026-12-20"
   },
   "/share-embed-gis-map/": {
     "hash": "7cd13279668e78b4",
@@ -184,8 +184,8 @@
     "lastmod": "2026-12-19"
   },
   "/ai-arcgis-map-generator/": {
-    "hash": "ba7e892c8bb91368",
-    "lastmod": "2026-12-19"
+    "hash": "4c3607af10859274",
+    "lastmod": "2026-12-20"
   },
   "/arcgis-map-service-viewer/": {
     "hash": "8bedf54b32069413",
@@ -204,20 +204,20 @@
     "lastmod": "2026-12-19"
   },
   "/ai-connection-guide/": {
-    "hash": "2aadfd0f40aadf37",
-    "lastmod": "2026-12-19"
+    "hash": "82c876c4430640f0",
+    "lastmod": "2026-12-20"
   },
   "/chatgpt-map-generator/": {
-    "hash": "2162832e0ddee290",
-    "lastmod": "2026-12-19"
+    "hash": "c612387e387237d0",
+    "lastmod": "2026-12-20"
   },
   "/claude-map-generator/": {
-    "hash": "ab046519fa4864bb",
-    "lastmod": "2026-12-19"
+    "hash": "efba4780584b48a1",
+    "lastmod": "2026-12-20"
   },
   "/ai-gis/": {
-    "hash": "c6be1c7f09bf53e9",
-    "lastmod": "2026-12-19"
+    "hash": "387a7a6e87d4b5cf",
+    "lastmod": "2026-12-20"
   },
   "/ai-dashboard-map-generator/": {
     "hash": "33a0249bc807d033",
@@ -292,12 +292,12 @@
     "lastmod": "2026-12-09"
   },
   "/examples/ai/": {
-    "hash": "f6a5051199eec652",
-    "lastmod": "2026-12-19"
+    "hash": "a41ce0422261f43a",
+    "lastmod": "2026-12-20"
   },
   "/examples/ai/mcp-earthquakes/": {
-    "hash": "38a0d4245272fc13",
-    "lastmod": "2026-12-19"
+    "hash": "e71bf68843189369",
+    "lastmod": "2026-12-20"
   },
   "/examples/ai/philadelphia-police-divisions/": {
     "hash": "3a49b2f477142d8a",
@@ -328,8 +328,8 @@
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/": {
-    "hash": "112057aff8eb6ee3",
-    "lastmod": "2026-12-19"
+    "hash": "c74e911c21f92637",
+    "lastmod": "2026-12-20"
   },
   "/agent-recipes/interactive-map/": {
     "hash": "b08bc1a0ebc2b1cc",
@@ -388,8 +388,8 @@
     "lastmod": "2026-12-19"
   },
   "/skills/": {
-    "hash": "e82c4c3e66de03cc",
-    "lastmod": "2026-12-19"
+    "hash": "2b8fc2811d990e3e",
+    "lastmod": "2026-12-20"
   },
   "/api/explorer/": {
     "hash": "7f24cad94b444c70",

@@ -6,6 +6,10 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Connect your AI** on the welcome panel opens the setup steps for the [GISMap Online MCP server](https://mcp.gismap.online/). The AI guides, Discover, About, agent recipes, agent skill page and README link to it too.
+  - The application manifest has an `mcp` block with the server's address, transport and capabilities.
+  - Fixed: the Claude guide said there was no hosted connector for Claude.
+  - The AI examples page has current setup steps for Claude and VS Code, and new ones for ChatGPT and Codex.
 - **Your last project reopens.** The project you last saved or selected in this browser opens again when you reload or come back to the app. Links, examples and embeds still open only what they name, and **Create project** starts blank on the next visit too.
 - Fixed: an automatic save no longer drops a saved project's layers that could not be loaded, such as when you are offline or the layer came from a local file.
 - **New Discover page:** [Save and share a project](https://gismap.online/discover/save-share/) compares browser saves, `.gis` and `.gisx` files, share links, QR codes, PDFs and Smart map images: how to make and open each, what it carries and what it leaves out. It is linked from Discover, Learn, Demos and the embed guide.

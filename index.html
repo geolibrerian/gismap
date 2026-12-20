@@ -99,7 +99,7 @@
     <link rel="preconnect" href="https://js.arcgis.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="./css/app.css?v=0.98.0-reopen" />
+    <link rel="stylesheet" href="./css/app.css?v=0.98.3-mcp-links" />
     <link rel="stylesheet" href="./css/fieldwork.css?v=0.66.3-no-classic-flash" />
     <link rel="stylesheet" href="./css/si-maps.css?v=0.72.0-si-maps" />
     <!-- three.js for point clouds, models and 3D animation; loaded only when a 3D layer is added. -->
@@ -391,6 +391,7 @@
           <p data-i18n="welcome.intro">Create interactive maps and map briefings in your browser. Open public ArcGIS services, GeoJSON or local files, style your data, and share a public map link—no GISMap Online account or installation required.</p>
           <div class="welcome-panel__actions" aria-label="Get started" data-i18n-aria-label="welcome.actions">
             <button type="button" data-welcome-start data-i18n="welcome.start">Start mapping</button>
+            <a href="https://mcp.gismap.online/#connect" target="_blank" rel="noopener" data-i18n="welcome.connect">Connect your AI</a>
             <a href="./discover/examples/" target="_blank" rel="noopener" data-i18n="welcome.examples">Explore examples</a>
             <button type="button" data-action="data-popular" data-i18n="welcome.catalog">Open starter catalog</button>
             <a href="./discover/learn/" target="_blank" rel="noopener" data-i18n="welcome.learn">Learn GISMap Online</a>
@@ -589,6 +590,7 @@
       <p>A map opens from a link: write one map-v1 JSON object after <code>#map=json:</code> in this page's address, or use <code>?layer=&lt;HTTPS service URL&gt;</code>. No key or account is needed.</p>
       <ul>
         <li><a href="./llms.txt">llms.txt: a summary for language models</a></li>
+        <li><a href="https://mcp.gismap.online/">Connect your AI: the GISMap Online MCP server</a>, for Claude, ChatGPT, Cursor and other MCP clients</li>
         <li><a href="./ai-arcgis-map-generator/">Create a shareable ArcGIS map with AI</a></li>
         <li><a href="./guides/ai-agents/">Making maps with an AI agent</a></li>
         <li><a href="./schemas/map-v1.schema.json">Map spec schema (map-v1)</a></li>
@@ -598,6 +600,6 @@
     </section>
     <noscript>GISMap Online is a geospatial application and needs JavaScript. Without it, a map can still be described as a link: see <a href="./llms.txt">/llms.txt</a> and the <a href="./guides/ai-agents/">guide for AI agents</a>.</noscript>
 <script src="./installation-config.js"></script>
-<script type="module" src="./js/app.js?v=0.98.0-reopen"></script>
+<script type="module" src="./js/app.js?v=0.98.3-mcp-links"></script>
   </body>
 </html>

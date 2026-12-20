@@ -135,6 +135,10 @@
     "welcome.eyebrow": {
       "status": "checked",
       "src": "0e6b8e5c5379"
+    },
+    "welcome.connect": {
+      "status": "checked",
+      "src": "51bc597b747b"
     }
   },
   "settings": {

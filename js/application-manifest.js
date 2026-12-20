@@ -2,11 +2,20 @@
 // This is not a project serializer: feature data, URLs and free text are excluded.
 import { APPLICATION_PRESETS } from './application-config.js?v=0.68.0-charts1';
 import { INTERFACE_SKINS } from './skin-catalog.js?v=0.83.0-infographics';
-import { listEngines } from './engines/engine-registry.js?v=0.98.0-reopen';
+import { listEngines } from './engines/engine-registry.js?v=0.98.3-mcp-links';
 import { LAYER_TOOL_DEFINITIONS } from './layer-tools.js?v=0.29.0';
 import { AUTHORING_TOOL_DEFINITIONS } from './agent-authoring-tools.js?v=0.53.0';
 
 export const MANIFEST_VERSION = '1.0.0';
+/** The separate, hosted MCP server that makes GISMap Online links for AI clients. */
+export const MCP_SERVER = {
+  name: 'GISMap Online',
+  endpoint: 'https://mcp.gismap.online/mcp',
+  transport: 'streamable-http',
+  authentication: 'none',
+  documentation: 'https://mcp.gismap.online/',
+  capabilities: ['map-creation', 'layer-styling', 'charts', 'map-validation', 'shareable-map-links'],
+};
 const objectSchema = { type: 'object' };
 export const PUBLIC_STATE_SCHEMA = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
@@ -30,6 +39,7 @@ export function buildManifest({ tools = [...LAYER_TOOL_DEFINITIONS, ...AUTHORING
     scope: 'in-page',
     description: 'GISMap Online browser API. Runtime registry may contain additional tools and panels.',
     discovery: { runtime: 'gisMapOnline.manifest()', state: 'gisMapOnline.state.snapshot()', stateSchema: '/schemas/application-state-v1.schema.json', explorer: '/api/explorer/', aiArcgisMapGuide: '/ai-arcgis-map-generator/', agentRecipes: '/api/agent-recipes/index.json', agentRecipeSchema: '/schemas/agent-recipe-v1.schema.json' },
+    mcp: MCP_SERVER,
     privacy: 'The state projection excludes feature records, coordinates, source URLs, filter expressions, credentials and user-entered text.',
     actions: tools.map(describeAction),
     panels: panels.map((p) => ({ type: p.type, displayName: p.displayName, category: p.category, placements: p.placements, status: p.status, multiple: p.multiple })),
