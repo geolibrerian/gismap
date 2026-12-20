@@ -4,7 +4,7 @@
 // settings, so an exported dashboard still has them; the studio refreshes the
 // copy from the GISMap project while it is open (dashboard.syncStory).
 import { stripUrlCredentials } from "../project-privacy.js?v=0.62.7-save-all";
-import { safeUrl } from "./widgets.js?v=0.3.5-narrow";
+import { safeUrl } from "./widgets.js?v=0.3.6-data";
 
 export const STORY_TYPES = Object.freeze(["bookmarks", "tour", "briefing"]);
 export const MAX_STOPS = 100;

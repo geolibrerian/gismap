@@ -8701,8 +8701,12 @@ export class UIController {
   /** Dashboard Studio (js/dashboard/) loads only when it is first opened. */
   async #openDashboardStudio(intent = "start") {
     try {
-      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.3.5-narrow");
-      await openDashboardStudio({ mapController: this.mapController, projectManager: this.projectManager, events: this.events, intent });
+      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.3.6-data");
+      await openDashboardStudio({ mapController: this.mapController, projectManager: this.projectManager, events: this.events, intent, addData: (action) => {
+        // A dialog docked beside the map would open behind the studio.
+        if (this.dialog.open) this.dialog.close();
+        return this.#handleAction(action);
+      } });
     } catch (error) {
       console.error(error);
       this.toast(`Dashboard Studio couldn't open: ${error.message}`);

@@ -20,6 +20,7 @@ All notable changes to GIS Map Online are documented here. This project follows
   - Panels open and close from the top bar. On narrow screens they start closed and open one at a time.
   - Numbers, filters, tables and the map's credits are readable in every skin and in dark.
   - In a mid-sized window one side panel shows at a time, so the canvas keeps its width. Widgets stack in one column only when the canvas itself is narrow, and **Set up this widget** opens the settings panel.
+  - **Add data without leaving the dashboard.** The **Data** tab has the map's own **ArcGIS service**, **Geo URL**, **Local file** and **Try an example** menus, and its basemap list. The first data you add connects to every widget waiting for some; later layers offer **Use for the widgets without data**. Agents can call `dashboard.connectWaiting`.
   - Fixed: **Hide on phones** now hides the widget in the phone preview, and an empty filter strip no longer shows above the canvas.
 
 - **Connect an AI client over MCP.** The [AI examples page](https://gismap.online/examples/ai/) now shows how to connect Claude, Claude Code, VS Code or Cursor to the GISMap Online MCP server at `https://mcp.gismap.online/mcp`, and what it can and cannot build.

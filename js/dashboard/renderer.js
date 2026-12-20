@@ -2,27 +2,27 @@
 // renderer lays widgets on a CSS grid and mounts each widget's own module,
 // loaded on first use. A widget that fails shows its error in its own frame;
 // the rest of the dashboard keeps working.
-import { widgetNeedsSetup } from "./commands.js?v=0.3.5-narrow";
-import { DashboardEventBus } from "./events.js?v=0.3.5-narrow";
-import { icon } from "./icons.js?v=0.3.5-narrow";
-import { whereFor } from "./filters.js?v=0.3.5-narrow";
+import { widgetNeedsSetup } from "./commands.js?v=0.3.6-data";
+import { DashboardEventBus } from "./events.js?v=0.3.6-data";
+import { icon } from "./icons.js?v=0.3.6-data";
+import { whereFor } from "./filters.js?v=0.3.6-data";
 
 export const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
 /** Widget modules, registered by type and imported only when a dashboard uses them. */
 const COMPONENTS = new Map();
 export function registerWidgetComponent(type, load) { COMPONENTS.set(type, load); }
-registerWidgetComponent("map", () => import("./widgets/map.js?v=0.3.5-narrow"));
-registerWidgetComponent("metric", () => import("./widgets/metric.js?v=0.3.5-narrow"));
-registerWidgetComponent("bar-chart", () => import("./widgets/chart.js?v=0.3.5-narrow"));
-registerWidgetComponent("line-chart", () => import("./widgets/chart.js?v=0.3.5-narrow"));
-registerWidgetComponent("table", () => import("./widgets/table.js?v=0.3.5-narrow"));
-registerWidgetComponent("text", () => import("./widgets/text.js?v=0.3.5-narrow"));
-registerWidgetComponent("image", () => import("./widgets/image.js?v=0.3.5-narrow"));
-registerWidgetComponent("filter", () => import("./widgets/filter.js?v=0.3.5-narrow"));
-registerWidgetComponent("bookmarks", () => import("./widgets/story.js?v=0.3.5-narrow"));
-registerWidgetComponent("tour", () => import("./widgets/story.js?v=0.3.5-narrow"));
-registerWidgetComponent("briefing", () => import("./widgets/story.js?v=0.3.5-narrow"));
+registerWidgetComponent("map", () => import("./widgets/map.js?v=0.3.6-data"));
+registerWidgetComponent("metric", () => import("./widgets/metric.js?v=0.3.6-data"));
+registerWidgetComponent("bar-chart", () => import("./widgets/chart.js?v=0.3.6-data"));
+registerWidgetComponent("line-chart", () => import("./widgets/chart.js?v=0.3.6-data"));
+registerWidgetComponent("table", () => import("./widgets/table.js?v=0.3.6-data"));
+registerWidgetComponent("text", () => import("./widgets/text.js?v=0.3.6-data"));
+registerWidgetComponent("image", () => import("./widgets/image.js?v=0.3.6-data"));
+registerWidgetComponent("filter", () => import("./widgets/filter.js?v=0.3.6-data"));
+registerWidgetComponent("bookmarks", () => import("./widgets/story.js?v=0.3.6-data"));
+registerWidgetComponent("tour", () => import("./widgets/story.js?v=0.3.6-data"));
+registerWidgetComponent("briefing", () => import("./widgets/story.js?v=0.3.6-data"));
 
 const STATUS_TEXT = { loading: "Loading", current: "", stale: "Stale", error: "Error", unavailable: "Unavailable", setup: "Needs setup", partial: "Partial data" };
 
