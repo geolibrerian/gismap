@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://gismap.online/</loc><lastmod>2026-12-18</lastmod></url>
-  <url><loc>https://gismap.online/discover/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://gismap.online/discover/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://gismap.online/discover/examples/</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://gismap.online/discover/examples/3d-strata/</loc><lastmod>2026-11-08</lastmod></url>
   <url><loc>https://gismap.online/discover/engines/</loc><lastmod>2026-12-02</lastmod></url>
@@ -12,7 +12,7 @@
   <url><loc>https://gismap.online/discover/demos/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://gismap.online/discover/embed/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://gismap.online/discover/save-share/</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://gismap.online/discover/about/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://gismap.online/discover/about/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://gismap.online/discover/get-involved/</loc><lastmod>2026-11-02</lastmod></url>
   <url><loc>https://gismap.online/examples/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://gismap.online/examples/data-connections/local-postgis/</loc><lastmod>2026-11-02</lastmod></url>
@@ -104,6 +104,7 @@
   <url><loc>https://gismap.online/privacy/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://gismap.online/terms/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://gismap.online/support/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://gismap.online/philosophy/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://gismap.online/gismap-si/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://gismap.online/llms.txt</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://gismap.online/llms-full.txt</loc><lastmod>2026-12-19</lastmod></url>

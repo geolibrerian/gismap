@@ -4,8 +4,8 @@
     "lastmod": "2026-12-18"
   },
   "/discover/": {
-    "hash": "9bf4f762ebe042e5",
-    "lastmod": "2026-12-19"
+    "hash": "a6cdedaa501bba3f",
+    "lastmod": "2026-12-20"
   },
   "/discover/examples/": {
     "hash": "62b59e1612c40e3f",
@@ -48,8 +48,8 @@
     "lastmod": "2026-12-19"
   },
   "/discover/about/": {
-    "hash": "e46dd833d1572f59",
-    "lastmod": "2026-12-19"
+    "hash": "288b430d2e006620",
+    "lastmod": "2026-12-20"
   },
   "/discover/get-involved/": {
     "hash": "78eb454a376a5d1b",
@@ -414,6 +414,10 @@
   "/support/": {
     "hash": "32ce2b3636eb095d",
     "lastmod": "2026-12-19"
+  },
+  "/philosophy/": {
+    "hash": "deba6e91667a8fbe",
+    "lastmod": "2026-12-20"
   },
   "/gismap-si/": {
     "hash": "e8aac559f8c5f65e",
