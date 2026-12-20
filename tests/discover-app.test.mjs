@@ -2,18 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 // Pages link relative to themselves; these checks read them as root paths.
 import { rootLinksHtml } from "../scripts/relative-links.mjs";
-import { readFile, stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 
 const routes = ['/', '/examples/', '/examples/3d-strata/', '/engines/', '/learn/', '/ai/', '/data/', '/demos/', '/embed/', '/save-share/', '/about/', '/get-involved/'];
 
 test('Discover is a standalone static application with all public routes', async () => {
   const root = new URL('../discover/', import.meta.url);
-  await stat(new URL('discovery.css', root));
   for (const route of routes) {
     const file = route === '/' ? 'index.html' : `${route.slice(1)}index.html`;
     const page = rootLinksHtml(`discover/${file}`, await readFile(new URL(file, root), 'utf8'));
     assert.match(page, /<main(?:\s|>)/, route);
-    assert.match(page, /\/discover\/discovery\.css/, route);
+    assert.match(page, /\/css\/content\.css\?v=/, route);
     // Discover loads no mapping libraries (it may still name them in its copy).
     assert.doesNotMatch(page, /<(?:script|link)\b[^>]*(?:src|href)="[^"]*(?:js\.arcgis\.com|maplibre|three\.module|duckdb)/i, route);
   }
