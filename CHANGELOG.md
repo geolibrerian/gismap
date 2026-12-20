@@ -6,6 +6,8 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **New example: California animated fires, 1960s.** The Examples gallery opens CAL FIRE's 1960s fire perimeters in red, with the animated flame effect, over 3D terrain.
+- **A shared map link names the project.** A map shared from the app now opens with its name as the project name, not "Untitled project", as map-spec links already did.
 - **Open a dashboard on a phone with a QR code.** **Share** in Dashboard Studio makes a link and QR code holding the whole dashboard, with the map's layers, styles, basemap and view. Nothing is uploaded.
   - A shared dashboard opens finished, in its phone layout on a small screen. It is saved in the viewer's browser only if they choose **Edit**.
   - Files on your device can't travel in a link; the dialog names them, and says when widgets still need setup.

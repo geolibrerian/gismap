@@ -137,3 +137,9 @@ test("links carry styles set in GISMap, not a service's own image-heavy style", 
   assert.deepEqual(serializeShare({ kind: "map", layers: [{ url: LAYER, renderer: serviceStyle, styled: true }] }).L[0].r, serviceStyle);
   assert.deepEqual(serializeShare({ kind: "map", layers: [{ url: LAYER, renderer }] }).L[0].r, renderer, "small styles travel either way");
 });
+
+test("a shared map link names the project after its title", async () => {
+  const ui = await readFile(new URL("../js/ui.js", import.meta.url), "utf8");
+  const branch = ui.slice(ui.indexOf('if (shared.kind === "map") {'), ui.indexOf('if (shared.kind === "dashboard") {', ui.indexOf('if (shared.kind === "map") {')));
+  assert.match(branch, /if \(shared\.title\) this\.setProjectTitle\(shared\.title\)/);
+});

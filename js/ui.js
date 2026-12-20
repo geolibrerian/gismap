@@ -19,7 +19,7 @@ import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsurface";
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.82.0-geopdf";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.98.6-dashboard-share";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.98.7-shared-title";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
 import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.82.0-geopdf";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
@@ -40,7 +40,7 @@ import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.71.0-sub
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
-import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.6-dashboard-share";
+import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.7-shared-title";
 import { BriefingSlides } from "./briefing-slides.js?v=0.82.0-geopdf";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.80.0-grow";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
@@ -9190,6 +9190,8 @@ export class UIController {
     if (shared.kind === "map") {
       if (shared.textBoxes?.length) this.mapController.setTextBoxes(shared.textBoxes);
       this.projectManager.setPresentation({ ...current, template: "standard", skin: shared.skin, title: shared.title || current.title });
+      // The link's name names the project, as a map-spec link's title does.
+      if (shared.title) this.setProjectTitle(shared.title);
       await goToCamera();
       this.toast(`${shared.title || "Shared map"} opened.${filterNote}`);
       return;
