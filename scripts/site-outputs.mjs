@@ -15,9 +15,13 @@ import { FIRE_BASE, FIRE_YEAR, FIRE_ACRES, FIRE_START_LINK, fireLink } from "./f
 import { WORKFLOW_EXAMPLES, workflowExampleLinks, workflowExamplePath, workflowExamplesMarkdown } from "./workflow-examples.mjs";
 import { CONTRACT_FILES } from "./contracts.mjs";
 import { PROMPT_EXAMPLES, mcpLine, promptExamplePath } from "./ai-prompt-examples.mjs";
-import { POLICY_PAGES, policyBody, policyFooterLinks } from "./policy-pages.mjs";
+import { POLICY_PAGES, policyBody } from "./policy-pages.mjs";
 import { securityTxt } from "./trust-page.mjs";
 import { PHILOSOPHY_PAGE } from "./philosophy-page.mjs";
+import { siteFooter, siteHeader, stylesheetLink } from "./site-chrome.mjs";
+
+// The tagged stylesheet link, set from css/content.css at the start of each build.
+let STYLESHEET = stylesheetLink("");
 import { SI_BETA_PAGE, siBetaBody } from "./si-beta-page.mjs";
 import { AGENT_RECIPE_SCHEMA, agentRecipeLinks, agentRecipes } from "./agent-recipes.mjs";
 
@@ -112,7 +116,6 @@ function shell({ title, description, path, body, breadcrumbs = [], structuredDat
   const canonical = `https://gismap.online${path}`;
   const trail = [{ name: ui ? ui.home : "Home", path: "/" }, ...breadcrumbs];
   const alternateLinks = alternates.map(([hreflang, href]) => `<link rel="alternate" hreflang="${hreflang}" href="https://gismap.online${href}">`).join("");
-  const nav = (ui ? ui.nav : [["/", "Open map"], ["/discover/", "Discover"], ["/discover/examples/", "Examples"], ["/guides/", "Guides"], ["https://github.com/geolibrerian/gismap", "GitHub"]]).map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join("");
   const breadcrumbSchema = {
     "@type": "BreadcrumbList",
     itemListElement: trail.map((item, index) => ({
@@ -128,8 +131,8 @@ function shell({ title, description, path, body, breadcrumbs = [], structuredDat
 <html lang="${ui ? ui.lang : "en"}"><head><meta charset="utf-8"><link rel="describedby" type="text/plain" href="/llms.txt"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | GISMap Online</title><meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${canonical}">${alternateLinks}<meta name="robots" content="index, follow, max-image-preview:large"><meta property="og:type" content="website"><meta property="og:site_name" content="GISMap Online"><meta property="og:title" content="${esc(title)} | GISMap Online"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="https://gismap.online/assets/gis-map-online-mark-v2.png"><meta property="og:image:width" content="1254"><meta property="og:image:height" content="1254"><meta property="og:image:alt" content="GISMap Online"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)} | GISMap Online"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="https://gismap.online/assets/gis-map-online-mark-v2.png"><meta name="twitter:image:alt" content="GISMap Online">
-<link rel="icon" href="/assets/gis-map-online-mark-v2.png" type="image/png"><link rel="stylesheet" href="/css/content.css"><script type="application/ld+json">${jsonLd}</script></head>
-<body><header class="site-header"><div class="site-header__inner"><a class="brand" href="${ui ? ui.nav[0][0] : "/"}">GISMap Online</a><nav class="site-nav" aria-label="${ui ? ui.navLabel : "Main navigation"}">${nav}</nav></div></header>${breadcrumbHtml}${body}<footer class="site-footer"><div class="wrap">${ui ? ui.footer : "GISMap Online is a free, browser-based spatial intelligence studio. Public data remains subject to its publisher’s terms."}${ui ? "" : policyFooterLinks()}</div></footer></body></html>`;
+<link rel="icon" href="/assets/gis-map-online-mark-v2.png" type="image/png">${STYLESHEET}<script type="application/ld+json">${jsonLd}</script></head>
+<body>${siteHeader(path, ui)}${breadcrumbHtml}${body.replace(/^<main(?=[\s>])(?![^>]*\bid=)/, '<main id="content"')}${siteFooter(ui)}</body></html>`;
 }
 
 function exampleCard(item) {
@@ -470,6 +473,7 @@ async function agentRecipeOutputs(readText, workflowLinks) {
 /** All generated files. `readText(path)` returns a repository file's text. */
 export async function buildSiteOutputs({ readText: readRepositoryText }) {
   const outputs = new Map();
+  STYLESHEET = stylesheetLink(await readRepositoryText("css/content.css"));
   // Everything below reads the contracts as generated, so they cannot lag a build behind.
   const readText = async (path) => CONTRACT_FILES[path] ? CONTRACT_FILES[path](await readRepositoryText(path)) : readRepositoryText(path);
   for (const path of Object.keys(CONTRACT_FILES)) outputs.set(path, await readText(path));
