@@ -231,3 +231,8 @@ section#mcp{scroll-margin-top:76px}
 .jump-links a:hover{border-color:var(--accent);color:var(--accent)}
 .section-lede{max-width:760px;margin:0 0 24px;color:var(--muted)}
 section[id]{scroll-margin-top:64px}
+
+/* Guide topics on /guides/ and /examples/. */
+.guide-topic+.guide-topic{margin-top:52px}
+.guide-topic{scroll-margin-top:72px}
+.guide-topic__more{display:block;margin-top:6px}
