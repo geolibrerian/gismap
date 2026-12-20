@@ -6,6 +6,11 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Open a dashboard on a phone with a QR code.** **Share** in Dashboard Studio makes a link and QR code holding the whole dashboard, with the map's layers, styles, basemap and view. Nothing is uploaded.
+  - A shared dashboard opens finished, in its phone layout on a small screen. It is saved in the viewer's browser only if they choose **Edit**.
+  - Files on your device can't travel in a link; the dialog names them, and says when widgets still need setup.
+  - **Preview** on a phone now uses the phone layout too.
+
 - **Connect your AI** on the welcome panel opens the setup steps for the [GISMap Online MCP server](https://mcp.gismap.online/). The AI guides, Discover, About, agent recipes, agent skill page and README link to it too.
   - The application manifest has an `mcp` block with the server's address, transport and capabilities.
   - Fixed: the Claude guide said there was no hosted connector for Claude.

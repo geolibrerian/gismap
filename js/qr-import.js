@@ -104,6 +104,7 @@ export function describeGisMapLink(href) {
   const url = new URL(href);
   const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
   if (hash.has("briefing") || url.searchParams.has("briefing")) return "briefing";
+  if (hash.has("dashboard")) return "dashboard";
   if (hash.has("map")) return "map";
   if (hash.has("tour")) return "tour";
   if (hash.has("fieldTask")) return "field task";

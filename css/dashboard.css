@@ -20,6 +20,7 @@
   inset: 0;
   z-index: 2000;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   background: var(--dash-bg);
   color: var(--dash-ink);
@@ -301,6 +302,8 @@ button.dash-bar:hover { background: var(--dash-raised); }
 .dash-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: min(640px, 90vw); padding: 10px 16px; border-radius: 8px; background: var(--dash-ink); color: var(--dash-bg); box-shadow: var(--shadow, 0 8px 24px rgb(0 0 0 / 20%)); z-index: 5; }
 
 @media (max-width: 1500px) {
+  .dash-top__share { width: 32px; padding: 0; }
+  .dash-top__share span { display: none; }
   .dash-top__files .dash-button { width: 32px; padding: 0; }
   .dash-top__files span, .dash-top__theme > span { display: none; }
 }
@@ -331,6 +334,18 @@ button.dash-bar:hover { background: var(--dash-raised); }
   .dash-top__zone:first-child { flex: 1 1 100%; }
   .dash-top__zone--end { flex: 1 1 auto; flex-wrap: wrap; }
   .dash-top__theme { width: 120px; }
+}
+/* A finished dashboard on a phone: one slim bar, and the phone layout edge to edge. */
+@media (max-width: 640px) {
+  .dash-studio[data-mode="preview"] .dash-top { flex-wrap: nowrap; }
+  .dash-studio[data-mode="preview"] .dash-top__zone:first-child { flex: 1 1 0; }
+  .dash-studio[data-mode="preview"] .dash-top__zone--end { flex: none; flex-wrap: nowrap; }
+  .dash-studio[data-mode="preview"] .dash-top__brand { display: none; }
+  .dash-studio[data-mode="preview"] .dash-top__title { flex: 1; }
+  .dash-studio[data-mode="preview"] .dash-top__title input { width: 100%; min-width: 0; }
+  .dash-studio[data-mode="preview"] [data-mode-toggle] { width: 32px; padding: 0; }
+  .dash-studio[data-mode="preview"] [data-mode-toggle] span { display: none; }
+  .dash-studio[data-mode="preview"][data-device="mobile"] .dash-canvas__page { width: auto; max-width: none; min-height: 0; margin: 0; padding: 12px; border: 0; border-radius: 0; box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) { .dash-studio * { transition: none !important; } }
 

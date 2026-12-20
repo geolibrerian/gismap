@@ -1,7 +1,7 @@
 // A virtualized attribute table: only the rows in view are in the DOM, so a
 // table of 100,000 records scrolls as quickly as one of 100 (spec §6.5).
-import { icon } from "../icons.js?v=0.3.6-data";
-import { createLoader, escapeHtml } from "./common.js?v=0.3.6-data";
+import { icon } from "../icons.js?v=0.3.8-share";
+import { createLoader, escapeHtml } from "./common.js?v=0.3.8-share";
 
 const ROW_HEIGHT = 30;
 const OVERSCAN = 8;

@@ -2,16 +2,17 @@
 // GISMap Online's Project and Modes menus. Everything the toolbar, panels and
 // canvas do goes through the DashboardSession command dispatcher, so the
 // editor, templates and agents share one validated path.
-import { DashboardSession, DASHBOARD_COMMANDS, resolveLayer, widgetNeedsSetup, widgetWaitsForData } from "./commands.js?v=0.3.6-data";
-import { DashboardData } from "./data.js?v=0.3.6-data";
-import { DashboardRenderer, escapeHtml } from "./renderer.js?v=0.3.6-data";
-import { DASHBOARD_FILE_EXTENSION, parseDashboard, THEMES } from "./schema.js?v=0.3.6-data";
-import { DashboardLibrary } from "./storage.js?v=0.3.6-data";
-import { BUILT_IN_TEMPLATES } from "./templates.js?v=0.3.6-data";
-import { hasIcon, icon } from "./icons.js?v=0.3.6-data";
-import { createWidgetRegistry } from "./widgets.js?v=0.3.6-data";
+import { DashboardSession, DASHBOARD_COMMANDS, resolveLayer, widgetNeedsSetup, widgetWaitsForData } from "./commands.js?v=0.3.8-share";
+import { DashboardData } from "./data.js?v=0.3.8-share";
+import { DashboardRenderer, escapeHtml } from "./renderer.js?v=0.3.8-share";
+import { DASHBOARD_FILE_EXTENSION, parseDashboard, THEMES } from "./schema.js?v=0.3.8-share";
+import { DashboardLibrary } from "./storage.js?v=0.3.8-share";
+import { BUILT_IN_TEMPLATES } from "./templates.js?v=0.3.8-share";
+import { packDashboard, unpackDashboard } from "./share.js?v=0.3.8-share";
+import { hasIcon, icon } from "./icons.js?v=0.3.8-share";
+import { createWidgetRegistry } from "./widgets.js?v=0.3.8-share";
 import { BASEMAPS } from "../basemap-catalog.js?v=0.53.0-gallery1";
-import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.3.6-data";
+import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.3.8-share";
 
 const BASEMAP_IDS = new Set(BASEMAPS.map(({ id }) => id));
 /** Project events after which story widgets re-read bookmarks, the tour and the briefing. */
@@ -77,13 +78,14 @@ function createMapHost(documentRef, mapController) {
 
 /**
  * Opens Dashboard Studio. `intent`: "start" (choose how to begin), "from-map",
- * "templates", "library" or "import". `addData(action)` opens one of GISMap Online's add-data
+ * "templates", "library", "import" or "shared" (a dashboard link: `shared` is its packed
+ * dashboard and layers). `share(parts)` shows the link and QR code. `addData(action)` opens one of GISMap Online's add-data
  * menus. Returns the studio, or the one already open.
  */
-export async function openDashboardStudio({ mapController, projectManager, events, documentRef = document, intent = "start", addData = null } = {}) {
+export async function openDashboardStudio({ mapController, projectManager, events, documentRef = document, intent = "start", addData = null, share = null, shared = null } = {}) {
   if (open) { open.focus(intent); return open; }
-  open = new DashboardStudio({ mapController, projectManager, events, documentRef, addData });
-  await open.start(intent);
+  open = new DashboardStudio({ mapController, projectManager, events, documentRef, addData, share });
+  await open.start(intent, shared);
   return open;
 }
 
@@ -103,9 +105,11 @@ class DashboardStudio {
   #narrow = null;
   #single = null;
   #onNarrow = null;
+  #phone = null;
+  #onPhone = null;
 
-  constructor({ mapController, projectManager, events, documentRef, addData }) {
-    Object.assign(this, { mapController, projectManager, events, document: documentRef, addData });
+  constructor({ mapController, projectManager, events, documentRef, addData, share }) {
+    Object.assign(this, { mapController, projectManager, events, document: documentRef, addData, share });
     this.registry = createWidgetRegistry();
     this.layers = () => mapLayers(mapController);
     this.session = new DashboardSession({ registry: this.registry, layers: this.layers, stories: () => this.#stories(), mapState: () => ({ view: mapController.getViewState?.() || null, basemap: mapController.getBasemapId?.() || null, projectName: projectManager?.current?.name || null }) });
@@ -131,7 +135,7 @@ class DashboardStudio {
     if (!this.document.querySelector("link[data-dashboard-css]")) {
       const link = this.document.createElement("link");
       link.rel = "stylesheet";
-      link.href = new URL("../../css/dashboard.css?v=0.3.6-data", import.meta.url).href;
+      link.href = new URL("../../css/dashboard.css?v=0.3.8-share", import.meta.url).href;
       link.dataset.dashboardCss = "";
       this.document.head.append(link);
     }
@@ -164,6 +168,7 @@ class DashboardStudio {
             <button type="button" class="dash-button dash-button--quiet" data-import title="Import a .gisdashboard file" aria-label="Import">${icon("import")}<span>Import</span></button>
             <button type="button" class="dash-button dash-button--quiet" data-export data-editing title="Export a .gisdashboard file" aria-label="Export">${icon("export")}<span>Export</span></button>
           </span>
+          <button type="button" class="dash-button dash-top__share" data-share data-started title="Link and QR code for this dashboard" aria-label="Share"${this.share ? "" : " hidden"}>${icon("share")}<span>Share</span></button>
           <button type="button" class="dash-button" data-mode-toggle data-started>${icon("preview")}<span>Preview</span></button>
           <button type="button" class="dash-button dash-button--primary" data-exit>Exit to map</button>
           <button type="button" class="dash-icon-button" data-collapse="right" data-editing aria-expanded="true" title="Settings panel" aria-label="Settings panel">${icon("panel-right")}</button>
@@ -204,6 +209,7 @@ class DashboardStudio {
     $("[data-redo]").addEventListener("click", () => this.session.redo());
     this.root.querySelectorAll("[data-device]").forEach((button) => button.addEventListener("click", () => this.#setDevice(button.dataset.device)));
     $("[data-mode-toggle]").addEventListener("click", () => this.#setMode(this.mode === "edit" ? "preview" : "edit"));
+    $("[data-share]").addEventListener("click", () => this.#share());
     $("[data-export]").addEventListener("click", () => this.#export());
     $("[data-import]").addEventListener("click", () => $("[data-file]").click());
     $("[data-file]").addEventListener("change", (event) => { const [file] = event.target.files; event.target.value = ""; if (file) this.#import(file); });
@@ -223,6 +229,10 @@ class DashboardStudio {
     };
     if (this.#single?.matches) this.#onNarrow();
     [this.#narrow, this.#single].forEach((query) => query?.addEventListener?.("change", this.#onNarrow));
+    // On a phone a finished dashboard uses its phone layout.
+    this.#phone = this.document.defaultView.matchMedia?.("(max-width: 640px)") || null;
+    this.#onPhone = () => { if (this.mode === "preview") this.#setDevice(this.#phone?.matches ? "mobile" : "desktop"); };
+    this.#phone?.addEventListener?.("change", this.#onPhone);
     this.#wireCanvas();
     this.#keydown = (event) => {
       if (!this.root.isConnected) return;
@@ -306,11 +316,28 @@ class DashboardStudio {
     this.root.querySelector("[data-title]")?.focus();
   }
 
-  async start(intent = "start") {
+  async start(intent = "start", shared = null) {
+    if (intent === "shared") return this.#openShared(shared);
     if (intent === "from-map") return this.#begin(() => this.#run("dashboard.create", { fromMap: true }));
     if (intent === "import") { this.#showStart("start"); this.$("[data-file]").click(); return; }
     if (intent === "templates") return this.#showStart("templates");
     this.#showStart(intent === "library" ? "library" : "start");
+  }
+
+  /** A dashboard from a link opens finished, not in the editor, and is saved here only once someone edits it. */
+  #openShared({ dashboard, layers }) {
+    this.viewing = true;
+    this.#begin(() => this.#run("dashboard.open", { dashboard: unpackDashboard(dashboard, layers) }));
+    if (!this.started) { this.viewing = false; return this.#showStart("start"); }
+    this.#setMode("preview");
+  }
+
+  async #share() {
+    try {
+      const doc = this.session.dashboard;
+      const unfinished = doc.widgets.filter((widget) => widgetNeedsSetup(widget, this.registry)).length;
+      await this.share({ title: doc.title, unfinished, ...packDashboard(doc, this.mapController.getAllLayerConfigs(), this.registry) });
+    } catch (error) { this.#toast(`This dashboard couldn't be shared: ${error.message}`, 9000); }
   }
 
   // --- start screen and library (spec §3) -----------------------------------
@@ -437,6 +464,7 @@ class DashboardStudio {
   }
 
   #saveSoon() {
+    if (this.viewing) return;
     clearTimeout(this.#autosave);
     this.$("[data-saved]").textContent = "Saving…";
     this.#autosave = setTimeout(async () => {
@@ -479,9 +507,12 @@ class DashboardStudio {
 
   #setMode(mode) {
     this.mode = mode;
+    if (mode === "edit" && this.viewing) { this.viewing = false; this.#saveSoon(); }
+    if (this.#phone?.matches) this.#setDevice(mode === "preview" ? "mobile" : "desktop");
     this.root.dataset.mode = mode;
     const button = this.$("[data-mode-toggle]");
     button.innerHTML = mode === "edit" ? `${icon("preview")}<span>Preview</span>` : `${icon("edit")}<span>Edit</span>`;
+    button.setAttribute("aria-label", mode === "edit" ? "Preview" : "Edit");
     if (mode !== "edit") this.renderer.select(null);
     this.renderer.setMode(mode === "edit" ? "edit" : "view");
     requestAnimationFrame(() => this.mapController.resize?.());
@@ -797,10 +828,11 @@ class DashboardStudio {
 
   close() {
     clearTimeout(this.#autosave);
-    if (this.started) this.library.put(this.session.dashboard).catch(() => {});
+    if (this.started && !this.viewing) this.library.put(this.session.dashboard).catch(() => {});
     this.#unsubscribe?.();
     this.document.removeEventListener("keydown", this.#keydown);
     [this.#narrow, this.#single].forEach((query) => query?.removeEventListener?.("change", this.#onNarrow));
+    this.#phone?.removeEventListener?.("change", this.#onPhone);
     clearTimeout(this.#storySync);
     clearTimeout(this.#layerSync);
     this.#layerSubscriptions.forEach((subscription) => subscription?.remove?.());

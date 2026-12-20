@@ -27,7 +27,9 @@ const MAX_LABELING = 4500;
 const MAX_RENDERER = 60000;
 const MAX_SPATIAL_CHART = 12000;
 const MAX_SELECTION = 300;
-const KINDS = new Set(["map", "briefing"]);
+const KINDS = new Set(["map", "briefing", "dashboard"]);
+/** A packed dashboard (js/dashboard/share.js) larger than this is not one the studio made. */
+const MAX_DASHBOARD = 400000;
 
 const text = (value, max = 160) => String(value ?? "").trim().slice(0, max);
 
@@ -123,7 +125,7 @@ function unpackCamera(camera) {
  * are kept; local files cannot travel in a link). For a briefing, `primary` is
  * the index of the briefing's layer within `layers`.
  */
-export function serializeShare({ kind = "map", title = "", skin, basemap, camera, layers = [], primary = 0, briefing = null, selection = null, useAll = false, engine = null, ground = null, underground = null, textBoxes = [] }) {
+export function serializeShare({ kind = "map", title = "", skin, basemap, camera, layers = [], primary = 0, briefing = null, selection = null, useAll = false, engine = null, ground = null, underground = null, textBoxes = [], dashboard = null }) {
   const labels = kind === "map" ? normalizeTextBoxes(textBoxes).slice(0, MAX_TEXT_BOXES) : [];
   if (!KINDS.has(kind)) throw new Error(`Unknown link type: ${kind}.`);
   const remote = layers.filter((layer) => layer?.url && !layer.local);
@@ -134,7 +136,8 @@ export function serializeShare({ kind = "map", title = "", skin, basemap, camera
     sanitizeSharedResourceUrl(layer.url, { allowHttp: true });
     if (String(layer.definitionExpression || "").length > 2000) throw new Error("A layer filter is too long to share without truncation. Export a project instead.");
   }
-  if (!remote.length && !labels.length) throw new Error("Add a public web layer before sharing; files from this device cannot travel in a link.");
+  if (kind === "dashboard" && !Array.isArray(dashboard?.W)) throw new Error("There is no dashboard to share.");
+  if (kind !== "dashboard" && !remote.length && !labels.length) throw new Error("Add a public web layer before sharing; files from this device cannot travel in a link.");
   if (remote.length > MAX_LAYERS) throw new Error(`A shared map can include at most ${MAX_LAYERS} layers.`);
   const payload = {
     v: 1,
@@ -156,7 +159,8 @@ export function serializeShare({ kind = "map", title = "", skin, basemap, camera
     if (!useAll && selection?.length) payload.i = selection.slice(0, MAX_SELECTION).map(String);
     if (useAll) payload.a = 1;
   }
-  return prune(payload);
+  // Already packed, and a widget setting turned off has to stay, so it isn't pruned.
+  return kind === "dashboard" ? { ...prune(payload), d: dashboard } : prune(payload);
 }
 
 /** Validates a decoded (or downloaded) payload into the app's own shapes. */
@@ -164,7 +168,7 @@ export function readShare(payload, options = {}) {
   if (!payload || payload.v !== 1 || !KINDS.has(payload.k)) throw new Error("This link was made by a newer or different app and cannot be opened.");
   const layers = (Array.isArray(payload.L) ? payload.L : []).slice(0, MAX_LAYERS).map((layer) => unpackLayer(layer, options));
   const textBoxes = payload.k === "map" ? normalizeTextBoxes(payload.x).slice(0, MAX_TEXT_BOXES) : [];
-  if (!layers.length && !textBoxes.length) throw new Error("This link has no layers.");
+  if (payload.k !== "dashboard" && !layers.length && !textBoxes.length) throw new Error("This link has no layers.");
   const result = {
     kind: payload.k,
     title: text(payload.t, 120),
@@ -177,6 +181,10 @@ export function readShare(payload, options = {}) {
     layers,
     textBoxes,
   };
+  if (payload.k === "dashboard") {
+    if (!Array.isArray(payload.d?.W) || JSON.stringify(payload.d).length > MAX_DASHBOARD) throw new Error("This dashboard link is damaged or incomplete.");
+    result.dashboard = payload.d;
+  }
   if (payload.k === "briefing") {
     result.primary = Math.min(layers.length - 1, Math.max(0, Number(payload.p) || 0));
     result.briefing = normalizeBriefing(payload.b);
@@ -198,7 +206,7 @@ export async function createShareLink({ baseUrl, slide = null, ...state }) {
 }
 
 /**
- * Finds a shared map or briefing in the address: `#map=…` / `#briefing=…`
+ * Finds a shared map, briefing or dashboard in the address: `#map=…` / `#briefing=…` / `#dashboard=…`
  * fragments, or `?briefing=https://…/file.json` (the app's briefing file or a
  * schema briefing document, which may name its layer by URL in `layerId`).
  */
