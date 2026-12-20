@@ -81,7 +81,7 @@ export const AI_EXAMPLES = Object.freeze([
       "No session to keep: the client sends the whole map with each edit, and the server stores nothing",
     ],
     link: MCP_QUAKES_TURNS[0].link,
-    setup: `In Claude, choose Settings → Connectors → Add custom connector and paste ${MCP_ENDPOINT}. Then ask:`,
+    setup: `On Claude's connectors page, choose Add → Add custom connector, paste ${MCP_ENDPOINT} and choose No sign-in. Then ask:`,
     turns: MCP_QUAKES_TURNS,
     caveats: [
       "The server says prepared: it checked the map's structure, not the data or the drawing. Open the link before you share it.",
