@@ -8701,7 +8701,7 @@ export class UIController {
   /** Dashboard Studio (js/dashboard/) loads only when it is first opened. */
   async #openDashboardStudio(intent = "start") {
     try {
-      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.3.4-polish");
+      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.3.5-narrow");
       await openDashboardStudio({ mapController: this.mapController, projectManager: this.projectManager, events: this.events, intent });
     } catch (error) {
       console.error(error);

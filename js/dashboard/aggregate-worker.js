@@ -1,5 +1,5 @@
 // Module worker: dashboard aggregations off the main thread for large data.
-import { runAggregation } from "./aggregate.js?v=0.3.4-polish";
+import { runAggregation } from "./aggregate.js?v=0.3.5-narrow";
 
 const datasets = new Map();
 

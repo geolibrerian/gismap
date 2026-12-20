@@ -3,8 +3,8 @@
 // clause. Identical requests share one query and one cached result, at most
 // four queries run at once, and a superseded request is dropped when it
 // returns. Large aggregations run in a module worker.
-import { runAggregation } from "./aggregate.js?v=0.3.4-polish";
-import { resolveLayer } from "./commands.js?v=0.3.4-polish";
+import { runAggregation } from "./aggregate.js?v=0.3.5-narrow";
+import { resolveLayer } from "./commands.js?v=0.3.5-narrow";
 
 const MAX_CONCURRENT = 4;
 const WORKER_THRESHOLD = 20_000;
@@ -106,7 +106,7 @@ export class DashboardData {
     if (this.#worker) return true;
     if (typeof Worker !== "function") return false;
     try {
-      this.#worker = new Worker(new URL("./aggregate-worker.js?v=0.3.4-polish", import.meta.url), { type: "module" });
+      this.#worker = new Worker(new URL("./aggregate-worker.js?v=0.3.5-narrow", import.meta.url), { type: "module" });
       this.#worker.onmessage = ({ data }) => {
         const pending = this.#pending.get(data.id);
         if (!pending) return;

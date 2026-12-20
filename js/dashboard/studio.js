@@ -2,16 +2,16 @@
 // GISMap Online's Project and Modes menus. Everything the toolbar, panels and
 // canvas do goes through the DashboardSession command dispatcher, so the
 // editor, templates and agents share one validated path.
-import { DashboardSession, DASHBOARD_COMMANDS, resolveLayer, widgetNeedsSetup } from "./commands.js?v=0.3.4-polish";
-import { DashboardData } from "./data.js?v=0.3.4-polish";
-import { DashboardRenderer, escapeHtml } from "./renderer.js?v=0.3.4-polish";
-import { DASHBOARD_FILE_EXTENSION, parseDashboard, THEMES } from "./schema.js?v=0.3.4-polish";
-import { DashboardLibrary } from "./storage.js?v=0.3.4-polish";
-import { BUILT_IN_TEMPLATES } from "./templates.js?v=0.3.4-polish";
-import { hasIcon, icon } from "./icons.js?v=0.3.4-polish";
-import { createWidgetRegistry } from "./widgets.js?v=0.3.4-polish";
+import { DashboardSession, DASHBOARD_COMMANDS, resolveLayer, widgetNeedsSetup } from "./commands.js?v=0.3.5-narrow";
+import { DashboardData } from "./data.js?v=0.3.5-narrow";
+import { DashboardRenderer, escapeHtml } from "./renderer.js?v=0.3.5-narrow";
+import { DASHBOARD_FILE_EXTENSION, parseDashboard, THEMES } from "./schema.js?v=0.3.5-narrow";
+import { DashboardLibrary } from "./storage.js?v=0.3.5-narrow";
+import { BUILT_IN_TEMPLATES } from "./templates.js?v=0.3.5-narrow";
+import { hasIcon, icon } from "./icons.js?v=0.3.5-narrow";
+import { createWidgetRegistry } from "./widgets.js?v=0.3.5-narrow";
 import { BASEMAPS } from "../basemap-catalog.js?v=0.53.0-gallery1";
-import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.3.4-polish";
+import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.3.5-narrow";
 
 const BASEMAP_IDS = new Set(BASEMAPS.map(({ id }) => id));
 /** Project events after which story widgets re-read bookmarks, the tour and the briefing. */
@@ -91,6 +91,7 @@ class DashboardStudio {
   #storySubscriptions = [];
   #storySync = null;
   #narrow = null;
+  #single = null;
   #onNarrow = null;
 
   constructor({ mapController, projectManager, events, documentRef }) {
@@ -118,7 +119,7 @@ class DashboardStudio {
     if (!this.document.querySelector("link[data-dashboard-css]")) {
       const link = this.document.createElement("link");
       link.rel = "stylesheet";
-      link.href = new URL("../../css/dashboard.css?v=0.3.4-polish", import.meta.url).href;
+      link.href = new URL("../../css/dashboard.css?v=0.3.5-narrow", import.meta.url).href;
       link.dataset.dashboardCss = "";
       this.document.head.append(link);
     }
@@ -200,11 +201,16 @@ class DashboardStudio {
     this.root.querySelectorAll("[data-collapse]").forEach((button) => button.addEventListener("click", () => {
       this.#setPanel(button.dataset.collapse, this.$(`.dash-side--${button.dataset.collapse}`).classList.contains("is-collapsed"));
     }));
-    // On a narrow screen the panels lie over the canvas: start with them closed.
+    // Below 1200px there is room for one panel beside the canvas. On a narrow
+    // screen the panels lie over the canvas: start with them closed.
     this.#narrow = this.document.defaultView.matchMedia?.("(max-width: 900px)") || null;
-    this.#onNarrow = () => ["left", "right"].forEach((side) => this.#setPanel(side, !this.#narrow.matches));
-    if (this.#narrow?.matches) this.#onNarrow();
-    this.#narrow?.addEventListener?.("change", this.#onNarrow);
+    this.#single = this.document.defaultView.matchMedia?.("(max-width: 1200px)") || null;
+    this.#onNarrow = () => {
+      this.#setPanel("right", !this.#single.matches);
+      this.#setPanel("left", !this.#narrow.matches);
+    };
+    if (this.#single?.matches) this.#onNarrow();
+    [this.#narrow, this.#single].forEach((query) => query?.addEventListener?.("change", this.#onNarrow));
     this.#wireCanvas();
     this.#keydown = (event) => {
       if (!this.root.isConnected) return;
@@ -218,7 +224,7 @@ class DashboardStudio {
       if (event.target.closest?.(".dash-widget__body")) return;
       if (event.key === "Delete" || event.key === "Backspace") { event.preventDefault(); this.#removeWidget(selected); return; }
       const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-      if (!arrows[event.key] || this.device !== "desktop") return;
+      if (!arrows[event.key] || this.device !== "desktop" || this.renderer.stacked) return;
       event.preventDefault();
       const [dx, dy] = arrows[event.key];
       const cell = this.session.dashboard.pages[0].layouts.desktop[selected];
@@ -230,7 +236,7 @@ class DashboardStudio {
   }
 
   #setPanel(side, open) {
-    if (open && this.#narrow?.matches) this.#setPanel(side === "left" ? "right" : "left", false);
+    if (open && this.#single?.matches) this.#setPanel(side === "left" ? "right" : "left", false);
     this.$(`.dash-side--${side}`).classList.toggle("is-collapsed", !open);
     this.$(`[data-collapse="${side}"]`).setAttribute("aria-expanded", String(open));
     requestAnimationFrame(() => this.mapController.resize?.());
@@ -244,12 +250,14 @@ class DashboardStudio {
       const id = action && event.target.closest("[data-widget-id]")?.dataset.widgetId;
       if (action === "remove") this.#removeWidget(id);
       if (action === "duplicate") this.#duplicateWidget(id);
+      if (event.target.closest("[data-widget-select]")) this.#setPanel("right", true);
     });
     canvas.addEventListener("pointerdown", (event) => {
       if (this.mode !== "edit" || this.device !== "desktop" || event.button !== 0) return;
       const frame = event.target.closest("[data-widget-id]");
       const resizing = Boolean(event.target.closest("[data-resize]"));
       if (!frame || (!resizing && (!event.target.closest(".dash-widget__head") || event.target.closest("button, a, input, select")))) return;
+      if (this.renderer.stacked) return;
       event.preventDefault();
       const id = frame.dataset.widgetId;
       this.renderer.select(id);
@@ -702,7 +710,7 @@ class DashboardStudio {
     if (this.started) this.library.put(this.session.dashboard).catch(() => {});
     this.#unsubscribe?.();
     this.document.removeEventListener("keydown", this.#keydown);
-    this.#narrow?.removeEventListener?.("change", this.#onNarrow);
+    [this.#narrow, this.#single].forEach((query) => query?.removeEventListener?.("change", this.#onNarrow));
     clearTimeout(this.#storySync);
     this.#storySubscriptions.forEach((subscription) => subscription?.remove?.());
     this.renderer.destroy();
