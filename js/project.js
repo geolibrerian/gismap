@@ -34,6 +34,15 @@ function normalizeTourDefaults(value = {}) {
   };
 }
 
+// Parameters that say how the app is shown, not what it opens.
+const DISPLAY_PARAMETERS = /^(?:engine|lang|utm_\w+)$/;
+
+/** Whether an address opens the plain workspace, so the last project may reopen there. Links to a map, example or embed may not. */
+export function isPlainWorkspaceAddress({ pathname = "/", search = "", hash = "" } = {}) {
+  if (/\/m\/[^/]+\/?$/.test(pathname) || hash.replace(/^#/, "")) return false;
+  return [...new URLSearchParams(search).keys()].every((key) => DISPLAY_PARAMETERS.test(key));
+}
+
 function makeId() {
   return globalThis.crypto?.randomUUID?.() ?? `project-${Date.now()}`;
 }
@@ -52,6 +61,8 @@ export class ProjectManager {
     this.mapController = mapController;
     this.authController = authController;
     this.current = this.#blank("Untitled project");
+    // Layers of the open project that could not be loaded (offline, or a local file), with their place in the list.
+    this.unrestoredLayers = [];
     // Preserve project.notes and the historical .notes API without guessing
     // whether legacy records were intended as data or field observations.
     this.notes = new MapNotesRegistry({ project: () => this.current, events, persist: () => this.persistCurrentIfSaved() });
@@ -107,6 +118,8 @@ export class ProjectManager {
     await Promise.resolve(this.mapController.setUndergroundView?.({ enabled: false })).catch(() => {});
     await this.mapController.restoreView({ center: [-98.5, 39.5], zoom: 4, heading: 0, tilt: 35 });
     this.current = this.#blank(name.trim() || "Untitled project");
+    this.unrestoredLayers = [];
+    this.#rememberCurrent(null);
     this.events.publish("project:loaded", { project: this.current, missingFiles: [] });
     return this.current;
   }
@@ -130,6 +143,26 @@ export class ProjectManager {
     return structuredClone(this.current);
   }
 
+  /** A snapshot for automatic saves: layers that failed to load stay in the saved project. */
+  #automaticSnapshot() {
+    const project = this.snapshot();
+    // One the user has added again since is already in the snapshot.
+    const source = (layer) => layer.local ? `file:${layer.fileName}` : layer.url;
+    const onMap = new Set(project.layers.map(source));
+    for (const { index, layer } of this.unrestoredLayers) {
+      if (!onMap.has(source(layer))) project.layers.splice(index, 0, structuredClone(layer));
+    }
+    return project;
+  }
+
+  /** Records which saved project reopens on the next visit; null for none. */
+  #rememberCurrent(id) {
+    try {
+      if (id) localStorage.setItem(CURRENT_KEY, id);
+      else localStorage.removeItem(CURRENT_KEY);
+    } catch { /* Storage is blocked: nothing reopens. */ }
+  }
+
   #drawingsStyle() {
     const style = this.mapController.getDrawingsStyle?.() ?? {};
     return Object.keys(style).length ? style : this.current.drawingsStyle ?? null;
@@ -148,7 +181,8 @@ export class ProjectManager {
     const store = this.#readStore();
     store[project.id] = project;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-    localStorage.setItem(CURRENT_KEY, project.id);
+    this.#rememberCurrent(project.id);
+    this.unrestoredLayers = [];
     this.events.publish("project:saved", { project });
     return project;
   }
@@ -161,10 +195,10 @@ export class ProjectManager {
   persistCurrentIfSaved() {
     const store = this.#readStore();
     if (!store[this.current.id]) return false;
-    const project = this.snapshot();
+    const project = this.#automaticSnapshot();
     store[project.id] = project;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-    localStorage.setItem(CURRENT_KEY, project.id);
+    this.#rememberCurrent(project.id);
     this.events.publish("project:saved", { project, automatic: true });
     return true;
   }
@@ -180,7 +214,7 @@ export class ProjectManager {
       // A single atomic localStorage write for already-saved projects; unsaved
       // projects stay in memory until the user explicitly saves them.
       const store = this.#readStore();
-      if (store[this.current.id]) { const snapshot = this.snapshot(); store[snapshot.id] = snapshot; localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
+      if (store[this.current.id]) { const snapshot = this.#automaticSnapshot(); store[snapshot.id] = snapshot; localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
     } catch (error) { this.current.mobile = previous.mobile; this.current.noteRelationships = previous.links; throw error; }
     this.events.publish('mobile:workflow-changed', { mobile: structuredClone(this.current.mobile) });
     this.events.publish('note-relationships:changed', { action: 'create', relationshipId: null, count: this.current.noteRelationships.length });
@@ -190,7 +224,21 @@ export class ProjectManager {
   async loadSaved(id) {
     const project = this.#readStore()[id];
     if (!project) throw new Error("That local project no longer exists.");
-    return this.load(project);
+    const loaded = await this.load(project);
+    this.#rememberCurrent(id);
+    return loaded;
+  }
+
+  /**
+   * Reopens the project that was last saved or selected in this browser, or returns null.
+   * `engine` is the map engine the address names; it wins over the one the project was saved with.
+   */
+  async reopenLast({ engine = null } = {}) {
+    let id = null;
+    try { id = localStorage.getItem(CURRENT_KEY); } catch { /* Storage is blocked. */ }
+    const project = id ? this.#readStore()[id] : null;
+    if (!project) return null;
+    return this.load(engine ? { ...project, engine } : project);
   }
 
   async load(project, packageFiles = new Map()) {
@@ -217,23 +265,28 @@ export class ProjectManager {
     this.mapController.setGround(project.ground || "world-elevation");
     await Promise.resolve(this.mapController.setUndergroundView?.(project.underground || { enabled: false })).catch(() => {});
     const missingFiles = [];
+    const unrestored = [];
 
-    for (const layer of project.layers) {
+    for (const [index, layer] of project.layers.entries()) {
+      let restored = false;
       try {
         if (layer.sourceType === "geoparquet") {
           if (!this.geoParquetLoader) throw new Error("GeoParquet import is unavailable.");
           const packaged = layer.local ? (packageFiles.get(layer.projectPath) || packageFiles.get(`data/${layer.fileName}`)) : null;
-          if (layer.local && !packaged) { missingFiles.push(layer.fileName); continue; }
+          if (layer.local && !packaged) { missingFiles.push(layer.fileName); unrestored.push({ index, layer }); continue; }
           const result = await this.geoParquetLoader({ file: packaged || undefined, url: layer.local ? undefined : layer.url, title: layer.title, projectPath: layer.projectPath });
           if (!result.layer) throw new Error("This source no longer contains mappable GeoParquet geometry.");
+          restored = true;
           await this.#restoreLayerPresentation(result.layer, layer);
         } else if (layer.local) {
           const packaged = packageFiles.get(layer.projectPath) || packageFiles.get(`data/${layer.fileName}`);
           if (!packaged) {
             missingFiles.push(layer.fileName);
+            unrestored.push({ index, layer });
             continue;
           }
           const added = await this.mapController.addLocalFile(packaged, layer.projectPath, { collectionKey: layer.collectionKey, scene3d: layer.scene3d });
+          restored = true;
           await this.#restoreLayerPresentation(added, layer);
         } else if (layer.url) {
           const added = await this.mapController.addService({
@@ -252,9 +305,11 @@ export class ProjectManager {
             scene3d: layer.scene3d ?? null,
             sourceLayer: layer.sourceLayer ?? null,
           });
+          restored = true;
           await this.#restoreLayerPresentation(added, layer);
         }
       } catch (error) {
+        if (!restored) unrestored.push({ index, layer });
         this.events.publish("app:error", {
           message: `Could not restore ${layer.title || layer.fileName}: ${error.message}`,
         });
@@ -262,6 +317,7 @@ export class ProjectManager {
     }
 
     this.current = structuredClone(project);
+    this.unrestoredLayers = unrestored;
     this.current.notes = notes;
     this.current.mapNotes = mapNotes;
     this.current.noteRelationships = noteRelationships;

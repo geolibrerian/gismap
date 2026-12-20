@@ -4,8 +4,8 @@
     "lastmod": "2026-12-18"
   },
   "/discover/": {
-    "hash": "e9bcb2bcc8c9ce6c",
-    "lastmod": "2026-11-02"
+    "hash": "9bf4f762ebe042e5",
+    "lastmod": "2026-12-19"
   },
   "/discover/examples/": {
     "hash": "62b59e1612c40e3f",
@@ -20,8 +20,8 @@
     "lastmod": "2026-12-02"
   },
   "/discover/learn/": {
-    "hash": "3a72d525761e7f49",
-    "lastmod": "2026-11-02"
+    "hash": "c47042bb820dd0d7",
+    "lastmod": "2026-12-19"
   },
   "/discover/ai/": {
     "hash": "96aa5dbf6fe25e90",
@@ -36,15 +36,19 @@
     "lastmod": "2026-11-02"
   },
   "/discover/demos/": {
-    "hash": "b275fa00d9c51e5e",
-    "lastmod": "2026-11-02"
+    "hash": "3ec92efc73a4217e",
+    "lastmod": "2026-12-19"
   },
   "/discover/embed/": {
-    "hash": "61040d82c094775a",
-    "lastmod": "2026-11-02"
+    "hash": "079fc071864ac36a",
+    "lastmod": "2026-12-19"
+  },
+  "/discover/save-share/": {
+    "hash": "a485f2b3d5873147",
+    "lastmod": "2026-12-19"
   },
   "/discover/about/": {
-    "hash": "c1b8751bccdecd1e",
+    "hash": "e46dd833d1572f59",
     "lastmod": "2026-12-19"
   },
   "/discover/get-involved/": {
@@ -52,7 +56,7 @@
     "lastmod": "2026-11-02"
   },
   "/examples/": {
-    "hash": "ff6f777a33d6ae46",
+    "hash": "cc6a3bebbb2ccb8e",
     "lastmod": "2026-12-19"
   },
   "/examples/data-connections/local-postgis/": {
@@ -60,179 +64,179 @@
     "lastmod": "2026-11-02"
   },
   "/guides/": {
-    "hash": "0916c0373d17e904",
+    "hash": "5db1a4b9d38e50dd",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/trip-tour/": {
-    "hash": "775add1e7d405381",
+    "hash": "8e64c04a2c3984ea",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/coffee-crawl-tour/": {
-    "hash": "857ba7c5d4c59b3c",
+    "hash": "3d4c5d859854f5a6",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/colour-states/": {
-    "hash": "bb4232bbe0966432",
+    "hash": "1436c850db61d650",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/earthquakes-this-week/": {
-    "hash": "df62346959dcae56",
+    "hash": "2ba206b7fca71f2b",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/wildfire-perimeters/": {
-    "hash": "ccf9578bed1eab10",
+    "hash": "c086d6f7771848d0",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/county-choropleth-sentinels/": {
-    "hash": "6e67e510f1ef8ecf",
+    "hash": "283debf63dd67feb",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/two-layer-map/": {
-    "hash": "8e2f93398203b82f",
+    "hash": "bd4843617c188487",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/state-briefing/": {
-    "hash": "cb2dea33c67a851f",
+    "hash": "93e282ede33bef48",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/contact-page-embed/": {
-    "hash": "b4d5a8ef8692ef95",
+    "hash": "cab4072057638192",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/3d-extrusion/": {
-    "hash": "3e413bc63e1f1a24",
+    "hash": "aba81d8e9b9d364f",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/vibe-map/": {
-    "hash": "6b8230c43f73131e",
+    "hash": "158ceac75e0024d2",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/lidar-view/": {
-    "hash": "a6b6620870bc97c0",
+    "hash": "93c4df05e243bee4",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/field-task/": {
-    "hash": "d5050c984715f90a",
+    "hash": "a2c4c017c23d596c",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/refine-a-link/": {
-    "hash": "5ab7ce84efcfe583",
+    "hash": "f3ee50446610a2b2",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/cors-blocked/": {
-    "hash": "8328d4d71ca0d099",
+    "hash": "ad872c4a0e6a1c22",
     "lastmod": "2026-12-19"
   },
   "/examples/usa-wildfires/": {
-    "hash": "bdc6a384eb118e01",
+    "hash": "428cf61bed37ea6c",
     "lastmod": "2026-12-19"
   },
   "/examples/modis-active-fires/": {
-    "hash": "18300a1ee8d1600c",
+    "hash": "1ef30e8bc722084d",
     "lastmod": "2026-12-19"
   },
   "/examples/air-quality-pm25/": {
-    "hash": "1882c701aa39d097",
+    "hash": "1c45ace03c134bd8",
     "lastmod": "2026-12-19"
   },
   "/examples/california-fire-perimeters/": {
-    "hash": "413a153031ce389d",
+    "hash": "d645078d8a40ee79",
     "lastmod": "2026-12-19"
   },
   "/examples/forest-insect-disease-risk/": {
-    "hash": "a63154a7b1def6d3",
+    "hash": "a72d0d4fcb8722ae",
     "lastmod": "2026-12-19"
   },
   "/examples/historical-quakes/": {
-    "hash": "5072ebe1902cf991",
+    "hash": "aa987024bd5006f0",
     "lastmod": "2026-12-19"
   },
   "/examples/usgs-earthquakes/": {
-    "hash": "f8a19677b6b8a427",
+    "hash": "6407a491377be65a",
     "lastmod": "2026-12-19"
   },
   "/online-gis/": {
-    "hash": "ea7e6deaf71d2f99",
+    "hash": "3b6c594af5fb1f2d",
     "lastmod": "2026-12-19"
   },
   "/interactive-map-maker/": {
-    "hash": "4d147ba621ca634c",
+    "hash": "969c1b2bb2b22ef7",
     "lastmod": "2026-12-19"
   },
   "/animated-map-maker/": {
-    "hash": "b625459f521335d9",
+    "hash": "11f82ca60e3a2afd",
     "lastmod": "2026-12-19"
   },
   "/ai-map-generator/": {
-    "hash": "244f16e956e48d3f",
+    "hash": "ab0b3dec0c7a2472",
     "lastmod": "2026-12-19"
   },
   "/share-embed-gis-map/": {
-    "hash": "2968542c0a9fb953",
+    "hash": "7cd13279668e78b4",
     "lastmod": "2026-12-19"
   },
   "/arcgis-rest-service-viewer/": {
-    "hash": "896b12eed62b8168",
+    "hash": "647958ab17cfbc24",
     "lastmod": "2026-12-19"
   },
   "/arcgis-feature-service-viewer/": {
-    "hash": "b514095bd407378a",
+    "hash": "f2c37dabea9ba705",
     "lastmod": "2026-12-19"
   },
   "/ai-arcgis-map-generator/": {
-    "hash": "eba8ed46f0afd8fc",
+    "hash": "ba7e892c8bb91368",
     "lastmod": "2026-12-19"
   },
   "/arcgis-map-service-viewer/": {
-    "hash": "5b6719d3f26c2cc7",
+    "hash": "8bedf54b32069413",
     "lastmod": "2026-12-19"
   },
   "/geojson-viewer/": {
-    "hash": "7ef88872ce401c67",
+    "hash": "26f2ac6f244fb614",
     "lastmod": "2026-12-19"
   },
   "/3d-gis-viewer/": {
-    "hash": "8f58b5121c903934",
+    "hash": "c156dc7a34bc272f",
     "lastmod": "2026-12-19"
   },
   "/guides/ai-agents/": {
-    "hash": "96bb6aa39f4417fd",
+    "hash": "7c5bebba8e282aac",
     "lastmod": "2026-12-19"
   },
   "/ai-connection-guide/": {
-    "hash": "5b34b18fbfd0927b",
+    "hash": "2aadfd0f40aadf37",
     "lastmod": "2026-12-19"
   },
   "/chatgpt-map-generator/": {
-    "hash": "c5f64be611148454",
+    "hash": "2162832e0ddee290",
     "lastmod": "2026-12-19"
   },
   "/claude-map-generator/": {
-    "hash": "3f05cda76ad0e6d7",
+    "hash": "ab046519fa4864bb",
     "lastmod": "2026-12-19"
   },
   "/ai-gis/": {
-    "hash": "4ab8d00839e08fa2",
+    "hash": "c6be1c7f09bf53e9",
     "lastmod": "2026-12-19"
   },
   "/ai-dashboard-map-generator/": {
-    "hash": "f28618894afbb621",
+    "hash": "33a0249bc807d033",
     "lastmod": "2026-12-19"
   },
   "/ai-hexagon-map-generator/": {
-    "hash": "266ba0626cbc235d",
+    "hash": "ec21f5149232f889",
     "lastmod": "2026-12-19"
   },
   "/ai-location-intelligence/": {
-    "hash": "b4264cda971c8b1d",
+    "hash": "96ae5d59ae18f2fc",
     "lastmod": "2026-12-19"
   },
   "/online-lidar-viewer/": {
-    "hash": "1edbb5ea162dbe56",
+    "hash": "d3056b52fc13788a",
     "lastmod": "2026-12-19"
   },
   "/ai-story-map-generator/": {
-    "hash": "97de2cbaf36c1fe3",
+    "hash": "5bb60e5649f4f7ef",
     "lastmod": "2026-12-19"
   },
   "/es/": {
@@ -288,99 +292,99 @@
     "lastmod": "2026-12-09"
   },
   "/examples/ai/": {
-    "hash": "2a8da8b8db78e3bc",
+    "hash": "f6a5051199eec652",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/mcp-earthquakes/": {
-    "hash": "b4b8557b0d970de9",
+    "hash": "38a0d4245272fc13",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/philadelphia-police-divisions/": {
-    "hash": "9eb715214a3b72db",
+    "hash": "3a49b2f477142d8a",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/mlb-ballparks-by-state/": {
-    "hash": "23b06746633714bd",
+    "hash": "b8310651a023a528",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/wildfires-by-state-chart/": {
-    "hash": "e3911f501cc8f7eb",
+    "hash": "256711136c588116",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/corn-sales-one-link/": {
-    "hash": "dfb448b63b2ae4fd",
+    "hash": "181a4a8759e10385",
     "lastmod": "2026-12-19"
   },
   "/examples/ai/california-fire-refinement/": {
-    "hash": "5a3309db73ea3e71",
+    "hash": "ff95b3956ff5f5bd",
     "lastmod": "2026-12-19"
   },
   "/examples/tours/classic-ballparks/": {
-    "hash": "396e67ac836884c7",
+    "hash": "1f2296a8c94f2502",
     "lastmod": "2026-12-19"
   },
   "/examples/field-tasks/opening-day-wayfinding/": {
-    "hash": "225c9fc2c589d0eb",
+    "hash": "4770ddd8537a6ef3",
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/": {
-    "hash": "798a67510de8eca7",
+    "hash": "112057aff8eb6ee3",
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/interactive-map/": {
-    "hash": "4f18aad93d9a0aa7",
+    "hash": "b08bc1a0ebc2b1cc",
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/interactive-briefing/": {
-    "hash": "7be1a9bad51a0efe",
+    "hash": "f17c8accb91078f2",
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/geographic-tour/": {
-    "hash": "fbf95b85d5c1fb9b",
+    "hash": "c743bd3201047712",
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/field-tasks/": {
-    "hash": "c1fdc9f1f3f1a400",
+    "hash": "53c1f5765545d21b",
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/3d-extrusion/": {
-    "hash": "6ed027ac39545c8a",
+    "hash": "b50aa8248f546499",
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/spatial-3d-chart/": {
-    "hash": "886766de013ed636",
+    "hash": "2cf811452bfb7fe9",
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/hexagon-binning/": {
-    "hash": "1610f21f97d260a7",
+    "hash": "751cad9c87a408f6",
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/dot-density/": {
-    "hash": "f04f9516dfe36af9",
+    "hash": "7f00f0b538270b64",
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/location-report/": {
-    "hash": "2574422a8e467009",
+    "hash": "1ac48b384b283981",
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/lidar-and-3d-models/": {
-    "hash": "5c6a3051a2398983",
+    "hash": "8f7b3fef2af10da4",
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/print-map/": {
-    "hash": "5a62b5401e752cf0",
+    "hash": "8e1e300a76bac565",
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/si-publishing/": {
-    "hash": "42e49969bad84d16",
+    "hash": "fedf692e14643570",
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/project-package/": {
-    "hash": "95c70351d051f381",
+    "hash": "f710bae45a34d5a4",
     "lastmod": "2026-12-19"
   },
   "/agent-recipes/vibe-map/": {
-    "hash": "535c750876aeb473",
+    "hash": "2fc9bcd8747f7d2d",
     "lastmod": "2026-12-19"
   },
   "/skills/": {
@@ -395,20 +399,24 @@
     "hash": "e36ad6b5a91c3889",
     "lastmod": "2026-11-02"
   },
+  "/trust/": {
+    "hash": "df5a33b17223f299",
+    "lastmod": "2026-12-19"
+  },
   "/privacy/": {
-    "hash": "cf12ba156ad0ba1e",
+    "hash": "b7d663cd95981384",
     "lastmod": "2026-12-19"
   },
   "/terms/": {
-    "hash": "e55db61286d0e489",
+    "hash": "0e7d1c3c065bd69c",
     "lastmod": "2026-12-19"
   },
   "/support/": {
-    "hash": "5536d31190ba7bad",
+    "hash": "32ce2b3636eb095d",
     "lastmod": "2026-12-19"
   },
   "/gismap-si/": {
-    "hash": "36c7473ee0a2db87",
+    "hash": "e8aac559f8c5f65e",
     "lastmod": "2026-12-19"
   },
   "/llms.txt": {
