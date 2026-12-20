@@ -39,6 +39,7 @@ main section { padding:68px 0; }
 .card a:last-child { margin-top:auto; padding-top:18px; color:var(--accent); font-weight:800; }
 .card--feature { background:var(--ink); border-color:var(--ink); }
 .card--feature :is(h3,p,a) { color:#fff; }
+.card--feature a:last-child { color:#fff; }
 .card--feature .eyebrow { color:#f2bd72; }
 .card--example { overflow:hidden; padding-top:0; }
 .card--example .eyebrow { margin-top:18px; }
