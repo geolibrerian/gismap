@@ -10,8 +10,11 @@ export const stylesheetLink = (css) => `<link rel="stylesheet" href="/css/conten
 
 const esc = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
+/** The official YouTube channel: footer link and structured-data sameAs. */
+export const YOUTUBE = "https://www.youtube.com/@GISMapOnline";
+
 export const SITE_NAV = Object.freeze([["/", "Open map"], ["/examples/", "Examples"], ["/guides/", "Guides"], ["/discover/", "Discover"], ["/discover/about/", "About"]]);
-export const FOOTER_LINKS = Object.freeze([["/discover/", "Discover"], ["/discover/learn/", "Learn"], ["/philosophy/", "Why we built it this way"], ["https://github.com/geolibrerian/gismap", "GitHub"]]);
+export const FOOTER_LINKS = Object.freeze([["/discover/", "Discover"], ["/discover/learn/", "Learn"], ["/philosophy/", "Why we built it this way"], ["https://github.com/geolibrerian/gismap", "GitHub"], [YOUTUBE, "YouTube"]]);
 export const FOOTER_TEXT = "GISMap Online is free and open source: a browser-based spatial intelligence studio. Public data remains subject to its publisher’s terms.";
 
 /** The nav entry a page belongs under, by its path; null when none fits. */
