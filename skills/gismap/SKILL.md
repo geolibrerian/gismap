@@ -3,7 +3,7 @@ name: gismap
 description: Make an interactive, shareable map or add one to a website — no API key. Use when a user asks to map, plot or pin places, a trip or a spreadsheet; colour countries, states or counties by a value; show public data (ArcGIS, GeoJSON, WMS, WFS, KML) on a map; embed a map in a site; or build a map briefing, guided tour, 3D or LiDAR view. Returns a link, QR code and iframe.
 metadata:
   author: GISMap Online
-version: "0.4.1"
+version: "0.4.2"
 ---
 
 # GISMap Online
@@ -55,7 +55,7 @@ GISMap Online creates interactive maps, geographic briefings, guided tours and f
 
 ## Start with Discover when choosing an example
 
-Before proposing a public example, open [GISMap Online Discover](https://gismap.online/discover/) and its [Examples](https://gismap.online/discover/examples/) page. Discover is the current human-facing index for examples, public data starting points, engine guidance, and sharing paths; it may change independently of older `/examples/` links. Match the requested outcome to an example, then inspect its live source and fields rather than treating its presentation as proof of data quality. For engine-specific work, consult the [Map engines guide](https://gismap.online/discover/engines/) before choosing renderer or 3D behavior.
+Before proposing a public example, open [GISMap Online Discover](https://gismap.online/discover/) and the [Examples](https://gismap.online/examples/) page. Discover is the human-facing guide to public data starting points, engine guidance, and sharing paths; Examples holds the ready-made maps, AI-made examples, tours, field tasks and the data catalog. Match the requested outcome to an example, then inspect its live source and fields rather than treating its presentation as proof of data quality. For engine-specific work, consult the [Map engines guide](https://gismap.online/discover/engines/) before choosing renderer or 3D behavior.
 
 ## Select and combine recipes
 

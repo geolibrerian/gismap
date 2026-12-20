@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { inflateRawSync } from "node:zlib";
 
-const page = readFileSync(new URL("../discover/examples/index.html", import.meta.url), "utf8");
+const page = readFileSync(new URL("../examples/index.html", import.meta.url), "utf8");
 
-test("the Examples gallery opens the animated 1960s California fires map", () => {
+test("the Examples page opens the animated 1960s California fires map", () => {
   assert.match(page, /California animated fires, 1960s/);
-  const link = page.match(/<h3>California animated fires, 1960s<\/h3>.*?<a href="\.\.\/\.\.\/#map=(z[\w-]+)">/s)?.[1];
+  const link = page.match(/<h3>California animated fires, 1960s<\/h3>.*?<a href="\.\.\/#map=(z[\w-]+)">/s)?.[1];
   assert.ok(link, "the card links to a compressed #map= link");
   const map = JSON.parse(inflateRawSync(Buffer.from(link.slice(1), "base64url")).toString("utf8"));
   assert.equal(map.t, "California Animated Fires - 1960s");

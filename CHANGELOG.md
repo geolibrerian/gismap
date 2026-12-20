@@ -6,6 +6,7 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **One Examples page.** The ready-made maps from Discover's Examples page (fires, Arizona geology, Ventura hexagons, the Oxnard report and more) and the map engine comparisons now sit on `/examples/` with the AI examples, tours, field tasks, data catalog and guides, with links to each section at the top. `/discover/examples/` redirects there, and every header's Examples link goes there. The agent skill (0.4.2) points there too.
 - **One look across the site.** Discover, the examples, guides, recipes, the agent skill and policy pages now share one stylesheet, header and footer: the logo and the same navigation (Open map, Examples, Guides, Discover, About) on every page, the policy links in every footer, a favicon everywhere, and dark mode that follows your system.
 - **New example: California animated fires, 1960s.** The Examples gallery opens CAL FIRE's 1960s fire perimeters in red, with the animated flame effect, over 3D terrain.
 - **A shared map link names the project.** A map shared from the app now opens with its name as the project name, not "Untitled project", as map-spec links already did.

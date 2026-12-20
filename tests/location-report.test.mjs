@@ -125,10 +125,10 @@ test("a map link can carry a location report; it is checked like the rest of the
   assert.equal(missing.issues[0].path, "report.at");
 });
 
-test("the Discover card opens the recipe's report example, and the guides point agents at reports", () => {
+test("the Examples card opens the recipe's report example, and the guides point agents at reports", () => {
   const page = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-  const href = `href="${readableLink(VENTURA_REPORT).replace("https://gismap.online/", "../../").replaceAll("&", "&amp;")}"`;
-  assert.ok(page("../discover/examples/index.html").includes(href), "the card opens the same spec as the recipe");
+  const href = `href="${readableLink(VENTURA_REPORT).replace("https://gismap.online/", "../").replaceAll("&", "&amp;")}"`;
+  assert.ok(page("../examples/index.html").includes(href), "the card opens the same spec as the recipe");
   assert.equal(validateMapSpec(VENTURA_REPORT).issues.length, 0);
   assert.match(page("../guides/ai-agents/index.html"), /Write a location report/);
   assert.match(page("../llms.txt"), /location-report/);

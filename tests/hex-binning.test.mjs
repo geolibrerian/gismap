@@ -291,9 +291,9 @@ test("map links chain analysis steps and can hide a step's layer", () => {
   assert.equal(issues.filter((issue) => issue.path.startsWith("analysis")).length, 3);
 });
 
-test("the Discover hexagon example validates and chains its steps", () => {
-  const page = readFileSync(new URL("../discover/examples/index.html", import.meta.url), "utf8");
-  const link = page.match(/href="\.\.\/\.\.\/#map=json:([^"]+)">Open 3D hexagon map/)?.[1];
+test("the Examples hexagon example validates and chains its steps", () => {
+  const page = readFileSync(new URL("../examples/index.html", import.meta.url), "utf8");
+  const link = page.match(/href="\.\.\/#map=json:([^"]+)">Open 3D hexagon map/)?.[1];
   assert.ok(link, "the card links to a map");
   const { spec, issues } = validateMapSpec(JSON.parse(decodeURIComponent(link)));
   assert.deepEqual(issues, []);
@@ -307,8 +307,8 @@ test("the hexagon example has a tutorial, and tutorial cards can be closed", asy
   assert.equal(tutorial.steps.length, 7);
   assert.ok(tutorial.steps.every((step) => step.title && step.desktop && step.mobile && step.description));
   assert.equal(tutorial.steps.find((step) => step.id === "legend")?.desktop, "#utility-legend-content");
-  const page = readFileSync(new URL("../discover/examples/index.html", import.meta.url), "utf8");
-  assert.match(page, /href="\.\.\/\.\.\/\?tutorial=hex-population#map=json:[^"]+">Open with a tutorial/);
+  const page = readFileSync(new URL("../examples/index.html", import.meta.url), "utf8");
+  assert.match(page, /href="\.\.\/\?tutorial=hex-population#map=json:[^"]+">Open with a tutorial/);
   const app = readFileSync(new URL("../js/app.js", import.meta.url), "utf8");
   assert.match(app, /Object\.hasOwn\(MAP_TUTORIALS, tutorialId \|\| ""\)/);
   const ui = readFileSync(new URL("../js/ui.js", import.meta.url), "utf8");

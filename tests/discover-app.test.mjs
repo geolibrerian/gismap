@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { rootLinksHtml } from "../scripts/relative-links.mjs";
 import { readFile } from 'node:fs/promises';
 
-const routes = ['/', '/examples/', '/examples/3d-strata/', '/engines/', '/learn/', '/ai/', '/data/', '/demos/', '/embed/', '/save-share/', '/about/', '/get-involved/'];
+const routes = ['/', '/examples/3d-strata/', '/engines/', '/learn/', '/ai/', '/data/', '/demos/', '/embed/', '/save-share/', '/about/', '/get-involved/'];
 
 test('Discover is a standalone static application with all public routes', async () => {
   const root = new URL('../discover/', import.meta.url);
@@ -36,7 +36,7 @@ test('Discover stays separate from the mapping workspace and is linked from it',
 });
 
 test('Examples lead with visual, styled map starting points', async () => {
-  const page = await readFile(new URL('../discover/examples/index.html', import.meta.url), 'utf8');
+  const page = await readFile(new URL('../examples/index.html', import.meta.url), 'utf8');
   assert.match(page, /example-art--fire/);
   assert.match(page, /Open styled map/);
   assert.match(page, /cinematic-ready/);
@@ -74,5 +74,21 @@ test('Save and share guide covers every format and states what each leaves out',
   for (const label of ['Save project', 'Select project', 'Download project…', 'Copy share link', 'Share map link &amp; QR…', 'Import project, tour, or Smart Image', 'Open from a photo or QR code…']) {
     assert.ok(page.includes(label), `guide lacks ${label}`);
     assert.ok(app.includes(`>${label}</button>`), `app lacks ${label}`);
+  }
+});
+
+test('the Discover examples moved to /examples/, which redirects and links everywhere point to', async () => {
+  const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
+  const [redirects, stub, examples] = await Promise.all([read('_redirects'), read('discover/examples/index.html'), read('examples/index.html')]);
+  assert.match(redirects, /^\/discover\/examples\/ \/examples\/ 301$/m);
+  assert.match(stub, /<link rel="canonical" href="https:\/\/gismap\.online\/examples\/">/);
+  assert.match(stub, /http-equiv="refresh" content="0; url=\.\.\/\.\.\/examples\/"/);
+  for (const id of ['maps', 'ai', 'workflows', 'engines', 'data-connections', 'catalog', 'guides']) {
+    assert.match(examples, new RegExp(`<section id="${id}"`), id);
+    assert.match(examples, new RegExp(`<a href="#${id}">`), `jump link to ${id}`);
+  }
+  for (const title of ['Historical Quakes', 'California fires by decade', 'Arizona rock by age', 'Central Oxnard population report', 'Wildfire symbols', 'Which engine should I use?']) assert.ok(examples.includes(`<h3>${title}</h3>`), title);
+  for (const page of ['discover/index.html', 'discover/data/index.html', 'index.html', 'skills/index.html']) {
+    assert.doesNotMatch(rootLinksHtml(page, await read(page)), /href="\/discover\/examples\/"/, page);
   }
 });

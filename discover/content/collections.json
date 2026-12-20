@@ -1,7 +1,7 @@
 {
   "version": 1,
   "collections": [
-    { "id": "examples", "title": "Examples", "href": "/discover/examples/", "source": "/examples/" },
+    { "id": "examples", "title": "Examples", "href": "/examples/", "source": "/examples/" },
     { "id": "learn", "title": "Learn", "href": "/discover/learn/", "source": "/guides/" },
     { "id": "ai", "title": "AI workflows", "href": "/discover/ai/", "source": "/agent-recipes/" },
     { "id": "data", "title": "Data", "href": "/discover/data/", "source": "/examples/" },

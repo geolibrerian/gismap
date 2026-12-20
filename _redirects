@@ -6,6 +6,9 @@
 # The address the "Made with" credit on embeds links to.
 /ai /discover/ai/ 302
 /ai/ /discover/ai/ 302
+# The Discover examples merged into /examples/ (3D strata keeps its address).
+/discover/examples /examples/ 301
+/discover/examples/ /examples/ 301
 # A memorable direct address for the 404 dragon game.
 /dragons /dragons/ 301
 # Maps saved in GISMap SI (/m/<id>, and ?p=<publication> share links) open in the app.
