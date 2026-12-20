@@ -1,5 +1,5 @@
-import { safeUrl } from "../widgets.js?v=0.3.4-polish";
-import { escapeHtml } from "./common.js?v=0.3.4-polish";
+import { safeUrl } from "../widgets.js?v=0.3.6-data";
+import { escapeHtml } from "./common.js?v=0.3.6-data";
 
 export function mount() {
   return {

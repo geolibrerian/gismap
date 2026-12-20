@@ -214,3 +214,19 @@ test("describe lists commands with schemas, widget types and layers for agents",
   assert.deepEqual(Object.keys(result.commands), Object.keys(DASHBOARD_COMMANDS));
   for (const spec of Object.values(DASHBOARD_COMMANDS)) assert.equal(spec.input.type, "object");
 });
+
+test("data added later connects every waiting widget in one undo step", () => {
+  const s = session();
+  s.dispatch("dashboard.create", { templateId: "spatial-analytics" });
+  assert.equal(s.dashboard.dataSources.length, 0);
+  const result = s.dispatch("dashboard.connectWaiting", { layer: "Fire perimeters" });
+  assert.equal(result.ok, true, result.error);
+  assert.deepEqual([result.result.connected, result.result.needsSetup], [6, 0]);
+  const fresh = session();
+  fresh.dispatch("dashboard.create", { templateId: "spatial-analytics", layer: "Fire perimeters" });
+  const settings = (dashboard) => dashboard.widgets.map(({ type, config }) => ({ type, config }));
+  assert.deepEqual(settings(s.dashboard), settings(fresh.dashboard), "the same fields as choosing the template with data on the map");
+  assert.match(s.dispatch("dashboard.connectWaiting", { layer: "Fire perimeters" }).error, /has some/);
+  s.undo();
+  assert.equal(s.dashboard.widgets.filter((widget) => widget.dataSourceId).length, 0);
+});

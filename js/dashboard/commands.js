@@ -2,11 +2,11 @@
 // from the editor, a template or an agent, is a named command with validated
 // input. Each one either commits a new valid document (and an undo step) or
 // returns an actionable error and changes nothing.
-import { normalizeFilter, upsertFilter } from "./filters.js?v=0.3.4-polish";
-import { compact, findFreeCell, mobileLayout, normalizeCell, resolveCollisions } from "./layout.js?v=0.3.4-polish";
-import { createDashboard, newId, serializeDashboard, THEMES, validateDashboard } from "./schema.js?v=0.3.4-polish";
-import { STORY_TYPES, stopsFor } from "./story.js?v=0.3.4-polish";
-import { BUILT_IN_TEMPLATES, instantiateTemplate, suggestFields } from "./templates.js?v=0.3.4-polish";
+import { normalizeFilter, upsertFilter } from "./filters.js?v=0.3.6-data";
+import { compact, findFreeCell, mobileLayout, normalizeCell, resolveCollisions } from "./layout.js?v=0.3.6-data";
+import { createDashboard, newId, serializeDashboard, THEMES, validateDashboard } from "./schema.js?v=0.3.6-data";
+import { STORY_TYPES, stopsFor } from "./story.js?v=0.3.6-data";
+import { BUILT_IN_TEMPLATES, instantiateTemplate, suggestFields } from "./templates.js?v=0.3.6-data";
 
 const HISTORY_LIMIT = 100;
 const s = (description, properties = {}, required = []) => ({ description, input: { type: "object", properties, required, additionalProperties: false } });
@@ -23,6 +23,7 @@ export const DASHBOARD_COMMANDS = Object.freeze({
   "dashboard.updateWidget": s("Change a widget's settings (merged with its current settings).", { widgetId: { type: "string" }, config: { type: "object" } }, ["widgetId", "config"]),
   "dashboard.removeWidget": s("Remove a widget.", { widgetId: { type: "string" } }, ["widgetId"]),
   "dashboard.bindData": s("Connect a widget to a data source, or to a map layer (which adds a data source).", { widgetId: { type: "string" }, dataSourceId: { type: "string" }, layer: LAYER_REF }, ["widgetId"]),
+  "dashboard.connectWaiting": s("Connect every widget that has no data yet to one map layer, and choose fields that suit each (a number to total, a category to group by, a date for a trend). One undo step.", { layer: LAYER_REF }, ["layer"]),
   "dashboard.setLayout": s("Place or resize a widget. Desktop cells are on a 12-column grid; mobile takes order, h and hidden.", { widgetId: { type: "string" }, device: { type: "string", enum: ["desktop", "mobile"] }, cell: CELL, order: { type: "integer" }, h: { type: "integer" }, hidden: { type: "boolean" } }, ["widgetId"]),
   "dashboard.setFilter": s("Apply a structured filter to one data source. op “in” takes values; “between” takes min and max.", { sourceId: { type: "string" }, field: { type: "string" }, op: { type: "string", enum: ["in", "between"] }, values: { type: "array" }, min: { type: "number" }, max: { type: "number" }, owner: { type: "string" }, id: { type: "string" }, label: { type: "string", description: "Text shown on the filter chip." } }, ["sourceId", "field", "op"]),
   "dashboard.clearFilters": s("Remove filters: all, one by id, or those set by one widget.", { id: { type: "string" }, owner: { type: "string" } }),
@@ -51,6 +52,11 @@ export function widgetNeedsSetup(widget, registry) {
   if (widget.type === "tour" && !config.stops?.length) return "This map has no tour yet. Build one in Modes › Tours mode, then come back.";
   if (widget.type === "briefing" && !config.stops?.length) return "This map has no briefing yet. Build one in Modes › Briefing mode, then come back.";
   return null;
+}
+
+/** True for a widget that reads records and has no data chosen yet. */
+export function widgetWaitsForData(widget, registry) {
+  return !widget.unsupported && Boolean(registry.get(widget.type)?.needsData) && !widget.dataSourceId;
 }
 
 /** A data source description for a live map layer ({ title, url, fileName, serviceLayerId }). */
@@ -270,7 +276,7 @@ export class DashboardSession {
       // No queryable data yet: the map and a note on how to add data.
       const mapId = newId("w"), noteId = newId("w");
       doc.widgets.push({ id: mapId, type: "map", version: 1, dataSourceId: null, config: this.registry.defaults("map", {}) });
-      doc.widgets.push({ id: noteId, type: "text", version: 1, dataSourceId: null, config: this.registry.defaults("text", { title: "Add data", markdown: "This map has no queryable layers yet. Add a file or service in GISMap Online (Data menu), then choose **Create from current map** again, or add widgets and pick their data." }) });
+      doc.widgets.push({ id: noteId, type: "text", version: 1, dataSourceId: null, config: this.registry.defaults("text", { title: "Add data", markdown: "This map has no queryable layers yet. Add some from the **Data** tab, then add widgets to show it." }) });
       doc.pages[0].layouts.desktop = { [mapId]: { x: 0, y: 0, w: 8, h: 8 }, [noteId]: { x: 8, y: 0, w: 4, h: 4 } };
       doc.pages[0].layouts.mobile = mobileLayout(doc.pages[0].layouts.desktop, {});
     } else {
@@ -397,6 +403,30 @@ export class DashboardSession {
       }
       widget.dataSourceId = sourceId;
       return this.#commit(doc, "dashboard.bindData", { result: { dataSourceId: sourceId } });
+    },
+
+    "dashboard.connectWaiting"(args) {
+      const doc = this.dashboard;
+      const waiting = doc.widgets.filter((widget) => widgetWaitsForData(widget, this.registry));
+      if (!waiting.length) return fail("Every widget that needs data has some.");
+      const sourceId = this.#sourceFor(doc, args.layer);
+      const fields = this.#fields(doc, sourceId);
+      for (const widget of waiting) {
+        widget.dataSourceId = sourceId;
+        const config = widget.config;
+        const choose = (key, role) => {
+          if (config[key] && fields.some((field) => field.name === config[key])) return;
+          const [best] = suggestFields(fields, role);
+          if (best) config[key] = best;
+          else delete config[key];
+        };
+        const charts = ["bar-chart", "line-chart"].includes(widget.type);
+        if (charts) choose("category", widget.type === "line-chart" ? "timestamp" : "category");
+        if (widget.type === "filter") choose("field", "category");
+        if ((charts || widget.type === "metric") && config.aggregation !== "count") choose("field", "measure");
+      }
+      const needsSetup = waiting.filter((widget) => widgetNeedsSetup(widget, this.registry)).length;
+      return this.#commit(doc, "dashboard.connectWaiting", { result: { dataSourceId: sourceId, connected: waiting.length, needsSetup } });
     },
 
     "dashboard.setLayout"(args) {

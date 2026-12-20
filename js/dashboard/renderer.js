@@ -2,27 +2,27 @@
 // renderer lays widgets on a CSS grid and mounts each widget's own module,
 // loaded on first use. A widget that fails shows its error in its own frame;
 // the rest of the dashboard keeps working.
-import { widgetNeedsSetup } from "./commands.js?v=0.3.4-polish";
-import { DashboardEventBus } from "./events.js?v=0.3.4-polish";
-import { icon } from "./icons.js?v=0.3.4-polish";
-import { whereFor } from "./filters.js?v=0.3.4-polish";
+import { widgetNeedsSetup } from "./commands.js?v=0.3.6-data";
+import { DashboardEventBus } from "./events.js?v=0.3.6-data";
+import { icon } from "./icons.js?v=0.3.6-data";
+import { whereFor } from "./filters.js?v=0.3.6-data";
 
 export const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
 /** Widget modules, registered by type and imported only when a dashboard uses them. */
 const COMPONENTS = new Map();
 export function registerWidgetComponent(type, load) { COMPONENTS.set(type, load); }
-registerWidgetComponent("map", () => import("./widgets/map.js?v=0.3.4-polish"));
-registerWidgetComponent("metric", () => import("./widgets/metric.js?v=0.3.4-polish"));
-registerWidgetComponent("bar-chart", () => import("./widgets/chart.js?v=0.3.4-polish"));
-registerWidgetComponent("line-chart", () => import("./widgets/chart.js?v=0.3.4-polish"));
-registerWidgetComponent("table", () => import("./widgets/table.js?v=0.3.4-polish"));
-registerWidgetComponent("text", () => import("./widgets/text.js?v=0.3.4-polish"));
-registerWidgetComponent("image", () => import("./widgets/image.js?v=0.3.4-polish"));
-registerWidgetComponent("filter", () => import("./widgets/filter.js?v=0.3.4-polish"));
-registerWidgetComponent("bookmarks", () => import("./widgets/story.js?v=0.3.4-polish"));
-registerWidgetComponent("tour", () => import("./widgets/story.js?v=0.3.4-polish"));
-registerWidgetComponent("briefing", () => import("./widgets/story.js?v=0.3.4-polish"));
+registerWidgetComponent("map", () => import("./widgets/map.js?v=0.3.6-data"));
+registerWidgetComponent("metric", () => import("./widgets/metric.js?v=0.3.6-data"));
+registerWidgetComponent("bar-chart", () => import("./widgets/chart.js?v=0.3.6-data"));
+registerWidgetComponent("line-chart", () => import("./widgets/chart.js?v=0.3.6-data"));
+registerWidgetComponent("table", () => import("./widgets/table.js?v=0.3.6-data"));
+registerWidgetComponent("text", () => import("./widgets/text.js?v=0.3.6-data"));
+registerWidgetComponent("image", () => import("./widgets/image.js?v=0.3.6-data"));
+registerWidgetComponent("filter", () => import("./widgets/filter.js?v=0.3.6-data"));
+registerWidgetComponent("bookmarks", () => import("./widgets/story.js?v=0.3.6-data"));
+registerWidgetComponent("tour", () => import("./widgets/story.js?v=0.3.6-data"));
+registerWidgetComponent("briefing", () => import("./widgets/story.js?v=0.3.6-data"));
 
 const STATUS_TEXT = { loading: "Loading", current: "", stale: "Stale", error: "Error", unavailable: "Unavailable", setup: "Needs setup", partial: "Partial data" };
 
@@ -199,6 +199,9 @@ export class DashboardRenderer {
     instance.frame.remove();
     this.#instances.delete(id);
   }
+
+  /** True when the canvas is too narrow for the grid, so widgets sit in one column and can't be moved. */
+  get stacked() { return getComputedStyle(this.grid).gridTemplateColumns.trim().split(/\s+/).length === 1; }
 
   /** Cell size in pixels, for the editor's drag and resize. */
   metrics() {

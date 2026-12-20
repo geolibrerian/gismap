@@ -2,20 +2,25 @@
 // GISMap Online's Project and Modes menus. Everything the toolbar, panels and
 // canvas do goes through the DashboardSession command dispatcher, so the
 // editor, templates and agents share one validated path.
-import { DashboardSession, DASHBOARD_COMMANDS, resolveLayer, widgetNeedsSetup } from "./commands.js?v=0.3.4-polish";
-import { DashboardData } from "./data.js?v=0.3.4-polish";
-import { DashboardRenderer, escapeHtml } from "./renderer.js?v=0.3.4-polish";
-import { DASHBOARD_FILE_EXTENSION, parseDashboard, THEMES } from "./schema.js?v=0.3.4-polish";
-import { DashboardLibrary } from "./storage.js?v=0.3.4-polish";
-import { BUILT_IN_TEMPLATES } from "./templates.js?v=0.3.4-polish";
-import { hasIcon, icon } from "./icons.js?v=0.3.4-polish";
-import { createWidgetRegistry } from "./widgets.js?v=0.3.4-polish";
+import { DashboardSession, DASHBOARD_COMMANDS, resolveLayer, widgetNeedsSetup, widgetWaitsForData } from "./commands.js?v=0.3.6-data";
+import { DashboardData } from "./data.js?v=0.3.6-data";
+import { DashboardRenderer, escapeHtml } from "./renderer.js?v=0.3.6-data";
+import { DASHBOARD_FILE_EXTENSION, parseDashboard, THEMES } from "./schema.js?v=0.3.6-data";
+import { DashboardLibrary } from "./storage.js?v=0.3.6-data";
+import { BUILT_IN_TEMPLATES } from "./templates.js?v=0.3.6-data";
+import { hasIcon, icon } from "./icons.js?v=0.3.6-data";
+import { createWidgetRegistry } from "./widgets.js?v=0.3.6-data";
 import { BASEMAPS } from "../basemap-catalog.js?v=0.53.0-gallery1";
-import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.3.4-polish";
+import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.3.6-data";
 
 const BASEMAP_IDS = new Set(BASEMAPS.map(({ id }) => id));
 /** Project events after which story widgets re-read bookmarks, the tour and the briefing. */
 const STORY_EVENTS = ["bookmarks:changed", "presentation:changed", "project:loaded"];
+
+/** Changes to the map's layers that the Data tab and widgets follow. */
+const LAYER_EVENTS = ["layer:added", "layer:changed", "layer:removed", "layers:reset"];
+/** The map's own add-data menus, as in its Layers panel: [GISMap menu action, label]. */
+const ADD_DATA = [["data-arcgis", "ArcGIS service"], ["data-geojson", "Geo URL"], ["data-file", "Local file"], ["data-popular", "Try an example"]];
 
 /**
  * Commands the open studio adds to the session's: they act on the live map and
@@ -72,11 +77,12 @@ function createMapHost(documentRef, mapController) {
 
 /**
  * Opens Dashboard Studio. `intent`: "start" (choose how to begin), "from-map",
- * "templates", "library" or "import". Returns the studio, or the one already open.
+ * "templates", "library" or "import". `addData(action)` opens one of GISMap Online's add-data
+ * menus. Returns the studio, or the one already open.
  */
-export async function openDashboardStudio({ mapController, projectManager, events, documentRef = document, intent = "start" } = {}) {
+export async function openDashboardStudio({ mapController, projectManager, events, documentRef = document, intent = "start", addData = null } = {}) {
   if (open) { open.focus(intent); return open; }
-  open = new DashboardStudio({ mapController, projectManager, events, documentRef });
+  open = new DashboardStudio({ mapController, projectManager, events, documentRef, addData });
   await open.start(intent);
   return open;
 }
@@ -90,11 +96,16 @@ class DashboardStudio {
   #keydown = null;
   #storySubscriptions = [];
   #storySync = null;
+  #layerSubscriptions = [];
+  #layerSync = null;
+  #layerState = "";
+  #newLayers = new Set();
   #narrow = null;
+  #single = null;
   #onNarrow = null;
 
-  constructor({ mapController, projectManager, events, documentRef }) {
-    Object.assign(this, { mapController, projectManager, events, document: documentRef });
+  constructor({ mapController, projectManager, events, documentRef, addData }) {
+    Object.assign(this, { mapController, projectManager, events, document: documentRef, addData });
     this.registry = createWidgetRegistry();
     this.layers = () => mapLayers(mapController);
     this.session = new DashboardSession({ registry: this.registry, layers: this.layers, stories: () => this.#stories(), mapState: () => ({ view: mapController.getViewState?.() || null, basemap: mapController.getBasemapId?.() || null, projectName: projectManager?.current?.name || null }) });
@@ -105,6 +116,8 @@ class DashboardStudio {
     // Story widgets change the basemap and which layers show; leaving puts them back.
     this.savedMap = mapSnapshot(mapController);
     this.#storySubscriptions = STORY_EVENTS.map((type) => events?.subscribe?.(type, () => this.#queueStorySync())).filter(Boolean);
+    this.#layerState = this.#describeLayers();
+    this.#layerSubscriptions = LAYER_EVENTS.map((type) => events?.subscribe?.(type, (payload) => this.#queueLayerSync(type, payload))).filter(Boolean);
     this.mode = "edit";
     this.device = "desktop";
     this.started = false;
@@ -118,7 +131,7 @@ class DashboardStudio {
     if (!this.document.querySelector("link[data-dashboard-css]")) {
       const link = this.document.createElement("link");
       link.rel = "stylesheet";
-      link.href = new URL("../../css/dashboard.css?v=0.3.4-polish", import.meta.url).href;
+      link.href = new URL("../../css/dashboard.css?v=0.3.6-data", import.meta.url).href;
       link.dataset.dashboardCss = "";
       this.document.head.append(link);
     }
@@ -200,11 +213,16 @@ class DashboardStudio {
     this.root.querySelectorAll("[data-collapse]").forEach((button) => button.addEventListener("click", () => {
       this.#setPanel(button.dataset.collapse, this.$(`.dash-side--${button.dataset.collapse}`).classList.contains("is-collapsed"));
     }));
-    // On a narrow screen the panels lie over the canvas: start with them closed.
+    // Below 1200px there is room for one panel beside the canvas. On a narrow
+    // screen the panels lie over the canvas: start with them closed.
     this.#narrow = this.document.defaultView.matchMedia?.("(max-width: 900px)") || null;
-    this.#onNarrow = () => ["left", "right"].forEach((side) => this.#setPanel(side, !this.#narrow.matches));
-    if (this.#narrow?.matches) this.#onNarrow();
-    this.#narrow?.addEventListener?.("change", this.#onNarrow);
+    this.#single = this.document.defaultView.matchMedia?.("(max-width: 1200px)") || null;
+    this.#onNarrow = () => {
+      this.#setPanel("right", !this.#single.matches);
+      this.#setPanel("left", !this.#narrow.matches);
+    };
+    if (this.#single?.matches) this.#onNarrow();
+    [this.#narrow, this.#single].forEach((query) => query?.addEventListener?.("change", this.#onNarrow));
     this.#wireCanvas();
     this.#keydown = (event) => {
       if (!this.root.isConnected) return;
@@ -218,7 +236,7 @@ class DashboardStudio {
       if (event.target.closest?.(".dash-widget__body")) return;
       if (event.key === "Delete" || event.key === "Backspace") { event.preventDefault(); this.#removeWidget(selected); return; }
       const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-      if (!arrows[event.key] || this.device !== "desktop") return;
+      if (!arrows[event.key] || this.device !== "desktop" || this.renderer.stacked) return;
       event.preventDefault();
       const [dx, dy] = arrows[event.key];
       const cell = this.session.dashboard.pages[0].layouts.desktop[selected];
@@ -230,7 +248,7 @@ class DashboardStudio {
   }
 
   #setPanel(side, open) {
-    if (open && this.#narrow?.matches) this.#setPanel(side === "left" ? "right" : "left", false);
+    if (open && this.#single?.matches) this.#setPanel(side === "left" ? "right" : "left", false);
     this.$(`.dash-side--${side}`).classList.toggle("is-collapsed", !open);
     this.$(`[data-collapse="${side}"]`).setAttribute("aria-expanded", String(open));
     requestAnimationFrame(() => this.mapController.resize?.());
@@ -244,12 +262,14 @@ class DashboardStudio {
       const id = action && event.target.closest("[data-widget-id]")?.dataset.widgetId;
       if (action === "remove") this.#removeWidget(id);
       if (action === "duplicate") this.#duplicateWidget(id);
+      if (event.target.closest("[data-widget-select]")) this.#setPanel("right", true);
     });
     canvas.addEventListener("pointerdown", (event) => {
       if (this.mode !== "edit" || this.device !== "desktop" || event.button !== 0) return;
       const frame = event.target.closest("[data-widget-id]");
       const resizing = Boolean(event.target.closest("[data-resize]"));
       if (!frame || (!resizing && (!event.target.closest(".dash-widget__head") || event.target.closest("button, a, input, select")))) return;
+      if (this.renderer.stacked) return;
       event.preventDefault();
       const id = frame.dataset.widgetId;
       this.renderer.select(id);
@@ -296,6 +316,7 @@ class DashboardStudio {
   // --- start screen and library (spec §3) -----------------------------------
 
   async #showStart(view = "start") {
+    this.startView = view;
     this.root.classList.add("is-starting");
     const canvas = this.$("[data-canvas]");
     const layers = this.layers().filter((layer) => layer.queryable);
@@ -317,11 +338,13 @@ class DashboardStudio {
         ${card("templates", "library", "From template", "Spatial Explorer, Spatial Analytics or Executive layouts.")}
         ${card("ai", "sparkle", "Create with AI", "Coming soon: describe a dashboard in words. Agents can already use the dashboard commands.", true)}
       </div>` : ""}
+      ${view !== "library" && !layers.length ? this.#addDataMarkup("Add data to the map first, so widgets have something to show") : ""}
       ${view === "templates" ? `<div class="dash-start__templates">${templates}</div>${layers.length ? `<p class="dash-muted">Widgets are bound to “${escapeHtml(layers[0].title)}”; change the data per widget afterwards.</p>` : `<p class="dash-muted">There's no data layer on the map yet, so data widgets will ask you to choose their data.</p>`}` : ""}
       ${view !== "templates" ? `<h3>${view === "library" ? "Saved in this browser" : "Recent dashboards"}</h3>${storageNote ? `<p class="dash-muted">${escapeHtml(storageNote)}</p>` : list}<p class="dash-muted dash-small">Saved dashboards live in this browser's storage. Clearing site data removes them.</p>` : ""}
       ${this.started ? `<p><button type="button" class="dash-link" data-start="back">← Back to the current dashboard</button></p>` : ""}
     </section>`);
     canvas.onclick = async (event) => {
+      if (this.#openAddData(event)) return;
       const start = event.target.closest("[data-start]")?.dataset.start;
       const template = event.target.closest("[data-template]")?.dataset.template;
       const openId = event.target.closest("[data-open]")?.dataset.open;
@@ -492,6 +515,74 @@ class DashboardStudio {
     this.#renderLeft();
   }
 
+  // --- the map's data -----------------------------------------------------------
+
+  #addDataMarkup(heading) {
+    return this.addData ? `<h4>${heading}</h4><div class="dash-add-data">${ADD_DATA.map(([action, label]) => `<button type="button" class="dash-button" data-add-data="${action}">${label}</button>`).join("")}</div>` : "";
+  }
+
+  #openAddData(event) {
+    const action = event.target.closest("[data-add-data]")?.dataset.addData;
+    if (action) Promise.resolve(this.addData(action)).catch((error) => this.#toast(error.message, 8000));
+    return Boolean(action);
+  }
+
+  #basemapMarkup() {
+    const { selected, options = [] } = this.mapController.getBasemapOptions?.() || {};
+    if (!options.length) return "";
+    const current = this.mapController.getBasemapId?.();
+    const shown = options.some(({ id }) => id === current) ? current : selected;
+    const groups = [...new Set(options.map(({ group }) => group))];
+    return `<h4>Basemap</h4><label class="dash-field"><span class="dash-sr-only">Basemap</span><select data-basemap-choice>${groups.map((group) => `<optgroup label="${escapeHtml(group)}">${options.filter((item) => item.group === group).map(({ id, label }) => `<option value="${escapeHtml(id)}"${id === shown ? " selected" : ""}>${escapeHtml(label)}</option>`).join("")}</optgroup>`).join("")}</select></label>`;
+  }
+
+  async #setBasemap(id) {
+    try {
+      await this.mapController.setBasemap(id);
+      // Chosen here on purpose, so leaving the studio keeps it.
+      this.savedMap.basemapId = id;
+    } catch (error) { this.#toast(`The basemap couldn't change: ${error.message}`, 8000); }
+  }
+
+  #describeLayers() {
+    return JSON.stringify(this.layers().map(({ uid, title, queryable, fields }) => [uid, title, queryable, fields.length]));
+  }
+
+  #queueLayerSync(type, payload) {
+    if (type === "layer:added" && payload?.layer?.uid) {
+      this.#newLayers.add(payload.layer.uid);
+      // The map has moved to the new data; leaving shouldn't move it away again.
+      this.savedView = null;
+    }
+    clearTimeout(this.#layerSync);
+    this.#layerSync = setTimeout(() => this.#syncLayers(), 250);
+  }
+
+  /** Layers came, went or finished loading: redraw what depends on them. */
+  #syncLayers() {
+    const state = this.#describeLayers();
+    if (state === this.#layerState) return;
+    this.#layerState = state;
+    if (this.root.classList.contains("is-starting")) { this.#showStart(this.startView); return; }
+    const added = this.layers().find((layer) => this.#newLayers.has(layer.uid) && layer.queryable && layer.fields.length);
+    this.#newLayers = new Set([...this.#newLayers].filter((uid) => this.layers().some((layer) => layer.uid === uid && !(layer.queryable && layer.fields.length))));
+    // The dashboard's first data goes straight to the widgets waiting for some.
+    if (added && !this.session.dashboard.dataSources.length && this.#connectWaiting(added.uid, { quiet: true })) return;
+    this.#renderLeft();
+    this.#renderRight(this.renderer.selectedId);
+    this.renderer.render("layers");
+  }
+
+  #connectWaiting(layerUid, { quiet = false } = {}) {
+    if (quiet && !this.session.dashboard.widgets.some((widget) => widgetWaitsForData(widget, this.registry))) return false;
+    const result = this.#run("dashboard.connectWaiting", { layer: layerUid });
+    if (!result.ok) return false;
+    const { connected, needsSetup } = result.result;
+    const title = this.layers().find((layer) => layer.uid === layerUid)?.title || "the new layer";
+    this.#toast(`Connected ${connected} widget${connected === 1 ? "" : "s"} to “${title}”.${needsSetup ? ` ${needsSetup} still need${needsSetup === 1 ? "s" : ""} a field.` : ""} Undo disconnects ${connected === 1 ? "it" : "them"}.`, 7000);
+    return true;
+  }
+
   // --- left panel ---------------------------------------------------------------
 
   #renderLeft() {
@@ -509,10 +600,17 @@ class DashboardStudio {
         if (result.ok) this.#reveal(result.result.widgetId);
       };
     } else if (this.leftTab === "data") {
+      const waiting = doc.widgets.filter((widget) => widgetWaitsForData(widget, this.registry)).length;
       const used = new Set(doc.dataSources.map((source) => resolveLayer(source, layers)?.uid).filter(Boolean));
-      panel.innerHTML = `<h4>In this dashboard</h4>${doc.dataSources.length ? `<ul class="dash-list">${doc.dataSources.map((source) => { const layer = resolveLayer(source, layers); return `<li><strong>${escapeHtml(source.title)}</strong><small>${layer ? `On the map · ${layer.fields.length} fields` : "Not on the map: add this layer in GISMap Online"}</small><button type="button" class="dash-link" data-refresh="${escapeHtml(source.id)}"${layer ? "" : " disabled"}>Refresh</button></li>`; }).join("")}</ul>` : `<p class="dash-muted">No data yet.</p>`}
-        <h4>Layers on the map</h4>${layers.length ? `<ul class="dash-list">${layers.map((layer) => `<li><strong>${escapeHtml(layer.title)}</strong><small>${layer.queryable ? `${layer.fields.length} fields` : "Display only: its records can't be queried"}</small>${layer.queryable && !used.has(layer.uid) ? `<button type="button" class="dash-link" data-use-layer="${escapeHtml(layer.uid)}">Add a table</button>` : ""}</li>`).join("")}</ul>` : `<p class="dash-muted">The map has no layers. Exit to the map and use the Data menu to add a file or service.</p>`}`;
+      panel.innerHTML = `<h4>In this dashboard</h4>${doc.dataSources.length ? `<ul class="dash-list">${doc.dataSources.map((source) => { const layer = resolveLayer(source, layers); return `<li><strong>${escapeHtml(source.title)}</strong><small>${layer ? `On the map · ${layer.fields.length} fields` : "Not on the map: add this layer again below"}</small><button type="button" class="dash-link" data-refresh="${escapeHtml(source.id)}"${layer ? "" : " disabled"}>Refresh</button></li>`; }).join("")}</ul>` : `<p class="dash-muted">No data yet.</p>`}
+        <h4>Layers on the map</h4>${layers.length ? `<ul class="dash-list">${layers.map((layer) => `<li><strong>${escapeHtml(layer.title)}</strong><small>${layer.queryable ? `${layer.fields.length} fields` : "Display only: its records can't be queried"}</small>${layer.queryable && !used.has(layer.uid) ? `<button type="button" class="dash-link" data-use-layer="${escapeHtml(layer.uid)}">Add a table</button>` : ""}${layer.queryable && waiting ? `<button type="button" class="dash-link" data-connect-layer="${escapeHtml(layer.uid)}">Use for ${waiting === 1 ? "the widget" : `the ${waiting} widgets`} without data</button>` : ""}</li>`).join("")}</ul>` : `<p class="dash-muted">No layers yet. Add data to start.</p>`}
+        ${this.#addDataMarkup("Add data")}${this.#basemapMarkup()}`;
+      const basemap = panel.querySelector("[data-basemap-choice]");
+      if (basemap) basemap.onchange = () => this.#setBasemap(basemap.value);
       panel.onclick = (event) => {
+        if (this.#openAddData(event)) return;
+        const connect = event.target.closest("[data-connect-layer]")?.dataset.connectLayer;
+        if (connect) this.#connectWaiting(connect);
         const refresh = event.target.closest("[data-refresh]")?.dataset.refresh;
         const use = event.target.closest("[data-use-layer]")?.dataset.useLayer;
         if (refresh) { this.data.invalidate(doc.dataSources.find((source) => source.id === refresh)); this.renderer.render("refresh"); this.#toast("Refreshing…", 1500); }
@@ -702,8 +800,10 @@ class DashboardStudio {
     if (this.started) this.library.put(this.session.dashboard).catch(() => {});
     this.#unsubscribe?.();
     this.document.removeEventListener("keydown", this.#keydown);
-    this.#narrow?.removeEventListener?.("change", this.#onNarrow);
+    [this.#narrow, this.#single].forEach((query) => query?.removeEventListener?.("change", this.#onNarrow));
     clearTimeout(this.#storySync);
+    clearTimeout(this.#layerSync);
+    this.#layerSubscriptions.forEach((subscription) => subscription?.remove?.());
     this.#storySubscriptions.forEach((subscription) => subscription?.remove?.());
     this.renderer.destroy();
     this.mapHost.detach();
