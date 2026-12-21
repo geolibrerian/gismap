@@ -221,6 +221,9 @@ export class MaplibreEngine {
       // Secured ArcGIS map and image services: the signed-in token goes on each tile as it is requested.
       transformRequest: (url, resourceType) => (resourceType === "Tile" || resourceType === "Image" ? { url: withHeldToken(url) } : undefined),
     });
+    // What this engine draws along the map's bottom edge, so the coordinate readout can keep clear of it.
+    const edge = this.map.getContainer?.();
+    if (edge?.dataset) edge.dataset.mapEdgeControls = ".maplibregl-ctrl-bottom-left > *, .maplibregl-ctrl-bottom-right > *";
     this.#loaded = new Promise((resolve, reject) => {
       this.map.once("load", resolve);
       this.map.once("error", (event) => { if (!this.map.loaded()) reject(event.error || new Error("The basemap did not load.")); });

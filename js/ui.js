@@ -19,7 +19,7 @@ import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsurface";
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.82.0-geopdf";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.98.9-dashboard-styles";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.98.10-readout-position";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
 import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.82.0-geopdf";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
@@ -28,6 +28,7 @@ import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locati
 import { formatAttributeValue } from "./attribute-format.js?v=0.18.2";
 import { normalizeApplicationConfig, presetApplication } from "./application-config.js?v=0.68.0-charts1";
 import { featureFilterFor, featureId, fieldKind, filterRecords, histogram, requestGuard, sortRecords } from "./presentation-query.js?v=0.30.0";
+import { applyReadoutPosition, normalizeReadoutPosition, watchReadoutClearance } from "./map-readout.js?v=0.1.0";
 import { DEFAULT_SKIN, INTERFACE_SKINS, applyInterfaceSkin, normalizeSkin, resolveSkinTheme, setSkinThemeResolver, skinIsDark, skinOptionsMarkup, skinTone } from "./skin-catalog.js?v=0.83.0-infographics";
 import { applyMapColors, MAP_COLOR_COMPONENTS, SKIN_BASEMAP, themeFromComputedStyle } from "./basemap-themes.js?v=0.53.0-mapcolors1";
 import { compactMedia } from "./viewport.js?v=0.18.2";
@@ -40,7 +41,7 @@ import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.71.0-sub
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
-import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.9-dashboard-styles";
+import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
 import { BriefingSlides } from "./briefing-slides.js?v=0.82.0-geopdf";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.80.0-grow";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
@@ -80,7 +81,7 @@ import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } 
 import { normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
 import { defaultRun } from "./text-boxes.js?v=0.65.0-paths";
-import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.2.0";
+import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.2.1-readout";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 const DISPLAY_SETTINGS_KEY = "gismap-online:display:v1";
@@ -300,6 +301,7 @@ export class UIController {
     this.#initNotesHub();
     this.#initLegendEditing();
     this.#applyDisplaySettings(this.#readDisplaySettings());
+    watchReadoutClearance();
     this.#followSkinOnMap();
     this.systemThemeMedia.addEventListener?.("change", () => {
       const settings = this.#readDisplaySettings();
@@ -4211,9 +4213,10 @@ export class UIController {
         intelligencePanelVisible: saved.intelligencePanelVisible !== false,
         layersPanelVisible: saved.layersPanelVisible !== false,
         observationsPanelVisible: saved.observationsPanelVisible === true,
+        readoutPosition: normalizeReadoutPosition(saved.readoutPosition),
       };
     } catch {
-      return { insightDismissEnabled: true, insightDismissMiles: 75, insightPosition: "upper-left", defaultBasemap: "topo-3d", insightDockWidth: 420, insightDockHeight: 360, tablePosition: "overlay-bottom", tableDockWidth: 520, tableDockHeight: 420, highlightEnabled: true, clickMarkerEnabled: true, highlightColor: "#00b8d9", highlightStyle: "fill", navigationLayout: "side", utilityPanelWidth: 360, appearance: "light", darkBasemapEnabled: false, bookmarksPanelVisible: false, drawPanelVisible: false };
+      return { insightDismissEnabled: true, insightDismissMiles: 75, insightPosition: "upper-left", defaultBasemap: "topo-3d", insightDockWidth: 420, insightDockHeight: 360, tablePosition: "overlay-bottom", tableDockWidth: 520, tableDockHeight: 420, highlightEnabled: true, clickMarkerEnabled: true, highlightColor: "#00b8d9", highlightStyle: "fill", navigationLayout: "side", utilityPanelWidth: 360, appearance: "light", darkBasemapEnabled: false, bookmarksPanelVisible: false, drawPanelVisible: false, readoutPosition: "lower-left" };
     }
   }
 
@@ -4235,6 +4238,7 @@ export class UIController {
     document.body.style.setProperty("--insights-dock-height", `${settings.insightDockHeight ?? 360}px`);
     document.body.dataset.tablePosition = tablePosition;
     document.body.dataset.navigationLayout = settings.navigationLayout ?? "side";
+    applyReadoutPosition(settings.readoutPosition);
     this.#setOptionalPanelVisibility("bookmarks-panel", settings.bookmarksPanelVisible, false);
     this.#setOptionalPanelVisibility("draw-panel", settings.drawPanelVisible, false);
     this.#setOptionalPanelVisibility("places-panel", settings.placesPanelVisible !== false, false);
@@ -4321,6 +4325,7 @@ export class UIController {
         <label class="field"><span data-i18n="settings:display.navigation">Application navigation</span><select id="navigation-layout"><option value="side" data-i18n="settings:display.sidePanel">Side panel</option><option value="top" data-i18n="settings:display.topBar">Top navigation bar</option></select></label>
         <label class="field"><span data-i18n="settings:display.insightPosition">Map Insight position</span><select id="insight-position"><optgroup label="Floating" data-i18n-label="settings:display.floating"><option value="upper-left" data-i18n="settings:display.upperLeft">Upper left</option><option value="lower-left" data-i18n="settings:display.lowerLeft">Lower left</option><option value="bottom" data-i18n="settings:display.bottomOverlay">Bottom overlay</option></optgroup><optgroup label="Dashboard" data-i18n-label="settings:display.dashboard"><option value="dock-left" data-i18n="settings:display.dockLeft">Dock left</option><option value="dock-right" data-i18n="settings:display.dockRight">Dock right</option><option value="dock-top" data-i18n="settings:display.dockTop">Dock top</option><option value="dock-bottom" data-i18n="settings:display.dockBottom">Dock bottom</option></optgroup></select></label>
         <label class="field"><span data-i18n="settings:display.tablePosition">Attribute table position</span><select id="table-position"><option value="overlay-bottom" data-i18n="settings:display.bottomOverlay">Bottom overlay</option><option value="dock-left" data-i18n="settings:display.dockLeft">Dock left</option><option value="dock-right" data-i18n="settings:display.dockRight">Dock right</option><option value="dock-top" data-i18n="settings:display.dockTop">Dock top</option><option value="dock-bottom" data-i18n="settings:display.dockBottom">Dock bottom</option></select></label>
+        <label class="field"><span data-i18n="settings:display.readoutPosition">Coordinates and zoom readout</span><select id="readout-position"><option value="lower-left" data-i18n="settings:display.lowerLeft">Lower left</option><option value="lower-right" data-i18n="settings:display.lowerRight">Lower right</option><option value="hidden" data-i18n="settings:display.hidden">Hidden</option></select></label>
         <label class="field display-basemap"><span data-i18n="settings:display.defaultBasemap">Default basemap</span><select id="default-basemap">${basemapOptions}</select></label>
         <label class="field"><span data-i18n="settings:display.mapEngine">Map engine</span><select id="map-engine">${this.#engineOptionsMarkup()}</select></label>
         <label class="field"><span data-i18n="settings:display.language">Language</span><select id="interface-language">${this.#languageOptionsMarkup()}</select></label>
@@ -4332,6 +4337,7 @@ export class UIController {
       actions: [{ label: t("settings:display.save", { defaultValue: "Save settings" }), primary: true, handler: async () => {
         const insightPosition = this.dialog.querySelector("#insight-position").value;
         const tablePosition = this.dialog.querySelector("#table-position").value;
+        const readoutPosition = normalizeReadoutPosition(this.dialog.querySelector("#readout-position").value);
         const navigationLayout = this.dialog.querySelector("#navigation-layout").value;
         const appearance = this.dialog.querySelector("#appearance").value;
         const defaultBasemap = this.dialog.querySelector("#default-basemap").value;
@@ -4341,7 +4347,7 @@ export class UIController {
         const base = this.#readDisplaySettings();
         // Appearance belongs to the active skin; "System" follows the device for any skin.
         const skinChoice = skinTone(activeSkin) === "auto" ? {} : { skinAppearance: { ...base.skinAppearance, [activeSkin]: appearance === "system" ? (this.systemThemeMedia.matches ? "dark" : "light") : appearance } };
-        const settings = { ...base, ...skinChoice, insightDismissEnabled: this.dialog.querySelector("#insight-dismiss-enabled").checked, insightDismissMiles, insightPosition, tablePosition, navigationLayout, appearance: skinTone(activeSkin) === "auto" ? appearance : base.appearance, defaultBasemap, darkBasemapEnabled: this.dialog.querySelector("#dark-basemap-enabled").checked, highlightEnabled: this.dialog.querySelector("#highlight-enabled").checked, clickMarkerEnabled: this.dialog.querySelector("#click-marker-enabled").checked, highlightColor: this.dialog.querySelector("#highlight-color").value, highlightStyle: this.dialog.querySelector("#highlight-style").value === "outline" ? "outline" : "fill" };
+        const settings = { ...base, ...skinChoice, insightDismissEnabled: this.dialog.querySelector("#insight-dismiss-enabled").checked, insightDismissMiles, insightPosition, tablePosition, readoutPosition, navigationLayout, appearance: skinTone(activeSkin) === "auto" ? appearance : base.appearance, defaultBasemap, darkBasemapEnabled: this.dialog.querySelector("#dark-basemap-enabled").checked, highlightEnabled: this.dialog.querySelector("#highlight-enabled").checked, clickMarkerEnabled: this.dialog.querySelector("#click-marker-enabled").checked, highlightColor: this.dialog.querySelector("#highlight-color").value, highlightStyle: this.dialog.querySelector("#highlight-style").value === "outline" ? "outline" : "fill" };
         localStorage.setItem(DISPLAY_SETTINGS_KEY, JSON.stringify(settings));
         this.#applyDisplaySettings(settings);
         if (this.dialog.querySelector("#apply-default-basemap").checked) {
@@ -4360,6 +4366,7 @@ export class UIController {
     });
     this.dialog.querySelector("#insight-position").value = insightPosition;
     this.dialog.querySelector("#table-position").value = tablePosition;
+    this.dialog.querySelector("#readout-position").value = current.readoutPosition;
     this.dialog.querySelector("#navigation-layout").value = current.navigationLayout;
     const dialogSkin = normalizeSkin(document.documentElement.dataset.skin);
     this.dialog.querySelector("#appearance").value = skinTone(dialogSkin) === "auto" ? current.appearance : document.documentElement.dataset.theme || "light";

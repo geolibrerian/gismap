@@ -301,6 +301,18 @@
     "display.language": {
       "status": "checked",
       "src": "a4fe65264ef7"
+    },
+    "display.hidden": {
+      "status": "checked",
+      "src": "7e6fefff0f0a"
+    },
+    "display.lowerRight": {
+      "status": "checked",
+      "src": "1e2198758b6d"
+    },
+    "display.readoutPosition": {
+      "status": "checked",
+      "src": "d365005133bc"
     }
   },
   "workspace": {
