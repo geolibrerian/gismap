@@ -2,19 +2,20 @@
 // GISMap Online's Project and Modes menus. Everything the toolbar, panels and
 // canvas do goes through the DashboardSession command dispatcher, so the
 // editor, templates and agents share one validated path.
-import { DashboardSession, DASHBOARD_COMMANDS, resolveLayer, widgetNeedsSetup, widgetWaitsForData } from "./commands.js?v=0.3.9-filters";
-import { DashboardData } from "./data.js?v=0.3.9-filters";
-import { DashboardRenderer, escapeHtml } from "./renderer.js?v=0.3.9-filters";
-import { DASHBOARD_FILE_EXTENSION, parseDashboard, THEMES } from "./schema.js?v=0.3.9-filters";
-import { DashboardLibrary } from "./storage.js?v=0.3.9-filters";
-import { BUILT_IN_TEMPLATES } from "./templates.js?v=0.3.9-filters";
-import { packDashboard, unpackDashboard } from "./share.js?v=0.3.9-filters";
-import { hasIcon, icon } from "./icons.js?v=0.3.9-filters";
-import { createWidgetRegistry } from "./widgets.js?v=0.3.9-filters";
-import { widgetFilterLabel } from "./filters.js?v=0.3.9-filters";
+import { DashboardSession, DASHBOARD_COMMANDS, resolveLayer, widgetNeedsSetup, widgetWaitsForData } from "./commands.js?v=0.4.0-styles";
+import { DashboardData } from "./data.js?v=0.4.0-styles";
+import { DashboardRenderer, escapeHtml } from "./renderer.js?v=0.4.0-styles";
+import { DASHBOARD_FILE_EXTENSION, parseDashboard, THEMES } from "./schema.js?v=0.4.0-styles";
+import { DashboardLibrary } from "./storage.js?v=0.4.0-styles";
+import { BUILT_IN_TEMPLATES } from "./templates.js?v=0.4.0-styles";
+import { packDashboard, unpackDashboard } from "./share.js?v=0.4.0-styles";
+import { hasIcon, icon } from "./icons.js?v=0.4.0-styles";
+import { createWidgetRegistry } from "./widgets.js?v=0.4.0-styles";
+import { widgetFilterLabel } from "./filters.js?v=0.4.0-styles";
+import { COLOR_ROLES, COLOR_VAR, EFFECTS, FONT_ROLES, FONTS, fontsHref, LOOKS, styleWarnings } from "./theme.js?v=0.4.0-styles";
 import { createFilterBuilder } from "../filter-builder.js?v=0.1.0";
 import { BASEMAPS } from "../basemap-catalog.js?v=0.53.0-gallery1";
-import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.3.9-filters";
+import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.4.0-styles";
 
 const BASEMAP_IDS = new Set(BASEMAPS.map(({ id }) => id));
 /** Project events after which story widgets re-read bookmarks, the tour and the briefing. */
@@ -138,7 +139,7 @@ class DashboardStudio {
     if (!this.document.querySelector("link[data-dashboard-css]")) {
       const link = this.document.createElement("link");
       link.rel = "stylesheet";
-      link.href = new URL("../../css/dashboard.css?v=0.3.9-filters", import.meta.url).href;
+      link.href = new URL("../../css/dashboard.css?v=0.4.0-styles", import.meta.url).href;
       link.dataset.dashboardCss = "";
       this.document.head.append(link);
     }
@@ -184,6 +185,7 @@ class DashboardStudio {
             <button type="button" role="tab" data-tab="data">Data</button>
             <button type="button" role="tab" data-tab="templates">Templates</button>
             <button type="button" role="tab" data-tab="filters">Filters <span data-filter-count></span></button>
+            <button type="button" role="tab" data-tab="design">Style</button>
           </nav>
           <div class="dash-side__content" data-left role="tabpanel"></div>
         </aside>
@@ -456,12 +458,13 @@ class DashboardStudio {
     return result;
   }
 
-  #changed(reason) {
+  #changed(reason, command) {
     this.#refreshChrome();
     if (this.renderer.selectedId && !this.session.dashboard.widgets.some((widget) => widget.id === this.renderer.selectedId)) this.renderer.select(null);
     else this.#renderRight(this.renderer.selectedId);
     // The Filters tab lists filters that commands add and remove.
     if (this.leftTab === "filters") this.#renderLeft();
+    if (this.leftTab === "design" && (["undo", "redo", "open"].includes(reason) || ["dashboard.setStyle", "dashboard.updateMetadata"].includes(command))) this.#renderLeft();
     if (this.started && reason !== "open") this.#saveSoon();
     if (reason === "open") this.#saveSoon();
     // Undo and redo bring back an older copy of the places; read the project again.
@@ -575,6 +578,7 @@ class DashboardStudio {
   async #setBasemap(id) {
     try {
       await this.mapController.setBasemap(id);
+      this.renderer.restyle(); // A tinted map follows the basemap's light or dark.
       // Chosen here on purpose, so leaving the studio keeps it.
       this.savedMap.basemapId = id;
     } catch (error) { this.#toast(`The basemap couldn't change: ${error.message}`, 8000); }
@@ -630,6 +634,64 @@ class DashboardStudio {
 
   // --- left panel ---------------------------------------------------------------
 
+  /** The canvas's current value of a color custom property, as #rrggbb. */
+  #currentColor(name) {
+    const canvas = this.$(".dash-canvas");
+    const probe = this.document.createElement("span");
+    probe.style.color = `var(${name})`;
+    canvas.append(probe);
+    const [r, g, b] = (getComputedStyle(probe).color.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+    probe.remove();
+    return `#${[r, g, b].map((value) => Math.round(value).toString(16).padStart(2, "0")).join("")}`;
+  }
+
+  /** Style tab: ready-made looks, then each font, color and effect on its own. */
+  #renderDesign(panel, doc) {
+    const { style } = doc.theme;
+    const COLOR_VARS = COLOR_VAR;
+    // Samples show each look in its own type, so its fonts load with the tab.
+    const sampleFonts = fontsHref(Object.values(LOOKS).flatMap((look) => Object.values(look.fonts)).map((key) => FONTS[key].google).filter(Boolean));
+    if (sampleFonts && !this.document.getElementById("dash-look-samples")) this.document.head.insertAdjacentHTML("beforeend", `<link id="dash-look-samples" rel="stylesheet" href="${escapeHtml(sampleFonts)}">`);
+    const sample = (look) => `<span class="dash-look__sample" style="background:${look.colors.background};color:${look.colors.text};border:1px ${look.effects.frame === "dashed" ? "dashed" : "solid"} ${look.colors.line}"><b style="font-family:${escapeHtml(FONTS[look.fonts.title].stack)}">Total acres</b><i style="font-family:${escapeHtml(FONTS[look.fonts.numbers].stack)};${look.effects.glow === "on" ? `text-shadow:0 0 6px ${look.colors.accent}` : ""}">904,176</i><span style="width:72%;background:${look.colors.accent}"></span></span>`;
+    const fontOptions = (selected) => `<option value="">Theme default</option>${["Sans", "Serif", "Mono", "Display"].map((group) => `<optgroup label="${group}">${Object.entries(FONTS).filter(([, font]) => font.group === group).map(([key, font]) => `<option value="${key}"${key === selected ? " selected" : ""}>${escapeHtml(font.label)}</option>`).join("")}</optgroup>`).join("")}`;
+    const current = Object.fromEntries(Object.entries(COLOR_VARS).map(([role, name]) => [role, style.colors[role] || this.#currentColor(name)]));
+    const warnings = styleWarnings(style, current);
+    panel.innerHTML = `<h4>Looks</h4>
+      <div class="dash-looks">${Object.entries(LOOKS).map(([id, look]) => `<button type="button" class="dash-look" data-look="${id}" aria-pressed="${style.look === id}" title="${escapeHtml(look.description)}">${sample(look)}<span>${escapeHtml(look.label)}</span></button>`).join("")}</div>
+      <p class="dash-muted dash-small">A look sets the theme, fonts, colors and effects together. Change any of them below.</p>
+      <h4>Fonts</h4>
+      ${Object.entries(FONT_ROLES).map(([role, label]) => `<label class="dash-field"><span>${label}</span><select data-font="${role}">${fontOptions(style.fonts[role])}</select>${style.fonts[role] ? `<p class="dash-font-sample" style="font-family:${escapeHtml(FONTS[style.fonts[role]].stack)}">${role === "numbers" ? "1,276 · 904,176 acres" : role === "title" ? "Fires by decade" : "Records by county and year"}</p>` : ""}</label>`).join("")}
+      <h4>Colors</h4>
+      <div class="dash-colors">${Object.entries(COLOR_ROLES).map(([role, label]) => `<label class="dash-color${style.colors[role] ? "" : " is-default"}"><input type="color" data-color="${role}" value="${current[role]}" /><span>${escapeHtml(label)}</span>${style.colors[role] ? `<button type="button" class="dash-link" data-color-reset="${role}" title="Use the theme's color">Reset</button>` : "<small>Theme</small>"}</label>`).join("")}</div>
+      ${warnings.length ? `<p class="dash-callout dash-small" role="status">${warnings.map(escapeHtml).join(" ")}</p>` : ""}
+      <h4>Effects</h4>
+      ${Object.entries(EFFECTS).map(([name, effect]) => `<label class="dash-field"><span>${escapeHtml(effect.label)}</span><select data-effect="${name}">${Object.entries(effect.values).map(([value, label]) => `<option value="${value}"${(style.effects[name] || effect.fallback) === value ? " selected" : ""}>${escapeHtml(label)}</option>`).join("")}</select></label>`).join("")}
+      ${style.effects.mapTint ? `<p class="dash-muted dash-small">The map turns grey, then takes the accent color, and your data's colors become shades of it too. For a dark look a light basemap is darkened; for a light look a dark one is lightened.</p>` : ""}
+      ${this.#basemapMarkup()}
+      <hr /><button type="button" class="dash-button" data-style-reset>Use the theme's own look</button>
+      <p class="dash-muted dash-small">Looks travel with the dashboard: in saved files, share links and QR codes.</p>`;
+    const canvas = this.$(".dash-canvas");
+    panel.onclick = (event) => {
+      const look = event.target.closest("[data-look]")?.dataset.look;
+      if (look) this.#run("dashboard.setStyle", { look });
+      const reset = event.target.closest("[data-color-reset]")?.dataset.colorReset;
+      if (reset) { event.preventDefault(); this.#run("dashboard.setStyle", { colors: { [reset]: "" } }); }
+      if (event.target.closest("[data-style-reset]")) this.#run("dashboard.setStyle", { reset: true });
+    };
+    // Dragging through colors previews on the canvas; letting go is one undo step.
+    panel.oninput = (event) => {
+      const role = event.target.dataset.color;
+      if (role) canvas.style.setProperty(COLOR_VARS[role], event.target.value);
+    };
+    panel.onchange = (event) => {
+      if (event.target.matches("[data-basemap-choice]")) return void this.#setBasemap(event.target.value);
+      const { color, font, effect } = event.target.dataset;
+      if (color) this.#run("dashboard.setStyle", { colors: { [color]: event.target.value } });
+      if (font) this.#run("dashboard.setStyle", { fonts: { [font]: event.target.value } });
+      if (effect) this.#run("dashboard.setStyle", { effects: { [effect]: event.target.value } });
+    };
+  }
+
   #renderLeft() {
     this.root.querySelectorAll("[data-tab]").forEach((button) => button.setAttribute("aria-selected", String(button.dataset.tab === this.leftTab)));
     const panel = this.$("[data-left]");
@@ -661,6 +723,8 @@ class DashboardStudio {
         if (refresh) { this.data.invalidate(doc.dataSources.find((source) => source.id === refresh)); this.renderer.render("refresh"); this.#toast("Refreshing…", 1500); }
         if (use) this.#run("dashboard.addWidget", { type: "table", layer: use, config: { title: layers.find((layer) => layer.uid === use)?.title || "Records" } });
       };
+    } else if (this.leftTab === "design") {
+      this.#renderDesign(panel, doc);
     } else if (this.leftTab === "templates") {
       panel.innerHTML = `<p class="dash-muted dash-small">Applying a template replaces this page's widgets (Undo brings them back).</p>${BUILT_IN_TEMPLATES.map((template) => `<button type="button" class="dash-start__template" data-apply="${template.id}">${templateThumb(template)}<strong>${escapeHtml(template.title)}</strong><small>${escapeHtml(template.description)}</small></button>`).join("")}`;
       panel.onclick = (event) => {

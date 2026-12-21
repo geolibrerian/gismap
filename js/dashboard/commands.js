@@ -2,11 +2,12 @@
 // from the editor, a template or an agent, is a named command with validated
 // input. Each one either commits a new valid document (and an undo step) or
 // returns an actionable error and changes nothing.
-import { normalizeFilter, normalizeWidgetFilter, upsertFilter, WIDGET_FILTER_LIMIT } from "./filters.js?v=0.3.9-filters";
-import { compact, findFreeCell, mobileLayout, normalizeCell, resolveCollisions } from "./layout.js?v=0.3.9-filters";
-import { createDashboard, newId, serializeDashboard, THEMES, validateDashboard } from "./schema.js?v=0.3.9-filters";
-import { STORY_TYPES, stopsFor } from "./story.js?v=0.3.9-filters";
-import { BUILT_IN_TEMPLATES, instantiateTemplate, suggestFields } from "./templates.js?v=0.3.9-filters";
+import { normalizeFilter, normalizeWidgetFilter, upsertFilter, WIDGET_FILTER_LIMIT } from "./filters.js?v=0.4.0-styles";
+import { compact, findFreeCell, mobileLayout, normalizeCell, resolveCollisions } from "./layout.js?v=0.4.0-styles";
+import { createDashboard, newId, serializeDashboard, THEMES, validateDashboard } from "./schema.js?v=0.4.0-styles";
+import { STORY_TYPES, stopsFor } from "./story.js?v=0.4.0-styles";
+import { BUILT_IN_TEMPLATES, instantiateTemplate, suggestFields } from "./templates.js?v=0.4.0-styles";
+import { COLOR_ROLES, EFFECTS, FONT_ROLES, FONTS, LOOKS, lookStyle, normalizeStyle } from "./theme.js?v=0.4.0-styles";
 
 const HISTORY_LIMIT = 100;
 const s = (description, properties = {}, required = []) => ({ description, input: { type: "object", properties, required, additionalProperties: false } });
@@ -19,6 +20,7 @@ export const DASHBOARD_COMMANDS = Object.freeze({
   "dashboard.open": s("Open a dashboard document (validated first).", { dashboard: { type: "object" } }, ["dashboard"]),
   "dashboard.describe": s("The current configuration: widgets, data sources, filters, layers on the map, widget types and what still needs setup."),
   "dashboard.updateMetadata": s("Change the title, description, attribution or theme.", { title: { type: "string" }, description: { type: "string" }, attribution: { type: "string" }, theme: { type: "string", enum: THEMES } }),
+  "dashboard.setStyle": s("Set the dashboard's look: fonts, colors and effects. look starts from a ready-made look (see dashboard.describe → styles), which also sets the theme mode. fonts, colors and effects change only the parts given; an empty string puts one part back to the theme's own. reset: true clears the whole style. Colors are #rrggbb.", { look: { type: "string", enum: Object.keys(LOOKS) }, fonts: { type: "object", properties: Object.fromEntries(Object.keys(FONT_ROLES).map((role) => [role, { type: "string" }])) }, colors: { type: "object", properties: Object.fromEntries(Object.keys(COLOR_ROLES).map((role) => [role, { type: "string" }])) }, effects: { type: "object", properties: Object.fromEntries(Object.entries(EFFECTS).map(([name, effect]) => [name, { type: "string", enum: Object.keys(effect.values) }])) }, reset: { type: "boolean" } }),
   "dashboard.addWidget": s("Add a widget of a registered type.", { type: { type: "string" }, config: { type: "object" }, dataSourceId: { type: "string" }, layer: LAYER_REF, cell: CELL }, ["type"]),
   "dashboard.updateWidget": s("Change a widget's settings (merged with its current settings).", { widgetId: { type: "string" }, config: { type: "object" } }, ["widgetId", "config"]),
   "dashboard.removeWidget": s("Remove a widget.", { widgetId: { type: "string" } }, ["widgetId"]),
@@ -313,7 +315,8 @@ export class DashboardSession {
       const doc = this.#dashboard;
       const page = doc.pages[0];
       return { ok: true, result: {
-        id: doc.id, title: doc.title, description: doc.description, theme: doc.theme.mode,
+        id: doc.id, title: doc.title, description: doc.description, theme: doc.theme.mode, style: doc.theme.style,
+        styles: { looks: Object.fromEntries(Object.entries(LOOKS).map(([id, look]) => [id, look.description])), fonts: Object.keys(FONTS), fontRoles: Object.keys(FONT_ROLES), colorRoles: Object.keys(COLOR_ROLES), effects: Object.fromEntries(Object.entries(EFFECTS).map(([name, effect]) => [name, Object.keys(effect.values)])) },
         widgets: doc.widgets.map((widget) => ({ id: widget.id, type: widget.type, title: widget.config?.title || "", dataSourceId: widget.dataSourceId, config: widget.config, filter: widget.filter || null, cell: page.layouts.desktop[widget.id] || null, needsSetup: widgetNeedsSetup(widget, this.registry) })),
         dataSources: doc.dataSources.map(({ id, title, kind }) => ({ id, title, kind, connected: Boolean(resolveLayer(doc.dataSources.find((source) => source.id === id), this.layers() || [])) })),
         filters: doc.filters,
@@ -334,6 +337,40 @@ export class DashboardSession {
         doc.theme = { ...doc.theme, mode: args.theme };
       }
       return this.#commit(doc, "dashboard.updateMetadata");
+    },
+
+    "dashboard.setStyle"(args) {
+      const doc = this.dashboard;
+      let style = args.reset ? normalizeStyle() : structuredClone(doc.theme.style);
+      if (args.look != null) {
+        const look = lookStyle(args.look);
+        if (!look) return fail(`There is no “${args.look}” look.`, `Looks: ${Object.keys(LOOKS).join(", ")}.`);
+        doc.theme = { ...doc.theme, mode: look.mode };
+        style = look.style;
+      }
+      const parts = [["fonts", FONT_ROLES, (value) => Object.hasOwn(FONTS, value), `Fonts: ${Object.keys(FONTS).join(", ")}.`], ["colors", COLOR_ROLES, (value) => /^#[0-9a-f]{6}$/i.test(value), "Colors are written #rrggbb, like #f2a93b."]];
+      for (const [part, roles, valid, hint] of parts) {
+        if (args[part] == null) continue;
+        if (typeof args[part] !== "object" || Array.isArray(args[part])) return fail(`${part} must be an object.`);
+        for (const [role, value] of Object.entries(args[part])) {
+          if (!Object.hasOwn(roles, role)) return fail(`There is no “${role}” in ${part}.`, `It takes: ${Object.keys(roles).join(", ")}.`);
+          if (value == null || value === "") { delete style[part][role]; continue; }
+          if (typeof value !== "string" || !valid(value)) return fail(`“${value}” can't be used for ${part}.${role}.`, hint);
+          style[part][role] = value;
+        }
+      }
+      if (args.effects != null) {
+        if (typeof args.effects !== "object" || Array.isArray(args.effects)) return fail("effects must be an object.");
+        for (const [name, value] of Object.entries(args.effects)) {
+          const effect = EFFECTS[name];
+          if (!effect || !Object.hasOwn(EFFECTS, name)) return fail(`There is no “${name}” effect.`, `Effects: ${Object.keys(EFFECTS).join(", ")}.`);
+          if (value == null || value === "") { delete style.effects[name]; continue; }
+          if (!Object.hasOwn(effect.values, value)) return fail(`The ${name} effect takes: ${Object.keys(effect.values).join(", ")}.`);
+          style.effects[name] = value;
+        }
+      }
+      doc.theme = { ...doc.theme, style: normalizeStyle(style) };
+      return this.#commit(doc, "dashboard.setStyle", { result: { theme: doc.theme.mode, style: doc.theme.style } });
     },
 
     "dashboard.addWidget"(args) {

@@ -2,10 +2,11 @@
 // carries the map's layers; this packs the rest as small as it can, so most
 // dashboards fit in a QR code: settings equal to a widget's defaults, ids and
 // the saved history are left out and put back on opening.
-import { resolveLayer } from "./commands.js?v=0.3.9-filters";
-import { mobileLayout } from "./layout.js?v=0.3.9-filters";
-import { createDashboard } from "./schema.js?v=0.3.9-filters";
-import { STORY_TYPES } from "./story.js?v=0.3.9-filters";
+import { resolveLayer } from "./commands.js?v=0.4.0-styles";
+import { mobileLayout } from "./layout.js?v=0.4.0-styles";
+import { createDashboard } from "./schema.js?v=0.4.0-styles";
+import { STORY_TYPES } from "./story.js?v=0.4.0-styles";
+import { isPlainStyle, lookStyle } from "./theme.js?v=0.4.0-styles";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const isObject = (value) => value != null && typeof value === "object" && !Array.isArray(value);
@@ -13,6 +14,21 @@ const list = (value, max) => (Array.isArray(value) ? value : []).slice(0, max);
 
 /** A story widget's place without its empty settings. */
 const packStop = (stop) => Object.fromEntries(Object.entries(stop).filter(([key, value]) => value != null && value !== "" && value !== false && !(Array.isArray(value) && !value.length) && !(key === "lingerSeconds" && value === 4)));
+
+/** A style as small as it travels: a look's id alone when it is unchanged. */
+function packStyle(theme) {
+  const { look, ...style } = theme.style;
+  const preset = look ? lookStyle(look) : null;
+  if (preset && preset.mode === theme.mode && same(preset.style, theme.style)) return { l: look };
+  return { ...(look ? { l: look } : {}), ...(Object.keys(style.fonts).length ? { f: style.fonts } : {}), ...(Object.keys(style.colors).length ? { c: style.colors } : {}), ...(Object.keys(style.effects).length ? { e: style.effects } : {}) };
+}
+
+function unpackStyle(packed) {
+  if (!isObject(packed)) return null;
+  const preset = typeof packed.l === "string" ? lookStyle(packed.l) : null;
+  if (preset && !packed.f && !packed.c && !packed.e) return preset.style;
+  return { ...(preset ? { look: packed.l } : {}), fonts: isObject(packed.f) ? packed.f : {}, colors: isObject(packed.c) ? packed.c : {}, effects: isObject(packed.e) ? packed.e : {} };
+}
 
 /**
  * `configs` are the map's layer settings (getAllLayerConfigs). Returns
@@ -56,6 +72,7 @@ export function packDashboard(doc, configs, registry) {
     ...(doc.description ? { d: doc.description } : {}),
     ...(doc.attribution ? { a: doc.attribution } : {}),
     ...(doc.theme.mode !== "gismap" ? { h: doc.theme.mode } : {}),
+    ...(!isPlainStyle(doc.theme.style) ? { y: packStyle(doc.theme) } : {}),
     ...(sources.length ? { S: sources } : {}),
     W: widgets,
     ...(filters.length ? { F: filters } : {}),
@@ -76,6 +93,8 @@ export function unpackDashboard(packed, layers = []) {
   doc.description = String(packed.d || "");
   doc.attribution = String(packed.a || "");
   if (packed.h) doc.theme.mode = packed.h;
+  const style = unpackStyle(packed.y);
+  if (style) doc.theme.style = style;
   doc.dataSources = list(packed.S, 50).map((entry, index) => {
     const layer = Number.isInteger(entry) ? layers[entry] : null;
     const title = String(layer?.title || (Number.isInteger(entry) ? "Layer" : entry) || "Layer").slice(0, 160);

@@ -3,10 +3,10 @@
 // slides) and move the dashboard's map when a viewer chooses one. Moving the
 // map, saving a bookmark and reading a slide's feature go through
 // context.story, which the studio provides.
-import { icon } from "../icons.js?v=0.3.9-filters";
+import { icon } from "../icons.js?v=0.4.0-styles";
 import { renderMarkdown } from "../../markdown.js?v=0.18.2";
-import { aggregateMetric } from "../aggregate.js?v=0.3.9-filters";
-import { escapeHtml, formatNumber } from "./common.js?v=0.3.9-filters";
+import { aggregateMetric } from "../aggregate.js?v=0.4.0-styles";
+import { escapeHtml, formatNumber } from "./common.js?v=0.4.0-styles";
 
 const LABELS = {
   bookmarks: { one: "Bookmark", empty: "No bookmarks yet. Move the map to a place, then save the view." },
