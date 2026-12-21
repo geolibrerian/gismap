@@ -16,7 +16,7 @@
     "lastmod": "2026-12-21"
   },
   "/discover/learn/": {
-    "hash": "f9ee0ec02af6f16d",
+    "hash": "8dd6bb7400b141a7",
     "lastmod": "2026-12-21"
   },
   "/discover/ai/": {
@@ -52,7 +52,7 @@
     "lastmod": "2026-12-21"
   },
   "/examples/": {
-    "hash": "8d734d9b2420107d",
+    "hash": "4d7827169a710ac6",
     "lastmod": "2026-12-21"
   },
   "/examples/data-connections/local-postgis/": {
@@ -60,7 +60,7 @@
     "lastmod": "2026-12-21"
   },
   "/guides/": {
-    "hash": "d0ddd19ffa1151a4",
+    "hash": "c7c27297ea0a3ec2",
     "lastmod": "2026-12-21"
   },
   "/examples/ai/trip-tour/": {
@@ -253,6 +253,42 @@
   },
   "/ai-story-map-generator/": {
     "hash": "da3778b06a678205",
+    "lastmod": "2026-12-21"
+  },
+  "/guides/course/": {
+    "hash": "4d39c0668afcfa40",
+    "lastmod": "2026-12-21"
+  },
+  "/guides/course/basics/": {
+    "hash": "2e3e1e29eb0e67f9",
+    "lastmod": "2026-12-21"
+  },
+  "/guides/course/level-1/": {
+    "hash": "a4132b56ce7cf4d5",
+    "lastmod": "2026-12-21"
+  },
+  "/guides/course/level-2/": {
+    "hash": "1beba2703a1d042f",
+    "lastmod": "2026-12-21"
+  },
+  "/guides/course/level-3/": {
+    "hash": "79298e7aa7addab5",
+    "lastmod": "2026-12-21"
+  },
+  "/guides/course/level-4/": {
+    "hash": "e97dc41699b7f158",
+    "lastmod": "2026-12-21"
+  },
+  "/guides/course/level-5/": {
+    "hash": "48c7680df38c406d",
+    "lastmod": "2026-12-21"
+  },
+  "/guides/course/level-6/": {
+    "hash": "ad6fddfa7465685e",
+    "lastmod": "2026-12-21"
+  },
+  "/guides/course/level-7/": {
+    "hash": "ff284339aa6a03e7",
     "lastmod": "2026-12-21"
   },
   "/es/": {

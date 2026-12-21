@@ -12,7 +12,7 @@ test("every guide is in exactly one topic, and every topic names real guides", (
   const listed = GUIDE_TOPICS.flatMap((topic) => topic.guides);
   assert.equal(new Set(listed).size, listed.length, "no guide is in two topics");
   assert.deepEqual([...listed].sort(), GUIDES.map(guidePath).sort(), "every guide has a topic");
-  assert.deepEqual(GUIDE_TOPICS.map((topic) => topic.id), ["tutorials", "ai-guides", "3d-guides", "data-guides", "share-guides"]);
+  assert.deepEqual(GUIDE_TOPICS.map((topic) => topic.id), ["course", "tutorials", "ai-guides", "3d-guides", "data-guides", "share-guides"]);
 });
 
 test("the guides and examples pages group guides by topic and link the related pages", async () => {
