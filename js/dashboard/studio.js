@@ -2,17 +2,19 @@
 // GISMap Online's Project and Modes menus. Everything the toolbar, panels and
 // canvas do goes through the DashboardSession command dispatcher, so the
 // editor, templates and agents share one validated path.
-import { DashboardSession, DASHBOARD_COMMANDS, resolveLayer, widgetNeedsSetup, widgetWaitsForData } from "./commands.js?v=0.3.8-share";
-import { DashboardData } from "./data.js?v=0.3.8-share";
-import { DashboardRenderer, escapeHtml } from "./renderer.js?v=0.3.8-share";
-import { DASHBOARD_FILE_EXTENSION, parseDashboard, THEMES } from "./schema.js?v=0.3.8-share";
-import { DashboardLibrary } from "./storage.js?v=0.3.8-share";
-import { BUILT_IN_TEMPLATES } from "./templates.js?v=0.3.8-share";
-import { packDashboard, unpackDashboard } from "./share.js?v=0.3.8-share";
-import { hasIcon, icon } from "./icons.js?v=0.3.8-share";
-import { createWidgetRegistry } from "./widgets.js?v=0.3.8-share";
+import { DashboardSession, DASHBOARD_COMMANDS, resolveLayer, widgetNeedsSetup, widgetWaitsForData } from "./commands.js?v=0.3.9-filters";
+import { DashboardData } from "./data.js?v=0.3.9-filters";
+import { DashboardRenderer, escapeHtml } from "./renderer.js?v=0.3.9-filters";
+import { DASHBOARD_FILE_EXTENSION, parseDashboard, THEMES } from "./schema.js?v=0.3.9-filters";
+import { DashboardLibrary } from "./storage.js?v=0.3.9-filters";
+import { BUILT_IN_TEMPLATES } from "./templates.js?v=0.3.9-filters";
+import { packDashboard, unpackDashboard } from "./share.js?v=0.3.9-filters";
+import { hasIcon, icon } from "./icons.js?v=0.3.9-filters";
+import { createWidgetRegistry } from "./widgets.js?v=0.3.9-filters";
+import { widgetFilterLabel } from "./filters.js?v=0.3.9-filters";
+import { createFilterBuilder } from "../filter-builder.js?v=0.1.0";
 import { BASEMAPS } from "../basemap-catalog.js?v=0.53.0-gallery1";
-import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.3.8-share";
+import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.3.9-filters";
 
 const BASEMAP_IDS = new Set(BASEMAPS.map(({ id }) => id));
 /** Project events after which story widgets re-read bookmarks, the tour and the briefing. */
@@ -51,7 +53,7 @@ function mapLayers(mapController) {
   if (!mapController?.isReady?.()) return [];
   return mapController.getLayers().map((handle) => {
     const config = mapController.getLayerConfig(handle) || {};
-    return { uid: handle.uid, title: handle.title || config.title || "Layer", url: config.url || null, fileName: config.fileName || null, serviceLayerId: config.layerId ?? null, queryable: Boolean(handle.queryable), fields: (handle.fields || []).map(({ name, alias, type }) => ({ name, alias, type })), objectIdField: handle.objectIdField || null };
+    return { uid: handle.uid, title: handle.title || config.title || "Layer", url: config.url || null, fileName: config.fileName || null, serviceLayerId: config.layerId ?? null, queryable: Boolean(handle.queryable), fields: (handle.fields || []).map(({ name, alias, type }) => ({ name, alias, type })), objectIdField: handle.objectIdField || null, filterable: Boolean(handle.filterable), where: handle.where || null };
   });
 }
 
@@ -80,11 +82,12 @@ function createMapHost(documentRef, mapController) {
  * Opens Dashboard Studio. `intent`: "start" (choose how to begin), "from-map",
  * "templates", "library", "import" or "shared" (a dashboard link: `shared` is its packed
  * dashboard and layers). `share(parts)` shows the link and QR code. `addData(action)` opens one of GISMap Online's add-data
- * menus. Returns the studio, or the one already open.
+ * menus. `editLayerFilter(uid)` opens the map's filter dialog for a layer.
+ * Returns the studio, or the one already open.
  */
-export async function openDashboardStudio({ mapController, projectManager, events, documentRef = document, intent = "start", addData = null, share = null, shared = null } = {}) {
+export async function openDashboardStudio({ mapController, projectManager, events, documentRef = document, intent = "start", addData = null, share = null, shared = null, editLayerFilter = null } = {}) {
   if (open) { open.focus(intent); return open; }
-  open = new DashboardStudio({ mapController, projectManager, events, documentRef, addData, share });
+  open = new DashboardStudio({ mapController, projectManager, events, documentRef, addData, share, editLayerFilter });
   await open.start(intent, shared);
   return open;
 }
@@ -108,8 +111,8 @@ class DashboardStudio {
   #phone = null;
   #onPhone = null;
 
-  constructor({ mapController, projectManager, events, documentRef, addData, share }) {
-    Object.assign(this, { mapController, projectManager, events, document: documentRef, addData, share });
+  constructor({ mapController, projectManager, events, documentRef, addData, share, editLayerFilter }) {
+    Object.assign(this, { mapController, projectManager, events, document: documentRef, addData, share, editLayerFilter });
     this.registry = createWidgetRegistry();
     this.layers = () => mapLayers(mapController);
     this.session = new DashboardSession({ registry: this.registry, layers: this.layers, stories: () => this.#stories(), mapState: () => ({ view: mapController.getViewState?.() || null, basemap: mapController.getBasemapId?.() || null, projectName: projectManager?.current?.name || null }) });
@@ -135,7 +138,7 @@ class DashboardStudio {
     if (!this.document.querySelector("link[data-dashboard-css]")) {
       const link = this.document.createElement("link");
       link.rel = "stylesheet";
-      link.href = new URL("../../css/dashboard.css?v=0.3.8-share", import.meta.url).href;
+      link.href = new URL("../../css/dashboard.css?v=0.3.9-filters", import.meta.url).href;
       link.dataset.dashboardCss = "";
       this.document.head.append(link);
     }
@@ -457,6 +460,8 @@ class DashboardStudio {
     this.#refreshChrome();
     if (this.renderer.selectedId && !this.session.dashboard.widgets.some((widget) => widget.id === this.renderer.selectedId)) this.renderer.select(null);
     else this.#renderRight(this.renderer.selectedId);
+    // The Filters tab lists filters that commands add and remove.
+    if (this.leftTab === "filters") this.#renderLeft();
     if (this.started && reason !== "open") this.#saveSoon();
     if (reason === "open") this.#saveSoon();
     // Undo and redo bring back an older copy of the places; read the project again.
@@ -575,8 +580,17 @@ class DashboardStudio {
     } catch (error) { this.#toast(`The basemap couldn't change: ${error.message}`, 8000); }
   }
 
+  /** Clears a map layer's filter; the layer:changed it publishes redraws the widgets. */
+  async #clearLayerFilter(uid) {
+    try {
+      this.mapController.setDefinitionExpression(uid, null);
+      const loaded = await this.mapController.loadLayer(uid, { allowTruncated: true });
+      this.#toast(loaded?.truncated ? "Filter cleared. The layer exceeds the feature limit, so only the first features are shown." : "Layer filter cleared.");
+    } catch (error) { this.#toast(`The filter couldn't be cleared: ${error.message}`, 8000); }
+  }
+
   #describeLayers() {
-    return JSON.stringify(this.layers().map(({ uid, title, queryable, fields }) => [uid, title, queryable, fields.length]));
+    return JSON.stringify(this.layers().map(({ uid, title, queryable, fields, where }) => [uid, title, queryable, fields.length, where]));
   }
 
   #queueLayerSync(type, payload) {
@@ -657,13 +671,32 @@ class DashboardStudio {
       };
     } else {
       const crossfilter = doc.interactions.find((item) => item.id === "crossfilter");
-      panel.innerHTML = `<h4>Active filters</h4>${doc.filters.length ? `<ul class="dash-list">${doc.filters.map((filter) => `<li><strong>${escapeHtml(filter.field)} = ${escapeHtml(filter.label)}</strong><small>${escapeHtml(doc.dataSources.find((source) => source.id === filter.sourceId)?.title || "")}${filter.owner ? " · set by a widget" : ""}</small><button type="button" class="dash-link" data-clear-filter="${escapeHtml(filter.id)}">Remove</button></li>`).join("")}</ul><button type="button" class="dash-button" data-clear-all>Clear filters</button>` : `<p class="dash-muted">None. Click a bar or choose a value in a filter widget.</p>`}
+      // A map layer's own filter (set on the map) limits the map and every widget on that layer.
+      const filterable = layers.filter((layer) => layer.filterable);
+      const layerFilters = filterable.length ? `<ul class="dash-list">${filterable.map((layer) => `<li><strong>${escapeHtml(layer.title)}</strong><small>${layer.where ? `<code class="dash-where">${escapeHtml(layer.where)}</code>` : "No filter: all records"}</small><span class="dash-actions">${this.editLayerFilter ? `<button type="button" class="dash-link" data-edit-layer-filter="${escapeHtml(layer.uid)}">${layer.where ? "Edit" : "Add a filter"}</button>` : ""}${layer.where ? `<button type="button" class="dash-link" data-clear-layer-filter="${escapeHtml(layer.uid)}">Clear</button>` : ""}</span></li>`).join("")}</ul>` : `<p class="dash-muted">No layers on the map can be filtered.</p>`;
+      const filtered = doc.widgets.filter((widget) => widget.filter);
+      const widgetFilters = filtered.length ? `<ul class="dash-list">${filtered.map((widget) => {
+        const source = doc.dataSources.find((item) => item.id === widget.dataSourceId);
+        const entry = this.registry.get(widget.type);
+        return `<li><strong>${escapeHtml(widget.config?.title || entry?.displayName || widget.type)}</strong><small>${escapeHtml(widgetFilterLabel(widget.filter, resolveLayer(source, layers)?.fields || []))}</small><span class="dash-actions"><button type="button" class="dash-link" data-edit-widget-filter="${escapeHtml(widget.id)}">Edit</button><button type="button" class="dash-link" data-clear-widget-filter="${escapeHtml(widget.id)}">Clear</button></span></li>`;
+      }).join("")}</ul>` : `<p class="dash-muted">None. Select a widget to filter it on its own.</p>`;
+      panel.innerHTML = `<h4>Map layer filters</h4><p class="dash-muted dash-small">Set on the map. Each one limits the map and every widget that uses that layer.</p>${layerFilters}
+        <h4>Widget filters</h4>${widgetFilters}
+        <h4>Dashboard filters</h4>${doc.filters.length ? `<ul class="dash-list">${doc.filters.map((filter) => `<li><strong>${escapeHtml(filter.field)} = ${escapeHtml(filter.label)}</strong><small>${escapeHtml(doc.dataSources.find((source) => source.id === filter.sourceId)?.title || "")}${filter.owner ? " · set by a widget" : ""}</small><button type="button" class="dash-link" data-clear-filter="${escapeHtml(filter.id)}">Remove</button></li>`).join("")}</ul><button type="button" class="dash-button" data-clear-all>Clear filters</button>` : `<p class="dash-muted">None. Click a bar or choose a value in a filter widget.</p>`}
         <h4>Interactions</h4><label class="dash-check"><input type="checkbox" data-crossfilter${crossfilter?.enabled !== false ? " checked" : ""} /> Clicking a chart filters the map and other widgets</label>
         <p class="dash-muted dash-small">Selecting a table row always finds the record on the map; clicking a map feature selects its table row.</p>`;
       panel.onclick = (event) => {
         const id = event.target.closest("[data-clear-filter]")?.dataset.clearFilter;
         if (id) this.#run("dashboard.clearFilters", { id });
         if (event.target.closest("[data-clear-all]")) this.#run("dashboard.clearFilters", {});
+        const edit = event.target.closest("[data-edit-layer-filter]")?.dataset.editLayerFilter;
+        if (edit) this.editLayerFilter?.(edit);
+        const clear = event.target.closest("[data-clear-layer-filter]")?.dataset.clearLayerFilter;
+        if (clear) this.#clearLayerFilter(clear);
+        const editWidget = event.target.closest("[data-edit-widget-filter]")?.dataset.editWidgetFilter;
+        if (editWidget) { this.#reveal(editWidget); this.#setPanel("right", true); requestAnimationFrame(() => requestAnimationFrame(() => this.$("[data-widget-filter]")?.scrollIntoView({ block: "nearest", behavior: "smooth" }))); }
+        const clearWidget = event.target.closest("[data-clear-widget-filter]")?.dataset.clearWidgetFilter;
+        if (clearWidget) this.#run("dashboard.setWidgetFilter", { widgetId: clearWidget, conditions: [] });
       };
       panel.querySelector("[data-crossfilter]")?.addEventListener("change", (event) => this.#run("dashboard.setInteraction", { id: "crossfilter", enabled: event.target.checked }));
     }
@@ -704,7 +737,7 @@ class DashboardStudio {
     const dataPicker = entry?.needsData ? `<label class="dash-field" for="dash-cfg-source"><span>Data</span><select id="dash-cfg-source" data-source><option value="">Choose…</option>${doc.dataSources.map((item) => `<option value="src:${escapeHtml(item.id)}"${item.id === widget.dataSourceId ? " selected" : ""}>${escapeHtml(item.title)}</option>`).join("")}${layers.filter((layer) => layer.queryable && !doc.dataSources.some((item) => resolveLayer(item, [layer]))).map((layer) => `<option value="layer:${escapeHtml(layer.uid)}">${escapeHtml(layer.title)} (map layer)</option>`).join("")}</select></label>${source && !resolveLayer(source, layers) ? `<p class="dash-muted dash-small">“${escapeHtml(source.title)}” isn't on the map, so its fields can't be listed.</p>` : ""}` : "";
     const problem = widgetNeedsSetup(widget, this.registry);
     panel.innerHTML = `<h3>${typeIcon(entry, widget.type)}${escapeHtml(entry?.displayName || widget.type)}<button type="button" class="dash-icon-button" data-done title="Back to the dashboard's settings" aria-label="Back to the dashboard's settings">×</button></h3>
-      ${widget.unsupported ? `<p class="dash-muted">This widget came from a newer version of GISMap Online. Its settings are kept and saved unchanged.</p>` : `${problem ? `<p class="dash-callout">${escapeHtml(problem)}</p>` : ""}${dataPicker}${Object.entries(entry.configSchema.properties).filter(([, schema]) => !schema.hidden).map(([key, schema]) => control(key, schema)).join("")}${STORY_TYPES.includes(widget.type) ? this.#storySettings(widget) : ""}`}
+      ${widget.unsupported ? `<p class="dash-muted">This widget came from a newer version of GISMap Online. Its settings are kept and saved unchanged.</p>` : `${problem ? `<p class="dash-callout">${escapeHtml(problem)}</p>` : ""}${dataPicker}${Object.entries(entry.configSchema.properties).filter(([, schema]) => !schema.hidden).map(([key, schema]) => control(key, schema)).join("")}${STORY_TYPES.includes(widget.type) ? this.#storySettings(widget) : ""}${this.#widgetFilterSettings(widget, entry, source, fields)}`}
       <h4>On phones</h4>
       <label class="dash-check"><input type="checkbox" data-mobile-hidden${mobile.hidden ? " checked" : ""} /> Hide on phones</label>
       <label class="dash-field"><span>Position on phones</span><input type="number" min="1" max="${doc.widgets.length}" data-mobile-order value="${(mobile.order ?? 0) + 1}" /></label>
@@ -730,8 +763,39 @@ class DashboardStudio {
       const result = this.#run("dashboard.updateWidget", { widgetId: widget.id, config: { [key]: value } });
       if (result.ok && key === "follow" && value === true) this.session.dispatch("dashboard.syncStory", { widgetId: widget.id });
     }));
+    this.#mountWidgetFilter(panel, widget, source, fields);
     panel.querySelector("[data-mobile-hidden]")?.addEventListener("change", (event) => this.#run("dashboard.setLayout", { widgetId: widget.id, device: "mobile", hidden: event.target.checked }));
     panel.querySelector("[data-mobile-order]")?.addEventListener("change", (event) => this.#run("dashboard.setLayout", { widgetId: widget.id, device: "mobile", order: Math.max(0, Number(event.target.value) - 1) }));
+  }
+
+  /** The widget's own filter: the map's condition builder, applied with a button. */
+  #widgetFilterSettings(widget, entry, source, fields) {
+    if (!entry?.needsData || STORY_TYPES.includes(widget.type)) return "";
+    const intro = '<h4>Widget filter</h4><p class="dash-muted dash-small">Narrows only this widget, on top of the map layer\'s filter and the dashboard filters.</p>';
+    if (!source || !fields.length) return `${intro}<p class="dash-muted dash-small">Connect this widget to a layer on the map to filter it.</p>`;
+    return `${intro}<div class="dash-widget-filter" data-widget-filter></div><div class="dash-widget-filter__actions"><button type="button" class="dash-button" data-widget-filter-apply>Apply filter</button>${widget.filter ? '<button type="button" class="dash-link" data-widget-filter-clear>Clear</button>' : ""}</div>`;
+  }
+
+  #mountWidgetFilter(panel, widget, source, fields) {
+    const host = panel.querySelector("[data-widget-filter]");
+    if (!host) return;
+    const usable = fields.filter((field) => field.name && !/geometry|blob|raster/i.test(field.type || ""));
+    const handle = this.mapController.getLayer?.(resolveLayer(source, this.layers())?.uid);
+    const builder = createFilterBuilder({
+      host, fields: usable,
+      conditions: widget.filter?.conditions || [],
+      logic: widget.filter?.logic || "and",
+      addLabel: widget.filter ? "Add condition" : "Add a condition",
+      valuesFor: async (name) => handle ? (await this.mapController.distinctValues(handle, name).catch(() => ({ values: [] }))).values || [] : [],
+    });
+    panel.querySelector("[data-widget-filter-apply]")?.addEventListener("click", () => {
+      if (!builder.conditions.length && !widget.filter) { builder.addCondition(); return; }
+      const result = this.#run("dashboard.setWidgetFilter", { widgetId: widget.id, conditions: builder.conditions, logic: builder.logic });
+      if (result.ok) this.#toast(builder.conditions.length ? "Widget filter applied." : "Widget filter removed.", 2500);
+    });
+    panel.querySelector("[data-widget-filter-clear]")?.addEventListener("click", () => {
+      if (this.#run("dashboard.setWidgetFilter", { widgetId: widget.id, conditions: [] }).ok) this.#toast("Widget filter removed. Undo brings it back.", 3000);
+    });
   }
 
   /** Where a story widget's places come from, and a button to re-read them. */
@@ -747,6 +811,7 @@ class DashboardStudio {
     if (!widget) return;
     const { x, y, w, h } = this.session.dashboard.pages[0].layouts.desktop[widgetId] || {};
     const result = this.#run("dashboard.addWidget", { type: widget.type, config: structuredClone(widget.config || {}), ...(widget.dataSourceId ? { dataSourceId: widget.dataSourceId } : {}), ...(w ? { cell: { x, y: y + h, w, h } } : {}) });
+    if (result.ok && widget.filter) this.session.dispatch("dashboard.setWidgetFilter", { widgetId: result.result.widgetId, ...structuredClone(widget.filter) });
     if (result.ok) this.#reveal(result.result.widgetId);
   }
 

@@ -2,11 +2,11 @@
 // from the editor, a template or an agent, is a named command with validated
 // input. Each one either commits a new valid document (and an undo step) or
 // returns an actionable error and changes nothing.
-import { normalizeFilter, upsertFilter } from "./filters.js?v=0.3.8-share";
-import { compact, findFreeCell, mobileLayout, normalizeCell, resolveCollisions } from "./layout.js?v=0.3.8-share";
-import { createDashboard, newId, serializeDashboard, THEMES, validateDashboard } from "./schema.js?v=0.3.8-share";
-import { STORY_TYPES, stopsFor } from "./story.js?v=0.3.8-share";
-import { BUILT_IN_TEMPLATES, instantiateTemplate, suggestFields } from "./templates.js?v=0.3.8-share";
+import { normalizeFilter, normalizeWidgetFilter, upsertFilter, WIDGET_FILTER_LIMIT } from "./filters.js?v=0.3.9-filters";
+import { compact, findFreeCell, mobileLayout, normalizeCell, resolveCollisions } from "./layout.js?v=0.3.9-filters";
+import { createDashboard, newId, serializeDashboard, THEMES, validateDashboard } from "./schema.js?v=0.3.9-filters";
+import { STORY_TYPES, stopsFor } from "./story.js?v=0.3.9-filters";
+import { BUILT_IN_TEMPLATES, instantiateTemplate, suggestFields } from "./templates.js?v=0.3.9-filters";
 
 const HISTORY_LIMIT = 100;
 const s = (description, properties = {}, required = []) => ({ description, input: { type: "object", properties, required, additionalProperties: false } });
@@ -26,6 +26,7 @@ export const DASHBOARD_COMMANDS = Object.freeze({
   "dashboard.connectWaiting": s("Connect every widget that has no data yet to one map layer, and choose fields that suit each (a number to total, a category to group by, a date for a trend). One undo step.", { layer: LAYER_REF }, ["layer"]),
   "dashboard.setLayout": s("Place or resize a widget. Desktop cells are on a 12-column grid; mobile takes order, h and hidden.", { widgetId: { type: "string" }, device: { type: "string", enum: ["desktop", "mobile"] }, cell: CELL, order: { type: "integer" }, h: { type: "integer" }, hidden: { type: "boolean" } }, ["widgetId"]),
   "dashboard.setFilter": s("Apply a structured filter to one data source. op “in” takes values; “between” takes min and max.", { sourceId: { type: "string" }, field: { type: "string" }, op: { type: "string", enum: ["in", "between"] }, values: { type: "array" }, min: { type: "number" }, max: { type: "number" }, owner: { type: "string" }, id: { type: "string" }, label: { type: "string", description: "Text shown on the filter chip." } }, ["sourceId", "field", "op"]),
+  "dashboard.setWidgetFilter": s(`Filter one widget only, on top of its layer's filter on the map and the dashboard filters. conditions: up to ${WIDGET_FILTER_LIMIT} of { field, op, value, value2 }; op is eq, neq, gt, gte, lt, lte, between (value and value2), in (comma-separated value), contains, starts_with, is_null, is_not_null, or on, before, after for dates (YYYY-MM-DD). logic: and (all) or or (any). An empty list removes the filter.`, { widgetId: { type: "string" }, conditions: { type: "array", items: { type: "object" } }, logic: { type: "string", enum: ["and", "or"] } }, ["widgetId", "conditions"]),
   "dashboard.clearFilters": s("Remove filters: all, one by id, or those set by one widget.", { id: { type: "string" }, owner: { type: "string" } }),
   "dashboard.setInteraction": s("Turn a cross-widget interaction on or off (crossfilter, table-to-map).", { id: { type: "string" }, enabled: { type: "boolean" } }, ["id", "enabled"]),
   "dashboard.listTemplates": s("The templates that can be applied."),
@@ -313,7 +314,7 @@ export class DashboardSession {
       const page = doc.pages[0];
       return { ok: true, result: {
         id: doc.id, title: doc.title, description: doc.description, theme: doc.theme.mode,
-        widgets: doc.widgets.map((widget) => ({ id: widget.id, type: widget.type, title: widget.config?.title || "", dataSourceId: widget.dataSourceId, config: widget.config, cell: page.layouts.desktop[widget.id] || null, needsSetup: widgetNeedsSetup(widget, this.registry) })),
+        widgets: doc.widgets.map((widget) => ({ id: widget.id, type: widget.type, title: widget.config?.title || "", dataSourceId: widget.dataSourceId, config: widget.config, filter: widget.filter || null, cell: page.layouts.desktop[widget.id] || null, needsSetup: widgetNeedsSetup(widget, this.registry) })),
         dataSources: doc.dataSources.map(({ id, title, kind }) => ({ id, title, kind, connected: Boolean(resolveLayer(doc.dataSources.find((source) => source.id === id), this.layers() || [])) })),
         filters: doc.filters,
         interactions: doc.interactions,
@@ -400,6 +401,8 @@ export class DashboardSession {
         const fields = this.#fields(doc, sourceId);
         for (const key of ["field", "category"]) if (widget.config[key] && fields.length && !fields.some((item) => item.name === widget.config[key])) delete widget.config[key];
         doc.filters = doc.filters.filter((filter) => filter.owner !== widget.id);
+        // Its own filter names the old data's fields.
+        delete widget.filter;
       }
       widget.dataSourceId = sourceId;
       return this.#commit(doc, "dashboard.bindData", { result: { dataSourceId: sourceId } });
@@ -462,6 +465,25 @@ export class DashboardSession {
       doc.filters = upsertFilter(doc.filters, filter);
       // Filters are what the viewer is looking at, not an edit: no undo step.
       return this.#commit(doc, "dashboard.setFilter", { history: false, result: { filterId: filter.id } });
+    },
+
+    "dashboard.setWidgetFilter"(args) {
+      const doc = this.dashboard;
+      const widget = this.#widget(doc, args.widgetId);
+      if (widget.unsupported) return fail("This widget type isn't supported in this version, so its filter can't be changed here.");
+      if (!this.registry.get(widget.type)?.needsData) return fail(`A ${widget.type} widget doesn't show records, so it can't be filtered.`);
+      if (!Array.isArray(args.conditions)) return fail("conditions must be a list; an empty list removes the filter.");
+      if (!args.conditions.length) delete widget.filter;
+      else {
+        if (!widget.dataSourceId) return fail("Connect this widget to data before filtering it.");
+        const fields = this.#fields(doc, widget.dataSourceId);
+        if (!fields.length) return fail("This widget's data isn't on the map, so its fields can't be checked.", "Add the layer in GISMap Online first.");
+        const { filter, error } = normalizeWidgetFilter({ conditions: args.conditions, logic: args.logic }, fields);
+        if (error) return fail(error, `Fields: ${fields.map((item) => item.name).join(", ")}.`);
+        if (filter) widget.filter = filter;
+        else return fail("Complete a condition first: each needs a field, an operator and a value.");
+      }
+      return this.#commit(doc, "dashboard.setWidgetFilter");
     },
 
     "dashboard.clearFilters"(args) {

@@ -2,10 +2,10 @@
 // with no rendering state, credentials or code. Everything that enters the
 // studio from a file, a link or an agent passes validateDashboard first.
 import { stripUrlCredentials } from "../project-privacy.js?v=0.62.7-save-all";
-import { STORY_TYPES, normalizeStops } from "./story.js?v=0.3.8-share";
-import { normalizeFilter } from "./filters.js?v=0.3.8-share";
-import { mobileLayout, normalizeCell } from "./layout.js?v=0.3.8-share";
-import { safeUrl } from "./widgets.js?v=0.3.8-share";
+import { STORY_TYPES, normalizeStops } from "./story.js?v=0.3.9-filters";
+import { normalizeFilter, normalizeWidgetFilter } from "./filters.js?v=0.3.9-filters";
+import { mobileLayout, normalizeCell } from "./layout.js?v=0.3.9-filters";
+import { safeUrl } from "./widgets.js?v=0.3.9-filters";
 
 export const DASHBOARD_FORMAT = "gisdashboard";
 export const DASHBOARD_SCHEMA_VERSION = 1;
@@ -91,13 +91,18 @@ function validateWidget(widget, index, registry, errors, warnings) {
   if (!entry) {
     // Spec §12.3: keep what we cannot draw, so saving again loses nothing.
     warnings.push({ path: `${path}.type`, message: `Widget type “${base.type}” isn't supported in this version; it is kept as is.` });
-    return { ...base, config: structuredClone(config), unsupported: true };
+    return { ...base, config: structuredClone(config), ...(isObject(widget.filter) ? { filter: structuredClone(widget.filter) } : {}), unsupported: true };
   }
   const problems = registry.validateConfig(base.type, config);
   problems.forEach((message) => errors.push({ path: `${path}.config`, message: `${entry.displayName} “${widget.id}”: ${message}` }));
   const result = { ...base, config: registry.defaults(base.type, config) };
   // A story widget's places are checked one by one: bounded text, safe addresses, no credentials.
   if (STORY_TYPES.includes(base.type)) result.config.stops = normalizeStops(result.config.stops);
+  if (widget.filter != null) {
+    const { filter, error } = normalizeWidgetFilter(widget.filter);
+    if (error) warnings.push({ path: `${path}.filter`, message: `Widget “${widget.id}”: its filter was left out. ${error}` });
+    else if (filter) result.filter = filter;
+  }
   return result;
 }
 

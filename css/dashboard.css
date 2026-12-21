@@ -132,6 +132,11 @@ body.dashboard-studio-open .toast-region { position: fixed; z-index: 2100; }
 .dash-list strong { font-weight: 600; overflow-wrap: anywhere; }
 .dash-list small { color: var(--dash-muted); }
 .dash-list .dash-link { justify-self: start; margin-top: 3px; }
+.dash-list .dash-actions { display: flex; gap: 14px; }
+.dash-list .dash-actions .dash-link { margin-top: 3px; }
+.dash-widget-filter__actions { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.dash-widget-filter .condition-builder__rows { padding: 0; margin: 0; }
+.dash-where { font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
 .dash-outline { list-style: none; margin: 0 -8px; padding: 0; display: grid; gap: 1px; }
 .dash-outline__item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 4px 8px; border: 0; border-radius: var(--dash-radius-small); background: transparent; text-align: left; cursor: pointer; }
 .dash-outline__item:hover { background: var(--dash-raised); }

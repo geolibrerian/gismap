@@ -1,5 +1,5 @@
-import { safeUrl } from "../widgets.js?v=0.3.8-share";
-import { escapeHtml } from "./common.js?v=0.3.8-share";
+import { safeUrl } from "../widgets.js?v=0.3.9-filters";
+import { escapeHtml } from "./common.js?v=0.3.9-filters";
 
 export function mount() {
   return {

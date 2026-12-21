@@ -2,10 +2,10 @@
 // carries the map's layers; this packs the rest as small as it can, so most
 // dashboards fit in a QR code: settings equal to a widget's defaults, ids and
 // the saved history are left out and put back on opening.
-import { resolveLayer } from "./commands.js?v=0.3.8-share";
-import { mobileLayout } from "./layout.js?v=0.3.8-share";
-import { createDashboard } from "./schema.js?v=0.3.8-share";
-import { STORY_TYPES } from "./story.js?v=0.3.8-share";
+import { resolveLayer } from "./commands.js?v=0.3.9-filters";
+import { mobileLayout } from "./layout.js?v=0.3.9-filters";
+import { createDashboard } from "./schema.js?v=0.3.9-filters";
+import { STORY_TYPES } from "./story.js?v=0.3.9-filters";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const isObject = (value) => value != null && typeof value === "object" && !Array.isArray(value);
@@ -44,6 +44,7 @@ export function packDashboard(doc, configs, registry) {
       t: widget.type, g: [x, y, w, h],
       ...(source >= 0 ? { s: source } : {}),
       ...(Object.keys(config).length ? { c: config } : {}),
+      ...(widget.filter ? { f: widget.filter } : {}),
       ...(phoneIsOwn && phone ? { m: [phone.order, phone.h, phone.hidden ? 1 : 0] } : {}),
     };
   });
@@ -86,7 +87,7 @@ export function unpackDashboard(packed, layers = []) {
     const [x, y, w, h] = list(widget.g, 4);
     desktop[id] = { x, y, w, h };
     if (Array.isArray(widget.m)) mobile[id] = { order: widget.m[0], h: widget.m[1], hidden: Boolean(widget.m[2]), ...(packed.M ? { custom: true } : {}) };
-    return { id, type: String(widget.t || ""), version: 1, dataSourceId: Number.isInteger(widget.s) ? `s${widget.s}` : null, config: isObject(widget.c) ? widget.c : {} };
+    return { id, type: String(widget.t || ""), version: 1, dataSourceId: Number.isInteger(widget.s) ? `s${widget.s}` : null, config: isObject(widget.c) ? widget.c : {}, ...(isObject(widget.f) ? { filter: widget.f } : {}) };
   });
   doc.pages[0].layouts = { desktop, mobile };
   doc.filters = list(packed.F, 100).filter(isObject).map(({ s, w, ...filter }) => ({ ...filter, sourceId: `s${s}`, ...(Number.isInteger(w) ? { owner: `w${w}` } : {}) }));
