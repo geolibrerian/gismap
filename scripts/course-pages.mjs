@@ -16,6 +16,7 @@ const path = (slug) => `${ROOT}${slug}/`;
 export const COURSE_LESSONS = Object.freeze([
   { slug: "basics", level: "Start here", name: "The basics", makes: "What GIS is, what “client side” means, how saving and sharing work, and where to find data." },
   { slug: "level-1", level: "Level 1", name: "Your first map", makes: "Add two live data services, style them, choose a skin, save the project in your browser and as a file, and share it by link and QR code." },
+  { slug: "level-1b", level: "Level 1b", name: "Print and share", makes: "Turn the map into a printed page (report, poster or field sheet) with a title, legend, scale bar, north arrow and a QR code back to the live map, and share it as a PDF, picture or embed." },
   { slug: "level-2", level: "Level 2", name: "A guided tour", makes: "Turn the map into a tour that flies between earthquake hot spots, with a story at each stop." },
   { slug: "level-3", level: "Level 3", name: "A cinematic map", makes: "Play a month of earthquakes in time order, save a Clip and export a movie." },
   { slug: "level-4", level: "Level 4", name: "A briefing", makes: "Build slides beside the live map, add your movie clip, and present it." },
@@ -67,9 +68,9 @@ const homeHtml = `<div class="callout"><strong>Who this is for.</strong> Student
 <p>Every lesson has the same parts: a <strong>goal</strong>, <strong>numbered steps</strong> to follow in the app, <strong>Save and share</strong> (because each thing you make is kept and sent a little differently), and <strong>Check yourself</strong> questions with hidden answers.</p>
 <p>Keep the app and the lesson side by side: open <a href="/">GISMap Online</a> in one browser tab or window and the lesson in another.</p>
 <h2>The lessons</h2>
-${table(["Lesson", "What you make", "Time"], COURSE_LESSONS.map((lesson, index) => [`<a href="${lessonPath(lesson)}"><strong>${lesson.level}: ${lesson.name}</strong></a>`, lesson.makes, ["30 min", "45–60 min", "30 min", "30 min", "40 min", "30 min", "30–45 min", "40 min"][index]]))}
+${table(["Lesson", "What you make", "Time"], COURSE_LESSONS.map((lesson, index) => [`<a href="${lessonPath(lesson)}"><strong>${lesson.level}: ${lesson.name}</strong></a>`, lesson.makes, ["30 min", "45–60 min", "30 min", "30 min", "30 min", "40 min", "30 min", "30–45 min", "40 min"][index]]))}
 <h2>Level 0 to Level 1: the foundation</h2>
-<p><a href="${path("basics")}">The basics</a> and <a href="${path("level-1")}">Level 1</a> are the foundation of everything else. Take them in order. After Level 1 you can already make, keep and share a real interactive map.</p>
+<p><a href="${path("basics")}">The basics</a> and <a href="${path("level-1")}">Level 1</a> are the foundation of everything else. Take them in order. After Level 1 you can already make, keep and share a real interactive map; <a href="${path("level-1b")}">Level 1b</a> turns it into a printed page and the other ways to hand it on.</p>
 <h2>Levels 2 to 7: ways to tell the story</h2>
 <p>Each later level shows a different way to present the same map. They are written in order, because the briefing in Level 4 uses the movie from Level 3, but each one starts by making sure your project is ready, so you can also jump to the one you need.</p>
 <h2>For teachers</h2>
@@ -235,6 +236,75 @@ ${checkYourself([
   ["Your share link opens in a private window but a layer is missing. What does that tell you?", "That layer will be missing for everyone you send the link to, usually because it came from a file on your computer. Share a .gisx file instead."],
 ])}
 ${lessonNav("level-1")}`;
+
+// ─── Level 1b: print and share ──────────────────────────────────────────────
+
+const level1bHtml = `${lessonCard({
+  goal: "Turn Earthquake Watch into a finished page: a printed map with a title, legend, scale bar, north arrow and a QR code that opens the live map, plus a picture you can post and an embed for a web page.",
+  time: "30 minutes",
+  need: "Your Level 1 project. A printer is optional: a PDF is enough.",
+  learn: ["The parts every good printed map has", "How to choose a page layout and size", "How the Print Editor's options change the page", "How to print several places as an atlas", "The difference between a PDF, a Smart Image, a link and an embed"],
+})}
+<h2>Live map or printed page?</h2>
+<p>The map in GISMap Online is <strong>live</strong>: you can zoom, click and filter it, and its data updates. A printed page is a <strong>snapshot</strong>: it shows what the map looked like at one moment, and it never changes. Paper is still the best choice for a classroom wall, a report you hand in, a field trip or a poster session. GISMap Online gives you both at once: the QR code printed on the page opens the live map.</p>
+<h2>The parts of a printed map</h2>
+<p>Map makers check every printed map for the same parts. Look for them in the pages you make:</p>
+${table(["Part", "What it tells the reader"], [
+  ["<strong>Title</strong>", "What the map is about."],
+  ["<strong>Subtitle</strong> or date", "When the data is from. A map of live data must say when it was made."],
+  ["<strong>Legend</strong> (or layer key)", "What the colours and symbols mean."],
+  ["<strong>Scale bar</strong>", "How distances on the page compare with real distances."],
+  ["<strong>North arrow</strong>", "Which way is north, especially when the map is turned."],
+  ["<strong>Source</strong> (attribution)", "Who published the data and the basemap."],
+])}
+<h2>1. Get the map ready</h2>
+<ol><li>Open Earthquake Watch (<strong>Project → Select project</strong>, or drop your <code>.gis</code> file on the map).</li><li>Set the map exactly as the page should show it: the view, the layers that are on, the style and any filter. The page shows what the map shows.</li><li>Check the project has a name: the Print Editor uses it as the page title.</li></ol>
+<h2>2. Open the Print Editor</h2>
+<p>Choose <strong>Tools → Print Editor…</strong>. (<strong>Project → Map PDF…</strong>, the Print Editor button on the left rail and <strong>Share &amp; export… → Map PDF</strong> open the same editor.) The layouts are on the left, and a preview of the page is on the right.</p>
+<h2>3. Choose a layout</h2>
+${table(["Layout", "Size", "Use it for"], [
+  ["<strong>Branded landscape</strong>", "11 × 8.5 in", "A framed map with a layer key and QR code: a good first choice"],
+  ["<strong>Full-bleed map</strong>", "11 × 8.5 in", "The map fills the page, with the title, scale, north arrow and QR code in the corners"],
+  ["<strong>Portrait report</strong>", "8.5 × 11 in", "Homework and reports: title, map, a short description and a legend"],
+  ["<strong>Poster (tabloid)</strong>", "11 × 17 in", "A poster with a large title and a legend strip"],
+  ["<strong>Wall map (24 × 36)</strong> and <strong>Square wall map (36 × 36)</strong>", "24 × 36 in, 36 × 36 in", "Big classroom or event maps, printed at a print shop"],
+  ["<strong>Field sheet</strong>", "8.5 × 11 in", "Fieldwork: coordinate ticks, a scale bar, a north arrow and ruled space for notes"],
+  ["<strong>Briefing slide (16:9)</strong>", "13.3 × 7.5 in", "A slide for a presentation or a screen"],
+  ["<strong>Map with images</strong>", "11 × 8.5 in", "A map with your own logos, photos or callouts placed on it"],
+])}
+<p>For this lesson, choose <strong>Portrait report</strong>.</p>
+<h2>4. Write the words</h2>
+<ol><li><strong>Title</strong>: “Earthquake Watch: the past 30 days”.</li><li><strong>Subtitle</strong>: it starts as today’s date and the basemap. Keep the date: the data changes every day.</li><li><strong>Description (report and poster)</strong>: two or three sentences. What does the map show, and what pattern do you see? (Hint: the Ring of Fire.) End with the source: “Data: U.S. Geological Survey”.</li></ol>
+<h2>5. Frame the page</h2>
+<ol><li>Under <strong>Margin &amp; border</strong>, add a small margin and a thin border, and choose their colours to match your skin from Level 1.</li><li>Keep <strong>Show QR code</strong>, <strong>Show north arrow</strong> and <strong>Show scale bar</strong> on. Turn each one off and back on, and watch the preview, to see what it adds.</li><li>Keep <strong>Clickable links in the PDF</strong> on, so someone reading the PDF on a screen can click through to the live map.</li></ol>
+<h2>6. Frame the map while you watch</h2>
+<p>The preview follows the map. Choose <strong>Move to right panel</strong> (the button beside ×) to dock the editor at the side; then pan and zoom the map and watch the page change. Choose <strong>Full window</strong> for a bigger preview.</p>
+${tryThis("Switch to Field sheet. Notice the coordinate ticks around the edge: they are the longitude and latitude from The basics. Which earthquake on your page is closest to 140° E?")}
+<h2>7. Make an atlas: one page per place</h2>
+<ol><li>Close or dock the editor. Open <strong>Explore</strong> (beside Layers), and under <strong>Bookmarks</strong>, choose <strong>+ Current view</strong> to save a view. Save three: Alaska, Japan and Chile.</li><li>Back in the Print Editor, under <strong>Pages</strong>, choose <strong>One page per bookmark</strong>. The PDF will have one page for each saved view.</li><li>Choose <strong>Current map view</strong> again to go back to a single page.</li></ol>
+<h2>8. Download the PDF and print it</h2>
+<ol><li>Choose <strong>Download PDF</strong>. The file goes to your Downloads folder.</li><li>Open it and check every part from the table above is there and readable.</li><li>To print, choose paper of the layout’s size and print at <strong>actual size</strong> (100%), so the scale bar stays true. Send wall maps to a print shop as the PDF.</li><li>Scan the printed QR code with a phone: it opens the live map.</li></ol>
+<h2>9. A picture that is also the project</h2>
+<p><strong>Download Smart Image</strong> saves the same page as a <code>.png</code> picture. Anyone can look at it in a photo app or a chat. But drop the original file onto GISMap Online, or choose <strong>Project → Import project, tour, or Smart Image</strong>, and the whole project comes back. Some social networks remove the hidden project when you post an image, so keep the original file.</p>
+<h2>10. Other ways to hand it on</h2>
+<ul><li><strong>Your phone’s share menu.</strong> In <strong>Project → Share map link &amp; QR…</strong>, <strong>Share</strong> opens your device’s own share menu (messages, email, AirDrop) where the browser offers one.</li><li><strong>On a web page.</strong> In the same dialog, open <strong>Embed on a website</strong> and choose <strong>Copy embed HTML</strong>. The code is an <em>iframe</em>, a window that shows one web page inside another. Paste it into a class site or blog that allows embeds, and the live map appears there.</li><li><strong>The data itself.</strong> <strong>Share &amp; export… → Export data</strong> saves the earthquakes as GeoJSON, KML, KMZ or a zipped Shapefile, for Google Earth or other GIS software.</li></ul>
+<h2>Save and share: which one?</h2>
+${table(["You want to…", "Use", "Is it live?"], [
+  ["Hand in work or put a map on a wall", "PDF (Print Editor)", "No: a snapshot, with a QR code to the live map"],
+  ["Post or send a picture that can be edited later", "Smart Image (.png)", "The picture is a snapshot; the project inside opens live"],
+  ["Let someone explore the map", "Link or QR code (Level 1)", "Yes"],
+  ["Put the map on a web page", "Embed", "Yes"],
+  ["Use the data in other software", "Export data", "No: a copy of the data today"],
+])}
+<p>Images added in <strong>Map with images</strong> stay in this browser session only; they are not saved in the project.</p>
+${checkYourself([
+  ["Name four parts that every printed map should have.", "Any four of: title, date or subtitle, legend, scale bar, north arrow, source."],
+  ["Why does a printed map of live data need a date?", "The data changes. The page is a snapshot, so readers need to know when it was taken."],
+  ["You print a Portrait report at “fit to page” instead of actual size. What could go wrong?", "The page is shrunk or stretched, so the scale bar no longer matches real distances."],
+  ["What is the difference between Download PDF and Download Smart Image?", "Both make the page. The Smart Image is a .png that also carries the whole project, so it can be reopened and edited in GISMap Online."],
+  ["How would you make one PDF with a page for each of five places?", "Save a bookmark for each place, then choose One page per bookmark under Pages."],
+])}
+${lessonNav("level-1b")}`;
 
 // ─── Level 2: tour ──────────────────────────────────────────────────────────
 
@@ -452,6 +522,7 @@ ${lessonNav("level-7")}`;
 const LESSON_PAGES = {
   basics: { title: "GIS basics: client side, saving and sharing", description: "Beginner primer: what GIS and client side mean, how to save and share GISMap Online projects, which file formats it uses, and where to find data.", intro: "Before you make your first map: the ideas, words and file types that every other lesson uses, explained from zero.", cta: { href: "/", label: "Open GISMap Online" }, html: basicsHtml },
   "level-1": { title: "Level 1: Your first map, saved and shared", description: "Beginner lesson: add live data services to GISMap Online, style them, customize the skin, save locally and as a file, then share by link and QR code.", intro: "Build Earthquake Watch: a live map of the world’s earthquakes. Then keep it and send it to a friend.", cta: { href: "/", label: "Open GISMap Online" }, html: level1Html },
+  "level-1b": { title: "Level 1b: Print and share your map", description: "Beginner lesson: print a GISMap Online map as a report, poster or field sheet with the Print Editor, make an atlas and Smart Image, and embed it on a web page.", intro: "Turn Earthquake Watch into a printed page with a QR code back to the live map, and learn every other way to hand it on.", cta: { href: "/guides/print-share/", label: "Print and share tutorial" }, html: level1bHtml },
   "level-2": { title: "Level 2: Create a guided tour", description: "Beginner lesson: turn your GISMap Online map into a guided tour of earthquake hot spots, then present it and share it as a link, QR code or .gisatlas file.", intro: "Fly your audience around the Ring of Fire, one chapter at a time.", cta: { href: "/?workflow=tours", label: "Open Tours mode" }, html: level2Html },
   "level-3": { title: "Level 3: Create a cinematic map", description: "Beginner lesson: animate a month of earthquakes by date in GISMap Online Cinematic mode, save a Clip, and export a movie and poster to share.", intro: "Watch a month of earthquakes happen in order, then turn it into a movie.", cta: { href: "/", label: "Open GISMap Online" }, html: level3Html },
   "level-4": { title: "Level 4: Create a briefing", description: "Beginner lesson: build a GISMap Online briefing with slides that control a live map, add an animation, then present it and share a link, QR code or PDF.", intro: "Present this month’s strongest earthquakes as slides beside the live map.", cta: { href: "/?briefingExample=historical-quakes&tutorial=1", label: "See a finished briefing" }, html: level4Html },
