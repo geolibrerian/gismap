@@ -12,7 +12,7 @@ test("every guide is in exactly one topic, and every topic names real guides", (
   const listed = GUIDE_TOPICS.flatMap((topic) => topic.guides);
   assert.equal(new Set(listed).size, listed.length, "no guide is in two topics");
   assert.deepEqual([...listed].sort(), GUIDES.map(guidePath).sort(), "every guide has a topic");
-  assert.deepEqual(GUIDE_TOPICS.map((topic) => topic.id), ["ai-guides", "3d-guides", "data-guides", "share-guides"]);
+  assert.deepEqual(GUIDE_TOPICS.map((topic) => topic.id), ["tutorials", "ai-guides", "3d-guides", "data-guides", "share-guides"]);
 });
 
 test("the guides and examples pages group guides by topic and link the related pages", async () => {
@@ -21,7 +21,7 @@ test("the guides and examples pages group guides by topic and link the related p
     for (const topic of GUIDE_TOPICS) {
       assert.match(html, new RegExp(`id="${topic.id}"`), `${file} ${topic.id}`);
       assert.ok(html.includes(`href="#${topic.id}"`), `${file} links to ${topic.id}`);
-      for (const [href] of topic.more) assert.ok(html.includes(`href="${href}"`), `${file} ${topic.id} links ${href}`);
+      for (const [href] of topic.more) assert.ok(html.includes(`href="${href.replaceAll("&", "&amp;")}"`), `${file} ${topic.id} links ${href}`);
       for (const path of topic.guides) assert.ok(html.includes(`href="${path}"`), `${file} links ${path}`);
     }
     assert.ok(html.includes(`href="${YOUTUBE}"`), `${file} links the YouTube channel`);

@@ -92,3 +92,53 @@ test('the Discover examples moved to /examples/, which redirects and links every
     assert.doesNotMatch(rootLinksHtml(page, await read(page)), /href="\/discover\/examples\/"/, page);
   }
 });
+
+test('the AI page tells the AI-native story and links every recipe, worked example and AI guide', async () => {
+  const { readdir } = await import('node:fs/promises');
+  const { AI_EXAMPLES } = await import('../scripts/ai-examples.mjs');
+  const { GUIDE_TOPICS } = await import('../scripts/site-outputs.mjs');
+  const { SITE_NAV, currentSection } = await import('../scripts/site-chrome.mjs');
+  const html = rootLinksHtml('discover/ai/index.html', await readFile(new URL('../discover/ai/index.html', import.meta.url), 'utf8'));
+  const has = (href) => assert.ok(html.includes(`href="${href}"`), href);
+  for (const entry of await readdir(new URL('../agent-recipes/', import.meta.url), { withFileTypes: true })) if (entry.isDirectory()) has(`/agent-recipes/${entry.name}/`);
+  for (const example of AI_EXAMPLES) has(`/examples/ai/${example.slug}/`);
+  for (const path of GUIDE_TOPICS.find((topic) => topic.id === 'ai-guides').guides) has(path);
+  for (const href of ['https://mcp.gismap.online/', '/skills/', '/agent-recipes/', '/guides/ai-agents/', '/ai-arcgis-map-generator/', '/ai-connection-guide/', '/llms.txt', '/philosophy/#app-in-ai', '/discover/ai/publish-with-gismap-si/', '/examples/ai/mcp-earthquakes/', '/guides/languages/', '/es/']) has(href);
+  for (const id of ['how', 'mcp', 'connect', 'recipes', 'made-with-ai', 'guides', 'languages', 'publish']) assert.match(html, new RegExp(`<section id="${id}">`), id);
+  assert.ok(SITE_NAV.some(([href, label]) => href === '/discover/ai/' && label === 'AI'), 'the header links the AI page');
+  for (const path of ['/discover/ai/', '/agent-recipes/vibe-map/', '/skills/']) assert.equal(currentSection(path), '/discover/ai/', path);
+});
+
+test('the languages tutorial covers the interface, links in a language, layer labels and basemap names', async () => {
+  const html = rootLinksHtml('guides/languages/index.html', await readFile(new URL('../guides/languages/index.html', import.meta.url), 'utf8'));
+  for (const heading of ['Switch the interface language', 'Open or share a link in a language', 'Label your layers in a language', 'Basemap place names']) assert.ok(html.includes(`<h2>${heading}</h2>`), heading);
+  // The steps name the app's own labels, so they stay true to the interface.
+  const [menu, settings, ui, labels] = await Promise.all(['locales/en/menu.json', 'locales/en/settings.json', 'js/ui.js', 'js/label-editor.js'].map((path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8')));
+  assert.match(menu, /"layoutDisplay": "Layout & display…"/);
+  assert.match(settings, /"language": "Language"/);
+  assert.match(ui, /data-layer-action="labels"[^>]*>Labels/);
+  assert.match(labels, /Show labels for this layer/);
+  assert.ok(html.includes('href="/?lang=es"'));
+  assert.match(html, /not available yet/, 'says basemap label language is not offered yet');
+});
+
+test('every mode has a step-by-step guide that links its in-app tutorial and agent recipe, listed on Learn', async () => {
+  const read = async (path) => rootLinksHtml(path, await readFile(new URL(`../${path}`, import.meta.url), 'utf8'));
+  const { SITE_NAV, currentSection } = await import('../scripts/site-chrome.mjs');
+  const learn = await read('discover/learn/index.html');
+  const modes = {
+    'interactive-map': ['/agent-recipes/interactive-map/'],
+    briefings: ['/agent-recipes/interactive-briefing/', '/?briefingExample=historical-quakes&amp;tutorial=1'],
+    tours: ['/agent-recipes/geographic-tour/', '/?workflow=tours'],
+    cinematic: ['/animated-map-maker/'],
+  };
+  for (const [slug, links] of Object.entries(modes)) {
+    const guide = await read(`guides/${slug}/index.html`);
+    assert.ok(guide.includes('href="/discover/learn/"'), `${slug} links Learn`);
+    for (const href of links) assert.ok(guide.includes(`href="${href}"`), `${slug} links ${href}`);
+    assert.ok(learn.includes(`href="/guides/${slug}/"`), `Learn lists ${slug}`);
+    assert.equal(currentSection(`/guides/${slug}/`), '/discover/learn/');
+  }
+  assert.ok(SITE_NAV.some(([href, label]) => href === '/discover/learn/' && label === 'Tutorials'), 'the header links Tutorials');
+  assert.match(learn, /<section id="modes">/);
+});
