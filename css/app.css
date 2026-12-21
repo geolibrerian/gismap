@@ -1574,7 +1574,15 @@ body.map-tools-collapsed .map-nav-shell { justify-items:end; }
 body.map-tools-collapsed .map-nav__toggle { width:38px; height:32px; }
 .sidebar__open { display: none; position: absolute; z-index: 9; top: 18px; left: 18px; }
 .sidebar__open[hidden] { display:none!important; }
-.map-status { position: absolute; z-index: 7; right: 12px; bottom: 24px; padding: 6px 9px; border-radius: 4px; color: white; background: rgb(18 63 53 / 86%); backdrop-filter: blur(8px); font-size: 10px; letter-spacing: .02em; pointer-events: none; }
+.map-status { position: absolute; z-index: 7; left: 12px; right: auto; bottom: 24px; padding: 6px 9px; border-radius: 4px; color: white; background: rgb(18 63 53 / 86%); backdrop-filter: blur(8px); font-size: 10px; letter-spacing: .02em; pointer-events: none; }
+/* The readout's place is a display setting (js/map-readout.js), lower left by default. In either corner
+   it rises by --readout-lift, measured, to clear the attribution and "Made with" credit; on the left,
+   toasts and a lower-left Map Insight rise above it. */
+.map-status { margin-bottom: var(--readout-lift, 0px); }
+body[data-readout-position="lower-right"] .map-status { left: auto; right: 12px; }
+body[data-readout-position="hidden"] .map-status { display: none; }
+body[data-readout-position="lower-left"] .toast-region { margin-bottom: calc(var(--readout-lift, 0px) + 32px); }
+body[data-readout-position="lower-left"][data-insights-position="lower-left"] .insights-overlay { margin-bottom: var(--readout-lift, 0px); }
 .insights-overlay { position: absolute; z-index: 8; top: 18px; left: 18px; width: min(390px, calc(100% - 36px)); max-height: calc(100% - 70px); overflow: auto; border: 1px solid rgb(255 255 255 / 30%); border-radius: 12px; background: var(--surface-glass); box-shadow: var(--shadow); backdrop-filter: blur(14px); }
 .insights-resizer { display: none; position: absolute; z-index: 3; touch-action: none; }
 body.sidebar-collapsed[data-insights-position="upper-left"] .insights-overlay { left: 70px; }

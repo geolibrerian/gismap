@@ -297,6 +297,8 @@ export class ArcGISEngine {
     });
     await this.view.when();
     this.view.ui.empty("top-left");
+    // What this engine draws along the map's bottom edge, so the coordinate readout can keep clear of it.
+    if (this.view.container?.dataset) this.view.container.dataset.mapEdgeControls = ".esri-attribution, .esri-ui-bottom-left > *, .esri-ui-bottom-right > *";
     if (madeWithForPage()) {
       const credit = document.createElement("div");
       credit.innerHTML = madeWithHtml();
