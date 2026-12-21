@@ -2,10 +2,11 @@
 // with no rendering state, credentials or code. Everything that enters the
 // studio from a file, a link or an agent passes validateDashboard first.
 import { stripUrlCredentials } from "../project-privacy.js?v=0.62.7-save-all";
-import { STORY_TYPES, normalizeStops } from "./story.js?v=0.3.9-filters";
-import { normalizeFilter, normalizeWidgetFilter } from "./filters.js?v=0.3.9-filters";
-import { mobileLayout, normalizeCell } from "./layout.js?v=0.3.9-filters";
-import { safeUrl } from "./widgets.js?v=0.3.9-filters";
+import { STORY_TYPES, normalizeStops } from "./story.js?v=0.4.0-styles";
+import { normalizeFilter, normalizeWidgetFilter } from "./filters.js?v=0.4.0-styles";
+import { mobileLayout, normalizeCell } from "./layout.js?v=0.4.0-styles";
+import { safeUrl } from "./widgets.js?v=0.4.0-styles";
+import { normalizeStyle } from "./theme.js?v=0.4.0-styles";
 
 export const DASHBOARD_FORMAT = "gisdashboard";
 export const DASHBOARD_SCHEMA_VERSION = 1;
@@ -41,7 +42,7 @@ export function createDashboard({ title = "Untitled dashboard", description = ""
     widgets: [],
     interactions: [{ id: "crossfilter", trigger: "chart.category.selected", scope: "dashboard", action: "filter" }, { id: "table-to-map", trigger: "table.record.selected", scope: "dashboard", action: "highlight" }],
     filters: [],
-    theme: { mode: "gismap", accent: "" },
+    theme: { mode: "gismap", style: normalizeStyle() },
     map: null,
     sharing: {},
   };
@@ -188,11 +189,22 @@ export function validateDashboard(input, { registry } = {}) {
     widgets,
     interactions: Array.isArray(doc.interactions) ? doc.interactions.filter(isObject).slice(0, 100).map((item) => structuredClone(item)) : [],
     filters,
-    theme: { mode: THEMES.includes(doc.theme?.mode) ? doc.theme.mode : "gismap", accent: /^#[0-9a-f]{6}$/i.test(doc.theme?.accent || "") ? doc.theme.accent : "" },
+    theme: normalizeTheme(doc.theme),
     map: isObject(doc.map) ? sanitizeMapState(doc.map) : null,
     sharing: isObject(doc.sharing) ? { exportedAt: str(doc.sharing.exportedAt, 40) || undefined } : {},
   };
   return { ok: true, dashboard, errors, warnings };
+}
+
+/**
+ * The mode plus a style of fonts, colors and effects chosen from fixed lists
+ * (theme.js). The accent of early drafts becomes the style's accent color.
+ */
+export function normalizeTheme(theme) {
+  const input = isObject(theme) ? theme : {};
+  const style = isObject(input.style) ? structuredClone(input.style) : {};
+  if (typeof input.accent === "string" && !style.colors?.accent) style.colors = { ...(isObject(style.colors) ? style.colors : {}), accent: input.accent };
+  return { mode: THEMES.includes(input.mode) ? input.mode : "gismap", style: normalizeStyle(style) };
 }
 
 /** The saved map view: plain numbers and a basemap id only. */

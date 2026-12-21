@@ -2,27 +2,28 @@
 // renderer lays widgets on a CSS grid and mounts each widget's own module,
 // loaded on first use. A widget that fails shows its error in its own frame;
 // the rest of the dashboard keeps working.
-import { widgetNeedsSetup } from "./commands.js?v=0.3.9-filters";
-import { DashboardEventBus } from "./events.js?v=0.3.9-filters";
-import { icon } from "./icons.js?v=0.3.9-filters";
-import { joinWhere, whereFor, widgetFilterWhere } from "./filters.js?v=0.3.9-filters";
+import { widgetNeedsSetup } from "./commands.js?v=0.4.0-styles";
+import { DashboardEventBus } from "./events.js?v=0.4.0-styles";
+import { icon } from "./icons.js?v=0.4.0-styles";
+import { joinWhere, whereFor, widgetFilterWhere } from "./filters.js?v=0.4.0-styles";
+import { fontsHref, isDarkBasemap, STYLE_VARS, styleOutput } from "./theme.js?v=0.4.0-styles";
 
 export const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
 /** Widget modules, registered by type and imported only when a dashboard uses them. */
 const COMPONENTS = new Map();
 export function registerWidgetComponent(type, load) { COMPONENTS.set(type, load); }
-registerWidgetComponent("map", () => import("./widgets/map.js?v=0.3.9-filters"));
-registerWidgetComponent("metric", () => import("./widgets/metric.js?v=0.3.9-filters"));
-registerWidgetComponent("bar-chart", () => import("./widgets/chart.js?v=0.3.9-filters"));
-registerWidgetComponent("line-chart", () => import("./widgets/chart.js?v=0.3.9-filters"));
-registerWidgetComponent("table", () => import("./widgets/table.js?v=0.3.9-filters"));
-registerWidgetComponent("text", () => import("./widgets/text.js?v=0.3.9-filters"));
-registerWidgetComponent("image", () => import("./widgets/image.js?v=0.3.9-filters"));
-registerWidgetComponent("filter", () => import("./widgets/filter.js?v=0.3.9-filters"));
-registerWidgetComponent("bookmarks", () => import("./widgets/story.js?v=0.3.9-filters"));
-registerWidgetComponent("tour", () => import("./widgets/story.js?v=0.3.9-filters"));
-registerWidgetComponent("briefing", () => import("./widgets/story.js?v=0.3.9-filters"));
+registerWidgetComponent("map", () => import("./widgets/map.js?v=0.4.0-styles"));
+registerWidgetComponent("metric", () => import("./widgets/metric.js?v=0.4.0-styles"));
+registerWidgetComponent("bar-chart", () => import("./widgets/chart.js?v=0.4.0-styles"));
+registerWidgetComponent("line-chart", () => import("./widgets/chart.js?v=0.4.0-styles"));
+registerWidgetComponent("table", () => import("./widgets/table.js?v=0.4.0-styles"));
+registerWidgetComponent("text", () => import("./widgets/text.js?v=0.4.0-styles"));
+registerWidgetComponent("image", () => import("./widgets/image.js?v=0.4.0-styles"));
+registerWidgetComponent("filter", () => import("./widgets/filter.js?v=0.4.0-styles"));
+registerWidgetComponent("bookmarks", () => import("./widgets/story.js?v=0.4.0-styles"));
+registerWidgetComponent("tour", () => import("./widgets/story.js?v=0.4.0-styles"));
+registerWidgetComponent("briefing", () => import("./widgets/story.js?v=0.4.0-styles"));
 
 const STATUS_TEXT = { loading: "Loading", current: "", stale: "Stale", error: "Error", unavailable: "Unavailable", setup: "Needs setup", partial: "Partial data" };
 
@@ -132,11 +133,44 @@ export class DashboardRenderer {
     }
   }
 
+  /**
+   * The style's colors and fonts become custom properties on the canvas (the
+   * filter bar included), and its effects data attributes; the studio's own
+   * panels keep the theme mode's look, so they stay readable.
+   */
+  #applyStyle({ mode, style }) {
+    const target = this.host.closest(".dash-canvas") || this.host;
+    const { vars, attributes, families } = styleOutput(style);
+    // A tinted map follows the look: a dark look darkens a light basemap, a light look lightens a dark one.
+    let basemap = null;
+    try { basemap = this.mapController?.getBasemapId?.() ?? null; } catch { basemap = null; }
+    target.dataset.lookMapFlip = String((mode === "dark") !== isDarkBasemap(basemap));
+    for (const name of STYLE_VARS) if (!(name in vars)) target.style.removeProperty(name);
+    for (const [name, value] of Object.entries(vars)) target.style.setProperty(name, value);
+    for (const [name, value] of Object.entries(attributes)) target.dataset[`look${name[0].toUpperCase()}${name.slice(1)}`] = value;
+    target.classList.toggle("has-look", Object.keys(vars).length > 0);
+    const href = fontsHref(families);
+    const doc = this.host.ownerDocument;
+    let link = doc.getElementById("dash-look-fonts");
+    if (!href) return;
+    if (!link) {
+      link = doc.createElement("link");
+      link.id = "dash-look-fonts";
+      link.rel = "stylesheet";
+      doc.head.append(link);
+    }
+    if (link.getAttribute("href") !== href) link.setAttribute("href", href);
+  }
+
+  /** Applies the look again without redrawing widgets (after the basemap changes). */
+  restyle() { this.#applyStyle(this.session.dashboard.theme); }
+
   render(reason = "render") {
     const dashboard = this.session.dashboard;
     this.grid.dataset.device = this.device;
     this.grid.dataset.mode = this.mode;
     this.host.dataset.theme = dashboard.theme.mode;
+    this.#applyStyle(dashboard.theme);
     this.grid.setAttribute("aria-label", dashboard.title);
     const ids = new Set(dashboard.widgets.map((widget) => widget.id));
     for (const [id, instance] of this.#instances) {

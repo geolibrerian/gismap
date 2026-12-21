@@ -2,7 +2,7 @@
 // records, drops superseded results, keeps the last good result (marked stale)
 // when a refresh fails, and writes the transparency note (spec §9.4).
 
-export { escapeHtml } from "../renderer.js?v=0.3.9-filters";
+export { escapeHtml } from "../renderer.js?v=0.4.0-styles";
 
 export const formatNumber = (value, precision = 0) => value == null ? "—" : Number(value).toLocaleString(undefined, { minimumFractionDigits: precision, maximumFractionDigits: precision });
 
