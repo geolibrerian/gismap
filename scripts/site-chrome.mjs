@@ -20,7 +20,7 @@ export const FOOTER_TEXT = "GISMap Online is free and open source: a browser-bas
 /** The nav entry a page belongs under, by its path; null when none fits. */
 export function currentSection(path) {
   if (/^\/(?:discover\/)?examples\//.test(path)) return "/examples/";
-  if (/^\/(?:discover\/learn|guides\/(?:interactive-map|briefings|tours|cinematic|course(?:\/[\w-]+)?))\//.test(path)) return "/discover/learn/";
+  if (/^\/(?:discover\/learn|guides\/(?:interactive-map|briefings|tours|cinematic|print-share|course(?:\/[\w-]+)?))\//.test(path)) return "/discover/learn/";
   if (/^\/(?:discover\/ai|agent-recipes|skills)\//.test(path)) return "/discover/ai/";
   if (/^\/discover\/about\//.test(path)) return "/discover/about/";
   if (/^\/discover\//.test(path)) return "/discover/";
