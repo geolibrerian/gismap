@@ -192,7 +192,7 @@ function examplePage(item) {
 const aiExampleCard = (example) => `<article class="card"><div class="eyebrow">${esc(example.kind)}</div><h3>${esc(example.title)}</h3><p>${esc(example.description)}</p>${example.cardNote ? `<p>${esc(example.cardNote)}</p>` : ""}<div class="card__links"><a href="${aiExamplePath(example)}">See how it was made</a></div></article>`;
 
 function aiExampleSection() {
-  return `<section id="ai"><div class="wrap"><h2>Made with chatbots and AI agents</h2><p>For a FeatureServer-to-shareable-map walkthrough, see the <a href="/ai-arcgis-map-generator/">AI ArcGIS map generator guide</a>. Worked examples of a chatbot or an AI agent making a GISMap Online map or briefing from public data: the prompt, the code, the finished link and QR code, and what to check. <a href="/examples/ai/">All AI examples</a> · <a href="/guides/ai-agents/">Guide for AI agents</a> · <a href="/agent-recipes/">What AI agents can create</a></p><p>Or <a href="/examples/ai/#mcp">connect an AI client over MCP</a>, using the <a href="${MCP_SITE}">GISMap Online MCP server</a>.</p><div class="grid">${AI_EXAMPLES.map(aiExampleCard).join("")}${fireExampleCard()}</div></div></section>`;
+  return `<section id="ai"><div class="wrap"><h2>Made with chatbots and AI agents</h2><p>GISMap Online is AI native by design: <a href="/discover/ai/">see how it works and every way in</a>. For a FeatureServer-to-shareable-map walkthrough, see the <a href="/ai-arcgis-map-generator/">AI ArcGIS map generator guide</a>. Worked examples of a chatbot or an AI agent making a GISMap Online map or briefing from public data: the prompt, the code, the finished link and QR code, and what to check. <a href="/examples/ai/">All AI examples</a> · <a href="/guides/ai-agents/">Guide for AI agents</a> · <a href="/agent-recipes/">What AI agents can create</a></p><p>Or <a href="/examples/ai/#mcp">connect an AI client over MCP</a>, using the <a href="${MCP_SITE}">GISMap Online MCP server</a>.</p><div class="grid">${AI_EXAMPLES.map(aiExampleCard).join("")}${fireExampleCard()}</div></div></section>`;
 }
 
 function fireExampleCard() {
@@ -394,7 +394,7 @@ const guidePath = (guide) => guide.path || `/${guide.slug}/`;
 export const GUIDE_TOPICS = Object.freeze([
   { id: "ai-guides", title: "AI guides", intro: "Make maps, briefings, dashboards and reports with a chatbot or an AI agent, or connect a model to the app.",
     guides: ["/ai-map-generator/", "/ai-arcgis-map-generator/", "/guides/ai-agents/", "/ai-connection-guide/", "/chatgpt-map-generator/", "/claude-map-generator/", "/ai-gis/", "/ai-dashboard-map-generator/", "/ai-hexagon-map-generator/", "/ai-location-intelligence/", "/ai-story-map-generator/"],
-    more: [["/skills/", "Agent skill"], ["/agent-recipes/", "Agent recipes"], ["/examples/ai/", "Worked AI examples"]] },
+    more: [["/discover/ai/", "How GISMap Online is AI native"], ["/skills/", "Agent skill"], ["/agent-recipes/", "Agent recipes"], ["/examples/ai/", "Worked AI examples"]] },
   { id: "3d-guides", title: "3D guides", intro: "Terrain, tilted views, extruded data, stacked strata and point clouds, in the browser.",
     guides: ["/3d-gis-viewer/", "/online-lidar-viewer/"],
     more: [["/discover/examples/3d-strata/", "3D strata technique"], ["/agent-recipes/3d-extrusion/", "3D extrusion recipe"], ["/agent-recipes/spatial-3d-chart/", "Spatial 3D chart recipe"], ["/agent-recipes/lidar-and-3d-models/", "LiDAR and 3D models recipe"]] },

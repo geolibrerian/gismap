@@ -92,3 +92,19 @@ test('the Discover examples moved to /examples/, which redirects and links every
     assert.doesNotMatch(rootLinksHtml(page, await read(page)), /href="\/discover\/examples\/"/, page);
   }
 });
+
+test('the AI page tells the AI-native story and links every recipe, worked example and AI guide', async () => {
+  const { readdir } = await import('node:fs/promises');
+  const { AI_EXAMPLES } = await import('../scripts/ai-examples.mjs');
+  const { GUIDE_TOPICS } = await import('../scripts/site-outputs.mjs');
+  const { SITE_NAV, currentSection } = await import('../scripts/site-chrome.mjs');
+  const html = rootLinksHtml('discover/ai/index.html', await readFile(new URL('../discover/ai/index.html', import.meta.url), 'utf8'));
+  const has = (href) => assert.ok(html.includes(`href="${href}"`), href);
+  for (const entry of await readdir(new URL('../agent-recipes/', import.meta.url), { withFileTypes: true })) if (entry.isDirectory()) has(`/agent-recipes/${entry.name}/`);
+  for (const example of AI_EXAMPLES) has(`/examples/ai/${example.slug}/`);
+  for (const path of GUIDE_TOPICS.find((topic) => topic.id === 'ai-guides').guides) has(path);
+  for (const href of ['https://mcp.gismap.online/', '/skills/', '/agent-recipes/', '/guides/ai-agents/', '/ai-arcgis-map-generator/', '/ai-connection-guide/', '/llms.txt', '/philosophy/#app-in-ai', '/discover/ai/publish-with-gismap-si/']) has(href);
+  for (const id of ['how', 'connect', 'recipes', 'made-with-ai', 'guides', 'publish']) assert.match(html, new RegExp(`<section id="${id}">`), id);
+  assert.ok(SITE_NAV.some(([href, label]) => href === '/discover/ai/' && label === 'AI'), 'the header links the AI page');
+  for (const path of ['/discover/ai/', '/agent-recipes/vibe-map/', '/skills/']) assert.equal(currentSection(path), '/discover/ai/', path);
+});

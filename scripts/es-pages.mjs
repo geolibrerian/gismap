@@ -14,7 +14,7 @@
 
 export const ES_UI = Object.freeze({
   lang: "es",
-  nav: [["/?lang=es", "Abrir el mapa"], ["/examples/", "Ejemplos"], ["/es/", "Guías"], ["/discover/", "Descubrir"], ["/discover/about/", "Acerca de"]],
+  nav: [["/?lang=es", "Abrir el mapa"], ["/examples/", "Ejemplos"], ["/discover/ai/", "IA"], ["/es/", "Guías"], ["/discover/", "Descubrir"], ["/discover/about/", "Acerca de"]],
   navLabel: "Navegación principal",
   skip: "Saltar al contenido",
   footerLinks: [["/discover/", "Descubrir"], ["/discover/learn/", "Aprender"], ["https://github.com/geolibrerian/gismap", "GitHub"], ["https://www.youtube.com/@GISMapOnline", "YouTube"]],
