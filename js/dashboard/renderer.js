@@ -2,27 +2,27 @@
 // renderer lays widgets on a CSS grid and mounts each widget's own module,
 // loaded on first use. A widget that fails shows its error in its own frame;
 // the rest of the dashboard keeps working.
-import { widgetNeedsSetup } from "./commands.js?v=0.3.8-share";
-import { DashboardEventBus } from "./events.js?v=0.3.8-share";
-import { icon } from "./icons.js?v=0.3.8-share";
-import { whereFor } from "./filters.js?v=0.3.8-share";
+import { widgetNeedsSetup } from "./commands.js?v=0.3.9-filters";
+import { DashboardEventBus } from "./events.js?v=0.3.9-filters";
+import { icon } from "./icons.js?v=0.3.9-filters";
+import { joinWhere, whereFor, widgetFilterWhere } from "./filters.js?v=0.3.9-filters";
 
 export const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
 /** Widget modules, registered by type and imported only when a dashboard uses them. */
 const COMPONENTS = new Map();
 export function registerWidgetComponent(type, load) { COMPONENTS.set(type, load); }
-registerWidgetComponent("map", () => import("./widgets/map.js?v=0.3.8-share"));
-registerWidgetComponent("metric", () => import("./widgets/metric.js?v=0.3.8-share"));
-registerWidgetComponent("bar-chart", () => import("./widgets/chart.js?v=0.3.8-share"));
-registerWidgetComponent("line-chart", () => import("./widgets/chart.js?v=0.3.8-share"));
-registerWidgetComponent("table", () => import("./widgets/table.js?v=0.3.8-share"));
-registerWidgetComponent("text", () => import("./widgets/text.js?v=0.3.8-share"));
-registerWidgetComponent("image", () => import("./widgets/image.js?v=0.3.8-share"));
-registerWidgetComponent("filter", () => import("./widgets/filter.js?v=0.3.8-share"));
-registerWidgetComponent("bookmarks", () => import("./widgets/story.js?v=0.3.8-share"));
-registerWidgetComponent("tour", () => import("./widgets/story.js?v=0.3.8-share"));
-registerWidgetComponent("briefing", () => import("./widgets/story.js?v=0.3.8-share"));
+registerWidgetComponent("map", () => import("./widgets/map.js?v=0.3.9-filters"));
+registerWidgetComponent("metric", () => import("./widgets/metric.js?v=0.3.9-filters"));
+registerWidgetComponent("bar-chart", () => import("./widgets/chart.js?v=0.3.9-filters"));
+registerWidgetComponent("line-chart", () => import("./widgets/chart.js?v=0.3.9-filters"));
+registerWidgetComponent("table", () => import("./widgets/table.js?v=0.3.9-filters"));
+registerWidgetComponent("text", () => import("./widgets/text.js?v=0.3.9-filters"));
+registerWidgetComponent("image", () => import("./widgets/image.js?v=0.3.9-filters"));
+registerWidgetComponent("filter", () => import("./widgets/filter.js?v=0.3.9-filters"));
+registerWidgetComponent("bookmarks", () => import("./widgets/story.js?v=0.3.9-filters"));
+registerWidgetComponent("tour", () => import("./widgets/story.js?v=0.3.9-filters"));
+registerWidgetComponent("briefing", () => import("./widgets/story.js?v=0.3.9-filters"));
 
 const STATUS_TEXT = { loading: "Loading", current: "", stale: "Stale", error: "Error", unavailable: "Unavailable", setup: "Needs setup", partial: "Partial data" };
 
@@ -70,10 +70,14 @@ export class DashboardRenderer {
     const dashboard = this.session.dashboard;
     const source = dashboard.dataSources.find((item) => item.id === widget.dataSourceId) || null;
     const crossfilter = dashboard.interactions.find((item) => item.id === "crossfilter")?.enabled !== false;
+    // The widget's own filter needs its layer's fields; with the layer gone, loading says so instead.
+    const layer = source && widget.filter ? this.data.layerFor(source) : null;
+    const own = layer ? widgetFilterWhere(widget.filter, layer.fields || []) : { where: null, label: "" };
     return {
       widget, dashboard, source, frame,
       body: frame.querySelector(".dash-widget__body"),
-      where: source ? whereFor(dashboard.filters, source.id, { exceptOwner: widget.id }) : null,
+      where: source ? joinWhere(whereFor(dashboard.filters, source.id, { exceptOwner: widget.id }), own.where) : null,
+      widgetFilter: own,
       filters: source ? dashboard.filters.filter((filter) => filter.sourceId === source.id) : [],
       crossfilter,
       data: this.data,

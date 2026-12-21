@@ -3,8 +3,8 @@
 // clause. Identical requests share one query and one cached result, at most
 // four queries run at once, and a superseded request is dropped when it
 // returns. Large aggregations run in a module worker.
-import { runAggregation } from "./aggregate.js?v=0.3.8-share";
-import { resolveLayer } from "./commands.js?v=0.3.8-share";
+import { runAggregation } from "./aggregate.js?v=0.3.9-filters";
+import { resolveLayer } from "./commands.js?v=0.3.9-filters";
 
 const MAX_CONCURRENT = 4;
 const WORKER_THRESHOLD = 20_000;
@@ -39,7 +39,8 @@ export class DashboardData {
   records(source, where = null) {
     const layer = this.layerFor(source);
     if (!layer) return Promise.reject(Object.assign(new Error(`“${source?.title || "This data"}” isn't on the map. Add it in GISMap Online to see its data.`), { status: "unavailable" }));
-    const key = `${layer.uid}\u0000${where || ""}`;
+    // The layer's own filter is part of the key: changing it on the map fetches again.
+    const key = `${layer.uid}\u0000${where || ""}\u0000${layer.where || ""}`;
     const cached = this.#cache.get(key);
     if (cached) return cached;
     const promise = this.#limited(async () => {
@@ -106,7 +107,7 @@ export class DashboardData {
     if (this.#worker) return true;
     if (typeof Worker !== "function") return false;
     try {
-      this.#worker = new Worker(new URL("./aggregate-worker.js?v=0.3.8-share", import.meta.url), { type: "module" });
+      this.#worker = new Worker(new URL("./aggregate-worker.js?v=0.3.9-filters", import.meta.url), { type: "module" });
       this.#worker.onmessage = ({ data }) => {
         const pending = this.#pending.get(data.id);
         if (!pending) return;

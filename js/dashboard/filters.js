@@ -2,6 +2,10 @@
 // can be inspected, cleared and saved; they become SQL only here, with field
 // names checked and every value written as a literal.
 
+import { conditionComplete, conditionLabel } from "../briefing-conditions.js?v=0.1.0";
+import { conditionsToWhere } from "../filter-sql.js?v=0.1.0";
+import { fieldKind } from "../presentation-query.js?v=0.30.0";
+
 const FIELD_NAME = /^[A-Za-z_][\w.]*$/;
 export const FILTER_OPS = Object.freeze(["in", "between"]);
 
@@ -49,4 +53,67 @@ export function whereFor(filters = [], sourceId, { exceptOwner = null } = {}) {
 /** Set (replace by id) or remove a filter, returning a new list. */
 export function upsertFilter(filters = [], filter) {
   return [...filters.filter((item) => item.id !== filter.id), filter];
+}
+
+// --- widget filters ---------------------------------------------------------------
+// A widget's own filter narrows only that widget, on top of its layer's filter on
+// the map and the dashboard's filters. It is stored as the conditions of the
+// shared filter builder ({ field, op, value, value2 } and Match all/any) and
+// becomes SQL only when the widget queries, against the layer's real fields.
+
+const CONDITION_OPS = new Set(["eq", "neq", "gt", "gte", "lt", "lte", "between", "in", "contains", "starts_with", "is_null", "is_not_null", "on", "before", "after"]);
+export const WIDGET_FILTER_LIMIT = 10;
+
+const kindFor = (fields, name) => fieldKind(fields.find((field) => field.name === name));
+
+/**
+ * A widget filter in its stored form ({ filter: null } when it has no condition),
+ * or an error. With `fields`, incomplete conditions and unknown fields are refused.
+ */
+export function normalizeWidgetFilter(input, fields = null) {
+  if (input == null) return { filter: null };
+  if (typeof input !== "object" || !Array.isArray(input.conditions)) return { error: "A widget filter needs a list of conditions." };
+  if (input.conditions.length > WIDGET_FILTER_LIMIT) return { error: `A widget filter can have at most ${WIDGET_FILTER_LIMIT} conditions.` };
+  const conditions = [];
+  for (const raw of input.conditions) {
+    if (!raw || typeof raw !== "object") return { error: "Each condition must be an object." };
+    const field = String(raw.field || "");
+    if (!FIELD_NAME.test(field)) return { error: `“${field}” is not a field name a filter can use.` };
+    if (!CONDITION_OPS.has(raw.op)) return { error: `Condition operator must be one of: ${[...CONDITION_OPS].join(", ")}.` };
+    const text = (value) => value == null ? "" : String(value).slice(0, 500);
+    const condition = { field, op: raw.op, value: text(raw.value), ...(raw.op === "between" ? { value2: text(raw.value2) } : {}) };
+    if (fields) {
+      if (!fields.some((item) => item.name === field)) return { error: `The data has no field “${field}”.` };
+      if (!conditionComplete(condition, kindFor(fields, field))) continue;
+    }
+    conditions.push(condition);
+  }
+  if (!conditions.length) return { filter: null };
+  return { filter: { conditions, logic: input.logic === "or" ? "or" : "and" } };
+}
+
+/** A widget filter as { where, label }, or { error } when it doesn't fit the data's fields. */
+export function widgetFilterWhere(filter, fields = []) {
+  if (!filter?.conditions?.length) return { where: null, label: "" };
+  try {
+    return { where: conditionsToWhere(filter.conditions, filter.logic, fields), label: widgetFilterLabel(filter, fields) };
+  } catch (error) {
+    return { error: `This widget's filter doesn't fit its data: ${error.message}` };
+  }
+}
+
+/** A readable summary, such as “YEAR_ between 1960 and 1969 and STATE is CA”. */
+export function widgetFilterLabel(filter, fields = []) {
+  if (!filter?.conditions?.length) return "";
+  return filter.conditions.map((condition) => {
+    const field = fields.find((item) => item.name === condition.field);
+    return conditionLabel(condition, fieldKind(field), field?.alias || condition.field);
+  }).join(filter.logic === "or" ? " or " : " and ");
+}
+
+/** Where clauses joined with AND, or null. */
+export function joinWhere(...parts) {
+  const clauses = parts.filter(Boolean);
+  if (clauses.length < 2) return clauses[0] || null;
+  return clauses.map((part) => `(${part})`).join(" AND ");
 }

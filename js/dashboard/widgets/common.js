@@ -2,7 +2,7 @@
 // records, drops superseded results, keeps the last good result (marked stale)
 // when a refresh fails, and writes the transparency note (spec §9.4).
 
-export { escapeHtml } from "../renderer.js?v=0.3.8-share";
+export { escapeHtml } from "../renderer.js?v=0.3.9-filters";
 
 export const formatNumber = (value, precision = 0) => value == null ? "—" : Number(value).toLocaleString(undefined, { minimumFractionDigits: precision, maximumFractionDigits: precision });
 
@@ -12,13 +12,19 @@ export function createLoader() {
   let last = null;
   return async function load(context) {
     const mine = ++generation;
-    const { source, where, filters, widget } = context;
-    context.setStatus("loading", last ? noteFor(last, filters, widget) : "");
+    const { source, where, filters, widget, widgetFilter } = context;
+    if (widgetFilter?.error) {
+      context.setStatus("error", widgetFilter.error);
+      context.body.innerHTML = `<div class="dash-setup dash-setup--error"><p>${escapeText(widgetFilter.error)}</p></div>`;
+      return null;
+    }
+    const note = (dataset) => noteFor(dataset, filters, widget, widgetFilter?.label);
+    context.setStatus("loading", last ? note(last) : "");
     try {
       const dataset = await context.data.records(source, where);
       if (mine !== generation) return null;
       last = dataset;
-      context.setStatus(dataset.partial ? "partial" : "current", noteFor(dataset, filters, widget));
+      context.setStatus(dataset.partial ? "partial" : "current", note(dataset));
       return dataset;
     } catch (error) {
       if (mine !== generation) return null;
@@ -35,9 +41,10 @@ export function createLoader() {
 
 const escapeText = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
-function noteFor(dataset, filters = [], widget) {
+function noteFor(dataset, filters = [], widget, ownLabel = "") {
   const applied = filters.filter((filter) => filter.owner !== widget.id);
   const parts = [`${dataset.rows.length.toLocaleString()} records`, dataset.layer?.title ? `from ${dataset.layer.title}` : ""];
+  if (ownLabel) parts.push(`this widget: ${ownLabel}`);
   if (applied.length) parts.push(`filtered by ${applied.map((filter) => `${filter.field} = ${filter.label}`).join("; ")}`);
   if (dataset.partial) parts.push("partial: the source sent only part of its records");
   return parts.filter(Boolean).join(" · ");
