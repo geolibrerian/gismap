@@ -17,7 +17,6 @@ import { normalizeCharts } from "./charting-tools.js?v=0.68.0-charts1";
 import { stripProjectCredentials } from "./project-privacy.js?v=0.62.7-save-all";
 
 const STORAGE_KEY = "gismap-online:projects:v1";
-const CURRENT_KEY = "gismap-online:current-project:v1";
 const TOUR_DEFAULTS = Object.freeze({ transitionMode: "smooth", lingerSeconds: 4, heading: 0, tilt: 0 });
 
 function finite(value, fallback) {
@@ -32,15 +31,6 @@ function normalizeTourDefaults(value = {}) {
     heading: Math.min(360, Math.max(-360, finite(value?.heading, TOUR_DEFAULTS.heading))),
     tilt: Math.min(179, Math.max(0, finite(value?.tilt, TOUR_DEFAULTS.tilt))),
   };
-}
-
-// Parameters that say how the app is shown, not what it opens.
-const DISPLAY_PARAMETERS = /^(?:engine|lang|utm_\w+)$/;
-
-/** Whether an address opens the plain workspace, so the last project may reopen there. Links to a map, example or embed may not. */
-export function isPlainWorkspaceAddress({ pathname = "/", search = "", hash = "" } = {}) {
-  if (/\/m\/[^/]+\/?$/.test(pathname) || hash.replace(/^#/, "")) return false;
-  return [...new URLSearchParams(search).keys()].every((key) => DISPLAY_PARAMETERS.test(key));
 }
 
 function makeId() {
@@ -119,7 +109,6 @@ export class ProjectManager {
     await this.mapController.restoreView({ center: [-98.5, 39.5], zoom: 4, heading: 0, tilt: 35 });
     this.current = this.#blank(name.trim() || "Untitled project");
     this.unrestoredLayers = [];
-    this.#rememberCurrent(null);
     this.events.publish("project:loaded", { project: this.current, missingFiles: [] });
     return this.current;
   }
@@ -155,14 +144,6 @@ export class ProjectManager {
     return project;
   }
 
-  /** Records which saved project reopens on the next visit; null for none. */
-  #rememberCurrent(id) {
-    try {
-      if (id) localStorage.setItem(CURRENT_KEY, id);
-      else localStorage.removeItem(CURRENT_KEY);
-    } catch { /* Storage is blocked: nothing reopens. */ }
-  }
-
   #drawingsStyle() {
     const style = this.mapController.getDrawingsStyle?.() ?? {};
     return Object.keys(style).length ? style : this.current.drawingsStyle ?? null;
@@ -181,7 +162,6 @@ export class ProjectManager {
     const store = this.#readStore();
     store[project.id] = project;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-    this.#rememberCurrent(project.id);
     this.unrestoredLayers = [];
     this.events.publish("project:saved", { project });
     return project;
@@ -198,7 +178,6 @@ export class ProjectManager {
     const project = this.#automaticSnapshot();
     store[project.id] = project;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-    this.#rememberCurrent(project.id);
     this.events.publish("project:saved", { project, automatic: true });
     return true;
   }
@@ -224,21 +203,7 @@ export class ProjectManager {
   async loadSaved(id) {
     const project = this.#readStore()[id];
     if (!project) throw new Error("That local project no longer exists.");
-    const loaded = await this.load(project);
-    this.#rememberCurrent(id);
-    return loaded;
-  }
-
-  /**
-   * Reopens the project that was last saved or selected in this browser, or returns null.
-   * `engine` is the map engine the address names; it wins over the one the project was saved with.
-   */
-  async reopenLast({ engine = null } = {}) {
-    let id = null;
-    try { id = localStorage.getItem(CURRENT_KEY); } catch { /* Storage is blocked. */ }
-    const project = id ? this.#readStore()[id] : null;
-    if (!project) return null;
-    return this.load(engine ? { ...project, engine } : project);
+    return this.load(project);
   }
 
   async load(project, packageFiles = new Map()) {
