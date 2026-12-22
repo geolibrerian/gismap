@@ -200,6 +200,20 @@ export class ProjectManager {
     return structuredClone(prepared.tasks);
   }
 
+  /**
+   * Deletes saved projects from this browser and returns the ones removed. If the
+   * open project is among them it stays on the map, unsaved, so nothing on screen is lost.
+   */
+  deleteSaved(ids) {
+    const store = this.#readStore();
+    const removed = [...new Set(ids)].filter((id) => Object.hasOwn(store, id)).map((id) => store[id]);
+    if (!removed.length) return removed;
+    for (const project of removed) delete store[project.id];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    this.events.publish("project:deleted", { ids: removed.map((project) => project.id) });
+    return removed;
+  }
+
   async loadSaved(id) {
     const project = this.#readStore()[id];
     if (!project) throw new Error("That local project no longer exists.");

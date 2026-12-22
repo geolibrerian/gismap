@@ -622,6 +622,10 @@
       "status": "checked",
       "src": "fa67e4d0dae5"
     },
+    "project.deleteProjects": {
+      "status": "checked",
+      "src": "61acf1944d91"
+    },
     "project.saveProject": {
       "status": "checked",
       "src": "08330ed07cfe"
