@@ -22,6 +22,7 @@ export const DISPLAY_SETTINGS = Object.freeze({
 export const APP_GUIDE = Object.freeze([
   // Project menu
   { path: "Project → Select project · Create project · Save project", keywords: "project open new save", text: "Projects keep layers, styles, views, briefings and tours. Save project stores the current map in this browser." },
+  { path: "Project → Delete projects…", keywords: "delete remove erase clean up saved projects bulk several", text: "Deletes projects saved in this browser, after a confirmation. With more than 10 saved, tick several (or Select all) and delete them together. It can't be undone; download a project first to keep a copy." },
   { path: "Project → Copy share link", keywords: "share link url copy", text: "Copies a link that opens the map as it is now." },
   { path: "Tools → Dashboard Studio · Create dashboard", keywords: "dashboard studio charts metrics table builder", text: "Opens Dashboard Studio: build a dashboard of the map, numbers, charts and a table from the current map or a template, saved in this browser and exported as a .gisdashboard file." },
   { path: "Project → Share & export… · Share map link & QR… · Map PDF", keywords: "share export qr code pdf print image", text: "Share a link or QR code, or export the map as a PDF." },

@@ -1778,6 +1778,19 @@ button.enterprise-row:hover { border-color: var(--green-2); }
 .enterprise-row small { color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .06em; }
 .enterprise-row > button { border: 1px solid var(--line); border-radius: 5px; padding: 6px 10px; background: var(--paper); cursor: pointer; font-size: 11px; }
 .project-card { display: grid; gap: 3px; width: 100%; padding: 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); text-align: left; cursor: pointer; }
+.project-delete-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.project-delete-row label { display: flex; gap: 11px; align-items: center; min-width: 0; cursor: pointer; }
+.project-delete-row span { display: grid; gap: 3px; min-width: 0; }
+.project-delete-row strong, .project-delete-names { overflow-wrap: anywhere; }
+.project-delete-row small { color: var(--muted); font-size: 10px; }
+/* The list scrolls inside the dialog, with Select all and Delete selected kept in reach above it. */
+.app-dialog:not(.app-dialog--docked) .dialog__shell:has(.project-delete-all) { grid-template-rows: auto minmax(0, 1fr) auto; }
+.project-delete-all { position: sticky; z-index: 1; top: -20px; display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 12px 0 0; padding: 8px 14px; background: var(--paper); box-shadow: 0 -8px 0 var(--paper); font-size: 12px; font-weight: 700; }
+.project-delete-all label { display: flex; gap: 11px; align-items: center; cursor: pointer; }
+.project-delete-names { max-height: 220px; margin: 0 0 14px; padding: 12px 12px 12px 30px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+:is(.project-delete-row, .project-delete-all) .button--danger, #dialog-actions .button--danger { border: 1px solid var(--danger); border-radius: 6px; padding: 8px 10px; color: var(--danger); background: var(--surface); cursor: pointer; font-size: 12px; }
+:is(.project-delete-row, .project-delete-all) .button--danger:hover:not(:disabled), #dialog-actions .button--danger:hover { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); }
+.project-delete-all .button--danger:disabled { opacity: .55; cursor: default; }
 .project-card:hover { border-color: var(--green-2); }
 .project-card span { color: var(--muted); font-size: 10px; }
 .smart-image-intro { padding: 15px; border: 1px solid color-mix(in srgb, var(--green-2) 42%, var(--line)); border-radius: 12px; background: color-mix(in srgb, var(--green-2) 8%, var(--surface)); }

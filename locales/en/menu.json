@@ -3,6 +3,7 @@
     "selectProject": "Select project",
     "createProject": "Create project",
     "saveProject": "Save project",
+    "deleteProjects": "Delete projects…",
     "downloadProject": "Download project…",
     "copyShareLink": "Copy share link",
     "saveToGismapSi": "Save to GISMap SI",

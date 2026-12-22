@@ -79,3 +79,37 @@ test("a saved project opens only when it is chosen", async () => {
   const app = await readFile(new URL("../js/app.js", import.meta.url), "utf8");
   assert.doesNotMatch(app, /reopenLast|loadSaved|projectManager\.(?:list|load)\(/);
 });
+
+test("deleting saved projects removes only those, and the open one is not saved again", () => {
+  const { data, visit } = setup();
+  const { manager } = visit();
+  const published = [];
+  manager.events = { publish: (topic, detail) => published.push([topic, detail]) };
+  const open = manager.save("Open");
+  const others = Object.fromEntries(["a", "b", "c"].map((id) => [id, { ...open, id, name: id }]));
+  data.set(STORE, JSON.stringify({ [open.id]: open, ...others }));
+  published.length = 0;
+
+  assert.deepEqual(manager.deleteSaved(["a", "c", "c", "gone", "toString"]).map((project) => project.name), ["a", "c"]);
+  assert.deepEqual(manager.list().map((project) => project.name).sort(), ["Open", "b"]);
+  assert.deepEqual(published, [["project:deleted", { ids: ["a", "c"] }]]);
+
+  manager.deleteSaved([open.id]);
+  assert.equal(manager.current.name, "Open", "the open project stays on the map");
+  assert.equal(manager.isSaved(), false);
+  manager.addBookmark({ name: "Here" });
+  assert.deepEqual(manager.list().map((project) => project.name), ["b"], "an automatic save does not bring it back");
+  assert.deepEqual(manager.deleteSaved(["gone"]), []);
+});
+
+test("Delete projects is in the Project menu and always asks first", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const ui = await readFile(new URL("../js/ui.js", import.meta.url), "utf8");
+  assert.match(html, /data-action="project-delete">Delete projects…</);
+  assert.match(ui, /BULK_DELETE_THRESHOLD = 10;/);
+  assert.match(ui, /projects\.length > BULK_DELETE_THRESHOLD/);
+  // The only caller is the confirmation dialog's own button.
+  assert.equal(ui.match(/deleteSaved\(/g).length, 1);
+  const confirmation = ui.slice(ui.indexOf("  #confirmDeleteProjects("), ui.indexOf("  #createProjectDialog("));
+  assert.match(confirmation, /label: "Cancel"[\s\S]*deleteSaved\(/);
+});

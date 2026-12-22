@@ -13,8 +13,8 @@ import { POPULAR_SERVICES } from "./catalog.js?v=0.71.0-subsurface";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.99.0-example-projects";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
-import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.95.4-menus";
-import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.95.4-menus";
+import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.100.0-delete-projects";
+import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.100.0-delete-projects";
 import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.95.4-menus";
 import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.95.4-menus";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
@@ -82,11 +82,13 @@ import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } 
 import { normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
 import { defaultRun } from "./text-boxes.js?v=0.65.0-paths";
-import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.2.1-readout";
+import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.2.2-delete-projects";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 const DISPLAY_SETTINGS_KEY = "gismap-online:display:v1";
 const DEFAULT_BRAND = Object.freeze({ name: BRAND.name, logo: `./${BRAND.logo}` });
+// With more saved projects than this, Delete projects can select several at once.
+const BULK_DELETE_THRESHOLD = 10;
 const WELCOME_PREFERENCE_KEY = "gismap.welcome.v1";
 const DOCKABLE_PANELS = { places: "Places", bookmarks: "Bookmarks", draw: "Draw", intelligence: "Intelligence", layers: "Layers", observations: "Notes & Tasks" };
 const RECENT_PLACES_KEY = "gismap-online:recent-places:v1";
@@ -1205,6 +1207,11 @@ export class UIController {
         this.error(`Reattach local file${missingFiles.length === 1 ? "" : "s"}: ${missingFiles.join(", ")}`);
       }
     });
+    this.events.subscribe("project:deleted", ({ ids }) => {
+      if (!ids.includes(this.projectManager.current.id)) return;
+      this.#showProject(this.projectManager.current);
+      this.#syncBriefingSave();
+    });
     this.events.subscribe("project:saved", ({ project, automatic }) => {
       this.#showProject(project, "Saved");
       if (!automatic) this.toast("Project saved in this browser.");
@@ -2061,6 +2068,9 @@ export class UIController {
         case "project-create":
           this.#createProjectDialog();
           break;
+        case "project-delete":
+          this.#deleteProjectsDialog();
+          break;
         case "project-save":
           this.#saveProjectDialog();
           break;
@@ -2420,6 +2430,79 @@ export class UIController {
         await this.projectManager.loadSaved(button.dataset.projectId);
       }),
     );
+  }
+
+  /**
+   * Deletes saved projects: one at a time, or several at once when the list is
+   * long (more than BULK_DELETE_THRESHOLD). `selected` keeps the ticks when the
+   * confirmation is cancelled.
+   */
+  #deleteProjectsDialog({ selected = new Set() } = {}) {
+    const projects = this.projectManager.list();
+    const bulk = projects.length > BULK_DELETE_THRESHOLD;
+    const row = (project) => {
+      const id = escapeHtml(project.id);
+      const open = project.id === this.projectManager.current.id ? " · Open now" : "";
+      const details = `<span><strong>${escapeHtml(project.name)}</strong><small>${escapeHtml(new Date(project.updatedAt).toLocaleString())} · ${project.layers?.length ?? 0} layers${open}</small></span>`;
+      return `<div class="project-delete-row">
+        ${bulk ? `<label><input type="checkbox" data-delete-select="${id}" ${selected.has(project.id) ? "checked" : ""} />${details}</label>` : details}
+        <button type="button" class="button--danger" data-delete-project="${id}" aria-label="Delete ${escapeHtml(project.name)}">Delete</button>
+      </div>`;
+    };
+    this.openDialog({
+      eyebrow: "Local projects",
+      title: "Delete projects",
+      content: projects.length
+        ? `<p class="form-note">These projects are saved in this browser only. Downloaded files and shared links are not affected.</p>
+          ${bulk ? '<div class="project-delete-all"><label><input type="checkbox" data-delete-all /> <span>Select all</span></label><button type="button" class="button--danger" data-delete-selected>Delete selected</button></div>' : ""}
+          <div class="project-list">${projects.map(row).join("")}</div>`
+        : '<div class="empty-state">No projects are saved in this browser yet.</div>',
+    });
+    const confirmDelete = (ids) => this.#confirmDeleteProjects(projects.filter((project) => ids.includes(project.id)), { selected: bulk ? chosen() : new Set() });
+    this.dialog.querySelectorAll("[data-delete-project]").forEach((button) => button.addEventListener("click", () => confirmDelete([button.dataset.deleteProject])));
+    const boxes = [...this.dialog.querySelectorAll("[data-delete-select]")];
+    const chosen = () => new Set(boxes.filter((box) => box.checked).map((box) => box.dataset.deleteSelect));
+    if (!bulk) return;
+    const all = this.dialog.querySelector("[data-delete-all]");
+    const deleteSelected = this.dialog.querySelector("[data-delete-selected]");
+    deleteSelected.addEventListener("click", () => confirmDelete([...chosen()]));
+    const sync = () => {
+      const count = chosen().size;
+      all.checked = count === boxes.length;
+      all.indeterminate = count > 0 && count < boxes.length;
+      deleteSelected.disabled = count === 0;
+      deleteSelected.textContent = count ? `Delete selected (${count})` : "Delete selected";
+    };
+    all.addEventListener("change", () => { boxes.forEach((box) => { box.checked = all.checked; }); sync(); });
+    boxes.forEach((box) => box.addEventListener("change", sync));
+    sync();
+  }
+
+  /** Names what will go and asks first; Cancel returns to the list as it was. */
+  #confirmDeleteProjects(projects, { selected = new Set() } = {}) {
+    if (!projects.length) return;
+    const one = projects.length === 1;
+    const openNow = projects.some((project) => project.id === this.projectManager.current.id);
+    this.openDialog({
+      eyebrow: "Local projects",
+      title: one ? "Delete this project?" : `Delete ${projects.length} projects?`,
+      content: `<ul class="project-delete-names">${projects.map((project) => `<li>${escapeHtml(project.name)}</li>`).join("")}</ul>
+        <p><strong>This can't be undone.</strong> To keep a copy, cancel, open the project and choose Project → Download project… first.</p>
+        ${openNow ? '<p class="form-note">The project that is open now stays on the map, but it will no longer be saved.</p>' : ""}`,
+      actions: [
+        { label: "Cancel", handler: () => this.#deleteProjectsDialog({ selected }) },
+        { label: one ? "Delete project" : `Delete ${projects.length} projects`, danger: true, handler: () => {
+          let removed;
+          try { removed = this.projectManager.deleteSaved(projects.map((project) => project.id)); } catch (error) { this.error(`The projects could not be deleted: ${error.message}`); return; }
+          this.toast(removed.length === 1 ? `${removed[0].name} deleted.` : `${removed.length} projects deleted.`);
+          if (!this.projectManager.list().length) { this.dialog.close(); return; }
+          for (const project of removed) selected.delete(project.id);
+          this.#deleteProjectsDialog({ selected });
+        } },
+      ],
+    });
+    // Start on Cancel, so Enter never deletes by accident.
+    this.dialog.querySelector("#dialog-actions button")?.focus();
   }
 
   #createProjectDialog() {
@@ -11045,6 +11128,7 @@ export class UIController {
       button.type = "button";
       button.textContent = action.label;
       if (action.primary) button.className = "button--primary";
+      else if (action.danger) button.className = "button--danger";
       button.addEventListener("click", action.handler);
       footer.append(button);
     });

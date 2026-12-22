@@ -3,6 +3,7 @@
     "selectProject": "Seleccionar proyecto",
     "createProject": "Crear proyecto",
     "saveProject": "Guardar proyecto",
+    "deleteProjects": "Eliminar proyectos…",
     "downloadProject": "Descargar proyecto…",
     "copyShareLink": "Copiar enlace para compartir",
     "saveToGismapSi": "Guardar en GISMap SI",
