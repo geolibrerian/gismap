@@ -1790,6 +1790,10 @@ button.enterprise-row:hover { border-color: var(--green-2); }
 .project-download-formats dd { margin: 3px 0 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
 .catalog-card { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .catalog-card h3 { margin: 3px 0; font-size: 13px; }
+.catalog-section { margin-bottom: 20px; }
+.catalog-section > h3, .catalog-heading { margin: 0 0 6px; font-size: 15px; }
+.catalog-heading { margin-bottom: 10px; }
+.catalog-section > .form-note { margin: 0 0 10px; }
 .catalog-card p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
 @media (max-width: 560px) { .server-directory-input { grid-template-columns: 1fr; } }
 .about-copy p { margin-top: 0; line-height: 1.6; }

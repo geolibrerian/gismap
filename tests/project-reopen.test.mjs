@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isPlainWorkspaceAddress, ProjectManager } from "../js/project.js";
+import { readFile } from "node:fs/promises";
+import { ProjectManager } from "../js/project.js";
 
-const CURRENT = "gismap-online:current-project:v1";
 const STORE = "gismap-online:projects:v1";
 
 function setup({ failing = [] } = {}) {
@@ -32,48 +32,6 @@ function setup({ failing = [] } = {}) {
   return { data, visit, stored };
 }
 
-test("the last saved or selected project reopens on the next visit", async () => {
-  const { visit } = setup();
-  const first = visit();
-  assert.equal(await first.manager.reopenLast(), null);
-  await first.map.addService({ url: "https://a.test/0", title: "A" });
-  const a = first.manager.save("First");
-
-  const second = visit().manager;
-  await second.reopenLast();
-  assert.equal(second.current.name, "First");
-  assert.equal(second.snapshot().layers.length, 1);
-
-  await second.create("Other");
-  second.save();
-  await second.loadSaved(a.id);
-  const third = visit().manager;
-  await third.reopenLast();
-  assert.equal(third.current.name, "First");
-});
-
-test("a new project, or one no longer stored, does not bring the old one back", async () => {
-  const { data, visit } = setup();
-  const { manager } = visit();
-  manager.save("Old");
-  await manager.create("New");
-  assert.equal(await visit().manager.reopenLast(), null);
-  data.set(CURRENT, "gone");
-  assert.equal(await visit().manager.reopenLast(), null);
-});
-
-test("the engine named in the address wins over the saved one", async () => {
-  const { data, visit } = setup();
-  const saved = visit().manager.save("Map");
-  data.set(STORE, JSON.stringify({ [saved.id]: { ...saved, engine: "arcgis" } }));
-  const plain = visit();
-  await plain.manager.reopenLast();
-  assert.deepEqual(plain.map.engines, ["arcgis"]);
-  const named = visit();
-  await named.manager.reopenLast({ engine: "maplibre" });
-  assert.deepEqual(named.map.engines, []);
-});
-
 test("automatic saves keep layers that could not be loaded, in their place", async () => {
   const failing = [];
   const { visit, stored } = setup({ failing });
@@ -82,7 +40,7 @@ test("automatic saves keep layers that could not be loaded, in their place", asy
   const saved = first.manager.save("Map");
   failing.push("https://b.test/0");
   const { manager } = visit();
-  await manager.reopenLast();
+  await manager.loadSaved(saved.id);
   manager.addBookmark({ name: "Here" });
   assert.deepEqual(stored(saved.id).layers.map((layer) => layer.title), ["a", "b", "c"]);
   // Saving by hand stores the map as it is shown.
@@ -96,7 +54,7 @@ test("a layer added again after it failed to load is saved once", async () => {
   const saved = visit().manager.save("Map");
   data.set(STORE, JSON.stringify({ [saved.id]: { ...saved, layers: [{ url: "https://b.test/0", title: "b" }, { local: true, fileName: "c.geojson", projectPath: "data/c.geojson", title: "c" }] } }));
   const { manager, map } = visit();
-  await manager.reopenLast();
+  await manager.loadSaved(saved.id);
   failing.length = 0;
   await map.addService({ url: "https://b.test/0", title: "b" });
   await map.addService({ local: true, fileName: "c.geojson", projectPath: "data/other/c.geojson", title: "c" });
@@ -104,9 +62,20 @@ test("a layer added again after it failed to load is saved once", async () => {
   assert.deepEqual(stored(saved.id).layers.map((layer) => layer.title), ["b", "c"]);
 });
 
-test("only the plain workspace address reopens a project", () => {
-  for (const search of ["", "?engine=arcgis", "?lang=es&utm_source=x"]) assert.equal(isPlainWorkspaceAddress({ pathname: "/", search, hash: "" }), true, search);
-  for (const search of ["?layer=https://a.test", "?example=x", "?embed=1", "?workflow=tasks", "?welcome=1"]) assert.equal(isPlainWorkspaceAddress({ search }), false, search);
-  for (const hash of ["#map=z1", "#at=1,2", "#tour=x"]) assert.equal(isPlainWorkspaceAddress({ hash }), false, hash);
-  assert.equal(isPlainWorkspaceAddress({ pathname: "/m/abc123" }), false);
+test("a saved project opens only when it is chosen", async () => {
+  const { data, visit } = setup();
+  const first = visit();
+  await first.map.addService({ url: "https://a.test/0", title: "A" });
+  const saved = first.manager.save("First");
+  assert.deepEqual([...data.keys()], [STORE], "saving records no project to open next time");
+
+  const { manager } = visit();
+  assert.equal(manager.current.name, "Untitled project");
+  await manager.loadSaved(saved.id);
+  assert.equal(manager.current.name, "First");
+  assert.equal(manager.snapshot().layers.length, 1);
+
+  // Startup never loads from the saved projects by itself.
+  const app = await readFile(new URL("../js/app.js", import.meta.url), "utf8");
+  assert.doesNotMatch(app, /reopenLast|loadSaved|projectManager\.(?:list|load)\(/);
 });

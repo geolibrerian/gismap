@@ -6,12 +6,12 @@ import { MapController } from "./map-controller.js?v=0.98.10-readout-position";
 import { listEngines } from "./engines/engine-registry.js?v=0.98.10-readout-position";
 import { chooseEngine } from "./engine-preference.js?v=0.52.5";
 import { BASEMAP_IDS } from "./basemap-catalog.js?v=0.53.0-gallery1";
-import { isPlainWorkspaceAddress, ProjectManager } from "./project.js?v=0.98.10-readout-position";
+import { ProjectManager } from "./project.js?v=0.99.0-example-projects";
 import { IdentifyController } from "./identify.js?v=0.55.0-intel-zoom";
 import { AttributeTableController } from "./attribute-table.js?v=0.61.2-layer-tools";
 import { AIController } from "./ai.js?v=0.95.5-ai-menu";
 import { ToolManager } from "./tool-manager.js?v=0.37.0";
-import { UIController } from "./ui.js?v=0.98.10-readout-position";
+import { UIController } from "./ui.js?v=0.99.0-example-projects";
 import { ExportController } from "./export/export-controller.js?v=0.37.0";
 import { SHARE_BASEMAPS, parseShareParameters } from "./share.js?v=0.71.0-subsurface";
 import { readShareLocation } from "./map-share.js?v=0.98.10-readout-position";
@@ -23,7 +23,7 @@ import { ApplicationRuntime } from "./application-runtime.js?v=0.68.0-charts1";
 import { PanelManager } from "./panel-manager.js?v=0.18.2";
 import { MobilePanelManager } from "./mobile-panel-manager.js?v=0.18.2";
 import { MobileWorkflowRouter } from "./mobile-workflow-router.js?v=0.82.0-geopdf";
-import { createClientApi } from "./briefing-api.js?v=0.98.10-readout-position";
+import { createClientApi } from "./briefing-api.js?v=0.99.0-example-projects";
 import { createPrintApi, hasWebgl, registerPrintTools, webglIssue } from "./print-api.js?v=0.54.0-print";
 import { MAP_TEMPLATES } from "./map-templates.js?v=0.82.0-geopdf";
 import { readProjectFromPng } from "./smart-image.js?v=0.82.0-geopdf";
@@ -448,12 +448,6 @@ async function start() {
 
   // Waits that depend on drawing (camera moves) never finish in a hidden tab.
   const within = (promise, seconds) => Promise.race([promise, new Promise((resolve) => setTimeout(resolve, seconds * 1000))]);
-  // The last saved project reopens at the plain address; a link, an example or an embed opens only what it names.
-  if (window.parent === window && isPlainWorkspaceAddress(location)) {
-    const namedEngine = launchParams.has("engine") ? mapController.getEngineId() : null;
-    await within(projectManager.reopenLast({ engine: namedEngine }), 120)
-      .catch((error) => events.publish("app:error", { message: `Your last project could not be reopened: ${error.message}` }));
-  }
   const sharedLayers = [];
   try {
     if (sharedError) throw sharedError;

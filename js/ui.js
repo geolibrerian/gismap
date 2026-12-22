@@ -10,6 +10,7 @@ import { openMapNotesPanel } from "./map-notes-panel.js?v=0.82.0-geopdf";
 import { refreshNoteRelationships } from "./note-relationships-ui.js?v=0.1.0";
 import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
 import { POPULAR_SERVICES } from "./catalog.js?v=0.71.0-subsurface";
+import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.99.0-example-projects";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.95.4-menus";
@@ -4737,11 +4738,40 @@ export class UIController {
     urlInput.addEventListener("change", suggest);
   }
 
+  /** What a new map would leave behind, so opening an example asks first. */
+  #mapHasContent() {
+    if (!this.mapController.isReady()) return false;
+    const { presentation = {}, ...project } = this.projectManager.snapshot();
+    return [project.layers, project.drawings, project.textBoxes, project.bookmarks, project.notes, project.mapNotes, project.mobile?.fieldTasks, presentation.chapters, presentation.briefing?.slides]
+      .some((list) => list?.length > 0);
+  }
+
+  /** Opens an example at its own address, so it is a new project and never saves over the one that is open. */
+  #openExampleProject(example) {
+    if (this.#mapHasContent() && !confirm(`Open “${example.title}”? It replaces the map you have open. Save your project first to keep any changes.`)) return;
+    this.dialog.close();
+    const target = new URL(appUrl(example.link));
+    const language = new URLSearchParams(location.search).get("lang");
+    if (language) target.searchParams.set("lang", language);
+    openGisMapLink(target.href);
+  }
+
+  /** The starter catalog: finished example projects and public data. A caller that needs a layer (onLayerAdded) gets the data only. */
   #popularDataDialog(onLayerAdded = null) {
     this.openDialog({
       eyebrow: "Starter catalog",
-      title: "Popular data services",
-      content: `<section class="server-directory-card" aria-labelledby="server-directory-title">
+      title: onLayerAdded ? "Popular data services" : "Example projects and data",
+      content: `${onLayerAdded ? "" : `<section class="catalog-section" aria-labelledby="catalog-projects-title">
+        <h3 id="catalog-projects-title">Example projects</h3>
+        <p class="form-note">Finished maps, briefings and tours. Each opens as a new project you can explore, change and save as your own.</p>
+        <div class="catalog-list">${EXAMPLE_PROJECTS.map((example) => `
+          <article class="catalog-card">
+            <div><span class="eyebrow">${escapeHtml(example.kind)}</span><h3>${escapeHtml(example.title)}</h3><p>${escapeHtml(example.description)}</p></div>
+            <button type="button" data-example-project="${escapeHtml(example.id)}" aria-label="Open ${escapeHtml(example.title)}">Open</button>
+          </article>`).join("")}</div>
+        <p class="catalog-directory-link"><a href="${escapeHtml(appUrl("examples/"))}" target="_blank" rel="noopener">See all examples ↗</a></p>
+      </section>
+      <h3 class="catalog-heading">Popular data services</h3>`}<section class="server-directory-card" aria-labelledby="server-directory-title">
         <div>
           <h3 id="server-directory-title">GIS Server Directory</h3>
           <p>Search the original directory of public government ArcGIS servers, then paste a selected top-level endpoint below.</p>
@@ -4761,6 +4791,9 @@ export class UIController {
           <button type="button" data-catalog-id="${escapeHtml(service.id)}">Add</button>
         </article>`).join("")}</div><p class="catalog-directory-link"><a href="https://mappingsupport.com/p/surf_gis/list-federal-state-county-city-GIS-servers.pdf" target="_blank" rel="noopener noreferrer">Find more public data services here ↗</a></p><p class="form-note">Edit <code>js/catalog.js</code> to curate this list.</p>`,
     });
+    this.dialog.querySelectorAll("[data-example-project]").forEach((button) =>
+      button.addEventListener("click", () => this.#openExampleProject(EXAMPLE_PROJECTS.find((item) => item.id === button.dataset.exampleProject))),
+    );
     this.dialog.querySelector("#server-directory-browse").addEventListener("click", async () => {
       try {
         const rootUrl = normalizeArcGisDirectoryUrl(this.dialog.querySelector("#server-directory-url").value);
