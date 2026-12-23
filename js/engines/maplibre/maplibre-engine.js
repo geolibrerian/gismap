@@ -1,4 +1,4 @@
-// The MapLibre engine (experimental): a web map drawn with MapLibre GL JS
+// The MapLibre engine: a web map drawn with MapLibre GL JS
 // on open OpenFreeMap basemaps. It implements the renderer contract in
 // ../engine-interface.js. GeoJSON and ArcGIS feature layers are held in the
 // browser as GeoJSON (ArcGIS features keep their service's fields and object
@@ -17,7 +17,7 @@ import { tourChapterPoint, tourMarkerDataUrl } from "../tour-markers.js?v=0.65.9
 import { madeWithForPage, madeWithHtml } from "../../made-with.js?v=0.65.8-made-with";
 import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.54.0-vector1";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
-import { unsupported } from "../engine-interface.js?v=0.85.0-flow3d";
+import { unsupported } from "../engine-interface.js?v=0.86.0-deck";
 import { openBasemapFor, withUsgsImagery } from "./basemaps.js?v=0.53.0-gallery1";
 import { mountBasemapGallery } from "./basemap-gallery.js?v=0.53.0-gallery1";
 import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0.53.0-gallery1";
@@ -30,7 +30,7 @@ import { rendererToPaint } from "./arcgis-renderer.js?v=0.42.0";
 import { legendForLayer } from "./legend.js?v=0.71.0-subsurface";
 import { inspectExternalTiles } from "./external-tiles.js?v=0.71.0-subsurface";
 import { hostCredit, joinCredits, legendSwatch, plainAttribution } from "../map-credits.js?v=0.1.0";
-import { effectData } from "../../cinematic/effect-data.js?v=0.1.0";
+import { effectData } from "../../cinematic/effect-data.js?v=0.2.0";
 import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_TYPES, effectSettings, effectFields, effectName, interiorShown, sizeLabel, effectRanges, resolveQuality, suggestEffect } from "../../cinematic/cinematic-effects.js?v=0.81.0-colors";
 
 // A layer effect draws over at most this many features; more would cost frame rate for no visible gain.
@@ -50,9 +50,11 @@ import { terracedSurface } from "../../terraced-surface.js?v=0.72.0-terraces";
 import { loadTurf } from "../../spatial-analysis.js?v=0.69.0-extent";
 import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "../../scene3d.js?v=0.1.0";
 import { THREE_LAYER_ID, ThreeHost, loadThree } from "../three/three-host.js?v=0.1.5";
+import { DeckHost, loadDeck } from "../deck/deck-host.js?v=0.1.0";
+import { VIEW3D_TYPES, buildView3d, normalizeView3d, view3dProblem } from "../../view3d.js?v=0.1.0";
 import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, parseColor, rendererColorResolver, subsurfaceSummary } from "../../subsurface.js?v=0.71.0-subsurface";
 
-export const MAPLIBRE_CAPABILITIES = Object.freeze(["view-2d", "view-3d", "spatial-chart-3d", "three-3d", "basemaps", "basemap-themes", "ground", "layers-arcgis", "layers-files", "query", "feature-filter", "renderer-spec", "renderer-native", "identify", "highlight", "capture", "geocode", "buildings-3d", "subsurface", "draw", "measurement", "legend", "tour-markers", "native"]);
+export const MAPLIBRE_CAPABILITIES = Object.freeze(["view-2d", "view-3d", "spatial-chart-3d", "three-3d", "deck-3d", "basemaps", "basemap-themes", "ground", "layers-arcgis", "layers-files", "query", "feature-filter", "renderer-spec", "renderer-native", "identify", "highlight", "capture", "geocode", "buildings-3d", "subsurface", "draw", "measurement", "legend", "tour-markers", "native"]);
 
 const ZOOM_OFFSET = 1;
 const SCALE_AT_ZOOM_0 = 591657527.591555;
@@ -261,6 +263,7 @@ export class MaplibreEngine {
     });
     this.map.on("mousemove", (event) => this.events.publish("view:pointer-move", { longitude: event.lngLat.lng, latitude: event.lngLat.lat, zoom: this.#gisZoom() }));
     this.map.on("zoomend", () => {
+      for (const record of this.#records.values()) if (record.view3d) this.#showView3d(record);
       this.#renderLegend();
       this.events.publish("view:scale-change", { scale: this.getScale() });
       // Layer effects carry zoom-dependent detail; a new zoom level redraws them.
@@ -302,9 +305,11 @@ export class MaplibreEngine {
     if (this.legendHost) this.toggleWidget("legend");
     if (this.basemapGallery) this.toggleWidget("basemapGallery");
     this.three?.clear();
+    this.deck?.clear();
     this.map?.remove();
     this.map = null;
     this.three = null;
+    this.deck = null;
     this.#records.clear();
   }
 
@@ -1022,7 +1027,7 @@ export class MaplibreEngine {
   /** The MapLibre layers that draw one data layer: an image, or fill and outline, lines, and points. */
   #layerSpecs(record) {
     const source = this.#sourceId(record);
-    const visibility = record.visible ? "visible" : "none";
+    const visibility = record.visible && !this.#flatHidden(record) ? "visible" : "none";
     // In the underground view a below-ground layer's flat drawing stays as a faint trace on the surface.
     const opacity = record.opacity * (record.subsurface && this.underground.enabled ? 0.3 : 1);
     const range = this.#zoomRange(record);
@@ -1119,6 +1124,7 @@ export class MaplibreEngine {
       for (const [name, value] of Object.entries(spec.paint)) this.map.setPaintProperty(spec.id, name, value);
     }
     if (record.animatedEffect) this.#queueLayerEffect(record);
+    if (record.view3d) this.#queueView3d(record);
     for (const effect of this.#nativeEffects.values()) if (effect.layerUid === record.uid) this.#followLayerVisibility(effect);
     this.#renderLegend();
   }
@@ -1128,6 +1134,86 @@ export class MaplibreEngine {
     const record = effect?.layerUid ? this.#record(effect.layerUid) : null;
     if (!record) return;
     for (const id of effect.layers) if (this.map?.getLayer(id)) this.map.setLayoutProperty(id, "visibility", record.visible ? "visible" : "none");
+  }
+
+  /* ---------------- 3D data views (deck.gl) ---------------- */
+
+  /**
+   * A layer's features as 3D columns, hexagons, squares or arcs (js/view3d.js).
+   * `view` null, or without a known type, returns the layer to flat symbols.
+   * Saved with the layer's configuration.
+   */
+  async setLayerView3d(uid, view) {
+    const record = this.#requireVector(uid);
+    const settings = normalizeView3d(view);
+    const problem = settings && view3dProblem(settings, { fields: record.fields, geometryType: record.geometryType });
+    if (problem) throw new GisMapError("INVALID_SPEC", problem);
+    // Loaded before anything changes, so a failed download leaves the flat map as it was.
+    if (settings) await this.#deckHost();
+    if (!this.#records.has(record.uid)) return null;
+    record.view3d = settings;
+    this.#syncView3d(record);
+    this.#refresh(record);
+    this.events.publish("layer:changed", { uid: record.uid });
+    return this.getLayerView3d(uid);
+  }
+
+  getLayerView3d(uid) {
+    const view = this.#record(uid)?.view3d;
+    return view ? structuredClone(view) : null;
+  }
+
+  async #deckHost() {
+    const map = this.map, deck = await loadDeck();
+    // The map may have closed, or another layer made the host, while deck.gl loaded.
+    if (!map || this.map !== map) throw new GisMapError("NOT_READY", "The map closed before the 3D view was drawn.");
+    return this.deck ??= new DeckHost({ map, deck });
+  }
+
+  #flatHidden(record) { return Boolean(record.view3d && !record.view3d.showFlat); }
+
+  #showView3d(record) {
+    this.deck?.update(record.uid, { visible: record.visible && this.scaleState(record.uid).visibleAtCurrentScale, opacity: record.opacity });
+  }
+
+  /** Opacity and visibility follow at once; new data, filters or styles wait for changes to settle. */
+  #queueView3d(record) {
+    this.#showView3d(record);
+    clearTimeout(record.view3dTimer);
+    record.view3dTimer = setTimeout(() => this.#syncView3d(record), 120);
+  }
+
+  #syncView3d(record) {
+    clearTimeout(record.view3dTimer);
+    if (!this.deck) return;
+    if (!record.view3d || !this.#records.has(record.uid)) { record.view3dBuilt = null; this.deck.remove(record.uid); return; }
+    const from = [record.view3d, record.features, record.where, record.featureFilter, record.renderer || record.serviceRenderer, this.#dataColor()];
+    if (!record.view3dBuilt || from.some((value, i) => record.view3dBuilt.from[i] !== value)) {
+      const kept = record.featureFilter && new Set(record.featureFilter);
+      const features = this.#visibleFeatures(record).filter((feature) => !kept || kept.has(feature.id));
+      record.view3dBuilt = { from, view: buildView3d(record.view3d, features, { fields: record.fields, renderer: record.renderer || record.serviceRenderer || null, dataColor: this.#dataColor() }) };
+      this.deck.set(record.uid, record.view3dBuilt.view, { visible: record.visible && this.scaleState(record.uid).visibleAtCurrentScale, opacity: record.opacity });
+      this.#renderLegend();
+    } else this.#showView3d(record);
+  }
+
+  /** The key to a layer's 3D view, in the same form as an effect's: { label, groups }. */
+  #view3dLegend(record) {
+    const view = record?.view3d && record.view3dBuilt?.view;
+    return view ? { label: `3D ${VIEW3D_TYPES[view.type].label.toLowerCase()}`, groups: view.legend } : null;
+  }
+
+  /** The feature or summary cell of a 3D view under a click, as an identify result. */
+  #identifyView3d(click) {
+    const hit = this.deck?.pick(click.x, click.y), record = hit && this.#records.get(hit.uid);
+    if (!record) return [];
+    const { feature, attributes, ring } = hit.item;
+    return [{
+      kind: "feature", layerUid: record.uid, layerTitle: record.title || "Layer",
+      attributes: { ...(feature ? feature.properties : attributes) },
+      geometry: feature ? feature.geometry : { type: "Polygon", coordinates: [[...ring, ring[0]]] },
+      source: { url: record.url, layerId: record.layerId, title: record.title, objectIdField: record.objectIdField, displayField: feature ? record.displayField : null },
+    }];
   }
 
   /* ---------------- Animated layer effects ---------------- */
@@ -1243,6 +1329,7 @@ export class MaplibreEngine {
       where: null,
       featureFilter: null,
       spatialChart: null,
+      view3d: null,
       subsurface: null,
       renderLayerIds: [],
       rendererSpec: null,
@@ -1596,6 +1683,8 @@ export class MaplibreEngine {
     if (!record) return;
     if (record.kind === "three") this.three?.remove(record.uid);
     clearTimeout(record.effectTimer);
+    clearTimeout(record.view3dTimer);
+    this.deck?.remove(record.uid);
     this.three?.remove(this.#layerEffectId(record));
     this.three?.remove(this.#subsurfaceId(record));
     for (const id of this.#layerIds(record)) if (this.map?.getLayer(id)) this.map.removeLayer(id);
@@ -1610,6 +1699,8 @@ export class MaplibreEngine {
     for (const record of [...this.#records.values()]) {
       if (record.kind === "three") this.three?.remove(record.uid);
       clearTimeout(record.effectTimer);
+      clearTimeout(record.view3dTimer);
+      this.deck?.remove(record.uid);
       this.three?.remove(this.#layerEffectId(record));
       this.three?.remove(this.#subsurfaceId(record));
       for (const id of this.#layerIds(record)) if (this.map?.getLayer(id)) this.map.removeLayer(id);
@@ -1685,6 +1776,7 @@ export class MaplibreEngine {
       spatialChart: record.spatialChart ? structuredClone(record.spatialChart) : null,
       subsurface: record.subsurface ? structuredClone(record.subsurface) : null,
       animatedEffect: record.animatedEffect ? { ...record.animatedEffect } : null,
+      view3d: record.view3d ? structuredClone(record.view3d) : null,
       scene3d: record.scene3d ? structuredClone(record.scene3d) : null,
       ignoreServiceScaleRange: record.ignoreScaleRange,
       sourceLayer: record.config.sourceLayer ?? null,
@@ -2351,6 +2443,11 @@ export class MaplibreEngine {
   /** What an animation's colours, sizes and filter mean, under the layer's own symbols. */
   #appendEffectLegend(section, uid) {
     const effect = this.getEffectLegend(uid);
+    this.#appendLegendGroups(section, this.#view3dLegend(this.#record(uid)));
+    this.#appendLegendGroups(section, effect, "Movement is decoration. It does not show spread, speed or strength.");
+  }
+
+  #appendLegendGroups(section, effect, closing = "") {
     if (!effect) return;
     const text = (className, content) => { const element = document.createElement("p"); element.className = className; element.textContent = content; section.append(element); };
     for (const group of effect.groups) {
@@ -2369,18 +2466,19 @@ export class MaplibreEngine {
         section.append(line);
       }
     }
-    text("maplibre-legend__note", "Movement is decoration. It does not show spread, speed or strength.");
+    if (closing) text("maplibre-legend__note", closing);
   }
 
   getLegendData() {
     return [...this.#records.values()].filter((record) => record.visible && record.kind === "vector").reverse().map((record) => {
       const legend = legendForLayer(record, this.#dataColor());
       const own = { uid: record.uid, title: record.title || "Layer", field: legend.field || null, entries: (legend.entries || []).map(legendSwatch) };
-      const effect = this.getEffectLegend(record.uid);
-      if (!effect) return [own];
-      // Prints and movies list what the animation shows beside the layer's own symbols.
+      const keys = [this.#view3dLegend(record), this.getEffectLegend(record.uid)].filter(Boolean);
+      if (!keys.length) return [own];
+      const flat = this.#flatHidden(record) && record.view3d.color !== "layer" ? [] : [own];
+      // Prints and movies list what the 3D view and animation show beside the layer's own symbols.
       const swatch = (label, fill = null) => legendSwatch({ label, geometry: own.entries[0]?.geometry, paint: { fill, line: fill, circle: fill } });
-      return [...effect.groups.map((group) => ({ uid: record.uid, title: `${effect.label} · ${group.title}`, field: null, entries: group.kind === "size" ? [swatch(group.rows.map((row) => row.label).join(" < "))] : group.kind === "filter" ? [swatch("")] : group.rows.length ? group.rows.map((row) => swatch(row.label, row.color)) : [swatch("")] })), own];
+      return [...keys.flatMap((effect) => effect.groups.map((group) => ({ uid: record.uid, title: `${effect.label} · ${group.title}`, field: null, entries: group.kind === "size" ? [swatch(group.rows.map((row) => row.label).join(" < "))] : group.kind === "filter" ? [swatch("")] : group.rows.length ? group.rows.map((row) => swatch(row.label, row.color)) : [swatch("")] }))), ...flat];
     }).flat();
   }
 
@@ -2492,6 +2590,8 @@ export class MaplibreEngine {
         // Strata drawn in their own colours: the base style's classes are not on the map.
         if (!key.usesRendererColors) legend = { ...legend, field: null, note: null, entries: [] };
       }
+      // Flat symbols that a 3D view replaced are not on the map, unless it borrows their colors.
+      if (this.#flatHidden(record) && record.view3d.color !== "layer") legend = { ...legend, field: null, note: null, entries: [] };
       if (legend.field) {
         const field = document.createElement("p");
         field.className = "maplibre-legend__field";
@@ -2817,10 +2917,11 @@ export class MaplibreEngine {
   async identify(click) {
     if (!this.map || !Number.isFinite(click?.x)) return [];
     const layers = [...this.#records.values()].filter((record) => record.visible && (record.kind === "vector" || record.kind === "tiles")).flatMap((record) => this.#layerIds(record)).filter((id) => this.map.getLayer(id));
-    if (!layers.length) return [];
+    const raised = this.#identifyView3d(click);
+    if (!layers.length) return raised;
     const box = [[click.x - 5, click.y - 5], [click.x + 5, click.y + 5]];
-    const seen = new Set();
-    const results = [];
+    const seen = new Set(raised.map((hit) => `${hit.layerUid}:${Number(hit.attributes[OBJECT_ID_FIELD])}`));
+    const results = [...raised];
     for (const hit of this.map.queryRenderedFeatures(box, { layers })) {
       const record = this.#records.get(String(hit.source).slice("gismap-".length));
       if (record?.kind === "tiles") {

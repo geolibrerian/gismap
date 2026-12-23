@@ -76,6 +76,7 @@ export function parseShareParameters(search, catalog = [], options = {}) {
       };
       if (item.renderer || entry.renderer) layer.renderer = structuredClone(item.renderer || entry.renderer);
       if (item.animatedEffect || entry.animatedEffect) layer.animatedEffect = structuredClone(item.animatedEffect || entry.animatedEffect);
+      if (item.view3d || entry.view3d) layer.view3d = structuredClone(item.view3d || entry.view3d);
       if (item.where || entry.where) layer.where = item.where || entry.where;
       if (Number.isFinite(item.opacity ?? entry.opacity)) layer.opacity = item.opacity ?? entry.opacity;
       if (item.spatialChart || entry.spatialChart) layer.spatialChart = structuredClone(item.spatialChart || entry.spatialChart);

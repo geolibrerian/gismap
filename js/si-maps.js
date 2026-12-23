@@ -8,7 +8,7 @@ import { SiError } from "./si-connection.js?v=0.72.0-si-maps";
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const KINDS = new Set(["map", "brief"]);
 // map-v1 layer settings SI has no standard name for travel in the layer's `extras`.
-const LAYER_EXTRAS = ["spatialChart", "subsurface", "animatedEffect", "scene3d", "ignoreServiceScaleRange", "popup", "outFields", "refreshInterval"];
+const LAYER_EXTRAS = ["spatialChart", "subsurface", "animatedEffect", "view3d", "scene3d", "ignoreServiceScaleRange", "popup", "outFields", "refreshInterval"];
 // …and the map's own, in `state.extras`.
 const MAP_EXTRAS = ["skin", "underground", "charts", "analysis"];
 

@@ -190,6 +190,24 @@ export type StyleSuggestion = { field: string; stats: ValueStats | { count: numb
 
 export type RendererIssue = { level: "error" | "warning"; code: ErrorCode; path: string; message: string; hint?: string };
 
+/** A layer's features as 3D shapes drawn with deck.gl. Heights start at zero and are proportional to the value. */
+export type View3d = {
+  type: "columns" | "hexagons" | "grid" | "arcs";
+  /** hexagons and grid: what height and color show. Default "count"; the others need `field`. */
+  statistic?: "count" | "sum" | "mean" | "max";
+  /** A number field: column height, arc width, or the field to summarize. */
+  field?: string;
+  /** Column or cell width in meters; left out, it suits the data's extent. */
+  size?: number;
+  /** Multiplies every height, 0.1 to 5. Default 1. */
+  height?: number;
+  /** "layer" (columns and arcs): the layer's own colors. */
+  color?: "layer" | "heat" | "cool-hot" | "ice" | "spectrum";
+  /** arcs from points: the fields holding the end longitude and latitude. */
+  to?: { x: string; y: string };
+  showFlat?: boolean;
+};
+
 export type AddLayerOptions = {
   type?: LayerType;
   title?: string;
@@ -199,6 +217,8 @@ export type AddLayerOptions = {
   renderer?: RendererSpec;
   spatialChart?: SpatialChart | null;
   subsurface?: Subsurface | null;
+  /** 3D columns, hexagons, squares or arcs (MapLibre engine); null returns to flat symbols. */
+  view3d?: View3d | null;
   opacity?: number;
   visible?: boolean;
   /** Draw at every zoom level, ignoring the publisher's scale range (kept in projects and links). */
@@ -221,6 +241,7 @@ export type LayerInfo = {
   renderer: RendererSpec;
   spatialChart: SpatialChart | null;
   subsurface: Subsurface | null;
+  view3d: View3d | null;
   visibleAtCurrentScale: boolean;
   minScale: number;
   maxScale: number;
@@ -242,6 +263,7 @@ export type MapSpecLayer = {
   renderer?: RendererSpec;
   spatialChart?: SpatialChart;
   subsurface?: Subsurface;
+  view3d?: View3d;
   opacity?: number;
   visible?: boolean;
   ignoreServiceScaleRange?: boolean;

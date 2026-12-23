@@ -3,7 +3,7 @@
 // layer (or track), never over what is in view or at one moment, so a value
 // looks the same wherever and whenever it appears. The same scales make the legend.
 
-const hex = (color) => [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255);
+export const hexToRgb = (color) => [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255);
 const toHex = (rgb) => `#${rgb.map((value) => Math.round(Math.min(1, Math.max(0, value)) * 255).toString(16).padStart(2, "0")).join("")}`;
 
 /** For a feature with no value, and for values beyond the listed categories. */
@@ -35,7 +35,7 @@ function numberOf(value, kind) {
 }
 const labelOf = (field) => field?.alias || field?.name || "";
 
-function format(value, kind, field) {
+export function formatValue(value, kind = "number", field = null) {
   if (kind === "date") return new Date(value).toISOString().slice(0, 10);
   // Years and other whole codes read best ungrouped.
   if (/year/i.test(`${field?.name} ${field?.alias || ""}`)) return String(Math.round(value));
@@ -62,10 +62,10 @@ export function numericScale(values, kind = "number") {
   };
 }
 
-function rampColor(name, position) {
+export function rampColor(name, position) {
   const { colors } = EFFECT_RAMPS[name] || EFFECT_RAMPS.heat;
   const at = position * (colors.length - 1), i = Math.min(colors.length - 2, Math.floor(at));
-  const a = hex(colors[i]), b = hex(colors[i + 1]);
+  const a = hexToRgb(colors[i]), b = hexToRgb(colors[i + 1]);
   return a.map((value, k) => value + (b[k] - value) * (at - i));
 }
 
@@ -92,7 +92,7 @@ export function rendererColors(renderer) {
       const above = stops.findIndex((stop) => stop.value >= value);
       if (above <= 0) return (above === 0 ? stops[0] : stops.at(-1)).color;
       const a = stops[above - 1], b = stops[above], t = (value - a.value) / (b.value - a.value || 1);
-      return toHex(hex(a.color).map((part, k) => part + (hex(b.color)[k] - part) * t));
+      return toHex(hexToRgb(a.color).map((part, k) => part + (hexToRgb(b.color)[k] - part) * t));
     };
   }
   const field = renderer?.field || renderer?.field1;
@@ -116,7 +116,7 @@ function colorScale(by, features, fields, renderer) {
   if (!by) return null;
   if (by.layer) {
     const color = rendererColors(renderer);
-    return { of: (feature) => hex(color(feature) || NO_VALUE_COLOR), legend: { title: "the layer's own colors", rows: [] } };
+    return { of: (feature) => hexToRgb(color(feature) || NO_VALUE_COLOR), legend: { title: "the layer's own colors", rows: [] } };
   }
   const field = fields.find((item) => item.name === by.field), kind = fieldKind(field);
   if (!kind) return null;
@@ -125,9 +125,9 @@ function colorScale(by, features, fields, renderer) {
   if (kind !== "category") {
     const scale = numericScale(features.map(read), kind);
     if (!scale) return null;
-    const color = (position) => (position === null ? hex(NO_VALUE_COLOR) : rampColor(by.ramp, position));
+    const color = (position) => (position === null ? hexToRgb(NO_VALUE_COLOR) : rampColor(by.ramp, position));
     const stops = scale.max > scale.min ? [0, 0.25, 0.5, 0.75, 1] : [1];
-    const rows = stops.map((position) => ({ label: format(scale.value(position), kind, field), color: toHex(color(position)) }));
+    const rows = stops.map((position) => ({ label: formatValue(scale.value(position), kind, field), color: toHex(color(position)) }));
     const unique = rows.filter((row, i) => i === 0 || row.label !== rows[i - 1].label);
     return { of: (feature) => color(scale.at(read(feature))), legend: { title, rows: [...unique, ...(features.some((feature) => scale.at(read(feature)) === null) ? [missing] : [])] } };
   }
@@ -143,7 +143,7 @@ function colorScale(by, features, fields, renderer) {
   const rows = [...listed.map((value) => ({ label: names.get(value) || value, color: colors.get(value) })),
     ...(known.length > listed.length ? [{ label: `Other (${known.length - listed.length} more)`, color: NO_VALUE_COLOR }] : []),
     ...ranked.filter(unknown).slice(0, 1).map((value) => ({ label: names.get(value) || value, color: NO_VALUE_COLOR })), ...(without ? [missing] : [])];
-  return { of: (feature) => hex(colors.get(String(read(feature))) || NO_VALUE_COLOR), legend: { title, rows } };
+  return { of: (feature) => hexToRgb(colors.get(String(read(feature))) || NO_VALUE_COLOR), legend: { title, rows } };
 }
 
 /** Whether a feature passes `filter` ({ field, op, value }); a feature without a value never does. */
@@ -191,11 +191,11 @@ export function effectData(settings, features = [], { fields = [], renderer = nu
     if (border) legend.push({ kind: "color", title: `${interiorShown ? "Border color" : "Color"}: ${border.legend.title}`, rows: border.legend.rows });
     if (inside) legend.push({ kind: "color", title: `Interior color: ${inside.legend.title}`, rows: inside.legend.rows });
   }
-  if (size) legend.push({ kind: "size", title: `${sizeLabel}: ${labelOf(sizeField)}`, rows: (size.max > size.min ? [0, 0.5, 1] : [1]).map((position) => ({ label: format(size.value(position), sizeKind, sizeField), ratio: position })) });
+  if (size) legend.push({ kind: "size", title: `${sizeLabel}: ${labelOf(sizeField)}`, rows: (size.max > size.min ? [0, 0.5, 1] : [1]).map((position) => ({ label: formatValue(size.value(position), sizeKind, sizeField), ratio: position })) });
   if (passes) {
     const field = fields.find((item) => item.name === settings.filter.field), kind = fieldKind(field);
     const name = field.domain?.codedValues?.find((item) => String(item.code) === String(settings.filter.value))?.name;
-    const value = name ?? (kind === "number" ? format(Number(settings.filter.value), kind, field) : settings.filter.value);
+    const value = name ?? (kind === "number" ? formatValue(Number(settings.filter.value), kind, field) : settings.filter.value);
     legend.push({ kind: "filter", title: `Animated only where ${labelOf(field)} ${OPS[settings.filter.op] || OPS.eq} ${value}`, rows: [] });
   }
   return {

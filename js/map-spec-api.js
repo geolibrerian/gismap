@@ -114,6 +114,12 @@ export function createMapSpecApi({ layers, camera, mapController, analysis = nul
             issues.push({ level: "warning", code: problem.code, path: `${path}.animatedEffect`, message: `${problem.message} The layer is shown without its animated effect.` });
           }
         }
+        if (entry.view3d) {
+          try { info = await layers.update(info.id, { view3d: entry.view3d }); } catch (error) {
+            const problem = toGisMapError(error, "UNSUPPORTED");
+            issues.push({ level: "warning", code: problem.code, path: `${path}.view3d`, message: `${problem.message} The layer is shown with flat symbols.` });
+          }
+        }
         if (entry.popup) popups.set(info.id, entry.popup);
         loadedAt.set(index, info);
         loaded.push(info);
@@ -207,6 +213,7 @@ export function createMapSpecApi({ layers, camera, mapController, analysis = nul
       ...(layer.spatialChart ? { spatialChart: layer.spatialChart } : {}),
       ...(layer.subsurface ? { subsurface: layer.subsurface } : {}),
       ...(layer.animatedEffect ? { animatedEffect: layer.animatedEffect } : {}),
+      ...(layer.view3d ? { view3d: layer.view3d } : {}),
       ...(layer.scene3d ? { scene3d: layer.scene3d } : {}),
       ...(layer.opacity < 1 ? { opacity: layer.opacity } : {}),
       ...(layer.visible === false ? { visible: false } : {}),

@@ -2,7 +2,7 @@
 // higher-level workflows that can be expressed with provider-neutral
 // primitives. Renderer adapters stay focused on drawing and interaction.
 import { createEngine, getEngineDefinition, listEngines } from "./engines/engine-registry.js?v=0.98.10-readout-position";
-import { MAP_CONTROLLER_METHODS, METHOD_CAPABILITIES, unsupported } from "./engines/engine-interface.js?v=0.85.0-flow3d";
+import { MAP_CONTROLLER_METHODS, METHOD_CAPABILITIES, unsupported } from "./engines/engine-interface.js?v=0.86.0-deck";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { TextBoxLayer } from "./text-boxes.js?v=0.65.0-paths";
 import { LayerLabeler, normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
@@ -15,7 +15,7 @@ const nothing = () => undefined;
  * absence is harmless (no click marker, no tour pins, no address lookup).
  * Anything not listed reports the missing capability instead.
  */
-const CARRIED_LAYER_FIELDS = ["wfsName", "customParameters", "elevationInfo", "animatedEffect", "scene3d", "labeling"];
+const CARRIED_LAYER_FIELDS = ["wfsName", "customParameters", "elevationInfo", "animatedEffect", "view3d", "scene3d", "labeling"];
 
 /** An ArcGIS JSON or GeoJSON geometry (EPSG:4326) as GeoJSON. */
 function toGeoJsonGeometry(geometry) {
@@ -161,6 +161,7 @@ export class MapController {
         if (config.rendererSpec) await Promise.resolve(this.applyRendererSpec(layer.uid, config.rendererSpec)).catch(() => {});
         if (config.ignoreServiceScaleRange) await Promise.resolve(this.ignoreScaleRange(layer.uid, true)).catch(() => {});
         if (config.animatedEffect && this.getCapabilities().includes("three-3d")) await Promise.resolve(this.setLayerEffect(layer.uid, config.animatedEffect)).catch(() => {});
+        if (config.view3d && this.getCapabilities().includes("deck-3d")) await Promise.resolve(this.setLayerView3d(layer.uid, config.view3d)).catch(() => {});
         if (config.subsurface && this.getCapabilities().includes("subsurface")) await Promise.resolve(this.setSubsurface(layer.uid, config.subsurface)).catch(() => {});
         layers.push({ from: config.uid, to: layer.uid, layer, config });
       }
@@ -256,6 +257,12 @@ export class MapController {
   async setLayerEffect(uid, effect) {
     const result = await this._delegate("setLayerEffect", [uid, effect]);
     delete this.carriedLayerFields.get(uid)?.animatedEffect;
+    return result;
+  }
+
+  async setLayerView3d(uid, view) {
+    const result = await this._delegate("setLayerView3d", [uid, view]);
+    delete this.carriedLayerFields.get(uid)?.view3d;
     return result;
   }
 

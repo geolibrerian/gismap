@@ -66,9 +66,11 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
   basemaps.innerHTML = '<label class="field"><span data-i18n="workspace:layers.basemap">Basemap</span><select aria-label="Basemap" data-i18n-aria-label="workspace:layers.basemap"></select></label>';
   document.querySelector('#layers-panel > .panel__body').append(basemaps);
   const basemapSelect = basemaps.querySelector('select');
-  for (const item of basemapsForEngine(ui.mapController.getEngineId())) basemapSelect.add(new Option(item.label, item.id));
   basemapSelect.addEventListener('change', () => Promise.resolve(ui.mapController.setBasemap(basemapSelect.value)).catch(error => ui.error(error.message)));
-  const syncBasemap = () => { const id = ui.mapController.getBasemapId(); const entry = basemapEntry(id); basemapSelect.value = [...basemapSelect.options].some(option => option.value === id) ? id : entry?.[ui.mapController.getEngineId()] || ''; };
+  // The engine can change under the open page; the list is always the drawing engine's own.
+  let basemapEngine = null;
+  const syncBasemap = () => { const engine = ui.mapController.getEngineId(); if (engine !== basemapEngine) { basemapEngine = engine; basemapSelect.replaceChildren(...basemapsForEngine(engine).map(item => new Option(item.label, item.id))); } const id = ui.mapController.getBasemapId(); const entry = basemapEntry(id); basemapSelect.value = [...basemapSelect.options].some(option => option.value === id) ? id : entry?.[ui.mapController.getEngineId()] || ''; };
+  syncBasemap();
   ['map:ready','map:basemap-changed'].forEach(event => ui.events.subscribe(event, syncBasemap));
   header.querySelector('.studio-share').addEventListener('click', () => action('share-export'));
   header.querySelector('.studio-header__project').addEventListener('click', () => action('project-details'));

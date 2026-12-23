@@ -135,6 +135,22 @@
           },
           "additionalProperties": false
         },
+        "view3d": {
+          "type": "object",
+          "required": ["type"],
+          "description": "Shows the layer's features as 3D shapes drawn with deck.gl (MapLibre engine). Heights start at zero and are proportional to the value. The map legend explains them.",
+          "properties": {
+            "type": { "enum": ["columns", "hexagons", "grid", "arcs"], "description": "columns: one per feature. hexagons and grid: features summarized in cells. arcs: each line from its first to its last point, or each point to the position in `to`." },
+            "statistic": { "enum": ["count", "sum", "mean", "max"], "default": "count", "description": "hexagons and grid: what height and color show. All but count need `field`." },
+            "field": { "type": "string", "maxLength": 160, "description": "A number field: column height, arc width, or the field to summarize." },
+            "size": { "type": "number", "minimum": 1, "maximum": 2000000, "description": "Column or cell width in meters. Left out, it suits the data's extent." },
+            "height": { "type": "number", "minimum": 0.1, "maximum": 5, "default": 1, "description": "Multiplies every height." },
+            "color": { "enum": ["layer", "heat", "cool-hot", "ice", "spectrum"], "description": "layer: the layer's own colors (columns and arcs). Otherwise a color range, low to high." },
+            "to": { "type": "object", "required": ["x", "y"], "additionalProperties": false, "properties": { "x": { "type": "string", "maxLength": 160 }, "y": { "type": "string", "maxLength": 160 } }, "description": "arcs from points: the fields holding the end longitude (x) and latitude (y)." },
+            "showFlat": { "type": "boolean", "default": false, "description": "Also draw the layer's flat symbols." }
+          },
+          "additionalProperties": false
+        },
         "animatedEffect": {
           "type": "object",
           "required": ["type"],

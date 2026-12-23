@@ -162,6 +162,7 @@ async function start() {
     if (Number.isFinite(config.opacity)) mapController.setOpacity(result.layer.uid, config.opacity);
     if (config.definitionExpression) mapController.setDefinitionExpression(result.layer.uid, config.definitionExpression);
     if (config.spatialChart) await mapController.setSpatialChart(result.layer.uid, config.spatialChart);
+    if (config.view3d && mapController.getCapabilities().includes("deck-3d")) await mapController.setLayerView3d(result.layer.uid, config.view3d).catch(() => {});
     return [result.layer];
   };
   // Briefing documents can name a service URL as their layer; it loads like a shared layer.

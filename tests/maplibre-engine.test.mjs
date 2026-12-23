@@ -304,6 +304,31 @@ test("MapLibre legend updates for layer changes and closes through the widget co
   } finally { globalThis.document = previousDocument; }
 });
 
+test("a 3D data view replaces the flat symbols, follows the layer, and explains itself to prints", async () => {
+  let layers = [];
+  const Shape = class { constructor(props) { this.props = props; } };
+  globalThis.deck = { MapLibreOverlay: class { setProps(props) { layers = props.layers; } pickObject() { return { object: layers[0].props.data[0], layer: { id: layers[0].props.id } }; } }, ColumnLayer: Shape, SolidPolygonLayer: Shape, ArcLayer: Shape };
+  const engine = new MaplibreEngine({ publish: () => {} });
+  engine.map = { ...fakeMap(), addControl() {}, on() {}, queryRenderedFeatures: () => [], getTerrain: () => ({}), queryTerrainElevation: ([lng]) => 100 + lng };
+  try {
+    const point = (lng, value) => ({ type: "Feature", properties: { value }, geometry: { type: "Point", coordinates: [lng, 0] } });
+    const { uid } = await engine.addLocalFile({ name: "a.geojson", text: async () => JSON.stringify({ type: "FeatureCollection", features: [point(0, 1), point(5, 4)] }) });
+    await assert.rejects(engine.setLayerView3d(uid, { type: "columns", field: "nope" }), /not a number field/);
+    assert.equal(engine.getLayerView3d(uid), null);
+    await engine.setLayerView3d(uid, { type: "columns", field: "value", color: "heat" });
+    const [columns] = layers;
+    assert.deepEqual(columns.props.data.map((item) => columns.props.getPosition(item)), [[0, 0, 100], [5, 0, 105]]);
+    assert.equal(columns.props.getElevation(columns.props.data[1]) / columns.props.getElevation(columns.props.data[0]), 4);
+    assert.deepEqual(engine.getLayerConfig(uid).view3d, { type: "columns", field: "value", height: 1, color: "heat" });
+    assert.deepEqual(engine.getLegendData().map((entry) => entry.title), ["3D columns · Height: value", "3D columns · Color: value"]);
+    assert.equal((await engine.identify({ x: 1, y: 1 }))[0].attributes.value, 1);
+    engine.setVisibility(uid, false);
+    assert.equal(layers[0].props.visible, false);
+    await engine.setLayerView3d(uid, null);
+    assert.deepEqual([layers.length, engine.getLegendData().length, engine.getLayerView3d(uid)], [0, 0, null]);
+  } finally { delete globalThis.deck; engine.deck?.clear(); }
+});
+
 test("ArcGIS sketches ignore captured elevation and drape on terrain", async () => {
   const code = await readFile(new URL("../js/engines/arcgis/arcgis-engine.js", import.meta.url), "utf8");
   assert.match(code, /this\.drawLayer = new GraphicsLayer\(\{[\s\S]*?elevationInfo: \{ mode: "on-the-ground" \}/);

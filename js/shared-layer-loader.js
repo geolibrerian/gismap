@@ -17,6 +17,7 @@ export async function loadSharedLayer(mapController, config) {
     if (config.spatialChart) await mapController.setSpatialChart(added[0], config.spatialChart);
     if (config.subsurface && added.length === 1) await mapController.setSubsurface(added[0], config.subsurface);
     await applyAnimatedEffect(mapController, added.length === 1 ? added[0] : null, config.animatedEffect);
+    await applyView3d(mapController, added.length === 1 ? added[0] : null, config.view3d);
     return added;
   }
   const added = await mapController.addService(config);
@@ -29,6 +30,7 @@ export async function loadSharedLayer(mapController, config) {
   if (config.subsurface) await mapController.setSubsurface(added, config.subsurface);
   if (config.definitionExpression && mapController.getLayerConfig(added)?.definitionExpression !== config.definitionExpression) throw new Error("The requested layer filter could not be restored.");
   await applyAnimatedEffect(mapController, added, config.animatedEffect);
+  await applyView3d(mapController, added, config.view3d);
   return [added];
 }
 
@@ -38,3 +40,9 @@ async function applyAnimatedEffect(mapController, layer, effect) {
   try { await mapController.setLayerEffect(layer, effect); } catch { /* Shown without the effect. */ }
 }
 
+
+/** A 3D data view is optional too: without deck.gl the layer keeps its flat symbols. */
+async function applyView3d(mapController, layer, view) {
+  if (!layer || !view || !mapController.getCapabilities?.().includes("deck-3d")) return;
+  try { await mapController.setLayerView3d(layer, view); } catch (error) { console.warn(`The 3D view was not drawn: ${error.message}`); }
+}

@@ -13,6 +13,7 @@ import { normalizeBriefing, validateBriefing } from "./briefing-document.js?v=0.
 import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "./scene3d.js?v=0.1.0";
 import { normalizeSubsurface, normalizeUnderground } from "./subsurface.js?v=0.71.0-subsurface";
 import { CINEMATIC_EFFECT_TYPES, normalizeLayerEffect } from "./cinematic/cinematic-effects.js?v=0.81.0-colors";
+import { VIEW3D_TYPES, normalizeView3d } from "./view3d.js?v=0.1.0";
 import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.83.0-infographics";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { AGGREGATIONS, CHART_TYPES, normalizeChartStyle } from "./charting-tools.js?v=0.68.0-charts1";
@@ -25,7 +26,7 @@ import { normalizeLocationReport } from "./location-report.js?v=0.82.0-geopdf";
 export { MAP_SPEC_JSON_LIMIT };
 
 const TOP_LEVEL = new Set(["$schema", "version", "title", "description", "basemap", "skin", "camera", "underground", "layers", "legend", "briefing", "analysis", "charts", "report"]);
-const LAYER_KEYS = new Set(["url", "type", "title", "where", "renderer", "spatialChart", "subsurface", "animatedEffect", "scene3d", "opacity", "visible", "ignoreServiceScaleRange", "popup", "outFields", "refreshInterval"]);
+const LAYER_KEYS = new Set(["url", "type", "title", "where", "renderer", "spatialChart", "subsurface", "animatedEffect", "view3d", "scene3d", "opacity", "visible", "ignoreServiceScaleRange", "popup", "outFields", "refreshInterval"]);
 // A chart panel is a definition only: which layer, which fields, how it looks.
 // Its numbers are computed from the layer when the link opens.
 const CHART_KEYS = new Set(["type", "title", "layer", "dimension", "measure", "aggregation", "scope", "placement", "size", "style"]);
@@ -151,6 +152,12 @@ export function validateMapSpec(input, { allowHttp = false } = {}) {
       const effect = normalizeLayerEffect(raw.animatedEffect);
       if (effect) layer.animatedEffect = effect;
       else issue("warning", "INVALID_SPEC", `${path}.animatedEffect`, `animatedEffect.type must be one of auto, ${CINEMATIC_EFFECT_TYPES.filter((type) => type !== "none").join(", ")}; it was ignored.`);
+    }
+    if (raw.view3d !== undefined && raw.view3d !== null) {
+      // Field names are checked when the layer loads and its fields are known.
+      const view = normalizeView3d(raw.view3d);
+      if (view) layer.view3d = view;
+      else issue("warning", "INVALID_SPEC", `${path}.view3d`, `view3d.type must be one of ${Object.keys(VIEW3D_TYPES).join(", ")}; it was ignored.`);
     }
     if (raw.scene3d !== undefined) {
       const kind = SCENE3D_TYPES.includes(type) ? type : scene3dTypeFor(raw.url);
@@ -361,6 +368,7 @@ export function mapSpecFromSharePayload(payload, options = {}) {
       ...(layer.spatialChart ? { spatialChart: layer.spatialChart } : {}),
       ...(layer.subsurface ? { subsurface: layer.subsurface } : {}),
       ...(layer.animatedEffect ? { animatedEffect: layer.animatedEffect } : {}),
+      ...(layer.view3d ? { view3d: layer.view3d } : {}),
       ...(layer.scene3d ? { scene3d: layer.scene3d } : {}),
       ...(Number.isFinite(layer.opacity) ? { opacity: layer.opacity } : {}),
       ...(layer.visible === false ? { visible: false } : {}),
@@ -454,6 +462,7 @@ export function mapSpecFromShareParameters(shared) {
     if (layer.style) entry.renderer = rendererSpecFromParameters(layer.style);
     else if (layer.renderer) entry.renderer = { type: "arcgis", json: layer.renderer };
     if (layer.animatedEffect) entry.animatedEffect = layer.animatedEffect;
+    if (layer.view3d) entry.view3d = layer.view3d;
     if (layer.spatialChart) entry.spatialChart = layer.spatialChart;
     if (layer.subsurface) entry.subsurface = layer.subsurface;
     spec.layers.push(entry);

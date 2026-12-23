@@ -68,6 +68,7 @@ export function createLayersApi({ mapController, loadLayer, state = null, events
       spatialChart: config.spatialChart || null,
       subsurface: config.subsurface || null,
       animatedEffect: config.animatedEffect || null,
+      view3d: config.view3d || null,
       scene3d: config.scene3d || null,
       visibleAtCurrentScale: scale.visibleAtCurrentScale,
       minScale: scale.serviceMinScale,
@@ -115,6 +116,7 @@ export function createLayersApi({ mapController, loadLayer, state = null, events
     if (options.spatialChart !== undefined) await mapController.setSpatialChart(uid, options.spatialChart);
     if (options.subsurface !== undefined) await mapController.setSubsurface(uid, options.subsurface);
     if (options.animatedEffect !== undefined) await mapController.setLayerEffect(uid, options.animatedEffect);
+    if (options.view3d !== undefined) await mapController.setLayerView3d(uid, options.view3d);
   }
 
   // Layers added any way (dialog, link, project) get a feature count in the background.
