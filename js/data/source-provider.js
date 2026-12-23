@@ -8,14 +8,14 @@ const MiB = 1024 * 1024;
  * `outlineRows` the first page of lines or polygons, whose size is not known yet, and
  * `pageTarget` the size aimed for, far enough under `pageBytes` that few pages are refused.
  * `readAhead` pages of a service are requested at once.
- * `fileBytes` bounds a GeoJSON file written in pieces; `outputBytes` a result that is
- * read back whole to be drawn; `conversionBytes` KML and KMZ, converted in one piece by the
- * export worker; `shapefileBytes` a Shapefile, whose library works on the page and freezes it.
+ * `fileBytes` bounds a GeoJSON file and `shapefileBytes` a Shapefile, both written in pieces;
+ * `outputBytes` a result that is read back whole to be drawn; `conversionBytes` the data of a
+ * KML or KMZ, converted in one piece by the export worker.
  */
 export const DATA_LIMITS = Object.freeze({
   pageRows: 2000, outlineRows: 250, pageTarget: 8 * MiB, pageBytes: 32 * MiB, readAhead: 4,
   outputRows: 500000, fileBytes: 512 * MiB,
-  conversionRows: 100000, conversionBytes: 256 * MiB, shapefileBytes: 64 * MiB,
+  conversionRows: 100000, conversionBytes: 256 * MiB, shapefileBytes: 512 * MiB,
   workingRows: 20000, outputBytes: 32 * MiB, selectionRows: 20000,
 });
 /** Features read at a time from a layer already in this browser. */

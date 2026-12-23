@@ -1,4 +1,4 @@
-import { DATA_LIMITS } from "./source-provider.js?v=0.101.0-data";
+import { DATA_LIMITS } from "./source-provider.js?v=0.102.0-shapefile";
 
 /** Small-output fallback: encoded Blob chunks, never a second feature collection. */
 export class GeoJSONWriter {

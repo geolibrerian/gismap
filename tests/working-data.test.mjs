@@ -114,13 +114,18 @@ test('real export worker emits chunked GeoJSON and reports conversion limits', a
     send({ type: 'start', id: 'b', format: 'shapefile' });
     send({ type: 'batch', id: 'b', features: Array.from({ length: 100001 }, (_, i) => feature(i)) });
     assert.equal(messages.at(-1).type, 'error');
-    assert.match(messages.at(-1).message, /limited to 100,000 features and 64 MB.*GeoJSON or KMZ/);
-    const heavy = { ...feature(1), properties: { note: 'x'.repeat(65 * 1024 * 1024) } };
-    for (const [format, outcome] of [['shapefile', 'error'], ['kml', 'progress']]) {
-      send({ type: 'start', id: format, format });
-      send({ type: 'batch', id: format, features: [heavy] });
+    assert.match(messages.at(-1).message, /limited to 100,000 features and 512 MB.*GeoJSON/);
+    // Shapes are encoded as they arrive, so only the file's own size counts.
+    const heavy = Array(4).fill({ ...feature(1), properties: { note: 'x'.repeat(65 * 1024 * 1024) } });
+    for (const [format, outcome] of [['shapefile', 'progress'], ['kml', 'error']]) {
+      send({ type: 'start', id: format, format, fileName: 'heavy' });
+      send({ type: 'batch', id: format, features: heavy });
       assert.equal(messages.at(-1).type, outcome, format);
+      if (format === 'shapefile') send({ type: 'finish', id: format });
     }
+    const zipped = messages.find((item) => item.type === 'complete' && item.id === 'shapefile');
+    assert.equal(zipped.blob.type, 'application/zip');
+    assert.equal(zipped.featureCount, 4);
   } finally { globalThis.self = old; }
 });
 

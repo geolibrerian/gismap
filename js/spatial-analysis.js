@@ -1,6 +1,6 @@
 // Browser-side spatial analysis on the version-pinned Turf bundle. Everything runs
 // on the viewer's device: results are local GeoJSON layers, and nothing is uploaded.
-import { captureSource, openSource } from "./data/source-provider.js?v=0.101.0-data";
+import { captureSource, openSource } from "./data/source-provider.js?v=0.102.0-shapefile";
 import { graphicToGeoJSONFeature } from "./export/export-core.js?v=0.18.2";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { BIN_STATISTICS, binPoints } from "./hex-binning.js?v=0.1.0";

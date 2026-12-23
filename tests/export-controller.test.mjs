@@ -103,6 +103,24 @@ test('cancelling worker packaging settles the caller', async () => {
   assert.equal(downloads, 0);
 });
 
+test('a Shapefile is converted in the worker, and cancelling that stops it', async () => {
+  const { controller } = setup();
+  assert.equal((await controller.exportLayer({ uid: 'poles', format: 'shapefile', fileName: 'My poles' })).featureCount, 2);
+  assert.equal(FakeWorker.instances[0].messages[0].fileName, 'My-poles');
+  assert.equal(downloads, 1);
+  FakeWorker.finish = false;
+  const running = controller.exportLayer({ uid: 'poles', format: 'shapefile' });
+  await tick();
+  const worker = FakeWorker.instances[1];
+  assert.equal(worker.messages.at(-1).type, 'finish');
+  controller.cancel();
+  assert.equal(worker.terminated, true);
+  assert.equal(await running, null);
+  worker.reply('complete', worker.messages[0].id, { blob: new Blob(['zip']), featureCount: 2 });
+  await tick();
+  assert.equal(downloads, 1);
+});
+
 test('cancelling ZIP packaging prevents a late download and permits a new job', async () => {
   const pending = deferred();
   globalThis.JSZip = class { file() {} generateAsync() { return pending.promise; } };
