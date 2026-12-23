@@ -54,7 +54,7 @@ export class ExportController {
     let layer = drawings || !root ? null : this.mapController.getQueryableLayer(uid);
     if (!drawings && !layer) throw new Error("This layer does not expose queryable vector features.");
     // Capture the viewport before any asynchronous preparation.
-    const snapshot = drawings ? null : captureSource(this.mapController, { uid, scope, objectIds: objectIds ?? (scope === "selected" ? this.mapController.selection?.snapshot({ layerId: uid }).objectIds : undefined) });
+    const snapshot = drawings ? null : captureSource(this.mapController, { uid, scope, objectIds: objectIds ?? (scope === "selected" ? this.mapController.selection?.snapshot({ layerId: layer.uid }).objectIds : undefined) });
 
     const id = globalThis.crypto?.randomUUID?.() ?? `export-${Date.now()}`;
     let worker;

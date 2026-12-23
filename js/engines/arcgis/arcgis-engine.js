@@ -1,4 +1,3 @@
-import { workingMetadata } from "../../data/working-metadata.js?v=0.101.0-data";
 // The ArcGIS engine: the one module that drives the ArcGIS Maps SDK (a
 // SceneView). It implements the engine contract in ../engine-interface.js:
 // callers get layer handles, features with plain JSON geometry and view
@@ -10,13 +9,15 @@ import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.54.0-vect
 import { arcgisMetadata } from "../../source-inspector.js?v=0.71.0-subsurface";
 import { chooseStyleField, compileRenderer, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.29.1";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
-import { ENGINE_CAPABILITIES, unsupported } from "../engine-interface.js?v=0.86.0-deck";
+import { ENGINE_CAPABILITIES, unsupported } from "../engine-interface.js?v=0.101.0-data";
 import { loadArcGISRuntime } from "./arcgis-loader.js?v=0.38.0";
 import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0.53.0-gallery1";
 import { normalizeSpatialChart } from "../../spatial-chart.js?v=0.71.0-subsurface";
 import { spatialChartArcgis } from "../../spatial-chart-arcgis.js?v=0.71.0-subsurface";
 import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, subsurfaceArcgis } from "../../subsurface.js?v=0.71.0-subsurface";
 import { legendForLayer } from "../maplibre/legend.js?v=0.71.0-subsurface";
+import { queryGeometry } from "../maplibre/arcgis-service.js?v=0.101.0-data";
+import { workingMetadata } from "../../data/working-metadata.js?v=0.101.0-data";
 
 // GISMap Online's own symbols are stored as "/assets/…" so projects move between hosts;
 // they load from wherever this app is installed (it may live in a subfolder).
@@ -441,7 +442,7 @@ export class ArcGISEngine {
     return { attributes: graphic.attributes ?? {}, geometry };
   }
 
-  /** Plain geometry JSON (or a { longitude, latitude } point) as an SDK geometry. */
+  /** Plain geometry JSON, GeoJSON or a { longitude, latitude } point as an SDK geometry. */
   #sdkGeometry(value) {
     if (!value || typeof value !== "object") return null;
     if (value.declaredClass) return value;
@@ -453,7 +454,7 @@ export class ArcGISEngine {
         ? value
         : Number.isFinite(value.longitude) && Number.isFinite(value.latitude)
           ? { x: value.longitude, y: value.latitude, spatialReference: { wkid: 4326 } }
-          : null;
+          : Array.isArray(value.coordinates) ? queryGeometry(value)?.geometry ?? null : null;
       // Before the SDK has loaded (and in tests) the JSON goes to the SDK as is, to autocast.
       geometry = !json ? null : this.modules.geometryJsonUtils ? this.modules.geometryJsonUtils.fromJSON(structuredClone(json)) : json;
     } catch {

@@ -16,14 +16,14 @@ import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.100.0-delete-projects";
 import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.100.0-delete-projects";
-import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.95.4-menus";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.101.0-data";
 import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.95.4-menus";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsurface";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.82.0-geopdf";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.101.0-data";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.98.10-readout-position";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.82.0-geopdf";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.101.0-data";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
@@ -44,7 +44,7 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.82.0-geopdf";
+import { BriefingSlides } from "./briefing-slides.js?v=0.101.0-data";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.80.0-grow";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -4109,10 +4109,10 @@ export class UIController {
     const exportButton = this.dialog.querySelector(".button--primary");
     const updateScope = () => {
       const drawingSource = layers.find((item) => item.uid === layerSelect.value)?.kind === "drawings";
+      const selected = drawingSource ? 0 : this.mapController.selection?.count(this.mapController.getQueryableLayer(layerSelect.value)?.uid) || 0;
       scopeSelect.innerHTML = drawingSource
         ? '<option value="all">All drawings</option><option value="extent">Drawings in the current map extent</option>'
-        : '<option value="selected">Explicit selected features (including hidden selections)</option><option value="filtered">All features matching the current layer filter</option><option value="extent">Filtered features in the current map extent</option><option value="source">Entire source layer (ignore the current filter)</option>';
-      if (!drawingSource) scopeSelect.value = "filtered";
+        : `<option value="filtered">All features matching the current layer filter</option><option value="selected" ${selected ? "" : "disabled"}>Selected features (${selected.toLocaleString()}, including any the filter hides)</option><option value="extent">Filtered features in the current map extent</option><option value="source">Entire source layer (ignore the current filter)</option>`;
     };
     const updateFormat = () => {
       const label = formatSelect.selectedOptions[0]?.textContent.replace(/\s*\([^)]*\)\s*$/, "") || "data";
@@ -4125,7 +4125,6 @@ export class UIController {
     });
     formatSelect.addEventListener("change", updateFormat);
     updateScope();
-    if (scopeSelect.querySelector('[value="filtered"]')) scopeSelect.value = "filtered";
     updateFormat();
   }
 
@@ -9392,7 +9391,9 @@ export class UIController {
   async #openImage(file) {
     if (file.type === "image/png" || /\.png$/i.test(file.name)) {
       try {
-        const { project } = await this.projectManager.importFile(file);
+        const opened = await this.projectManager.importFile(file);
+        if (!opened) return; // Kept the current project.
+        const { project } = opened;
         this.toast(`${project.name} opened from its Smart image.`);
         return;
       } catch (error) {
@@ -9419,7 +9420,9 @@ export class UIController {
     try {
       if (/\.gisbrief$/i.test(file.name)) return await this.#importBriefingFile(file);
       if (/\.gisclip$/i.test(file.name)) return await this.#importCinematicClipFile(file);
-      const { project } = await this.projectManager.importFile(file);
+      const opened = await this.projectManager.importFile(file);
+      if (!opened) return; // Kept the current project.
+      const { project } = opened;
       this.toast(`${project.name} imported from ${/\.png$/i.test(file.name) ? "Smart Image" : "project file"}.`);
     } catch (error) {
       this.error(error.message);

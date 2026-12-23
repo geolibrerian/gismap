@@ -221,6 +221,7 @@ export class ProjectManager {
     return this.load(project);
   }
 
+  /** Opens a project; null when the user chose to keep the temporary layers it would replace. */
   async load(project, packageFiles = new Map()) {
     if (!project || project.version !== 1 || !Array.isArray(project.layers)) {
       throw new Error("This is not a supported GISMap Online project file.");

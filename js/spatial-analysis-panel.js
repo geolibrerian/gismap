@@ -1,5 +1,5 @@
-import { saveWorkingFile } from "./data/working-panel.js?v=0.101.0-data";
 // Tools > Spatial Analysis: choose layers or drawings, draw on the map, add the result as a layer.
+import { saveWorkingFile } from "./data/working-panel.js?v=0.101.0-data";
 import { SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.101.0-data";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
@@ -29,8 +29,8 @@ export function openSpatialAnalysis(ui, analysis, preset = {}) {
       <label class="field"><span>Output name</span><input data-analysis-name placeholder="Use the analysis name" /></label>
       <button type="button" class="button--primary" data-analysis-run>Run analysis</button>
       <p class="form-note" data-analysis-output role="status"></p>
-      <div data-analysis-result-actions></div>
-      <p class="form-note">Temporary results last for this session. Save as GeoJSON or in a .gisx package. Runs in this browser. Nothing is uploaded.</p>
+      <div class="working-actions" data-analysis-result-actions></div>
+      <p class="form-note">Runs in this browser. Nothing is uploaded. Results last for this session: to keep one, save it as GeoJSON or export the project as a .gisx package.</p>
     </div>`,
   });
   // Docked, the dialog leaves the map free to draw on.
@@ -115,7 +115,7 @@ export function openSpatialAnalysis(ui, analysis, preset = {}) {
       await new Promise((resolve) => setTimeout(resolve, 50));
       refreshSources();
       const result = await analysis.run(operation.id, { title: get("name").value.trim() || undefined, input: get("input").value, overlay: operation.overlay && get("overlay").value ? get("overlay").value : undefined, options });
-      output.textContent = result.layer ? `${result.layer.title} · ${result.featureCount} features · Temporary · ${result.truncated ? "Incomplete" : "Complete"}. ${result.summary}` : result.summary;
+      output.textContent = result.layer ? `${result.layer.title} · ${result.featureCount.toLocaleString()} features · Temporary · ${result.truncated ? "Incomplete" : "Complete"}. ${result.summary}` : result.summary;
       const actions = get("result-actions");
       actions.innerHTML = result.layer ? '<button type="button" data-next>Use as input</button> <button type="button" data-overlay>Use as overlay</button> <button type="button" data-table>Table</button> <button type="button" data-save>Save as GeoJSON</button>' : "";
       if (result.layer) {

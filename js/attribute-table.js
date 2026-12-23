@@ -12,8 +12,6 @@ export class AttributeTableController {
     this.state = {
       layer: null,
       rootUid: null,
-      objectIds: [],
-      usesObjectIds: true,
       total: 0,
       page: 0,
       pageSize: 25,
@@ -29,8 +27,15 @@ export class AttributeTableController {
   initialize() {
     this.#trackSidebarEdge();
     const toolbar = document.createElement("div");
-    toolbar.className = "table-summary";
-    toolbar.innerHTML = `<span data-selection-count>0 selected</span> <button type="button" data-table-select-all>Select all matching</button> <button type="button" data-table-clear-selection>Clear selection</button> <button type="button" data-table-create-selected>Create layer from selection</button> <button type="button" data-table-create-filtered>Create layer from filter</button> <button type="button" data-table-save-selected>Save selected GeoJSON</button><span data-working-status role="status"></span>`;
+    toolbar.className = "table-selection";
+    toolbar.setAttribute("role", "group");
+    toolbar.setAttribute("aria-label", "Selected records");
+    toolbar.innerHTML = `<span data-selection-count role="status"></span>
+      <button type="button" data-table-select-all title="Select every record this table lists, on all pages">Select all matching</button>
+      <button type="button" data-table-clear-selection data-needs-selection>Clear selection</button>
+      <button type="button" data-table-create-selected data-needs-selection title="Copy the selected records to a new temporary layer">Create layer from selection</button>
+      <button type="button" data-table-save-selected data-needs-selection title="Download the selected records as GeoJSON">Save selected as GeoJSON</button>
+      <button type="button" data-table-create-filtered title="Copy every record this table lists to a new temporary layer">Create layer from all matching</button>`;
     document.querySelector("#table-content").before(toolbar);
     this.selectionToolbar = toolbar;
     const selection = this.mapController.selection;
@@ -56,10 +61,7 @@ export class AttributeTableController {
       });
     }
     toolbar.querySelector("[data-table-save-selected]").addEventListener("click", () => this.events.publish("working:save-selection", { uid: this.state.layer?.uid }));
-    this.events.subscribe("selection:changed", () => {
-      this.#syncSelection();
-      toolbar.querySelector("[data-selection-count]").textContent = `${selection.count(this.state.layer?.uid)} selected across pages (including records hidden by filters)`;
-    });
+    this.events.subscribe("selection:changed", () => this.#syncSelection());
     document.querySelector("#table-close").addEventListener("click", () => this.#cancelAndReset());
     this.dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
@@ -120,7 +122,7 @@ export class AttributeTableController {
     this.source = null;
     this.#clearRenderedTable("Loading table…");
     try {
-      let layer = this.mapController.getQueryableLayer(uid);
+      const layer = this.mapController.getQueryableLayer(uid);
       if (!layer?.queryable) {
         throw new Error("This layer does not expose a queryable attribute table.");
       }
@@ -129,12 +131,11 @@ export class AttributeTableController {
         ...this.state,
         layer,
         rootUid: uid,
-        objectIds: [],
         page: 0,
         where: "1=1",
         search: "",
       };
-      document.querySelector("#table-title").textContent = layer.title || layer.parentTitle || "Layer";
+      this.#showTitle();
       document.querySelector("#table-search-input").value = "";
       document.querySelector("#table-search-clear").hidden = true;
       if (!this.dialog.open) this.dialog.show();
@@ -161,10 +162,12 @@ export class AttributeTableController {
   async #applySearch(value) {
     const operationId = ++this.operationId;
     const search = value.trim();
+    // A search this layer cannot run leaves the table as it was.
+    this.state.where = this.#searchWhere(search);
+    this.state.search = search;
     this.source = null;
     this.#clearRenderedTable("Searching…");
-    this.state.search = search;
-    this.state.where = this.#searchWhere(search);
+    this.#showTitle();
     document.querySelector("#table-search-clear").hidden = !search;
     if (!await this.#loadIndex(operationId)) return;
     await this.goToPage(0, operationId);
@@ -194,19 +197,16 @@ export class AttributeTableController {
     const source = await openSource(this.mapController, captureSource(this.mapController, { uid: layer.uid, where }), { signal: this.request.signal });
     const total = await source.count();
     if (operationId !== this.operationId) return false;
-    if (!source.paginated && total > Math.min(25, source.pageSize)) throw new Error(`This source does not support table paging. Narrow the filter to ${Math.min(25, source.pageSize)} records or fewer.`);
     this.source = source;
     this.state.layer = { ...layer, objectIdField: source.field, fields: source.fields };
     this.state.total = total;
-    this.state.objectIds = [];
-    this.state.usesObjectIds = false;
     this.state.pageSize = Math.min(25, source.pageSize);
     return true;
   }
 
   async goToPage(page, existingOperationId = null) {
     const operationId = existingOperationId ?? ++this.operationId;
-    const { layer, objectIds, pageSize, total, usesObjectIds, where } = this.state;
+    const { layer, pageSize, total } = this.state;
     if (!layer) return;
     const totalPages = Math.max(1, Math.ceil(total / pageSize));
     page = Math.max(0, Math.min(totalPages - 1, page));
@@ -215,27 +215,19 @@ export class AttributeTableController {
     this.pageRequest = new AbortController();
     let features = [];
     if (total > 0) {
-      const set = await this.source.page({ start: page * pageSize, num: pageSize, signal: this.pageRequest.signal });
+      // Rows need no outlines, and 25 detailed ones can be megabytes: a service sends one when its row is opened.
+      const set = await this.source.page({ start: page * pageSize, num: pageSize, returnGeometry: !this.source.snapshot.url, signal: this.pageRequest.signal });
       if (operationId !== this.operationId) return;
       features = set.features.map((feature) => ({ attributes: { ...feature.properties, [this.source.field]: feature.id }, geometry: feature.geometry }));
     }
     if (operationId !== this.operationId) return;
     this.#render(features, this.state.layer.fields ?? []);
-    if (this.selectionToolbar) this.selectionToolbar.querySelector("[data-selection-count]").textContent = `${this.mapController.selection.count(layer.uid)} selected across pages (including hidden records)`;
     const suffix = this.state.search ? ` matching “${this.state.search}”` : "";
     document.querySelector("#table-summary").textContent =
       `${total.toLocaleString()} record${total === 1 ? "" : "s"}${suffix} · ${pageSize} per page`;
     document.querySelector("#table-page").textContent = `Page ${page + 1} of ${totalPages}`;
     document.querySelector("#table-prev").disabled = page === 0;
     document.querySelector("#table-next").disabled = page >= totalPages - 1;
-  }
-
-  #combinedWhere(layer, tableWhere) {
-    const layerWhere = String(layer?.where || "").trim();
-    const localWhere = String(tableWhere || "1=1").trim();
-    if (!layerWhere) return localWhere;
-    if (!localWhere || localWhere === "1=1") return `(${layerWhere})`;
-    return `(${layerWhere}) AND (${localWhere})`;
   }
 
   #render(features, fields) {
@@ -246,24 +238,34 @@ export class AttributeTableController {
     const keys = [...new Set(features.flatMap((feature) => Object.keys(feature.attributes ?? {})))];
     if (!features.length) {
       container.innerHTML = '<div class="empty-state">No matching records returned.</div>';
+      this.#syncSelection();
       return;
     }
     const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
     })[char]);
-    container.innerHTML = `<table><thead><tr><th><input type="checkbox" data-select-page aria-label="Select this page" /></th>${keys.map((key) => `<th>${escape(aliases.get(key) || key)}</th>`).join("")}</tr></thead><tbody>${features
-      .map((feature, index) => `<tr data-feature-index="${index}" tabindex="0" title="Zoom to this feature"><td><input type="checkbox" data-select-row="${index}" aria-label="Select record" ${this.mapController.selection?.has(this.state.layer.uid, feature.attributes[this.state.layer.objectIdField]) ? "checked" : ""} /></td>${keys.map((key) => `<td>${escape(formatAttributeValue(feature.attributes?.[key], fieldsByName.get(key), key))}</td>`).join("")}</tr>`)
+    container.innerHTML = `<table><thead><tr><th class="table-check"><input type="checkbox" data-select-page aria-label="Select the records on this page" title="Select the records on this page" /></th>${keys.map((key) => `<th>${escape(aliases.get(key) || key)}</th>`).join("")}</tr></thead><tbody>${features
+      .map((feature, index) => `<tr data-feature-index="${index}" tabindex="0" title="Zoom to this feature"><td class="table-check"><input type="checkbox" data-select-row="${index}" aria-label="Select record ${escape(feature.attributes[this.state.layer.objectIdField])}" title="Select this record" /></td>${keys.map((key) => `<td>${escape(formatAttributeValue(feature.attributes?.[key], fieldsByName.get(key), key))}</td>`).join("")}</tr>`)
       .join("")}</tbody></table>`;
     this.#syncSelection();
   }
 
+  /** Shows the stored selection: the ticks on this page, and the count with the buttons that need one. */
   #syncSelection() {
     const layer = this.state.layer;
     if (!layer || !this.mapController.selection) return;
+    const total = this.mapController.selection.count(layer.uid);
+    if (this.selectionToolbar) {
+      const label = this.selectionToolbar.querySelector("[data-selection-count]");
+      label.textContent = `${total.toLocaleString()} selected`;
+      label.title = "Counts every page, and records a later filter or search hides";
+      for (const button of this.selectionToolbar.querySelectorAll("[data-needs-selection]")) button.disabled = !total;
+    }
     const checkboxes = [...document.querySelectorAll("#table-content [data-select-row]")];
     for (const checkbox of checkboxes) {
       const feature = this.visibleFeatures[Number(checkbox.dataset.selectRow)];
       checkbox.checked = this.mapController.selection.has(layer.uid, feature.attributes[layer.objectIdField]);
+      checkbox.closest("tr").classList.toggle("is-selected", checkbox.checked);
     }
     const page = document.querySelector("#table-content [data-select-page]");
     if (page) {
@@ -273,13 +275,24 @@ export class AttributeTableController {
     }
   }
 
-  #zoomToFeature(index) {
+  #showTitle() {
+    const { layer } = this.state;
+    document.querySelector("#table-title").textContent = layer?.title || layer?.parentTitle || "Layer";
+  }
+
+  async #zoomToFeature(index) {
     const feature = this.visibleFeatures[index];
-    if (!feature) return;
-    this.#cancelAndReset();
-    this.mapController.goToFeature(feature).catch((error) =>
-      this.events.publish("app:error", { message: error.message }),
-    );
+    const source = this.source;
+    if (!feature || !source) return;
+    this.#cancelAndReset(); // Its own signal: closing the table cancels the table's requests.
+    try {
+      const geometry = feature.geometry ?? (source.snapshot.url
+        ? (await source.page({ ids: [feature.attributes[source.field]], signal: new AbortController().signal })).features[0]?.geometry : null);
+      await this.mapController.goToFeature({ ...feature, geometry });
+    } catch (error) {
+      // ArcGIS reports a flight that another camera move replaced this way.
+      if (error.name !== "AbortError") this.events.publish("app:error", { message: error.message });
+    }
   }
 
   #clearRenderedTable(message = "") {
@@ -303,7 +316,6 @@ export class AttributeTableController {
       ...this.state,
       layer: null,
       rootUid: null,
-      objectIds: [],
       total: 0,
       page: 0,
       where: "1=1",

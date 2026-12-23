@@ -10,13 +10,22 @@ export class GeoJSONWriter {
   }
   write(features) {
     if (!this.parts) throw new Error("The writer is closed.");
+    // One Blob a call: a layer of 100,000 points should not make 100,000 of them.
+    const texts = [];
+    let length = 0;
     for (const feature of features) {
       if (this.count >= this.maxFeatures) throw new Error("The output exceeds the feature limit. Narrow the filter or selection.");
-      const part = new Blob([this.count ? "," : "", JSON.stringify(feature)]);
-      if (this.bytes + part.size > this.maxBytes) throw new Error("The output exceeds the 32 MiB memory budget. Narrow the filter or area.");
-      this.parts.push(part); this.bytes += part.size; this.count++;
+      const text = `${this.count ? "," : ""}${JSON.stringify(feature)}`;
+      length += text.length; // At most the encoded size, which is checked below.
+      if (this.bytes + length > this.maxBytes) throw this.#tooLarge();
+      texts.push(text); this.count++;
     }
+    if (!texts.length) return;
+    const part = new Blob(texts);
+    if (this.bytes + part.size > this.maxBytes) throw this.#tooLarge();
+    this.parts.push(part); this.bytes += part.size;
   }
+  #tooLarge() { return new Error(`The output exceeds the ${Math.round(this.maxBytes / 1024 / 1024)} MiB memory budget. Narrow the filter or area.`); }
   setMetadata(metadata) {
     if (!this.parts) throw new Error("The writer is closed.");
     const header = new Blob([JSON.stringify({ type: "FeatureCollection", ...metadata }).slice(0, -1) + ',"features":[']);

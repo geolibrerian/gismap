@@ -8,7 +8,7 @@ self.addEventListener("message", (event) => {
   try {
     if (message.type === "start") {
       activeJob = { id: message.id, metadata: message.metadata ?? {}, format: message.format ?? "geojson", features: [], bytes: 0, count: 0 };
-      if (activeJob.format === "geojson") activeJob.writer = new GeoJSONWriter({ metadata: activeJob.metadata });
+      if (activeJob.format === "geojson") activeJob.writer = new GeoJSONWriter({ maxBytes: DATA_LIMITS.fileBytes, metadata: activeJob.metadata });
       return;
     }
     if (!activeJob || message.id !== activeJob.id) return;
@@ -18,7 +18,11 @@ self.addEventListener("message", (event) => {
       else {
         for (const feature of features) {
           activeJob.bytes += new Blob([JSON.stringify(feature)]).size;
-          if (activeJob.bytes > DATA_LIMITS.outputBytes || activeJob.features.length >= DATA_LIMITS.workingRows) throw new Error("This format exceeds the bounded conversion budget. Narrow the filter or choose GeoJSON.");
+          const shapefile = activeJob.format === "shapefile";
+          const maxBytes = shapefile ? DATA_LIMITS.shapefileBytes : DATA_LIMITS.conversionBytes;
+          if (activeJob.bytes > maxBytes || activeJob.features.length >= DATA_LIMITS.conversionRows) {
+            throw new Error(`${shapefile ? "A Shapefile" : "KML"} export is limited to ${DATA_LIMITS.conversionRows.toLocaleString("en-US")} features and ${maxBytes / 1024 / 1024} MB of data. Narrow the filter, or choose GeoJSON${shapefile ? " or KMZ" : ""}.`);
+          }
           activeJob.features.push(feature);
         }
       }

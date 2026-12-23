@@ -1,7 +1,7 @@
 // Lazy engine discovery. The application asks for an engine by stable id and
 // does not import a renderer implementation directly. Keeping loaders here
 // lets a future MapLibre engine ship without downloading the ArcGIS runtime.
-import { ENGINE_CAPABILITIES, ENGINE_METHODS } from "./engine-interface.js?v=0.86.0-deck";
+import { ENGINE_CAPABILITIES, ENGINE_METHODS } from "./engine-interface.js?v=0.101.0-data";
 import { GisMapError } from "../gismap-errors.js?v=0.54.0-print";
 
 const definitions = new Map();

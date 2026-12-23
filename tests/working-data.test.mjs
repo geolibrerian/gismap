@@ -74,12 +74,13 @@ test('empty outputs do not add layers and cancellation during attach removes sta
   assert.equal(store.active, null);
 });
 
-test('working-layer total budget refuses new work before allocation', async () => {
+test('working-layer total budget refuses new extractions before allocation', async () => {
   const { store, map, assets } = host();
   map.getLayers = () => [{ uid: 'large' }];
   map.getLayerConfig = () => ({ workingDataset: { complete: true } });
   map.getLocalAsset = () => ({ size: 110 * 1024 * 1024 });
-  await assert.rejects(store.fromCollection({ features: [feature(1)] }), /session memory budget/);
+  map.getQueryableLayer = () => ({ uid: 'large', title: 'Large' });
+  await assert.rejects(store.extract({ input: 'large' }), /session memory budget/);
   assert.equal(assets.size, 0);
   assert.equal(store.active, null);
 });
@@ -93,7 +94,7 @@ test('metadata in reopened output is bounded and excludes unknown data/credentia
   assert.equal('token' in value, false);
 });
 
-test('real export worker emits chunked GeoJSON and reports conversion budget failures', async () => {
+test('real export worker emits chunked GeoJSON and reports conversion limits', async () => {
   const old = globalThis.self;
   let receive;
   const messages = [];
@@ -111,9 +112,15 @@ test('real export worker emits chunked GeoJSON and reports conversion budget fai
     assert.equal('collection' in complete, false);
     assert.equal(JSON.parse(await complete.blob.text()).features[1].id, '9007199254740993');
     send({ type: 'start', id: 'b', format: 'shapefile' });
-    send({ type: 'batch', id: 'b', features: Array.from({ length: 20001 }, (_, i) => feature(i)) });
+    send({ type: 'batch', id: 'b', features: Array.from({ length: 100001 }, (_, i) => feature(i)) });
     assert.equal(messages.at(-1).type, 'error');
-    assert.match(messages.at(-1).message, /budget/);
+    assert.match(messages.at(-1).message, /limited to 100,000 features and 64 MB.*GeoJSON or KMZ/);
+    const heavy = { ...feature(1), properties: { note: 'x'.repeat(65 * 1024 * 1024) } };
+    for (const [format, outcome] of [['shapefile', 'error'], ['kml', 'progress']]) {
+      send({ type: 'start', id: format, format });
+      send({ type: 'batch', id: format, features: [heavy] });
+      assert.equal(messages.at(-1).type, outcome, format);
+    }
   } finally { globalThis.self = old; }
 });
 
