@@ -1,6 +1,6 @@
 import { workingMetadata } from "./working-metadata.js?v=0.101.0-data";
-import { captureSource, openSource, DATA_LIMITS } from "./source-provider.js?v=0.101.0-data";
-import { GeoJSONWriter } from "./output-writer.js?v=0.101.0-data";
+import { captureSource, openSource, DATA_LIMITS } from "./source-provider.js?v=0.102.0-shapefile";
+import { GeoJSONWriter } from "./output-writer.js?v=0.102.0-shapefile";
 
 /** An analysis result is already in memory, so its file is bounded only against runaway sizes. */
 const RESULT_BYTES = 256 * 1024 * 1024;

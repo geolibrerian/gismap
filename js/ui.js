@@ -1,4 +1,4 @@
-import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.101.0-data";
+import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.102.0-shapefile";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.100.1-welcome-button";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
@@ -16,14 +16,14 @@ import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.100.0-delete-projects";
 import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.100.0-delete-projects";
-import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.101.0-data";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.102.0-shapefile";
 import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.95.4-menus";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsurface";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.101.0-data";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.102.0-shapefile";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.98.10-readout-position";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.101.1-table-header";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.102.0-shapefile";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
@@ -44,7 +44,7 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.101.1-table-header";
+import { BriefingSlides } from "./briefing-slides.js?v=0.102.0-shapefile";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.80.0-grow";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -2151,7 +2151,7 @@ export class UIController {
           break;
         }
         case "tools-spatial-analysis": {
-          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.101.0-data");
+          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.102.0-shapefile");
           openSpatialAnalysis(this, globalThis.gisMapOnline.analysis);
           break;
         }
@@ -9968,7 +9968,7 @@ export class UIController {
           this.#openLabelEditor(uid);
           break;
         case "random-points": {
-          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.101.0-data");
+          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.102.0-shapefile");
           const fields = numericLayerFields(layer);
           const field = fields.find((item) => /pop/i.test(item.name)) || fields[0];
           await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -9976,7 +9976,7 @@ export class UIController {
           break;
         }
         case "hexbin": {
-          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.101.0-data");
+          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.102.0-shapefile");
           // Activating the layer redraws the side panel; the tool docks once that has settled.
           await new Promise((resolve) => requestAnimationFrame(resolve));
           openSpatialAnalysis(this, globalThis.gisMapOnline.analysis, { operation: "hexbin", input: uid });

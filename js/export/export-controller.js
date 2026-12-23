@@ -1,4 +1,4 @@
-import { captureSource, openSource } from "../data/source-provider.js?v=0.101.0-data";
+import { captureSource, openSource } from "../data/source-provider.js?v=0.102.0-shapefile";
 import { graphicToGeoJSONFeature, safeExportName } from "./export-core.js?v=0.18.2";
 
 const DRAWINGS_UID = "__gismap_drawings__";
@@ -71,7 +71,7 @@ export class ExportController {
       this.#assertActive(job);
       const source = snapshot ? await this.#wait(job, openSource(this.mapController, snapshot, { signal: abortController.signal })) : null;
       this.#assertActive(job);
-      worker = job.worker = new Worker(new URL("./export-worker.js?v=0.101.0-data", import.meta.url), { type: "module" });
+      worker = job.worker = new Worker(new URL("./export-worker.js?v=0.102.0-shapefile", import.meta.url), { type: "module" });
       const workerFailed = (event) => {
         job.error = new Error(event.message || "The export worker failed.");
         abortController.abort();
@@ -81,7 +81,7 @@ export class ExportController {
       worker.addEventListener("message", (event) => {
         if (event.data?.id === id && event.data.type === "error") workerFailed({ message: event.data.message });
       });
-      worker.postMessage({ type: "start", id, metadata: { name: title }, format });
+      worker.postMessage({ type: "start", id, metadata: { name: title }, format, fileName: baseName });
       let retrieved = 0;
       let total = 0;
 
@@ -111,7 +111,7 @@ export class ExportController {
       this.events.publish("export:progress", { id, stage: "packaging", completed: retrieved, total: retrieved });
       const result = await this.#workerRequest(job, { type: "finish", id }, "complete");
       this.#assertActive(job);
-      const blob = await this.#wait(job, this.#packageResult(result, format, baseName));
+      const blob = await this.#wait(job, this.#packageResult(result, format));
       this.#assertActive(job);
       downloadBlob(blob, outputName);
       this.events.publish("export:complete", { id, title, format, formatLabel: formatDetails.label, fileName: outputName, featureCount: result.featureCount });
@@ -162,22 +162,11 @@ export class ExportController {
     }
   }
 
-  async #packageResult(result, format, baseName) {
-    if (format === "geojson" || format === "kml") return result.blob;
-    if (format === "kmz") {
-      if (!globalThis.JSZip) throw new Error("KMZ packaging library is unavailable.");
-      const archive = new globalThis.JSZip();
-      archive.file("doc.kml", await result.blob.text());
-      return archive.generateAsync({ type: "blob", compression: "DEFLATE" });
-    }
-    if (!globalThis.shpwrite?.zip) throw new Error("Shapefile export library is unavailable.");
-    const output = await globalThis.shpwrite.zip(result.collection, {
-      folder: baseName,
-      filename: baseName,
-      outputType: "blob",
-      compression: "STORE",
-      types: { point: "points", polygon: "polygons", polyline: "lines" },
-    });
-    return output instanceof Blob ? output : new Blob([output], { type: "application/zip" });
+  async #packageResult(result, format) {
+    if (format !== "kmz") return result.blob;
+    if (!globalThis.JSZip) throw new Error("KMZ packaging library is unavailable.");
+    const archive = new globalThis.JSZip();
+    archive.file("doc.kml", await result.blob.text());
+    return archive.generateAsync({ type: "blob", compression: "DEFLATE" });
   }
 }
