@@ -1,3 +1,5 @@
+import { SelectionStore } from "./data/selection-store.js?v=0.101.0-data";
+import { WorkingStore } from "./data/working-store.js?v=0.101.0-data";
 import { buildManifest, createPublicStateApi } from "./application-manifest.js?v=0.98.10-readout-position";
 import { createActionsApi } from "./application-actions.js?v=0.98.10-readout-position";
 import { events } from "./events.js?v=0.18.2";
@@ -6,35 +8,35 @@ import { MapController } from "./map-controller.js?v=0.98.10-readout-position";
 import { listEngines } from "./engines/engine-registry.js?v=0.98.10-readout-position";
 import { chooseEngine } from "./engine-preference.js?v=0.52.5";
 import { BASEMAP_IDS } from "./basemap-catalog.js?v=0.53.0-gallery1";
-import { ProjectManager } from "./project.js?v=0.100.0-delete-projects";
+import { ProjectManager } from "./project.js?v=0.101.0-data";
 import { IdentifyController } from "./identify.js?v=0.55.0-intel-zoom";
-import { AttributeTableController } from "./attribute-table.js?v=0.61.2-layer-tools";
+import { AttributeTableController } from "./attribute-table.js?v=0.101.0-data";
 import { AIController } from "./ai.js?v=0.95.5-ai-menu";
 import { ToolManager } from "./tool-manager.js?v=0.37.0";
-import { UIController } from "./ui.js?v=0.100.1-welcome-button";
-import { ExportController } from "./export/export-controller.js?v=0.37.0";
+import { UIController } from "./ui.js?v=0.101.0-data";
+import { ExportController } from "./export/export-controller.js?v=0.101.0-data";
 import { SHARE_BASEMAPS, parseShareParameters } from "./share.js?v=0.71.0-subsurface";
 import { readShareLocation } from "./map-share.js?v=0.98.10-readout-position";
 import { decodeEmbeddedTour } from "./tour-share.js?v=0.55.0-readable1";
 import { decodeFieldTask, featureLayerUrl, readFieldTaskHash, readFocus } from "./field-task-share.js?v=0.71.0-subsurface";
 import { readFieldNoteHash } from "./field-note-link.js?v=0.71.0-subsurface";
 import { POPULAR_SERVICES } from "./catalog.js?v=0.71.0-subsurface";
-import { ApplicationRuntime } from "./application-runtime.js?v=0.68.0-charts1";
+import { ApplicationRuntime } from "./application-runtime.js?v=0.101.0-data";
 import { PanelManager } from "./panel-manager.js?v=0.18.2";
 import { MobilePanelManager } from "./mobile-panel-manager.js?v=0.18.2";
 import { MobileWorkflowRouter } from "./mobile-workflow-router.js?v=0.82.0-geopdf";
-import { createClientApi } from "./briefing-api.js?v=0.100.1-welcome-button";
+import { createClientApi } from "./briefing-api.js?v=0.101.0-data";
 import { createPrintApi, hasWebgl, registerPrintTools, webglIssue } from "./print-api.js?v=0.54.0-print";
 import { MAP_TEMPLATES } from "./map-templates.js?v=0.82.0-geopdf";
 import { readProjectFromPng } from "./smart-image.js?v=0.82.0-geopdf";
 import { registerAuthoringTools } from "./agent-authoring-tools.js?v=0.53.0";
-import { createCameraApi, createLayersApi } from "./layers-api.js?v=0.95.4-menus";
+import { createCameraApi, createLayersApi } from "./layers-api.js?v=0.101.0-data";
 import { registerLayerTools } from "./layer-tools.js?v=0.29.0";
-import { createSpatialAnalysisApi } from "./spatial-analysis.js?v=0.69.0-extent";
+import { createSpatialAnalysisApi } from "./spatial-analysis.js?v=0.101.0-data";
 import { createMapSpecApi } from "./map-spec-api.js?v=0.82.0-geopdf";
 import { createLayerStylesApi } from "./layer-styles-api.js?v=0.80.0-grow";
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.82.0-geopdf";
-import { createLoadProgress } from "./load-progress.js?v=0.1.5";
+import { createLoadProgress } from "./load-progress.js?v=0.101.0-data";
 import { LOCATION_REPORT_SECTIONS, locationReportPrompt, normalizeLocationReport } from "./location-report.js?v=0.82.0-geopdf";
 import { MAP_TUTORIALS } from "./workspace-walkthrough.js?v=0.77.0-tutorial";
 import { GisMapError, ERROR_CODES } from "./gismap-errors.js?v=0.54.0-print";
@@ -109,6 +111,8 @@ async function start() {
   const identifyController = new IdentifyController(events, mapController);
   const aiController = new AIController(events, mapController);
   const toolManager = new ToolManager(events, mapController);
+  mapController.selection = new SelectionStore(events);
+  mapController.working = new WorkingStore(mapController, events);
   const tableController = new AttributeTableController(events, mapController);
   const exportController = new ExportController(events, mapController);
   const panelManager = new PanelManager();
@@ -357,6 +361,13 @@ async function start() {
     get view() { return mapController.native().view; },
     getProject: () => projectManager.snapshot(),
     getConnections: () => authController.list(),
+    selection: Object.freeze({
+      snapshot: (options) => mapController.selection.snapshot(options),
+      update: (options) => mapController.selection.update(options),
+      clear: (options) => mapController.selection.clear(options),
+      count: (layerId) => mapController.selection.count(layerId),
+    }),
+    working: Object.freeze({ cancel: () => mapController.working.cancel() }),
     exportData: (options) => exportController.exportLayer(options),
     capabilities: clientApi.capabilities,
     briefing: clientApi.briefing,

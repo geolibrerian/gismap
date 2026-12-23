@@ -1,3 +1,4 @@
+import { workingMetadata } from "../../data/working-metadata.js?v=0.101.0-data";
 // The MapLibre engine: a web map drawn with MapLibre GL JS
 // on open OpenFreeMap basemaps. It implements the renderer contract in
 // ../engine-interface.js. GeoJSON and ArcGIS feature layers are held in the
@@ -41,13 +42,13 @@ const LAYER_EFFECT_VIEW_FIRST = 800;
 const SETTLED_EDGES_PREFIX = "cinematic-edges:";
 // Native animated effects (Rise, Reveal) use this source/layer prefix.
 const NATIVE_EFFECT_PREFIX = "cinematic-native:";
-import { MAX_FEATURES, describeArcGIS, featureServiceLayers, fetchFeatures, fetchGeometries, queryServiceIds, requestArcGIS, serviceLegend, setArcGISAuth, withHeldToken } from "./arcgis-service.js?v=0.96.1-cancel";
+import { MAX_FEATURES, describeArcGIS, featureServiceLayers, fetchFeatures, fetchGeometries, queryServiceIds, requestArcGIS, serviceLegend, setArcGISAuth, withHeldToken } from "./arcgis-service.js?v=0.101.0-data";
 import { OBJECT_ID_FIELD, boundsIntersect, boundsOf, expandBounds, geometryTypeOf, inferFields, normalizeFeatures, regroupPolygon, representativePoint } from "./geojson.js?v=0.42.0";
 import { loadMaplibre } from "./maplibre-loader.js?v=0.62.5-amd-safe";
 import { HILLSHADE_LAYER_ID, HILLSHADE_SOURCE_ID, MAPLIBRE_GROUNDS, TERRAIN_SOURCE_ID, isTerrainTileFailure, hillshadeLayer, maplibreGround, terrainSource } from "./terrain.js?v=0.43.0";
 import { SPATIAL_CHART_DIM, normalizeSpatialChart, spatialChartAxis, spatialChartLayerSpecs, spatialChartLegend } from "../../spatial-chart.js?v=0.71.0-subsurface";
 import { terracedSurface } from "../../terraced-surface.js?v=0.72.0-terraces";
-import { loadTurf } from "../../spatial-analysis.js?v=0.69.0-extent";
+import { loadTurf } from "../../spatial-analysis.js?v=0.101.0-data";
 import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "../../scene3d.js?v=0.1.0";
 import { THREE_LAYER_ID, ThreeHost, loadThree } from "../three/three-host.js?v=0.1.5";
 import { DeckHost, loadDeck } from "../deck/deck-host.js?v=0.1.0";
@@ -1647,7 +1648,7 @@ export class MaplibreEngine {
     for (const part of parts) {
       const features = normalizeFeatures(part.data);
       const title = part.key ? `${file.name} — ${part.key}` : file.name;
-      const added = this.#addRecord({ title, features, fields: inferFields(features), geometryType: geometryTypeOf(features), asset: file, config: { sourceType: parsed.extension === "zip" ? "shapefile" : parsed.extension, fileName: file.name, projectPath: projectPath || `data/${file.name}`, collectionKey: part.key, local: true } });
+      const added = this.#addRecord({ title, features, fields: inferFields(features), geometryType: geometryTypeOf(features), asset: file, config: { sourceType: parsed.extension === "zip" ? "shapefile" : parsed.extension, fileName: file.name, projectPath: projectPath || `data/${file.name}`, collectionKey: part.key, workingDataset: workingMetadata(part.data.gismapWorking), local: true } });
       first ||= added;
     }
     if (parsed.warnings.length) this.events.publish("app:error", { message: `${file.name}: ${parsed.warnings.join(" ")}` });
@@ -1779,6 +1780,7 @@ export class MaplibreEngine {
       fileName: record.config.fileName,
       projectPath: record.config.projectPath,
       collectionKey: record.config.collectionKey ?? null,
+      workingDataset: record.config.workingDataset ?? null,
       local: record.config.local,
       visible: record.visible,
       opacity: record.opacity,

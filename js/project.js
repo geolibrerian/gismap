@@ -100,6 +100,7 @@ export class ProjectManager {
   }
 
   async create(name = "Untitled project") {
+    if (this.mapController.working && !this.mapController.working.confirmReplace()) return null;
     await this.mapController.clearOperationalLayers();
     this.mapController.clearDrawings?.();
     this.mapController.clearTextBoxes?.();
@@ -224,6 +225,7 @@ export class ProjectManager {
     if (!project || project.version !== 1 || !Array.isArray(project.layers)) {
       throw new Error("This is not a supported GISMap Online project file.");
     }
+    if (this.mapController.working && !this.mapController.working.confirmReplace()) return null;
     // Validate before changing the current map or accepting an imported project.
     const notes = normalizeNotes(project.notes ?? []);
     const mapNotes = normalizeDataMapNotes(project.mapNotes ?? []);
@@ -326,6 +328,7 @@ export class ProjectManager {
   }
 
   async #restoreLayerPresentation(layer, config) {
+    if (config.title) this.mapController.setTitle?.(layer.uid, config.title);
     this.mapController.setVisibility(layer.uid, config.visible !== false, { silent: true });
     this.mapController.setOpacity(layer.uid, Number.isFinite(config.opacity) ? config.opacity : 1, { silent: true });
     // A service's own style loads with the layer; only styles set in GISMap Online are restored.
@@ -374,6 +377,7 @@ export class ProjectManager {
   }
 
   exportJson() {
+    if (this.mapController.getLayers().some((layer) => this.mapController.getLayerConfig(layer)?.workingDataset)) this.events.publish("app:error", { message: "A .gis file contains references, not working-layer data. Export a .gisx package or save the working layers as GeoJSON to keep their bytes." });
     const { blob, fileName } = this.createFile();
     downloadBlob(blob, fileName);
     this.events.publish("project:exported", { kind: "json" });

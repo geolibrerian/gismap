@@ -1,3 +1,4 @@
+import { captureSource, openSource, DATA_LIMITS } from "./data/source-provider.js?v=0.101.0-data";
 // Browser-side spatial analysis on the version-pinned Turf bundle. Everything runs
 // on the viewer's device: results are local GeoJSON layers, and nothing is uploaded.
 import { graphicToGeoJSONFeature } from "./export/export-core.js?v=0.18.2";
@@ -354,8 +355,24 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
       if (!drawings.length) throw invalid("There are no drawings on the map.");
       return { collection: toFeatureCollection({ type: "FeatureCollection", features: drawings }), truncated: false, title: "drawings" };
     }
-    if (source && typeof source === "object") return { collection: toFeatureCollection(source), truncated: false, title: "GeoJSON" };
-    const layer = layers.get(String(source));
+    if (source && typeof source === "object" && !source.layerId && !source.__snapshot) return { collection: toFeatureCollection(source), truncated: false, title: "GeoJSON" };
+    const layer = layers.get(String(source?.layerId || source?.__snapshot?.uid || source));
+    if (mapController.working) {
+      const snapshot = source?.__snapshot || captureSource(mapController, { uid: layer.id, scope: source?.scope || (area === "view" ? "extent" : "filtered"), objectIds: source?.objectIds });
+      const reader = await openSource(mapController, snapshot);
+      const features = [];
+      let bytes = 0;
+      for await (const page of reader.readPages({ maxFeatures: limit })) {
+        for (const feature of page.features) {
+          bytes += new Blob([JSON.stringify(feature)]).size;
+          if (bytes > DATA_LIMITS.outputBytes) throw invalid("Analysis input exceeds the memory budget. Narrow the filter or area.");
+          features.push(feature);
+        }
+      }
+      const config = mapController.getLayerConfig?.(layer.id);
+      if (config?.workingDataset?.complete === false) throw invalid("This input is incomplete. Choose a complete dataset for analysis.");
+      return { collection: { type: "FeatureCollection", features }, truncated: false, title: layer.title, where: snapshot.where };
+    }
     return { ...(await readLayerFeatures(mapController, layer.id, limit, { area })), title: layer.title, where: layer.where || null };
   };
   /** Colours bins by their statistic and, if asked, raises them by it. Returns a note when 3D is unavailable. */
@@ -374,32 +391,50 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
   return Object.freeze({
     operations: () => structuredClone(SPATIAL_OPERATIONS),
     /** run(operation, { input, overlay, options, addToMap = true, title }): input and overlay are a layer id or title, "drawings", or GeoJSON. */
-    async run(operation, { input, overlay, options = {}, addToMap = true, title } = {}) {
-      const turf = await loadTurf(documentRef);
+    async run(operation, { input, overlay, options = {}, addToMap = true, title, output } = {}) {
+      if (output?.kind && output.kind !== "temporary") throw invalid("Choose a temporary output, then save it as GeoJSON or in a .gisx package.");
       const definition = SPATIAL_OPERATIONS.find((item) => item.id === operation);
       const limit = definition?.maxInput || MAX_ANALYSIS_FEATURES;
-      const h3 = operation === "hexbin" && hexbinMethod(options || {}) === "h3" ? await loadH3(documentRef) : null;
       const area = definition?.options.some((option) => option.name === "area") && options?.area === "view" ? "view" : "layer";
-      const source = await resolve(input, limit, area);
-      const mask = overlay === undefined || overlay === null || overlay === "" ? null : await resolve(overlay);
+      const freeze = (value, viewArea) => {
+        if (!mapController.working || value === "drawings" || value == null || value === "" || (typeof value === "object" && !value.layerId)) return value;
+        const layer = layers.get(String(value?.layerId || value));
+        return { __snapshot: captureSource(mapController, { uid: layer.id, scope: value?.scope || (viewArea === "view" ? "extent" : "filtered"), objectIds: value?.objectIds }) };
+      };
+      const frozenInput = freeze(input, area);
+      const frozenOverlay = freeze(overlay, "layer");
+      const h3 = operation === "hexbin" && hexbinMethod(options || {}) === "h3" ? await loadH3(documentRef) : null;
+      const turf = await loadTurf(documentRef);
+      const source = await resolve(frozenInput, limit, area);
+      const mask = overlay === undefined || overlay === null || overlay === "" ? null : await resolve(frozenOverlay);
       const { collection, summary, totals, binning, randomPoints } = runSpatialOperation(turf, operation, { input: source.collection, overlay: mask?.collection, options, h3 });
       const truncated = source.truncated || Boolean(mask?.truncated);
       // Binned cells say whether they summarise every source feature, in the map and in exports.
       if (binning) for (const feature of collection.features) feature.properties.complete = !truncated;
-      const name = `${String(title || `${definition.label} of ${source.title}`).slice(0, 107)}${truncated ? " (incomplete)" : ""}`;
+      const name = `${String(output?.title || title || `${definition.label} of ${source.title}`).slice(0, 107)}${truncated ? " (incomplete)" : ""}`;
       let layer = null;
+      let workingResult = null;
       let styled = "";
       if (addToMap && collection.features.length) {
-        const file = new File([JSON.stringify(collection)], `${name.replace(/[^\w -]+/g, "_")}.geojson`, { type: "application/geo+json" });
-        const added = await mapController.addLocalFile(file);
-        await layers.update(added.uid, { title: name }).catch(() => {});
-        layer = { id: added.uid, title: name };
+        let added;
+        if (mapController.working) {
+          const result = await mapController.working.fromCollection(collection, { title: name, operation, inputs: [input, overlay], complete: !truncated });
+          workingResult = result;
+          layer = result.layer;
+          added = { uid: layer.id };
+        } else {
+          const file = new File([JSON.stringify(collection)], `${name.replace(/[^\w -]+/g, "_")}.geojson`, { type: "application/geo+json" });
+          added = await mapController.addLocalFile(file);
+          await layers.update(added.uid, { title: name }).catch(() => {});
+          layer = { id: added.uid, title: name };
+        }
         if (binning) styled = await styleBins(added.uid, collection, binning).catch((error) => ` The bins could not be styled (${error.message}).`);
         // Small dots, so thousands of them read as density rather than a blot.
         if (randomPoints) await layers.update(added.uid, { renderer: { type: "simple", color: "#b2182b", size: 3 } }).catch(() => {});
       }
       return {
-        operation, featureCount: collection.features.length, truncated, layer, ...(totals ? { totals } : {}),
+        operation, featureCount: collection.features.length, truncated, layer,
+        ...(workingResult ? { datasetId: workingResult.datasetId, crs: workingResult.crs, geometryType: workingResult.geometryType, completeness: workingResult.completeness } : {}), ...(totals ? { totals } : {}),
         ...(randomPoints ? { randomPoints } : {}),
         ...(binning ? { binning: { ...binning, complete: !truncated, source: source.title, where: source.where || null } } : {}),
         summary: `${truncated ? `${incompleteNote(source, limit, area)} ` : ""}${summary}${collection.features.length ? "" : " The result is empty."}${styled}`,
