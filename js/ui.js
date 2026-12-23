@@ -23,7 +23,7 @@ import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsur
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.101.0-data";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.98.10-readout-position";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.101.0-data";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.101.1-table-header";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
@@ -44,7 +44,7 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.101.0-data";
+import { BriefingSlides } from "./briefing-slides.js?v=0.101.1-table-header";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.80.0-grow";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -63,6 +63,7 @@ import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuak
 import { CinematicModeController } from "./cinematic/mode.js?v=0.80.0-grow";
 import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.2.0";
 import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.1.0";
+import { bindEnginePickers, engineOptionsMarkup, syncEnginePickers } from "./engine-picker.js?v=0.1.0";
 import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.81.0-colors";
 import { PROVENANCE_STATUSES } from "./cinematic/clock.js?v=0.1.0";
 import { recommendAnimations } from "./cinematic/recommend.js?v=0.80.0-grow";
@@ -4159,12 +4160,6 @@ export class UIController {
     }
   }
 
-  /** <option>s for the engines, the active one selected. */
-  #engineOptionsMarkup() {
-    const labels = { arcgis: "ArcGIS — 3D scenes", maplibre: "MapLibre — open 3D maps" };
-    return this.mapController.availableEngines().map((engine) => `<option value="${escapeHtml(engine.id)}"${engine.id === this.mapController.getEngineId() ? " selected" : ""}>${escapeHtml(labels[engine.id] || engine.label)}</option>`).join("");
-  }
-
   /**
    * <option>s for the active engine's own basemaps, grouped, with `id` (or the
    * basemap the engine draws for it: an ArcGIS id on MapLibre shows as its open equivalent) selected.
@@ -4200,7 +4195,7 @@ export class UIController {
   #syncMapMenu() {
     const capabilities = this.mapController.getCapabilities();
     const engine = this.mapController.getEngineId();
-    document.querySelectorAll("[data-engine-picker]").forEach((select) => { select.innerHTML = this.#engineOptionsMarkup(); });
+    syncEnginePickers(this.mapController);
     document.querySelectorAll("[data-engine-hint]").forEach((hint) => {
       hint.textContent = engine === "maplibre" ? "Open 3D terrain, basemaps, GeoJSON and ArcGIS services. KML services and some widgets still need the ArcGIS engine." : "";
       hint.hidden = !hint.textContent;
@@ -4249,11 +4244,9 @@ export class UIController {
         }
       } catch { /* Session storage is optional. */ }
     });
-    document.addEventListener("change", async (event) => {
-      const select = event.target.closest?.("[data-engine-picker]");
-      if (!select || select.value === this.mapController.getEngineId()) return;
+    bindEnginePickers(this.mapController, (engine) => {
       this.#closeMenus();
-      await this.#switchEngine(select.value);
+      return this.#switchEngine(engine);
     });
   }
 
@@ -4423,7 +4416,7 @@ export class UIController {
         <label class="field"><span data-i18n="settings:display.tablePosition">Attribute table position</span><select id="table-position"><option value="overlay-bottom" data-i18n="settings:display.bottomOverlay">Bottom overlay</option><option value="dock-left" data-i18n="settings:display.dockLeft">Dock left</option><option value="dock-right" data-i18n="settings:display.dockRight">Dock right</option><option value="dock-top" data-i18n="settings:display.dockTop">Dock top</option><option value="dock-bottom" data-i18n="settings:display.dockBottom">Dock bottom</option></select></label>
         <label class="field"><span data-i18n="settings:display.readoutPosition">Coordinates and zoom readout</span><select id="readout-position"><option value="lower-left" data-i18n="settings:display.lowerLeft">Lower left</option><option value="lower-right" data-i18n="settings:display.lowerRight">Lower right</option><option value="hidden" data-i18n="settings:display.hidden">Hidden</option></select></label>
         <label class="field display-basemap"><span data-i18n="settings:display.defaultBasemap">Default basemap</span><select id="default-basemap">${basemapOptions}</select></label>
-        <label class="field"><span data-i18n="settings:display.mapEngine">Map engine</span><select id="map-engine">${this.#engineOptionsMarkup()}</select></label>
+        <label class="field"><span data-i18n="settings:display.mapEngine">Map engine</span><select id="map-engine">${engineOptionsMarkup(this.mapController)}</select></label>
         <label class="field"><span data-i18n="settings:display.language">Language</span><select id="interface-language">${this.#languageOptionsMarkup()}</select></label>
       </div>
       <label class="display-checkbox"><input id="dark-basemap-enabled" type="checkbox" ${current.darkBasemapEnabled ? "checked" : ""} /><span data-i18n="settings:display.darkBasemap">Use a dark basemap when dark mode is enabled</span></label>

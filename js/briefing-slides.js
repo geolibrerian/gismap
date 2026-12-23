@@ -35,7 +35,7 @@ import { isDateField, previewDateTimeline } from "./briefing-timeline-dates.js?v
 import { generateFilterSeries, seriesWhere } from "./briefing-data-series.js?v=0.80.0-grow";
 import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.80.0-grow";
 import { previewFilterSeries, formatSeriesTitle } from "./briefing-series-preview.js?v=0.80.0-grow";
-import { briefingLayerRef } from "./briefing-api.js?v=0.101.0-data";
+import { briefingLayerRef } from "./briefing-api.js?v=0.101.1-table-header";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { BriefingPlayer, slideHasMap } from "./briefing-player.js?v=0.62.3-briefing-slide-engines";
 import { expandTimelinePdfSlides } from "./briefing-timeline-pdf.js?v=0.1.0";

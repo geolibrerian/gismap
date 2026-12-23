@@ -9,7 +9,8 @@ const ui = fs.readFileSync(new URL("../js/ui.js", import.meta.url), "utf8");
 test("mobile uses a persistent GISMap Online nameplate instead of the inactive logo", () => {
   assert.match(html, /<header class="mobile-map-brand"[^>]*aria-label="GISMap Online"/);
   assert.doesNotMatch(html, /<img class="mobile-map-brand"/);
-  assert.match(css, /\.mobile-map-brand \{[\s\S]*position: fixed;[\s\S]*height: calc\(34px \+ env\(safe-area-inset-top\)\)/);
+  assert.match(css, /--mobile-brand-height: calc\(34px \+ env\(safe-area-inset-top\)\);/);
+  assert.match(css, /\.mobile-map-brand \{[^}]*position: fixed;[^}]*height: var\(--mobile-brand-height\)/);
 });
 
 test("mobile main menu fills the usable screen below the nameplate", () => {
