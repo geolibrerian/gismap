@@ -139,7 +139,7 @@ test('the workspace rail offers a discoverable welcome toggle after dismissal', 
     readFile(new URL('../css/fieldwork.css', import.meta.url), 'utf8'),
   ]);
   assert.match(workspace, /workspace-rail__welcome[^`]*aria-controls="welcome-panel"[^`]*hidden/);
-  assert.match(workspace, /welcomeButton\.hidden = !dismissed/);
+  assert.match(workspace, /welcomeButton\.hidden = !dismissed && panel\?\.dataset\.launchSuppressed !== 'true'/);
   assert.match(workspace, /welcome:visibility-changed/);
   assert.match(workspace, /action\('welcome-toggle'\)/);
   assert.match(workspace, /is-introduced/);
