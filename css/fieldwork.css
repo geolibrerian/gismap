@@ -506,7 +506,8 @@ body.fieldwork-desktop #app .sidebar__scroll > .panel > .panel__body { padding: 
 
 /* Phone: one map canvas, a branded top bar and bottom sheets with 16px corners. */
 @media (max-width: 640px), (max-width: 880px) and (orientation: portrait) {
-  :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .mobile-map-brand { height: calc(40px + env(safe-area-inset-top)); gap: 8px; padding-inline: 12px; border-bottom-color: var(--border-subtle); color: var(--text-primary); background: color-mix(in srgb, var(--surface-panel) 94%, transparent); box-shadow: none; }
+  :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) { --mobile-brand-height: calc(40px + env(safe-area-inset-top)); }
+  :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .mobile-map-brand { gap: 8px; padding-inline: 12px; border-bottom-color: var(--border-subtle); color: var(--text-primary); background: color-mix(in srgb, var(--surface-panel) 94%, transparent); box-shadow: none; }
   :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .mobile-map-brand span { width: 24px; height: 24px; border-radius: 0; background: url('../assets/gis-map-online-mark-v2.png') center / contain no-repeat; box-shadow: none; }
   :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .mobile-map-brand strong { font: 700 14px/1 var(--ui-font); letter-spacing: -.02em; }
   :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .welcome-panel { border-radius: var(--radius-sheet); border: 1px solid var(--border-subtle); background: var(--surface-panel); box-shadow: 0 -8px 32px rgb(11 35 30 / 14%); }

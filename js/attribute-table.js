@@ -366,11 +366,13 @@ export class AttributeTableController {
 
   #bindResize() {
     const handle = document.querySelector("#table-resizer");
+    // A narrow screen draws the table shorter than the saved height, so resizing starts from the height on screen.
+    const heightNow = () => this.dialog.getBoundingClientRect().height;
     const resizeBy = (amount) => {
       const settings = this.#displaySettings();
       const position = document.body.dataset.tablePosition;
       if (["dock-top", "dock-bottom"].includes(position)) {
-        settings.tableDockHeight = Math.min(window.innerHeight * 0.7, Math.max(170, settings.tableDockHeight + amount));
+        settings.tableDockHeight = Math.min(window.innerHeight * 0.7, Math.max(170, heightNow() + amount));
       } else if (["dock-left", "dock-right"].includes(settings.tablePosition)) {
         settings.tableDockWidth = Math.min(window.innerWidth * 0.65, Math.max(360, settings.tableDockWidth + amount));
       } else return;
@@ -396,7 +398,7 @@ export class AttributeTableController {
       const startX = event.clientX;
       const startY = event.clientY;
       const startWidth = settings.tableDockWidth;
-      const startHeight = settings.tableDockHeight;
+      const startHeight = heightNow();
       document.body.classList.add("table-resizing");
       const move = (moveEvent) => {
         if (["dock-top", "dock-bottom"].includes(position)) {
