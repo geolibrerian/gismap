@@ -33,7 +33,7 @@ Each output has its own dataset ID, file, archive path and bounded lineage metad
 - One unconsumed export batch at a time, plus at most four pages requested ahead.
 - GeoJSON writing retains encoded Blob chunks rather than a second full feature array and a final whole-collection JSON string. This is a bounded download fallback, **not disk streaming**.
 - KML/KMZ conversions retain the feature collection within explicit limits; KML is written in the export worker.
-- Shapefiles are written in the export worker by `js/export/shapefile-writer.js`, which encodes each batch of shapes as it arrives and keeps only the attributes. The worker's memory grows by about the size of the file: 530 MB for a 492 MB one.
+- Shapefiles are written in the export worker by `js/export/shapefile-writer.js`, which encodes each batch of shapes as it arrives and holds the attributes as packed bytes until the column widths are known. In desktop Chromium the tab peaked about 0.7 GB above its starting point for files near the limit (456 MB of attributes, 490 MB of outlines), and packaging one took about a second.
 - Table navigation aborts obsolete page requests; table close/search aborts its source job.
 - Export cancellation settles the caller during preparation, fetch, worker conversion and ZIP packaging, suppressing late downloads. Libraries that ignore AbortSignal may finish their current operation, but its result is discarded.
 - MapLibre uses one preview scan, with two concurrent preview page requests; removing/replacing a layer aborts that load. Progress caches keep only counts, and the progressive display lookup is released after completion.

@@ -132,6 +132,18 @@ test("attributes: types, widths, long names, accents and gaps", async () => {
   ]);
   assert.deepEqual(rows[0], ["é…ñ", "1.25", "7", "T", "1", "100000000000000000000", "", "é".repeat(127), "", "", ""]);
   assert.deepEqual(rows[1], ["", "-300.00", "", "F", "x", "", "", "", "0.0000001", "[1,2]", ""]);
+  const broken = (await write([[feature("Point", [0, 0], { a: "x\ud83d", b: "\ude00y", c: "after" })]])).layer("points");
+  assert.deepEqual(broken.rows, [["x\ufffd", "\ufffdy", "after"]]);
+});
+
+test("attributes of several batches keep their order when fields change on the way", async () => {
+  const batches = Array.from({ length: 3 }, (_, batch) => Array.from({ length: 5 }, (__, index) => feature("Point", [index, 0], {
+    ...(batch !== 1 && { first: `${batch}:${index}` }), mixed: [true, 1.5, "é"][batch], ...(batch && { late: batch * 10 + index }),
+  })));
+  const { layer } = await write(batches);
+  const { fields, rows } = layer("points");
+  assert.deepEqual(fields.map(({ name, type }) => name + type), ["firstC", "mixedC", "lateN"]);
+  assert.deepEqual(rows, batches.flatMap((batch) => batch.map(({ properties }) => [properties.first ?? "", String(properties.mixed), String(properties.late ?? "")])));
 });
 
 test("the limits are checked as features arrive, on the size of the files", async () => {

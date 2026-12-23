@@ -1,7 +1,7 @@
 /**
  * Writes a zipped Shapefile a batch of GeoJSON features at a time, with no library or DOM.
  * Shapes are encoded as they arrive and their coordinates released; only the attributes are
- * kept, because a .dbf needs the width of every column before its first record.
+ * kept, as packed bytes, because a .dbf needs the width of every column before its first record.
  *
  * A Shapefile holds one kind of shape, so mixed input becomes points, multipoints, lines and
  * polygons, each only when it has records. The format is described in the ESRI Shapefile
@@ -19,12 +19,18 @@ const TEXT_BYTES = 254;
 const NUMBER_DIGITS = 18;
 const MAX_COLUMNS = 2046;
 const MAX_RECORD = 65535;
+/** Kinds of value and column, by their letters in a .dbf. */
+const TEXT = 67, FLAG = 76, NUMBER = 78;
 
 const encoder = new TextEncoder();
-const byteLength = (text) => (text.length >= TEXT_BYTES ? TEXT_BYTES
-  : /^[\x00-\x7f]*$/.test(text) ? text.length : Math.min(TEXT_BYTES, encoder.encode(text).length));
+const byteLength = (text) => (/^[\x00-\x7f]*$/.test(text) ? text.length : encoder.encode(text).length);
+/** The start of a text that fits in some bytes, whole characters only, as a copy that does not hold on to the rest. */
+function clip(text, bytes) {
+  if (text.length * 3 <= bytes || byteLength(text) <= bytes) return text;
+  const buffer = new Uint8Array(bytes);
+  return new TextDecoder().decode(buffer.subarray(0, encoder.encodeInto(text, buffer).written));
+}
 const isEmpty = (value) => value == null || (typeof value === "number" && !Number.isFinite(value));
-const asText = (value) => (typeof value === "object" ? JSON.stringify(value) : String(value));
 
 function decimalsOf(value) {
   if (Number.isInteger(value)) return 0;
@@ -61,7 +67,7 @@ function partsOf({ type, coordinates }) {
 class Dataset {
   constructor({ file, code }) {
     this.file = file; this.code = code;
-    this.chunks = []; this.lengths = []; this.rows = [];
+    this.chunks = []; this.lengths = []; this.attributes = [];
     this.columns = new Map();
     this.shapeBytes = 0;
     this.box = [Infinity, Infinity, -Infinity, -Infinity];
@@ -79,17 +85,16 @@ class Dataset {
     const sizes = records.map(({ parts }) => this.#contentBytes(parts));
     const view = new DataView(new ArrayBuffer(sizes.reduce((sum, size) => sum + size + 8, 0)));
     let start = 0;
-    records.forEach(({ parts, properties }, index) => {
+    records.forEach(({ parts }, index) => {
       this.lengths.push(sizes[index]);
       view.setInt32(start, this.lengths.length);
       view.setInt32(start + 4, sizes[index] / 2);
       if (parts.length) this.#writeShape(view, start + 8, parts);
       start += sizes[index] + 8;
-      this.#measure(properties);
-      this.rows.push(properties);
     });
     this.chunks.push(new Uint8Array(view.buffer));
     this.shapeBytes += start;
+    this.attributes.push(this.#pack(records));
   }
 
   #writeShape(view, start, parts) {
@@ -121,30 +126,53 @@ class Dataset {
     this.box = [Math.min(box[0], west), Math.min(box[1], south), Math.max(box[2], east), Math.max(box[3], north)];
   }
 
-  #measure(properties) {
-    for (const name in properties) {
-      let column = this.columns.get(name);
-      if (!column) this.columns.set(name, column = { name, kind: null, digits: 1, decimals: 0, text: 1 });
-      const value = properties[name];
-      if (isEmpty(value)) continue;
-      let kind = typeof value === "number" ? "N" : typeof value === "boolean" ? "L" : "C";
-      if (kind === "N") {
-        const digits = value.toFixed(0).length;
-        if (digits > NUMBER_DIGITS) kind = "C"; // Too long for a number column: kept whole as text.
-        column.digits = Math.max(column.digits, digits);
-        column.decimals = Math.max(column.decimals, decimalsOf(value));
+  /**
+   * The attributes of a batch, by record and column: the kind of each value (0 for none), and
+   * the number itself or the bytes its text takes in `text`. Millions of strings waiting for
+   * the end would take three times the memory of the file.
+   */
+  #pack(records) {
+    for (const { properties } of records) {
+      for (const name in properties) {
+        if (!this.columns.has(name)) this.columns.set(name, { name, kind: 0, digits: 1, decimals: 0, text: 1 });
       }
-      column.text = Math.max(column.text, byteLength(asText(value)));
-      column.kind = column.kind && column.kind !== kind ? "C" : kind;
     }
+    const columns = [...this.columns.values()];
+    const kinds = new Uint8Array(records.length * columns.length), values = new Float64Array(kinds.length);
+    const texts = [];
+    let cell = -1;
+    for (const { properties } of records) {
+      for (const column of columns) {
+        cell += 1;
+        const value = properties[column.name];
+        if (isEmpty(value)) continue;
+        let kind = typeof value === "number" ? NUMBER : typeof value === "boolean" ? FLAG : TEXT;
+        if (kind === NUMBER) {
+          const digits = value.toFixed(0).length;
+          if (digits > NUMBER_DIGITS) kind = TEXT; // Too long for a number column: kept whole as text.
+          else {
+            column.digits = Math.max(column.digits, digits);
+            column.decimals = Math.max(column.decimals, decimalsOf(value));
+          }
+        }
+        const text = clip(typeof value === "object" ? JSON.stringify(value) : String(value), TEXT_BYTES);
+        const bytes = byteLength(text);
+        if (kind === TEXT) texts.push(text);
+        kinds[cell] = kind;
+        values[cell] = kind === TEXT ? bytes : value;
+        column.text = Math.max(column.text, bytes);
+        column.kind = column.kind && column.kind !== kind ? TEXT : kind;
+      }
+    }
+    return { rows: records.length, width: columns.length, kinds, values, text: encoder.encode(texts.join("\n")) }; // Apart, so that broken characters never join up.
   }
 
   /** Columns as they are written; a table needs at least one. */
   #layout() {
-    const columns = this.columns.size ? [...this.columns.values()] : [{ name: "ID", kind: "N", digits: 10, decimals: 0, numbered: true }];
+    const columns = this.columns.size ? [...this.columns.values()] : [{ name: "ID", kind: NUMBER, digits: 10, decimals: 0, numbered: true }];
     return columns.map((column) => {
-      if (column.kind === "L") return { ...column, width: 1, decimals: 0 };
-      if (column.kind !== "N") return { ...column, kind: "C", width: column.text, decimals: 0 };
+      if (column.kind === FLAG) return { ...column, width: 1, decimals: 0 };
+      if (column.kind !== NUMBER) return { ...column, kind: TEXT, width: column.text, decimals: 0 };
       const decimals = Math.max(0, Math.min(column.decimals, NUMBER_DIGITS - 1 - column.digits));
       return { ...column, decimals, width: column.digits + (decimals ? decimals + 1 : 0) };
     });
@@ -153,7 +181,7 @@ class Dataset {
   #tableSize(columns) {
     const record = columns.reduce((sum, column) => sum + column.width, 1);
     const header = 33 + columns.length * 32;
-    return { record, header, total: header + record * this.rows.length + 1 };
+    return { record, header, total: header + record * this.lengths.length + 1 };
   }
 
   get bytes() {
@@ -181,65 +209,76 @@ class Dataset {
     return new Uint8Array(view.buffer);
   }
 
-  #table() {
+  /** The table a batch at a time, letting go of each once it is written. */
+  *#table() {
     const columns = this.#layout();
-    const { record, header, total } = this.#tableSize(columns);
+    const { record, header } = this.#tableSize(columns);
     if (columns.length > MAX_COLUMNS || record > MAX_RECORD) throw new Error("This layer has more fields than a Shapefile can hold. Choose GeoJSON.");
-    const bytes = new Uint8Array(total).fill(32);
-    const view = new DataView(bytes.buffer);
+    const head = new Uint8Array(header);
+    const view = new DataView(head.buffer);
     const now = new Date();
-    bytes.fill(0, 0, header);
-    bytes.set([3, now.getFullYear() - 1900, now.getMonth() + 1, now.getDate()]);
-    view.setUint32(4, this.rows.length, true);
+    head.set([3, now.getFullYear() - 1900, now.getMonth() + 1, now.getDate()]);
+    view.setUint32(4, this.lengths.length, true);
     view.setUint16(8, header, true);
     view.setUint16(10, record, true);
     const names = new Set();
     columns.forEach((column, index) => {
       const at = 32 + index * 32;
-      encoder.encodeInto(fieldName(column.name, names), bytes.subarray(at, at + 10));
-      bytes[at + 11] = column.kind.charCodeAt(0);
-      bytes[at + 16] = column.width;
-      bytes[at + 17] = column.decimals;
+      encoder.encodeInto(fieldName(column.name, names), head.subarray(at, at + 10));
+      head[at + 11] = column.kind;
+      head[at + 16] = column.width;
+      head[at + 17] = column.decimals;
     });
-    bytes[header - 1] = 13;
-    let at = header;
-    this.rows.forEach((row, number) => {
-      at += 1; // A space: the record is not deleted.
-      for (const { name, kind, width, decimals, numbered } of columns) {
-        const value = numbered ? number + 1 : row?.[name];
-        if (kind === "L") bytes[at] = isEmpty(value) ? 63 : value ? 84 : 70;
-        else if (!isEmpty(value)) {
-          const text = kind === "N" ? value.toFixed(decimals).padStart(width) : asText(value);
-          encoder.encodeInto(text, bytes.subarray(at, at + width)); // Never splits a character.
-        }
-        at += width;
+    head[header - 1] = 13;
+    yield head;
+    for (let number = 1; this.attributes.length;) {
+      const { rows, width: known, kinds, values, text } = this.attributes.shift();
+      const block = new Uint8Array(rows * record).fill(32);
+      let at = 0, read = 0;
+      for (let row = 0; row < rows; row += 1, number += 1) {
+        at += 1; // A space: the record is not deleted.
+        columns.forEach(({ kind, width, decimals, numbered }, index) => {
+          // A column first seen in a later batch has no value here.
+          const cell = row * known + index, found = numbered ? NUMBER : index < known ? kinds[cell] : 0;
+          const value = numbered ? number : values[cell];
+          if (kind === FLAG) block[at] = found ? (value ? 84 : 70) : 63;
+          else if (found === TEXT) {
+            block.set(text.subarray(read, read + value), at);
+            read += value + 1;
+          }
+          else if (found) {
+            const written = kind === NUMBER ? value.toFixed(decimals).padStart(width) : String(found === FLAG ? Boolean(value) : value);
+            encoder.encodeInto(written, block.subarray(at, at + width));
+          }
+          at += width;
+        });
       }
-    });
-    bytes[at] = 26;
-    return bytes;
+      yield block;
+    }
+    yield Uint8Array.of(26);
   }
 
+  *#shapes() {
+    yield this.#header(HEADER + this.shapeBytes);
+    while (this.chunks.length) yield this.chunks.shift();
+  }
+
+  /** Each file as [name, its bytes in pieces], made only when they are read. */
   files() {
-    const files = [
-      [`${this.file}.shp`, [this.#header(HEADER + this.shapeBytes), ...this.chunks]],
+    return [
+      [`${this.file}.shp`, this.#shapes()],
       [`${this.file}.shx`, [this.#header(HEADER + this.lengths.length * 8), this.#index()]],
-      [`${this.file}.dbf`, [this.#table()]],
+      [`${this.file}.dbf`, this.#table()],
       [`${this.file}.prj`, [encoder.encode(WGS84)]],
       [`${this.file}.cpg`, [encoder.encode("UTF-8")]],
     ];
-    this.chunks = this.rows = null;
-    return files;
   }
 }
 
 /** A column name in the ten bytes a .dbf has, numbered when two names shorten to the same one. */
 function fieldName(name, taken) {
-  const shorten = (bytes) => {
-    const buffer = new Uint8Array(bytes);
-    return new TextDecoder().decode(buffer.subarray(0, encoder.encodeInto(name, buffer).written));
-  };
-  let short = shorten(10) || "FIELD";
-  for (let number = 1; taken.has(short.toLowerCase()); number += 1) short = `${shorten(9 - String(number).length)}_${number}`;
+  let short = clip(name, 10) || "FIELD";
+  for (let number = 1; taken.has(short.toLowerCase()); number += 1) short = `${clip(name, 9 - String(number).length)}_${number}`;
   taken.add(short.toLowerCase());
   return short;
 }
@@ -254,7 +293,7 @@ function crc32(crc, bytes) {
   return crc;
 }
 
-/** An uncompressed ZIP. Each chunk becomes a Blob in turn, so it is not held twice. */
+/** An uncompressed ZIP. Each piece becomes a Blob in turn, so it is not held twice. */
 function storedZip(files) {
   const now = new Date();
   const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
@@ -265,8 +304,7 @@ function storedZip(files) {
     const path = encoder.encode(name);
     let crc = -1, size = 0;
     const data = [];
-    while (chunks.length) {
-      const chunk = chunks.shift();
+    for (const chunk of chunks) {
       crc = crc32(crc, chunk); size += chunk.length;
       data.push(new Blob([chunk]));
     }
