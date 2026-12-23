@@ -6,6 +6,8 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Large service layers no longer pile up in memory.** On the MapLibre engine, the memory a big ArcGIS layer used was not released when the layer was removed, so adding and removing layers made the tab steadily heavier. It is now released.
+- **Removing a layer, changing its filter or switching map engine cancels its download.** Requests used to carry on in the background. Line and polygon layers are also downloaded once instead of twice.
 - **3D data views, drawn with deck.gl.** On the MapLibre engine, any layer with features can now stand up as **3D columns**, **3D hexagons**, **3D squares** or **3D arcs**: **More layer tools → 3D view**, or **Style → Advanced**. Columns take their height from a number field; hexagons and squares show a count, sum, average or highest value; arcs follow lines end to end, or join points to their destination fields. Heights are proportional from zero, stand on the 3D terrain, and are explained in the map legend. Click a shape for its values. Saved in projects, share links and map specs (`view3d`). deck.gl downloads only when the first 3D view is drawn.
 - **MapLibre is no longer labelled a preview** in the map engine list.
 - Fixed: the **Basemap** list under the layers kept the previous engine's basemaps after switching map engine. It now lists the ones the current engine draws.
