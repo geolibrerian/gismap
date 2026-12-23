@@ -1,6 +1,6 @@
 // Tools > Spatial Analysis: choose layers or drawings, draw on the map, add the result as a layer.
-import { saveWorkingFile } from "./data/working-panel.js?v=0.102.0-shapefile";
-import { SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.102.0-shapefile";
+import { saveWorkingFile } from "./data/working-panel.js?v=0.102.1-umd-loader";
+import { SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.102.1-umd-loader";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 const GEOMETRY_NOTE = { polygon: "polygons", point: "points", any: "any geometry" };
