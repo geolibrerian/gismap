@@ -443,12 +443,13 @@
     },
     {
       "id": "maplibre",
-      "label": "MapLibre (preview)",
+      "label": "MapLibre",
       "capabilities": [
         "view-2d",
         "view-3d",
         "spatial-chart-3d",
         "three-3d",
+        "deck-3d",
         "basemaps",
         "basemap-themes",
         "ground",

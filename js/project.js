@@ -281,6 +281,7 @@ export class ProjectManager {
             customParameters: layer.customParameters,
             ignoreServiceScaleRange: layer.ignoreServiceScaleRange === true,
             animatedEffect: layer.animatedEffect ?? null,
+            view3d: layer.view3d ?? null,
             scene3d: layer.scene3d ?? null,
             sourceLayer: layer.sourceLayer ?? null,
           });
@@ -339,6 +340,11 @@ export class ProjectManager {
     // A decorative effect is optional: an engine without it shows the layer plainly.
     if (config.animatedEffect && this.mapController.getCapabilities?.().includes("three-3d")) {
       try { await this.mapController.setLayerEffect(layer.uid, config.animatedEffect); } catch { /* Shown without the effect. */ }
+    }
+    if (config.view3d && this.mapController.getCapabilities?.().includes("deck-3d")) {
+      try { await this.mapController.setLayerView3d(layer.uid, config.view3d); } catch (error) {
+        this.events.publish("app:error", { message: `${config.title || "A layer"} is shown with flat symbols: ${error.message}` });
+      }
     }
     if (config.definitionExpression != null) {
       this.mapController.setDefinitionExpression(layer.uid, config.definitionExpression);

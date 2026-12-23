@@ -5,7 +5,7 @@
 // With `fields`, a color can come from the data ("By field"), and so can the
 // effect's size and which features animate at all.
 import { NATIVE_EFFECTS, chosenEffectColor, effectSettings, interiorShown, sizeLabel } from "./cinematic/cinematic-effects.js?v=0.81.0-colors";
-import { EFFECT_RAMPS, fieldKind } from "./cinematic/effect-data.js?v=0.1.0";
+import { EFFECT_RAMPS, fieldKind } from "./cinematic/effect-data.js?v=0.2.0";
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 

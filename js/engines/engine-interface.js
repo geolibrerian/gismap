@@ -1,6 +1,6 @@
 // The map engine contract. Everything outside js/engines/ talks to the map
 // through one object that implements this interface (the ArcGIS adapter,
-// js/engines/arcgis/arcgis-engine.js, and the MapLibre preview,
+// js/engines/arcgis/arcgis-engine.js, and the MapLibre adapter,
 // js/engines/maplibre/maplibre-engine.js); it never sees a map SDK's own objects.
 // What crosses the boundary is plain data: layer handles, features with plain
 // JSON geometry, view states and screen points.
@@ -20,6 +20,7 @@ export const ENGINE_CAPABILITIES = Object.freeze([
   "view-3d", // a globe or scene: tilt, heading, elevation
   "spatial-chart-3d", // derived 3D chart layers with explicit virtual-Z semantics
   "three-3d", // three.js point clouds (LAS, LAZ, XYZ) and models (glTF, OBJ, PLY)
+  "deck-3d", // deck.gl 3D data views: columns, hexagons, squares and arcs
   "basemaps", // setBasemap(id)
   "basemap-themes", // setBasemapTheme(theme): the "skin" basemap drawn in the skin's colours
   "ground", // setGround(id): terrain elevation
@@ -96,14 +97,14 @@ export const MAP_CONTROLLER_METHODS = Object.freeze([
   "search", "reverseGeocode", "captureViews", "captureTaskMap",
   "draw", "hasDrawings", "clearDrawings", "getDrawGraphicsForExport", "getDrawingsStyle", "setDrawingsStyle", "setTaskPin", "setTourMarkers", "setActiveTourMarker", "clearTourMarkers", "toggleWidget", "widgetOpen",
   "setBasemapTheme", "getBasemapOptions", "getGroundOptions", "setBuildings3d",
-  "getAttributionText", "getLegendData", "setLayerEffect", "getLayerEffect", "suspendLayerEffect",
+  "getAttributionText", "getLegendData", "setLayerEffect", "getLayerEffect", "suspendLayerEffect", "setLayerView3d", "getLayerView3d",
   "setAnalysisPreview",
 ]);
 
 /** Capability used when an optional delegated method is absent. */
 export const METHOD_CAPABILITIES = Object.freeze({
   native: "native", setGround: "ground", getGroundId: "ground",
-  setCinematicEffect: "three-3d", clearCinematicEffect: "three-3d", getCinematicEffectStats: "three-3d", requestEffectFrame: "three-3d", setThreeOverlay: "three-3d", clearThreeOverlay: "three-3d", setLayerEffect: "three-3d", getLayerEffect: "three-3d", suspendLayerEffect: "three-3d",
+  setCinematicEffect: "three-3d", clearCinematicEffect: "three-3d", getCinematicEffectStats: "three-3d", requestEffectFrame: "three-3d", setThreeOverlay: "three-3d", clearThreeOverlay: "three-3d", setLayerEffect: "three-3d", getLayerEffect: "three-3d", suspendLayerEffect: "three-3d", setLayerView3d: "deck-3d", getLayerView3d: "deck-3d",
   addLocalFile: "layers-files", discoverFeatureServiceLayers: "layers-arcgis", getQueryableLayer: "query",
   suggestRenderers: "renderer-spec", restoreRenderer: "renderer-native", setRenderer: "renderer-native", setLayerSymbology: "renderer-native", setSpatialChart: "spatial-chart-3d", setSubsurface: "subsurface", setUndergroundView: "subsurface", getUndergroundView: "subsurface",
   distinctValues: "query", fieldValues: "query", navigate: "view-2d", viewExtentFilter: "spatial-query",

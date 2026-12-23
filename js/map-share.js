@@ -3,6 +3,7 @@
 // layers with their styles and filters, basemap, skin, camera and, for a
 // briefing, its slides. Small enough links also fit in a QR code.
 import { normalizeLayerEffect } from "./cinematic/cinematic-effects.js?v=0.81.0-colors";
+import { normalizeView3d } from "./view3d.js?v=0.1.0";
 import { decodePayload, encodePayload } from "./link-codec.js?v=0.21.0";
 import { normalizeBriefing } from "./briefing-document.js?v=0.80.0-grow";
 import { SHARE_BASEMAPS, SHARE_LAYER_TYPES, sanitizeSharedResourceUrl } from "./share.js?v=0.71.0-subsurface";
@@ -78,6 +79,7 @@ export function packLayer(config = {}) {
     q: chartJson ? config.spatialChart : null,
     z: config.subsurface && JSON.stringify(config.subsurface).length <= MAX_SPATIAL_CHART ? config.subsurface : null,
     e: normalizeLayerEffect(config.animatedEffect),
+    k: normalizeView3d(config.view3d),
     v: config.scene3d && JSON.stringify(config.scene3d).length <= MAX_SPATIAL_CHART ? config.scene3d : null,
     o: Number.isFinite(config.opacity) && config.opacity < 1 ? round(config.opacity, 2) : null,
     h: config.visible === false ? 1 : null,
@@ -99,6 +101,7 @@ function unpackLayer(layer, options) {
     spatialChart,
     subsurface: layer.z && typeof layer.z === "object" && !Array.isArray(layer.z) && JSON.stringify(layer.z).length <= MAX_SPATIAL_CHART ? layer.z : undefined,
     animatedEffect: normalizeLayerEffect(layer.e) || undefined,
+    view3d: normalizeView3d(layer.k) || undefined,
     scene3d: layer.v && typeof layer.v === "object" && !Array.isArray(layer.v) && JSON.stringify(layer.v).length <= MAX_SPATIAL_CHART ? layer.v : undefined,
     opacity: Number.isFinite(layer.o) ? Math.min(1, Math.max(0, layer.o)) : undefined,
     visible: layer.h !== 1,
