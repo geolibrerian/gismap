@@ -73,25 +73,45 @@ function needsSignIn(status, error, hadToken = false) {
   return code === 403 || /token required|not authorized/i.test(String(error?.message || ""));
 }
 
-async function send(url, params, token, fetchImpl) {
+async function send(url, params, token, fetchImpl, { signal, maxResponseBytes } = {}) {
+  signal?.throwIfAborted();
   const target = new URL(url);
   for (const [key, value] of Object.entries({ f: "json", ...params })) if (value !== undefined && value !== null) target.searchParams.set(key, value);
   // The token goes in a POST body rather than the address, so it stays out of logs and history.
   if (token) target.searchParams.set("token", token);
   const long = token || target.href.length > 1800;
   const response = long
-    ? await fetchImpl(`${target.origin}${target.pathname}`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: target.searchParams.toString() })
-    : await fetchImpl(target.href);
-  const json = response.ok ? await response.json() : null;
+    ? await fetchImpl(`${target.origin}${target.pathname}`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: target.searchParams.toString(), signal })
+    : await fetchImpl(target.href, { signal });
+  let json = null;
+  if (response.ok && maxResponseBytes && response.body?.getReader) {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let text = "", bytes = 0;
+    try {
+      while (true) {
+        signal?.throwIfAborted();
+        const { done, value } = await reader.read();
+        if (done) break;
+        bytes += value.byteLength;
+        if (bytes > maxResponseBytes) throw new Error("A service page exceeds the memory budget. Narrow the filter or area.");
+        text += decoder.decode(value, { stream: true });
+      }
+      json = JSON.parse(text + decoder.decode());
+    } finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
+  } else if (response.ok) json = await response.json();
+  signal?.throwIfAborted();
   return { status: response.status, ok: response.ok, json };
 }
 
-async function request(url, params = {}, { fetchImpl = globalThis.fetch, auth = authProvider } = {}) {
+export async function requestArcGIS(url, params = {}, { fetchImpl = globalThis.fetch, auth = authProvider, signal, maxResponseBytes } = {}) {
+  signal?.throwIfAborted();
   let token = auth ? await auth.tokenFor(url).catch(() => null) : null;
-  let answer = await send(url, params, token, fetchImpl);
+  let answer = await send(url, params, token, fetchImpl, { signal, maxResponseBytes });
   if (auth && needsSignIn(answer.status, answer.json?.error, Boolean(token))) {
+    signal?.throwIfAborted();
     token = await auth.challenge(url, token);
-    if (token) answer = await send(url, params, token, fetchImpl);
+    if (token) answer = await send(url, params, token, fetchImpl, { signal, maxResponseBytes });
   }
   if (!answer.ok) throw new Error(`The service answered HTTP ${answer.status}.`);
   const { json } = answer;
@@ -102,7 +122,7 @@ async function request(url, params = {}, { fetchImpl = globalThis.fetch, auth = 
   return json;
 }
 
-const getJson = request;
+const getJson = requestArcGIS;
 
 /**
  * A tile or image request URL with the token this tab holds for its service,
@@ -246,7 +266,8 @@ export async function fetchFeatures(layer, { where = null, query = {}, maxFeatur
       try {
         const json = await getJson(`${layer.url}/query`, { ...base, ...params, f: "geojson" }, options);
         if (Array.isArray(json.features)) return { features: json.features, exceeded: Boolean(json.exceededTransferLimit || json.properties?.exceededTransferLimit) };
-      } catch {
+      } catch (error) {
+        if (error.name === "AbortError") throw error;
         // Older servers answer f=geojson with an error; Esri JSON works everywhere.
       }
       geojson = false;
@@ -263,6 +284,7 @@ export async function fetchFeatures(layer, { where = null, query = {}, maxFeatur
     let offset = 0;
     let pending = [await requestPage(offset)];
     while (offset < maxFeatures) {
+      options.signal?.throwIfAborted();
       for (const result of pending) {
         if (result.status === "rejected") throw result.reason;
         const { features: batch, exceeded } = result.status === "fulfilled" ? result.value : result;
@@ -287,6 +309,7 @@ export async function fetchFeatures(layer, { where = null, query = {}, maxFeatur
   const ids = (await getJson(`${layer.url}/query`, { where: base.where, ...query, returnIdsOnly: "true" }, options)).objectIds || [];
   ids.sort((a, b) => a - b);
   for (let start = 0; start < Math.min(ids.length, maxFeatures); start += pageSize) {
+    options.signal?.throwIfAborted();
     const { features: batch } = await page({ objectIds: ids.slice(start, Math.min(start + pageSize, maxFeatures)).join(",") });
     onFetched(batch.length);
     features.push(...batch);
