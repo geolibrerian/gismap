@@ -1489,7 +1489,7 @@ export class MaplibreEngine {
     const THREE = await loadThree();
     this.three ??= new ThreeHost({ map: this.map, THREE, notify: (message) => this.events.publish("app:error", { message }) });
     const { buildPointCloud } = type === "pointcloud" ? await import("../three/point-cloud.js?v=0.1.0") : {};
-    const { buildModel } = type === "model" ? await import("../three/model.js?v=0.1.0") : {};
+    const { buildModel } = type === "model" ? await import("../three/model.js?v=0.1.1-r188") : {};
     const built = await (type === "pointcloud" ? buildPointCloud : buildModel)(THREE, file ? { file } : { url: config.url }, options);
     const handle = this.#addRecord({
       ...this.#common(config), kind: "three", type, title: config.title?.trim() || (file ? file.name : titleFromUrl(config.url)), url: config.url || null,

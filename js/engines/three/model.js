@@ -6,6 +6,22 @@ import { localFrame, projectionFor } from "../../geo-frame.js?v=0.1.0";
 const METERS_PER_DEGREE_LAT = 110540;
 const METERS_PER_DEGREE_LON = 111320;
 
+/**
+ * Since three.js r185 PLYLoader keeps the file's own number types. WebGL cannot draw
+ * doubles, and placing a CRS model writes metres back into the position array, which an
+ * integer type would truncate: hold every attribute as 32-bit floats, as before r185.
+ */
+export function floatAttributes(THREE, geometry) {
+  for (const [name, attribute] of Object.entries(geometry.attributes)) {
+    if (attribute.array instanceof Float32Array) continue;
+    const values = new Float32Array(attribute.count * attribute.itemSize);
+    // getComponent undoes normalization, so 8-bit colours come back as 0-1.
+    for (let i = 0; i < values.length; i++) values[i] = attribute.getComponent(Math.floor(i / attribute.itemSize), i % attribute.itemSize);
+    geometry.setAttribute(name, new THREE.BufferAttribute(values, attribute.itemSize));
+  }
+  return geometry;
+}
+
 async function readModel(THREE, { url, file }) {
   const name = file?.name || url;
   const extension = name.split(/[?#]/)[0].split(".").pop().toLowerCase();
@@ -24,7 +40,7 @@ async function readModel(THREE, { url, file }) {
   }
   if (extension === "ply") {
     const { PLYLoader } = await loadThreeAddon("loaders/PLYLoader.js");
-    const geometry = new PLYLoader().parse(buffer);
+    const geometry = floatAttributes(THREE, new PLYLoader().parse(buffer));
     const colored = Boolean(geometry.getAttribute("color"));
     if (!geometry.index) return new THREE.Points(geometry, new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: colored }));
     geometry.computeVertexNormals();
