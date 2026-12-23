@@ -1,8 +1,8 @@
 // Stable application-facing map facade. It owns engine selection and the
 // higher-level workflows that can be expressed with provider-neutral
 // primitives. Renderer adapters stay focused on drawing and interaction.
-import { createEngine, getEngineDefinition, listEngines } from "./engines/engine-registry.js?v=0.100.2-umd-loader";
-import { MAP_CONTROLLER_METHODS, METHOD_CAPABILITIES, unsupported } from "./engines/engine-interface.js?v=0.86.0-deck";
+import { createEngine, getEngineDefinition, listEngines } from "./engines/engine-registry.js?v=0.102.1-umd-loader";
+import { MAP_CONTROLLER_METHODS, METHOD_CAPABILITIES, unsupported } from "./engines/engine-interface.js?v=0.101.0-data";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { TextBoxLayer } from "./text-boxes.js?v=0.65.0-paths";
 import { LayerLabeler, normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
@@ -55,6 +55,8 @@ const FALLBACKS = Object.freeze({
   recordRendererSpec: nothing,
   layerMetadata: () => null,
   getLocalAsset: () => null,
+  // Only an engine that keeps a layer's features in the browser has a copy to hand over.
+  heldFeatures: async () => null,
   ignoreScaleRange: () => false,
   reverseGeocode: async () => null,
 });

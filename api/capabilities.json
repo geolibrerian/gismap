@@ -277,6 +277,14 @@
     "project": {
       "stability": "experimental",
       "description": "exportFile() returns the .gis project and exportPackage() the .gisx package, without downloading."
+    },
+    "selection": {
+      "stability": "experimental",
+      "description": "Persistent per-layer feature IDs: update({layerId, objectIds, mode}), snapshot({layerId}), clear({layerId}), count(layerId). Modes: replace, add, subtract, intersect. Bounded to 20,000 selected IDs across the session; no feature geometries are retained."
+    },
+    "working": {
+      "stability": "experimental",
+      "description": "cancel() aborts the active temporary-layer extraction. layers.extract({input: layerId or selection snapshot, output: {kind: \"temporary\", title}}) creates an independent local snapshot, limited to 20,000 features and 32 MiB encoded GeoJSON. Persist its bytes with a GeoJSON download or .gisx package."
     }
   },
   "errorCodes": {

@@ -9,13 +9,15 @@ import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.54.0-vect
 import { arcgisMetadata } from "../../source-inspector.js?v=0.71.0-subsurface";
 import { chooseStyleField, compileRenderer, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.29.1";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
-import { ENGINE_CAPABILITIES, unsupported } from "../engine-interface.js?v=0.86.0-deck";
+import { ENGINE_CAPABILITIES, unsupported } from "../engine-interface.js?v=0.101.0-data";
 import { loadArcGISRuntime } from "./arcgis-loader.js?v=0.38.0";
 import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0.53.0-gallery1";
 import { normalizeSpatialChart } from "../../spatial-chart.js?v=0.71.0-subsurface";
 import { spatialChartArcgis } from "../../spatial-chart-arcgis.js?v=0.71.0-subsurface";
 import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, subsurfaceArcgis } from "../../subsurface.js?v=0.71.0-subsurface";
 import { legendForLayer } from "../maplibre/legend.js?v=0.71.0-subsurface";
+import { queryGeometry } from "../maplibre/arcgis-service.js?v=0.101.0-data";
+import { workingMetadata } from "../../data/working-metadata.js?v=0.101.0-data";
 
 // GISMap Online's own symbols are stored as "/assets/…" so projects move between hosts;
 // they load from wherever this app is installed (it may live in a subfolder).
@@ -170,6 +172,7 @@ export class ArcGISEngine {
     this.modules = {};
     this.layerConfigs = new Map();
     this.localAssets = new Map();
+    this.localAssetUrls = new Map();
     this.widgets = new Map();
     this.sketch = null;
     this.featureHighlight = null;
@@ -345,6 +348,9 @@ export class ArcGISEngine {
     this.clearClickMarker();
     this.sketch?.destroy?.();
     this.view?.destroy?.();
+    for (const url of this.localAssetUrls.values()) URL.revokeObjectURL(url);
+    this.localAssetUrls.clear();
+    this.localAssets.clear();
     this.map = null;
     this.view = null;
   }
@@ -436,7 +442,7 @@ export class ArcGISEngine {
     return { attributes: graphic.attributes ?? {}, geometry };
   }
 
-  /** Plain geometry JSON (or a { longitude, latitude } point) as an SDK geometry. */
+  /** Plain geometry JSON, GeoJSON or a { longitude, latitude } point as an SDK geometry. */
   #sdkGeometry(value) {
     if (!value || typeof value !== "object") return null;
     if (value.declaredClass) return value;
@@ -448,7 +454,7 @@ export class ArcGISEngine {
         ? value
         : Number.isFinite(value.longitude) && Number.isFinite(value.latitude)
           ? { x: value.longitude, y: value.latitude, spatialReference: { wkid: 4326 } }
-          : null;
+          : Array.isArray(value.coordinates) ? queryGeometry(value)?.geometry ?? null : null;
       // Before the SDK has loaded (and in tests) the JSON goes to the SDK as is, to autocast.
       geometry = !json ? null : this.modules.geometryJsonUtils ? this.modules.geometryJsonUtils.fromJSON(structuredClone(json)) : json;
     } catch {
@@ -701,11 +707,11 @@ export class ArcGISEngine {
     if (!parts.length) throw new Error("The requested shapefile was not found in the archive.");
     let first;
     for (const part of parts) {
-      const url = URL.createObjectURL(new Blob([JSON.stringify(part.data)], { type: "application/geo+json" }));
+      const url = URL.createObjectURL(["json", "geojson"].includes(parsed.extension) && part.key == null ? file : new Blob([JSON.stringify(part.data)], { type: "application/geo+json" }));
       try {
         const layer = new this.modules.GeoJSONLayer({ url, title: part.key ? `${file.name} — ${part.key}` : file.name, opacity: 0.9, popupEnabled: false });
-        const added = await this.#addLayer(layer, { sourceType: parsed.extension === "zip" ? "shapefile" : parsed.extension, fileName: file.name, projectPath: projectPath || `data/${file.name}`, collectionKey: part.key, local: true });
-        this.localAssets.set(added.uid, file); first ||= added;
+        const added = await this.#addLayer(layer, { sourceType: parsed.extension === "zip" ? "shapefile" : parsed.extension, fileName: file.name, projectPath: projectPath || `data/${file.name}`, collectionKey: part.key, workingDataset: workingMetadata(part.data.gismapWorking), local: true });
+        this.localAssets.set(added.uid, file); this.localAssetUrls.set(added.uid, url); first ||= added;
       } catch (error) { URL.revokeObjectURL(url); throw error; }
     }
     if (parsed.warnings.length) this.events.publish("app:error", { message: `${file.name}: ${parsed.warnings.join(" ")}` });
@@ -757,6 +763,8 @@ export class ArcGISEngine {
     this.map.remove(layer);
     this.layerConfigs.delete(uid);
     this.localAssets.delete(uid);
+    const assetUrl = this.localAssetUrls.get(uid);
+    if (assetUrl) { URL.revokeObjectURL(assetUrl); this.localAssetUrls.delete(uid); layer.destroy?.(); }
     this.#forgetSublayers();
     this.events.publish("layer:removed", { uid });
   }
@@ -1136,6 +1144,7 @@ export class ArcGISEngine {
       sourceType: source.sourceType ?? layer.type,
       fileName: source.fileName ?? null,
       projectPath: source.projectPath ?? null,
+      workingDataset: source.workingDataset ?? null,
       collectionKey: source.collectionKey ?? null,
       local: Boolean(source.local),
       visible: layer.visible,
@@ -1823,7 +1832,9 @@ export class ArcGISEngine {
   }
 
   async clearOperationalLayers() {
-    this.#operationalLayers().forEach((layer) => this.map.remove(layer));
+    this.#operationalLayers().forEach((layer) => { this.map.remove(layer); if (this.localAssetUrls.has(layer.uid)) layer.destroy?.(); });
+    for (const url of this.localAssetUrls.values()) URL.revokeObjectURL(url);
+    this.localAssetUrls.clear();
     this.#sublayers.clear();
     this.layerConfigs.clear();
     this.localAssets.clear();

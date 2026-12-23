@@ -3,7 +3,7 @@
 // Counts come from the engine's layer:progress events (MapLibre service layers); other
 // layers tick off when they finish loading. A hexagon step can also draw a preview,
 // binned again from the pages received so far, until its real result replaces it.
-import { loadH3, loadTurf, runSpatialOperation } from "./spatial-analysis.js?v=0.100.2-umd-loader";
+import { loadH3, loadTurf, runSpatialOperation } from "./spatial-analysis.js?v=0.102.1-umd-loader";
 
 const SHOW_AFTER_MS = 600;
 const HIDE_AFTER_MS = 1600;
@@ -54,9 +54,14 @@ export function createLoadProgress({ events, mapController, documentRef = global
   const latest = new Map();
   let current = null;
   events.subscribe("layer:progress", (update) => {
-    latest.set(update.uid, update);
+    // Counts only: holding the features here kept every layer in memory after it was removed.
+    const { features: _features, ...summary } = update;
+    latest.set(update.uid, summary);
     current?.layerUpdate(update);
   });
+
+  events.subscribe("layer:removed", ({ uid }) => latest.delete(uid));
+  events.subscribe("layers:reset", () => { latest.clear(); current?.dispose(); });
 
   /** Starts a strip for `stages` ([{ id, label }]); returns the tracker map-spec-api reports to. */
   function begin(stages) {
@@ -217,6 +222,7 @@ function createHexbinPreview({ mapController, chain }) {
     },
     dispose() {
       disposed = true;
+      pending = null;
       clearTimeout(timer);
       try { mapController.setAnalysisPreview?.(null); } catch { /* The style may already have been replaced. */ }
     },

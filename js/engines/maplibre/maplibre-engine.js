@@ -17,7 +17,7 @@ import { tourChapterPoint, tourMarkerDataUrl } from "../tour-markers.js?v=0.65.9
 import { madeWithForPage, madeWithHtml } from "../../made-with.js?v=0.65.8-made-with";
 import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.54.0-vector1";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
-import { unsupported } from "../engine-interface.js?v=0.86.0-deck";
+import { unsupported } from "../engine-interface.js?v=0.101.0-data";
 import { openBasemapFor, withUsgsImagery } from "./basemaps.js?v=0.53.0-gallery1";
 import { mountBasemapGallery } from "./basemap-gallery.js?v=0.53.0-gallery1";
 import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0.53.0-gallery1";
@@ -41,13 +41,14 @@ const LAYER_EFFECT_VIEW_FIRST = 800;
 const SETTLED_EDGES_PREFIX = "cinematic-edges:";
 // Native animated effects (Rise, Reveal) use this source/layer prefix.
 const NATIVE_EFFECT_PREFIX = "cinematic-native:";
-import { MAX_FEATURES, describeArcGIS, featureServiceLayers, fetchFeatures, fetchGeometries, queryServiceIds, serviceLegend, setArcGISAuth, withHeldToken } from "./arcgis-service.js?v=0.96.0-arcgis-sign-in";
+import { MAX_FEATURES, describeArcGIS, featureServiceLayers, fetchFeatures, fetchGeometries, queryServiceIds, requestArcGIS, serviceLegend, setArcGISAuth, withHeldToken } from "./arcgis-service.js?v=0.101.0-data";
 import { OBJECT_ID_FIELD, boundsIntersect, boundsOf, expandBounds, geometryTypeOf, inferFields, normalizeFeatures, regroupPolygon, representativePoint } from "./geojson.js?v=0.42.0";
 import { loadMaplibre } from "./maplibre-loader.js?v=0.62.5-amd-safe";
 import { HILLSHADE_LAYER_ID, HILLSHADE_SOURCE_ID, MAPLIBRE_GROUNDS, TERRAIN_SOURCE_ID, isTerrainTileFailure, hillshadeLayer, maplibreGround, terrainSource } from "./terrain.js?v=0.43.0";
 import { SPATIAL_CHART_DIM, normalizeSpatialChart, spatialChartAxis, spatialChartLayerSpecs, spatialChartLegend } from "../../spatial-chart.js?v=0.71.0-subsurface";
 import { terracedSurface } from "../../terraced-surface.js?v=0.72.0-terraces";
-import { loadTurf } from "../../spatial-analysis.js?v=0.100.2-umd-loader";
+import { loadTurf } from "../../spatial-analysis.js?v=0.102.1-umd-loader";
+import { workingMetadata } from "../../data/working-metadata.js?v=0.101.0-data";
 import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "../../scene3d.js?v=0.1.0";
 import { THREE_LAYER_ID, ThreeHost, loadThree } from "../three/three-host.js?v=0.1.5";
 import { DeckHost, loadDeck } from "../deck/deck-host.js?v=0.1.0";
@@ -310,6 +311,7 @@ export class MaplibreEngine {
     this.map = null;
     this.three = null;
     this.deck = null;
+    for (const record of this.#records.values()) this.#stopLoading(record);
     this.#records.clear();
   }
 
@@ -1442,9 +1444,10 @@ export class MaplibreEngine {
       where,
     });
     const record = this.#record(handle);
+    record.loadAbort = new AbortController();
     let drawn = 0;
     let done = false;
-    // Coarse sketches show first and are replaced, feature by feature, as the overview pages arrive.
+    // What has arrived so far, by ID, drawn while the rest loads; emptied when the load ends.
     const byId = new Map();
     // How far the full-detail pages have got, for loading indicators: `features` is what has arrived so far.
     let received = 0;
@@ -1452,26 +1455,30 @@ export class MaplibreEngine {
     let told = 0;
     const progress = () => this.events.publish("layer:progress", { uid: record.uid, loaded: done ? record.features.length : received, total: done ? record.features.length : expected, done, features: record.features });
     const redraw = () => { drawn = Date.now(); record.features = [...byId.values()]; this.#refresh(record, { data: true }); progress(); };
-    const take = (features, sketch) => {
+    const take = (features) => {
       if (done || !this.#records.has(record.uid)) return;
-      for (const feature of features) if (!sketch || !byId.has(feature.id)) byId.set(feature.id, feature);
+      for (const feature of features) byId.set(feature.id, feature);
       if (Date.now() - drawn > 500) redraw();
     };
     record.loaded = this.#loadFeatures(service, where, {
-      onPage: (features) => take(features, false),
-      onSketch: (features) => take(features, true),
+      signal: record.loadAbort.signal,
+      onPage: take,
       onTotal: (count) => { expected = count; },
       // Counted as each page arrives, ahead of the ordered pages that redraw the layer.
       onFetched: (count) => { received += count; if (Date.now() - told > 400) { told = Date.now(); progress(); } },
     }).then((loaded) => {
       done = true;
+      if (!this.#records.has(record.uid)) { byId.clear(); return; }
       Object.assign(record, { features: loaded.features, truncated: loaded.truncated, serverWhere: loaded.serverWhere });
       record.geometryType ||= geometryTypeOf(loaded.features);
       redraw();
+      byId.clear();
       if (loaded.truncated) this.events.publish("app:error", { message: `${record.title}: showing the first ${record.features.length.toLocaleString()} features. Add a filter to see the rest.` });
       this.events.publish("layer:changed", { uid: record.uid });
       this.#sharpen();
     }).catch((error) => {
+      byId.clear();
+      if (error.name === "AbortError" || !this.#records.has(record.uid)) return;
       record.loadFailed = error;
       this.events.publish("app:error", { message: `${record.title}: ${error.message}` });
     });
@@ -1486,9 +1493,6 @@ export class MaplibreEngine {
 
   /** The outline detail the overview of line and polygon layers is fetched at (degrees, about 50 m). */
   static OVERVIEW_DETAIL = 0.0005;
-
-  /** The outline detail of the first, coarse sketch of line and polygon layers (degrees, about 2 km). */
-  static SKETCH_DETAIL = 0.02;
 
   /**
    * Zoomed in, the line and polygon features in view are refetched at the
@@ -1529,8 +1533,8 @@ export class MaplibreEngine {
    * whole and filtered here; bigger ones are fetched already filtered, and
    * fetched again when the filter changes.
    */
-  async #loadFeatures(service, where, { onPage = () => {}, onSketch = null, onTotal = () => {}, onFetched = () => {} } = {}) {
-    const count = async (filter) => (await (await fetch(`${service.url}/query?where=${encodeURIComponent(filter)}&returnCountOnly=true&f=json`)).json()).count ?? Infinity;
+  async #loadFeatures(service, where, { onPage = () => {}, onTotal = () => {}, onFetched = () => {}, signal } = {}) {
+    const count = async (filter) => (await requestArcGIS(`${service.url}/query`, { where: filter, returnCountOnly: true }, { signal })).count ?? Infinity;
     let total = Infinity;
     try { total = await count("1=1"); } catch { /* Count unknown: fetch filtered. */ }
     const serverWhere = total > MAX_FEATURES ? where || null : null;
@@ -1540,12 +1544,7 @@ export class MaplibreEngine {
     const prepare = (features) => normalizeFeatures({ type: "FeatureCollection", features: features.map((feature) => (feature.geometry?.type === "Polygon" ? { ...feature, geometry: regroupPolygon(feature.geometry) } : feature)) }, { objectIdField: service.objectIdField });
     // Lines and polygons arrive generalized for the overview (a fraction of the size); zooming in sharpens them.
     const simplify = /polygon|polyline/.test(service.geometryType || "") ? { maxAllowableOffset: MaplibreEngine.OVERVIEW_DETAIL, geometryPrecision: 5 } : null;
-    if (simplify && onSketch) {
-      // A quick coarse pass (outlines at about 2 km, only the fields the style reads) to show the layer's shape at once.
-      const outFields = [...new Set([service.objectIdField, ...rendererFields(service.renderer)].filter(Boolean))].join(",");
-      void fetchFeatures(service, { where: serverWhere, simplify: { maxAllowableOffset: MaplibreEngine.SKETCH_DETAIL, geometryPrecision: 3 }, outFields, concurrency: 10, onPage: (batch) => onSketch(prepare(batch)) }).catch(() => {});
-    }
-    const { features, truncated } = await fetchFeatures(service, { where: serverWhere, simplify, concurrency: 10, onFetched, onPage: (batch) => onPage(prepare(batch)) });
+    const { features, truncated } = await fetchFeatures(service, { where: serverWhere, simplify, concurrency: 4, signal, onFetched, onPage: (batch) => onPage(prepare(batch)) });
     return { features: prepare(features), truncated, serverWhere: total > MAX_FEATURES };
   }
 
@@ -1649,7 +1648,7 @@ export class MaplibreEngine {
     for (const part of parts) {
       const features = normalizeFeatures(part.data);
       const title = part.key ? `${file.name} — ${part.key}` : file.name;
-      const added = this.#addRecord({ title, features, fields: inferFields(features), geometryType: geometryTypeOf(features), asset: file, config: { sourceType: parsed.extension === "zip" ? "shapefile" : parsed.extension, fileName: file.name, projectPath: projectPath || `data/${file.name}`, collectionKey: part.key, local: true } });
+      const added = this.#addRecord({ title, features, fields: inferFields(features), geometryType: geometryTypeOf(features), asset: file, config: { sourceType: parsed.extension === "zip" ? "shapefile" : parsed.extension, fileName: file.name, projectPath: projectPath || `data/${file.name}`, collectionKey: part.key, workingDataset: workingMetadata(part.data.gismapWorking), local: true } });
       first ||= added;
     }
     if (parsed.warnings.length) this.events.publish("app:error", { message: `${file.name}: ${parsed.warnings.join(" ")}` });
@@ -1666,7 +1665,19 @@ export class MaplibreEngine {
     const record = this.#record(uid);
     if (!record || record.kind !== "vector" || record.config.local) return;
     if (record.service) {
-      const loaded = await this.#loadFeatures(record.service, record.where);
+      // A load under way finishes first: cancelling it here could leave part of a layer looking whole.
+      await record.loaded;
+      if (!this.#records.has(record.uid)) return;
+      record.refreshAbort?.abort();
+      const { signal } = record.refreshAbort = new AbortController();
+      let loaded;
+      try {
+        loaded = await this.#loadFeatures(record.service, record.where, { signal });
+      } catch (error) {
+        if (signal.aborted) return;
+        throw error;
+      }
+      if (signal.aborted) return;
       Object.assign(record, { features: loaded.features, truncated: loaded.truncated, serverWhere: loaded.serverWhere });
     } else if (record.url) {
       const response = await fetch(record.url);
@@ -1678,9 +1689,16 @@ export class MaplibreEngine {
     this.events.publish("layer:changed", { uid: record.uid });
   }
 
+  /** Cancels the requests a layer still has under way, when it goes or its filter replaces them. */
+  #stopLoading(record) {
+    record.loadAbort?.abort();
+    record.refreshAbort?.abort();
+  }
+
   removeLayer(uid) {
     const record = this.#record(uid);
     if (!record) return;
+    this.#stopLoading(record);
     if (record.kind === "three") this.three?.remove(record.uid);
     clearTimeout(record.effectTimer);
     clearTimeout(record.view3dTimer);
@@ -1697,6 +1715,7 @@ export class MaplibreEngine {
 
   async clearOperationalLayers() {
     for (const record of [...this.#records.values()]) {
+      this.#stopLoading(record);
       if (record.kind === "three") this.three?.remove(record.uid);
       clearTimeout(record.effectTimer);
       clearTimeout(record.view3dTimer);
@@ -1740,6 +1759,23 @@ export class MaplibreEngine {
     return this.#record(uid)?.asset ?? null;
   }
 
+  /**
+   * A service layer's features as this browser holds them, once its load ends, or null
+   * when they cannot stand in for the service: the load failed or was cut short, or the
+   * IDs are not the service's own. `generalized` says the outlines are the overview's.
+   * `where` is the filter the service applied, when the browser holds only its matches.
+   */
+  async heldFeatures(uid) {
+    const record = this.#record(uid);
+    if (record?.kind !== "vector" || !record.service?.objectIdField) return null;
+    let pending;
+    do { pending = record.loaded; await pending; } while (pending !== record.loaded);
+    if (!this.#records.has(record.uid) || record.loadFailed || record.filterError || record.truncated) return null;
+    const field = record.service.objectIdField;
+    if (!record.features.every((feature) => Number.isSafeInteger(feature.id) && feature.properties[field] === feature.id)) return null;
+    return { features: record.features, generalized: record.service.geometryType === "polygon" || record.service.geometryType === "polyline", where: record.serverWhere ? record.where || null : null };
+  }
+
   /** What the service says about the layer (fields, scale range, edit dates, sentinels), for ArcGIS layers. */
   layerMetadata(ref) {
     const record = this.#record(ref);
@@ -1761,6 +1797,7 @@ export class MaplibreEngine {
       fileName: record.config.fileName,
       projectPath: record.config.projectPath,
       collectionKey: record.config.collectionKey ?? null,
+      workingDataset: record.config.workingDataset ?? null,
       local: record.config.local,
       visible: record.visible,
       opacity: record.opacity,
@@ -1843,7 +1880,9 @@ export class MaplibreEngine {
       record.filterCommitted ??= { where: previousWhere, configWhere: previousConfigWhere };
       record.filterError = null;
       // Share/export callers must wait for the new subset, not the original load.
-      record.loaded = this.#loadFeatures(record.service, value).then((loaded) => {
+      this.#stopLoading(record);
+      record.loadAbort = new AbortController();
+      record.loaded = this.#loadFeatures(record.service, value, { signal: record.loadAbort.signal }).then((loaded) => {
         if (record.filterRequest !== request || !this.#records.has(record.uid)) return;
         Object.assign(record, { features: loaded.features, truncated: loaded.truncated, serverWhere: loaded.serverWhere });
         record.detail?.clear();
@@ -1853,6 +1892,7 @@ export class MaplibreEngine {
         this.events.publish("layer:changed", { uid: record.uid });
       }).catch((error) => {
         if (record.filterRequest !== request || !this.#records.has(record.uid)) return;
+        if (error.name === "AbortError") return;
         record.where = record.filterCommitted.where;
         record.config.definitionExpression = record.filterCommitted.configWhere;
         record.filterError = error;
@@ -3308,12 +3348,6 @@ export class MaplibreEngine {
 }
 
 export default MaplibreEngine;
-
-/** The attribute fields an ArcGIS renderer reads. */
-function rendererFields(renderer) {
-  if (!renderer) return [];
-  return [renderer.field, renderer.field1, renderer.field2, renderer.field3, renderer.normalizationField, ...(renderer.visualVariables || []).map((variable) => variable.field)].filter((field) => typeof field === "string");
-}
 
 function containsBounds(outer, inner) {
   return outer[0] <= inner[0] && outer[1] <= inner[1] && outer[2] >= inner[2] && outer[3] >= inner[3];

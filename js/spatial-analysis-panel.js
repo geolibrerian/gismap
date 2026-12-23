@@ -1,5 +1,6 @@
 // Tools > Spatial Analysis: choose layers or drawings, draw on the map, add the result as a layer.
-import { SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.100.2-umd-loader";
+import { saveWorkingFile } from "./data/working-panel.js?v=0.102.1-umd-loader";
+import { SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.102.1-umd-loader";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 const GEOMETRY_NOTE = { polygon: "polygons", point: "points", any: "any geometry" };
@@ -25,9 +26,11 @@ export function openSpatialAnalysis(ui, analysis, preset = {}) {
         <div class="draw-tools">${DRAW_TYPES.map(([type, label]) => `<button type="button" data-analysis-draw="${type}">${label}</button>`).join("")}<button type="button" class="button--quiet" data-analysis-clear>Clear</button></div>
         <p class="form-note" data-analysis-drawings></p>
       </fieldset>
+      <label class="field"><span>Output name</span><input data-analysis-name placeholder="Use the analysis name" /></label>
       <button type="button" class="button--primary" data-analysis-run>Run analysis</button>
       <p class="form-note" data-analysis-output role="status"></p>
-      <p class="form-note">Runs in this browser. Nothing is uploaded.</p>
+      <div class="working-actions" data-analysis-result-actions></div>
+      <p class="form-note">Runs in this browser. Nothing is uploaded. Results last for this session: to keep one, save it as GeoJSON or export the project as a .gisx package.</p>
     </div>`,
   });
   // Docked, the dialog leaves the map free to draw on.
@@ -111,8 +114,16 @@ export function openSpatialAnalysis(ui, analysis, preset = {}) {
       controller.engine?.finishDrawing?.();
       await new Promise((resolve) => setTimeout(resolve, 50));
       refreshSources();
-      const result = await analysis.run(operation.id, { input: get("input").value, overlay: operation.overlay && get("overlay").value ? get("overlay").value : undefined, options });
-      output.textContent = result.summary;
+      const result = await analysis.run(operation.id, { title: get("name").value.trim() || undefined, input: get("input").value, overlay: operation.overlay && get("overlay").value ? get("overlay").value : undefined, options });
+      output.textContent = result.layer ? `${result.layer.title} · ${result.featureCount.toLocaleString()} features · Temporary · ${result.truncated ? "Incomplete" : "Complete"}. ${result.summary}` : result.summary;
+      const actions = get("result-actions");
+      actions.innerHTML = result.layer ? '<button type="button" data-next>Use as input</button> <button type="button" data-overlay>Use as overlay</button> <button type="button" data-table>Table</button> <button type="button" data-save>Save as GeoJSON</button>' : "";
+      if (result.layer) {
+        actions.querySelector("[data-next]").onclick = () => { refreshSources(); get("input").value = result.layer.id; refreshFields(); };
+        actions.querySelector("[data-overlay]").onclick = () => { refreshSources(); get("overlay").value = result.layer.id; };
+        actions.querySelector("[data-table]").onclick = () => ui.events.publish("table:open", { uid: result.layer.id });
+        actions.querySelector("[data-save]").onclick = () => saveWorkingFile(controller, result.layer.id);
+      }
       ui.toast(result.summary);
       refreshSources();
     } catch (error) {

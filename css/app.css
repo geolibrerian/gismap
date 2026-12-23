@@ -1814,12 +1814,26 @@ button.enterprise-row:hover { border-color: var(--green-2); }
 
 .table-dialog { position: fixed; inset: auto 14px 14px calc(var(--table-dock-left, var(--sidebar)) + 14px); width: auto; max-width: none; height: min(44vh, 470px); max-height: none; margin: 0; z-index: 40; resize: vertical; }
 .table-resizer { display: none; position: absolute; z-index: 3; touch-action: none; }
-.table-dialog__shell { display: grid; grid-template-rows: auto auto 1fr auto; width: 100%; height: 100%; }
+.table-dialog__shell { display: grid; grid-template-rows: auto auto auto 1fr auto; width: 100%; height: 100%; }
 .table-dialog .dialog__header { align-items: center; padding: 7px 14px 5px; }
 .table-dialog .dialog__header h2 { display: inline; margin-left: 8px; font-size: 18px; }
 .table-dialog .dialog__header .eyebrow { display: inline; }
 .table-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 14px; }
 .table-summary { min-width: 0; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The selection row: what is ticked across all pages, and what can be done with it. */
+.table-selection { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 0 14px 5px; }
+.table-selection [data-selection-count] { min-width: 76px; color: var(--ink); font-size: 11px; font-weight: 700; }
+.table-selection button, .working-actions button { padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--surface); cursor: pointer; font-size: 11px; }
+.table-selection button:not(:disabled):hover, .working-actions button:hover { border-color: var(--green-2); color: var(--green-2); }
+.table-selection button:disabled { opacity: .45; cursor: not-allowed; }
+.table-scroll .table-check { width: 30px; padding: 4px 8px; text-align: center; }
+.table-check input { width: 15px; height: 15px; margin: 0; vertical-align: middle; accent-color: var(--green-2); cursor: pointer; }
+.table-scroll tbody tr.is-selected { background: color-mix(in srgb, var(--green-2) 16%, var(--surface)); }
+.working-dialog { display: grid; gap: 10px; }
+.working-dialog p, .working-status { margin: 0; }
+.working-status { font-size: 12px; font-weight: 700; }
+.working-status:empty, .working-actions:empty { display: none; }
+.working-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .table-search { display: flex; gap: 5px; min-width: min(440px, 50%); }
 .table-search input { min-width: 0; flex: 1; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
 .table-search button { padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); cursor: pointer; font-size: 11px; }
@@ -2254,6 +2268,9 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
   .welcome-panel__actions { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   body:not(.sidebar-collapsed) .welcome-panel { display: none; }
   .welcome-panel h1 { font-size: 23px; }
+  /* The header's height, for what docks below it; css/fieldwork.css makes it taller. Modes without the header leave only the safe area. */
+  :root { --mobile-brand-height: calc(34px + env(safe-area-inset-top)); }
+  body:is(.briefing-presenting, .mobile-atlas-presenting, .shared-tour-only, .shared-embed) { --mobile-brand-height: env(safe-area-inset-top); }
   .mobile-map-brand {
     position: fixed;
     z-index: 68;
@@ -2263,7 +2280,7 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
     display: flex;
     align-items: center;
     gap: 7px;
-    height: calc(34px + env(safe-area-inset-top));
+    height: var(--mobile-brand-height);
     padding: env(safe-area-inset-top) 12px 0;
     border-bottom: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
     color: var(--ink);
@@ -2519,12 +2536,14 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
   .insight-panel > header > span { display: none; }
   .insight-panel dl { padding: 0 8px 6px; }
   .insight-panel dl div { padding: 3px 0; }
-  body.table-open[data-table-position="dock-top"] .table-dialog { inset: 0 0 auto; width: 100%; height: min(var(--table-dock-height, 420px), 45dvh); margin: 0; border: 0; border-radius: 0 0 14px 14px; resize: none; }
+  body.table-open[data-table-position="dock-top"] .table-dialog { inset: var(--mobile-brand-height) 0 auto; width: 100%; height: min(var(--table-dock-height, 420px), 45dvh - var(--mobile-brand-height)); margin: 0; border: 0; border-radius: 0 0 14px 14px; resize: none; }
   body.table-open[data-table-position="dock-top"] .table-resizer { display: block; inset: auto 0 -10px; height: 20px; cursor: ns-resize; }
   body.table-open[data-table-position="dock-top"] .table-resizer::after { content: ""; position: absolute; right: calc(50% - 22px); bottom: 7px; width: 44px; height: 4px; border-radius: 999px; background: var(--scrollbar-thumb); }
   .table-dialog { top: 60px; right: 7px; bottom: auto; left: 7px; width: auto; height: 44dvh; resize: vertical; }
   .table-dialog .dialog__header { padding: 8px 10px 6px; }
   .table-dialog .dialog__header h2 { font-size: 17px; }
+  .table-selection { flex-wrap: nowrap; overflow-x: auto; padding: 0 7px 5px; }
+  .table-selection > * { flex: none; }
   .table-tools { display: grid; gap: 5px; padding: 5px 8px; }
   .table-summary { font-size: 9px; }
   .table-search { min-width: 0; width: 100%; }
@@ -2780,7 +2799,7 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
 
 /* A table's grid items must be allowed to shrink: wide rows scroll inside it. */
 .table-dialog, .table-dialog__shell { min-width: 0; min-height: 0; }
-.table-dialog__shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: hidden; }
+.table-dialog__shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto; overflow: hidden; }
 .table-dialog__shell > * { min-width: 0; max-width: 100%; }
 .table-tools { flex-wrap: wrap; }
 .table-search { flex: 1 1 220px; min-width: 0; max-width: 100%; }

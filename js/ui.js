@@ -1,3 +1,4 @@
+import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.102.1-umd-loader";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.100.1-welcome-button";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
@@ -15,14 +16,14 @@ import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.100.0-delete-projects";
 import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.100.0-delete-projects";
-import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.100.2-umd-loader";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.102.1-umd-loader";
 import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.95.4-menus";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsurface";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.100.2-umd-loader";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.102.1-umd-loader";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.98.10-readout-position";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.100.2-umd-loader";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.102.1-umd-loader";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
@@ -43,7 +44,7 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.100.2-umd-loader";
+import { BriefingSlides } from "./briefing-slides.js?v=0.102.1-umd-loader";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.80.0-grow";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -62,6 +63,7 @@ import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuak
 import { CinematicModeController } from "./cinematic/mode.js?v=0.80.0-grow";
 import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.2.0";
 import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.1.0";
+import { bindEnginePickers, engineOptionsMarkup, syncEnginePickers } from "./engine-picker.js?v=0.1.0";
 import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.81.0-colors";
 import { PROVENANCE_STATUSES } from "./cinematic/clock.js?v=0.1.0";
 import { recommendAnimations } from "./cinematic/recommend.js?v=0.80.0-grow";
@@ -1220,7 +1222,7 @@ export class UIController {
     });
     this.events.subscribe("project:saved", ({ project, automatic }) => {
       this.#showProject(project, "Saved");
-      if (!automatic) this.toast("Project saved in this browser.");
+      if (!automatic) this.toast(project.layers?.some((layer) => layer.workingDataset) ? "Project references saved. Temporary data requires a .gisx package or GeoJSON file." : "Project saved in this browser.");
     });
     this.events.subscribe("presentation:changed", ({ presentation }) => {
       if (!this.projectManager.current.application) this.#applyPresentation(presentation);
@@ -1336,6 +1338,10 @@ export class UIController {
       this.mapController.clearFeatureHighlight();
       this.#setInsightsOpen(false);
       document.querySelector(".orbital-insight-details")?.remove();
+    });
+    this.events.subscribe("working:create", (options) => openWorkingDialog(this, options));
+    this.events.subscribe("working:save-selection", ({ uid }) => {
+      this.exportController.exportLayer({ uid, scope: "selected" }).catch((error) => this.error(error.message));
     });
     this.events.subscribe("table:open", () => {
       this.#clearInsightIsolation();
@@ -2145,7 +2151,7 @@ export class UIController {
           break;
         }
         case "tools-spatial-analysis": {
-          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.100.2-umd-loader");
+          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.102.1-umd-loader");
           openSpatialAnalysis(this, globalThis.gisMapOnline.analysis);
           break;
         }
@@ -4104,9 +4110,10 @@ export class UIController {
     const exportButton = this.dialog.querySelector(".button--primary");
     const updateScope = () => {
       const drawingSource = layers.find((item) => item.uid === layerSelect.value)?.kind === "drawings";
+      const selected = drawingSource ? 0 : this.mapController.selection?.count(this.mapController.getQueryableLayer(layerSelect.value)?.uid) || 0;
       scopeSelect.innerHTML = drawingSource
         ? '<option value="all">All drawings</option><option value="extent">Drawings in the current map extent</option>'
-        : '<option value="filtered">All features matching the current layer filter</option><option value="extent">Filtered features in the current map extent</option><option value="source">Entire source layer (ignore the current filter)</option>';
+        : `<option value="filtered">All features matching the current layer filter</option><option value="selected" ${selected ? "" : "disabled"}>Selected features (${selected.toLocaleString()}, including any the filter hides)</option><option value="extent">Filtered features in the current map extent</option><option value="source">Entire source layer (ignore the current filter)</option>`;
     };
     const updateFormat = () => {
       const label = formatSelect.selectedOptions[0]?.textContent.replace(/\s*\([^)]*\)\s*$/, "") || "data";
@@ -4153,12 +4160,6 @@ export class UIController {
     }
   }
 
-  /** <option>s for the engines, the active one selected. */
-  #engineOptionsMarkup() {
-    const labels = { arcgis: "ArcGIS — 3D scenes", maplibre: "MapLibre — open 3D maps" };
-    return this.mapController.availableEngines().map((engine) => `<option value="${escapeHtml(engine.id)}"${engine.id === this.mapController.getEngineId() ? " selected" : ""}>${escapeHtml(labels[engine.id] || engine.label)}</option>`).join("");
-  }
-
   /**
    * <option>s for the active engine's own basemaps, grouped, with `id` (or the
    * basemap the engine draws for it: an ArcGIS id on MapLibre shows as its open equivalent) selected.
@@ -4194,7 +4195,7 @@ export class UIController {
   #syncMapMenu() {
     const capabilities = this.mapController.getCapabilities();
     const engine = this.mapController.getEngineId();
-    document.querySelectorAll("[data-engine-picker]").forEach((select) => { select.innerHTML = this.#engineOptionsMarkup(); });
+    syncEnginePickers(this.mapController);
     document.querySelectorAll("[data-engine-hint]").forEach((hint) => {
       hint.textContent = engine === "maplibre" ? "Open 3D terrain, basemaps, GeoJSON and ArcGIS services. KML services and some widgets still need the ArcGIS engine." : "";
       hint.hidden = !hint.textContent;
@@ -4243,11 +4244,9 @@ export class UIController {
         }
       } catch { /* Session storage is optional. */ }
     });
-    document.addEventListener("change", async (event) => {
-      const select = event.target.closest?.("[data-engine-picker]");
-      if (!select || select.value === this.mapController.getEngineId()) return;
+    bindEnginePickers(this.mapController, (engine) => {
       this.#closeMenus();
-      await this.#switchEngine(select.value);
+      return this.#switchEngine(engine);
     });
   }
 
@@ -4417,7 +4416,7 @@ export class UIController {
         <label class="field"><span data-i18n="settings:display.tablePosition">Attribute table position</span><select id="table-position"><option value="overlay-bottom" data-i18n="settings:display.bottomOverlay">Bottom overlay</option><option value="dock-left" data-i18n="settings:display.dockLeft">Dock left</option><option value="dock-right" data-i18n="settings:display.dockRight">Dock right</option><option value="dock-top" data-i18n="settings:display.dockTop">Dock top</option><option value="dock-bottom" data-i18n="settings:display.dockBottom">Dock bottom</option></select></label>
         <label class="field"><span data-i18n="settings:display.readoutPosition">Coordinates and zoom readout</span><select id="readout-position"><option value="lower-left" data-i18n="settings:display.lowerLeft">Lower left</option><option value="lower-right" data-i18n="settings:display.lowerRight">Lower right</option><option value="hidden" data-i18n="settings:display.hidden">Hidden</option></select></label>
         <label class="field display-basemap"><span data-i18n="settings:display.defaultBasemap">Default basemap</span><select id="default-basemap">${basemapOptions}</select></label>
-        <label class="field"><span data-i18n="settings:display.mapEngine">Map engine</span><select id="map-engine">${this.#engineOptionsMarkup()}</select></label>
+        <label class="field"><span data-i18n="settings:display.mapEngine">Map engine</span><select id="map-engine">${engineOptionsMarkup(this.mapController)}</select></label>
         <label class="field"><span data-i18n="settings:display.language">Language</span><select id="interface-language">${this.#languageOptionsMarkup()}</select></label>
       </div>
       <label class="display-checkbox"><input id="dark-basemap-enabled" type="checkbox" ${current.darkBasemapEnabled ? "checked" : ""} /><span data-i18n="settings:display.darkBasemap">Use a dark basemap when dark mode is enabled</span></label>
@@ -9385,7 +9384,9 @@ export class UIController {
   async #openImage(file) {
     if (file.type === "image/png" || /\.png$/i.test(file.name)) {
       try {
-        const { project } = await this.projectManager.importFile(file);
+        const opened = await this.projectManager.importFile(file);
+        if (!opened) return; // Kept the current project.
+        const { project } = opened;
         this.toast(`${project.name} opened from its Smart image.`);
         return;
       } catch (error) {
@@ -9412,7 +9413,9 @@ export class UIController {
     try {
       if (/\.gisbrief$/i.test(file.name)) return await this.#importBriefingFile(file);
       if (/\.gisclip$/i.test(file.name)) return await this.#importCinematicClipFile(file);
-      const { project } = await this.projectManager.importFile(file);
+      const opened = await this.projectManager.importFile(file);
+      if (!opened) return; // Kept the current project.
+      const { project } = opened;
       this.toast(`${project.name} imported from ${/\.png$/i.test(file.name) ? "Smart Image" : "project file"}.`);
     } catch (error) {
       this.error(error.message);
@@ -9856,10 +9859,10 @@ export class UIController {
         const edited = this.mapController.layerMetadata?.(layer)?.dataLastEditDate;
         const dataDate = edited ? new Date(edited).toLocaleDateString(undefined, { year: "numeric", month: "short" }) : "";
         return `<article class="layer-card" data-layer-uid="${escapeHtml(layer.uid)}">
-          <div class="layer-card__head"><label class="layer-toggle"><input type="checkbox" data-layer-visible ${layer.visible ? "checked" : ""} /><span></span></label><div><button type="button" class="layer-card__title" data-layer-action="style" title="Style ${escapeHtml(layer.title)}">${escapeHtml(layer.title)}</button><small>${escapeHtml(config.sourceType === "geoparquet" ? "GeoParquet" : config.sourceType)}${config.definitionExpression ? " · Filtered" : ""}${config.refreshInterval ? ` · ${config.refreshInterval}m refresh` : ""}${dataDate ? ` · <span title="When the publisher last edited the data">Data ${escapeHtml(dataDate)}</span>` : ""}</small></div><button data-layer-action="remove" title="Remove layer">×</button></div>
+          <div class="layer-card__head"><label class="layer-toggle"><input type="checkbox" data-layer-visible ${layer.visible ? "checked" : ""} /><span></span></label><div><button type="button" class="layer-card__title" data-layer-action="style" title="Style ${escapeHtml(layer.title)}">${escapeHtml(layer.title)}</button><small>${escapeHtml(config.sourceType === "geoparquet" ? "GeoParquet" : config.sourceType)}${config.workingDataset ? ` · Temporary · ${config.workingDataset.complete === false ? "Incomplete" : "Complete"}` : ""}${config.definitionExpression ? " · Filtered" : ""}${config.refreshInterval ? ` · ${config.refreshInterval}m refresh` : ""}${dataDate ? ` · <span title="When the publisher last edited the data">Data ${escapeHtml(dataDate)}</span>` : ""}</small></div><button data-layer-action="remove" title="Remove layer">×</button></div>
           <div class="layer-scale-note" data-layer-scale-note ${scaleMessage ? "" : "hidden"}><span data-scale-text>${escapeHtml(scaleMessage || "")}</span><button type="button" data-layer-action="ignore-scale" title="Draw this layer at every zoom level">Show anyway</button></div>
           <label class="opacity-row"><span>Opacity</span><input data-layer-opacity type="range" min="0" max="1" step="0.05" value="${layer.opacity}" /><output>${Math.round(layer.opacity * 100)}%</output></label>
-          <div class="layer-card__actions layer-card__primary"><button data-layer-action="zoom">Zoom</button>${this.mapController.getQueryableLayer(layer.uid)?.queryable ? '<button data-layer-action="table">Table</button>' : ""}<button data-layer-action="style">Style</button></div>
+          <div class="layer-card__actions layer-card__primary"><button data-layer-action="zoom">Zoom</button>${this.mapController.getQueryableLayer(layer.uid)?.queryable ? '<button data-layer-action="table">Table</button>' : ""}<button data-layer-action="style">Style</button>${layer.queryable ? '<button data-layer-action="working-filter">Create from filter</button>' : ""}${config.workingDataset ? '<button data-layer-action="working-save">Save GeoJSON</button>' : ""}</div>
           <details class="layer-card__more" ${this.expandedLayerCards.has(layer.uid) ? "open" : ""}><summary>More layer tools</summary><div class="layer-card__actions">${layer.queryable && this.mapController.getCapabilities().includes("three-3d") ? '<button data-layer-action="animate" title="Suggested animations for this layer: a looping effect, a timeline or a sweep">Animate</button>' : ""}${layer.queryable && this.mapController.getCapabilities().includes("deck-3d") ? '<button data-layer-action="view3d" title="Show this layer as 3D columns, hexagons, squares or arcs">3D view</button>' : ""}<button data-layer-action="filter" title="Show only matching features on the map">Filter map</button>${layer.queryable || config.sourceType === "geoparquet" ? '<button data-layer-action="query-duckdb" title="Query, join or run spatial analysis on a copy of this layer">Query data</button>' : ''}${layer.queryable ? '<button data-layer-action="chart" title="Chart this layer in a panel linked to the map">Chart</button>' : ""}${layer.queryable ? '<button data-layer-action="flow" title="Make a flow graphic from this layer’s origin and destination fields">Flow graphic</button>' : ""}${layer.queryable && /point/i.test(layer.geometryType || "") ? '<button data-layer-action="hexbin" title="Summarise these points in hexagons: counts, density or a field\'s statistics">Hexagon map</button>' : ""}${layer.queryable && /polygon/i.test(layer.geometryType || "") && numericLayerFields(layer).length ? '<button data-layer-action="random-points" title="Place random points inside each polygon from a numeric field, such as one per 100 people">Random points</button>' : ""}${layer.queryable ? '<button data-layer-action="labels" title="Label features from their fields, a template or fixed text">Labels</button>' : ""}<button data-layer-action="source" title="Inspect this data source and open its publisher page">Source</button><button data-layer-action="refresh">Refresh</button><button data-layer-action="advanced-style">Advanced style</button></div></details>
         </article>`;
       }).join("")}`
@@ -9911,6 +9914,8 @@ export class UIController {
           if (!zoomed) this.toast("This layer has a near-global or invalid extent. Use a filter or select a feature to zoom safely.");
           break;
         }
+        case "working-filter": openWorkingDialog(this, { uid, scope: "filtered" }); break;
+        case "working-save": saveWorkingFile(this.mapController, uid); break;
         case "table": this.events.publish("table:toggle", { uid }); break;
         case "query-duckdb": {
           if (this.utilityQueryOpen && this.utilityQueryLayerUid === uid) {
@@ -9963,7 +9968,7 @@ export class UIController {
           this.#openLabelEditor(uid);
           break;
         case "random-points": {
-          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.100.2-umd-loader");
+          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.102.1-umd-loader");
           const fields = numericLayerFields(layer);
           const field = fields.find((item) => /pop/i.test(item.name)) || fields[0];
           await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -9971,7 +9976,7 @@ export class UIController {
           break;
         }
         case "hexbin": {
-          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.100.2-umd-loader");
+          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.102.1-umd-loader");
           // Activating the layer redraws the side panel; the tool docks once that has settled.
           await new Promise((resolve) => requestAnimationFrame(resolve));
           openSpatialAnalysis(this, globalThis.gisMapOnline.analysis, { operation: "hexbin", input: uid });
@@ -10562,7 +10567,7 @@ export class UIController {
         const selection = aiEnabled
           ? `<label class="insight-ai-select"><input type="checkbox" data-ai-selection="${index}" ${index === 0 ? "checked" : ""}> Include in AI</label>`
           : "";
-        return `<article class="insight-panel" id="insight-panel-${index}" role="tabpanel" aria-labelledby="insight-tab-${index}" ${index === 0 ? "" : "hidden"}><header><span><strong>${escapeHtml(feature.title)}</strong><small>${escapeHtml(result.layerTitle)}</small></span>${selection}</header>${result.kind === "feature" ? `<div class="insight-note-actions">${result.geometry ? `<button type="button" data-feature-zoom="${index}">Zoom to feature</button>` : ""}${payload.point ? `<button type="button" data-feature-note="${index}">+ Field observation</button><button type="button" data-feature-map-note="${index}">+ Map Note</button>` : ""}</div>` : ""}<dl>${rows(feature.summary) || "<div><dd>No attributes returned.</dd></div>"}</dl>${feature.remaining.length ? `<details class="insight-attributes"><summary>View all attributes (${feature.summary.length + feature.remaining.length})</summary><dl>${rows(feature.remaining)}</dl></details>` : ""}</article>`;
+        return `<article class="insight-panel" id="insight-panel-${index}" role="tabpanel" aria-labelledby="insight-tab-${index}" ${index === 0 ? "" : "hidden"}><header><span><strong>${escapeHtml(feature.title)}</strong><small>${escapeHtml(result.layerTitle)}</small></span>${selection}</header>${result.kind === "feature" ? `<div class="insight-note-actions">${result.objectId != null && layer?.queryable ? `<button type="button" data-feature-select="${index}">Add to selection</button><button type="button" data-feature-save="${index}">Save this feature</button>` : ""}${result.geometry ? `<button type="button" data-feature-zoom="${index}">Zoom to feature</button>` : ""}${payload.point ? `<button type="button" data-feature-note="${index}">+ Field observation</button><button type="button" data-feature-map-note="${index}">+ Map Note</button>` : ""}</div>` : ""}<dl>${rows(feature.summary) || "<div><dd>No attributes returned.</dd></div>"}</dl>${feature.remaining.length ? `<details class="insight-attributes"><summary>View all attributes (${feature.summary.length + feature.remaining.length})</summary><dl>${rows(feature.remaining)}</dl></details>` : ""}</article>`;
       }).join("");
     document.querySelector(".orbital-insight-details")?.remove();
     this.#renderIntelligenceContents();
@@ -10584,6 +10589,18 @@ export class UIController {
       document.querySelectorAll("[data-insight-tab]").forEach((button) =>
         button.addEventListener("click", () => this.#activateInsightTab(Number(button.dataset.insightTab), true)),
       );
+      document.querySelectorAll("[data-feature-select]").forEach((button) => button.addEventListener("click", () => {
+        const result = visibleResults[Number(button.dataset.featureSelect)];
+        try {
+          const selected = this.mapController.selection.has(result.layerUid, result.objectId);
+          this.mapController.selection.update({ layerId: result.layerUid, objectIds: [result.objectId], mode: selected ? "subtract" : "add" });
+          button.textContent = selected ? "Add to selection" : "Remove from selection";
+        } catch (error) { this.error(error.message); }
+      }));
+      document.querySelectorAll("[data-feature-save]").forEach((button) => button.addEventListener("click", () => {
+        const result = visibleResults[Number(button.dataset.featureSave)];
+        this.exportController.exportLayer({ uid: result.layerUid, scope: "feature", objectIds: [result.objectId], fileName: `${result.layerTitle} ${result.objectId}` }).catch((error) => this.error(error.message));
+      }));
       document.querySelectorAll("[data-feature-zoom]").forEach((button) => button.addEventListener("click", () => {
         const result = visibleResults[Number(button.dataset.featureZoom)];
         if (result) void Promise.resolve().then(() => this.mapController.goToFeature(result)).catch((error) => this.error(error.message || "Could not zoom to this feature."));
