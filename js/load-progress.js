@@ -3,7 +3,7 @@
 // Counts come from the engine's layer:progress events (MapLibre service layers); other
 // layers tick off when they finish loading. A hexagon step can also draw a preview,
 // binned again from the pages received so far, until its real result replaces it.
-import { loadH3, loadTurf, runSpatialOperation } from "./spatial-analysis.js?v=0.69.0-extent";
+import { loadH3, loadTurf, runSpatialOperation } from "./spatial-analysis.js?v=0.101.0-data";
 
 const SHOW_AFTER_MS = 600;
 const HIDE_AFTER_MS = 1600;

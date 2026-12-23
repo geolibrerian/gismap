@@ -19,6 +19,8 @@ const WEB_MERCATOR = new Set([3857, 102100, 102113, 900913]);
 
 /** The most features one layer brings into the browser. */
 export const MAX_FEATURES = 50000;
+/** The `code` of the error thrown when an answer is larger than `maxResponseBytes`. */
+export const RESPONSE_TOO_LARGE = "RESPONSE_TOO_LARGE";
 
 const trim = (url) => String(url || "").trim().replace(/\/+$/, "");
 
@@ -73,7 +75,7 @@ function needsSignIn(status, error, hadToken = false) {
   return code === 403 || /token required|not authorized/i.test(String(error?.message || ""));
 }
 
-async function send(url, params, token, fetchImpl, { signal, maxResponseBytes } = {}) {
+async function send(url, params, token, fetchImpl, { signal, maxResponseBytes, onBytes } = {}) {
   signal?.throwIfAborted();
   const target = new URL(url);
   for (const [key, value] of Object.entries({ f: "json", ...params })) if (value !== undefined && value !== null) target.searchParams.set(key, value);
@@ -94,24 +96,26 @@ async function send(url, params, token, fetchImpl, { signal, maxResponseBytes } 
         const { done, value } = await reader.read();
         if (done) break;
         bytes += value.byteLength;
-        if (bytes > maxResponseBytes) throw new Error("A service page exceeds the memory budget. Narrow the filter or area.");
+        // The code lets a reader ask again for fewer features at a time.
+        if (bytes > maxResponseBytes) throw Object.assign(new Error("A service page exceeds the memory budget. Narrow the filter or area."), { code: RESPONSE_TOO_LARGE });
         text += decoder.decode(value, { stream: true });
       }
       json = JSON.parse(text + decoder.decode());
+      onBytes?.(bytes);
     } finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
   } else if (response.ok) json = await response.json();
   signal?.throwIfAborted();
   return { status: response.status, ok: response.ok, json };
 }
 
-export async function requestArcGIS(url, params = {}, { fetchImpl = globalThis.fetch, auth = authProvider, signal, maxResponseBytes } = {}) {
+export async function requestArcGIS(url, params = {}, { fetchImpl = globalThis.fetch, auth = authProvider, signal, maxResponseBytes, onBytes } = {}) {
   signal?.throwIfAborted();
   let token = auth ? await auth.tokenFor(url).catch(() => null) : null;
-  let answer = await send(url, params, token, fetchImpl, { signal, maxResponseBytes });
+  let answer = await send(url, params, token, fetchImpl, { signal, maxResponseBytes, onBytes });
   if (auth && needsSignIn(answer.status, answer.json?.error, Boolean(token))) {
     signal?.throwIfAborted();
     token = await auth.challenge(url, token);
-    if (token) answer = await send(url, params, token, fetchImpl, { signal, maxResponseBytes });
+    if (token) answer = await send(url, params, token, fetchImpl, { signal, maxResponseBytes, onBytes });
   }
   if (!answer.ok) throw new Error(`The service answered HTTP ${answer.status}.`);
   const { json } = answer;

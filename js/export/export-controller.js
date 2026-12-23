@@ -1,3 +1,4 @@
+import { captureSource, openSource } from "../data/source-provider.js?v=0.101.0-data";
 import { graphicToGeoJSONFeature, safeExportName } from "./export-core.js?v=0.18.2";
 
 const DRAWINGS_UID = "__gismap_drawings__";
@@ -38,14 +39,13 @@ export class ExportController {
     const job = this.activeJob;
     if (!job) return false;
     job.abortController.abort();
-    job.worker.postMessage({ type: "cancel", id: job.id });
-    job.worker.terminate();
+    job.worker?.terminate();
     this.activeJob = null;
     this.events.publish("export:cancelled", { id: job.id });
     return true;
   }
 
-  async exportLayer({ uid, scope = "filtered", fileName, format = "geojson" } = {}) {
+  async exportLayer({ uid, scope = "filtered", fileName, format = "geojson", objectIds } = {}) {
     if (this.activeJob) throw new Error("Another export is already running.");
     const formatDetails = FORMAT_DETAILS[format];
     if (!formatDetails) throw new Error("That export format is not supported.");
@@ -53,19 +53,34 @@ export class ExportController {
     const root = drawings ? null : this.mapController.getLayer(uid);
     let layer = drawings || !root ? null : this.mapController.getQueryableLayer(uid);
     if (!drawings && !layer) throw new Error("This layer does not expose queryable vector features.");
-    if (layer) layer = await this.mapController.loadLayer(layer.uid);
+    // Capture the viewport before any asynchronous preparation.
+    const snapshot = drawings ? null : captureSource(this.mapController, { uid, scope, objectIds: objectIds ?? (scope === "selected" ? this.mapController.selection?.snapshot({ layerId: layer.uid }).objectIds : undefined) });
 
     const id = globalThis.crypto?.randomUUID?.() ?? `export-${Date.now()}`;
-    const worker = new Worker(new URL("./export-worker.js?v=0.18.2", import.meta.url), { type: "module" });
+    let worker;
     const abortController = new AbortController();
     const title = drawings ? "Drawings" : layer.title || root?.title || "layer";
     const baseName = safeExportName(fileName || title);
     const outputName = `${baseName}.${formatDetails.extension}`;
-    const job = { id, worker, abortController };
+    const job = { id, worker: null, abortController };
     this.activeJob = job;
     this.events.publish("export:start", { id, title, scope, format });
 
     try {
+      // Reserve the job before loading so Cancel and the single-job guard work here too.
+      this.#assertActive(job);
+      const source = snapshot ? await this.#wait(job, openSource(this.mapController, snapshot, { signal: abortController.signal })) : null;
+      this.#assertActive(job);
+      worker = job.worker = new Worker(new URL("./export-worker.js?v=0.101.0-data", import.meta.url), { type: "module" });
+      const workerFailed = (event) => {
+        job.error = new Error(event.message || "The export worker failed.");
+        abortController.abort();
+      };
+      worker.addEventListener("error", workerFailed);
+      worker.addEventListener("messageerror", workerFailed);
+      worker.addEventListener("message", (event) => {
+        if (event.data?.id === id && event.data.type === "error") workerFailed({ message: event.data.message });
+      });
       worker.postMessage({ type: "start", id, metadata: { name: title }, format });
       let retrieved = 0;
       let total = 0;
@@ -74,79 +89,74 @@ export class ExportController {
         const features = this.mapController.getDrawGraphicsForExport(scope).map(graphicToGeoJSONFeature);
         retrieved = features.length;
         total = features.length;
-        worker.postMessage({ type: "batch", id, features });
+        await this.#workerRequest(job, { type: "batch", id, features }, "progress");
         this.events.publish("export:progress", { id, stage: "retrieving", completed: retrieved, total });
       } else {
-        const query = { outFields: ["*"], returnGeometry: true, outSpatialReference: { wkid: 4326 } };
-        if (scope === "source") query.where = "1=1";
-        if (scope === "extent") {
-          // The extent when the export starts: moving the map meanwhile does not change what is exported.
-          query.geometry = this.mapController.getViewExtent();
-          query.spatialRelationship = "intersects";
-        }
-
-        const options = { signal: abortController.signal };
-        const objectIds = layer.objectIdQueryable
-          ? ((await this.mapController.queryObjectIds(layer.uid, query, options)) ?? [])
-          : null;
-        total = objectIds
-          ? objectIds.length
-          : (layer.countable ? await this.mapController.queryFeatureCount(layer.uid, query, options) : 0);
-        const batchSize = Math.max(100, Math.min(2000, layer.maxRecordCount || 1000));
-
-        if (objectIds) {
-          for (let start = 0; start < objectIds.length; start += batchSize) {
+        const pages = source.readPages();
+        try {
+          while (true) {
+            const next = await this.#wait(job, pages.next());
+            if (next.done) break;
             this.#assertActive(job);
-            const pageQuery = { ...query, objectIds: objectIds.slice(start, start + batchSize) };
-            const result = await this.mapController.queryFeatures(layer.uid, pageQuery, options);
-            const features = (result.features ?? []).map(graphicToGeoJSONFeature);
-            retrieved += features.length;
-            worker.postMessage({ type: "batch", id, features });
+            const batch = next.value;
+            retrieved = batch.completed;
+            total = batch.total;
+            await this.#workerRequest(job, { type: "batch", id, features: batch.features }, "progress");
             this.events.publish("export:progress", { id, stage: "retrieving", completed: retrieved, total });
           }
-        } else {
-          let start = 0;
-          do {
-            this.#assertActive(job);
-            const pageQuery = { ...query, start, num: batchSize };
-            const result = await this.mapController.queryFeatures(layer.uid, pageQuery, options);
-            const features = (result.features ?? []).map(graphicToGeoJSONFeature);
-            retrieved += features.length;
-            worker.postMessage({ type: "batch", id, features });
-            this.events.publish("export:progress", { id, stage: "retrieving", completed: retrieved, total });
-            start += features.length;
-            if (!features.length || (!result.exceededTransferLimit && features.length < batchSize)) break;
-          } while (true);
-        }
+        } finally { void pages.return().catch(() => {}); }
       }
 
       this.#assertActive(job);
       this.events.publish("export:progress", { id, stage: "packaging", completed: retrieved, total: retrieved });
-      const completed = new Promise((resolve, reject) => {
-        worker.addEventListener("message", (event) => {
-          if (event.data?.id !== id) return;
-          if (event.data.type === "complete") resolve(event.data);
-        });
-        worker.addEventListener("error", (event) => reject(new Error(event.message || "The export worker failed.")), { once: true });
-      });
-      worker.postMessage({ type: "finish", id });
-      const result = await completed;
+      const result = await this.#workerRequest(job, { type: "finish", id }, "complete");
       this.#assertActive(job);
-      const blob = await this.#packageResult(result, format, baseName);
+      const blob = await this.#wait(job, this.#packageResult(result, format, baseName));
+      this.#assertActive(job);
       downloadBlob(blob, outputName);
       this.events.publish("export:complete", { id, title, format, formatLabel: formatDetails.label, fileName: outputName, featureCount: result.featureCount });
       return result;
     } catch (error) {
-      if (error?.name === "AbortError" || this.activeJob !== job) return null;
+      if (!job.error && (error?.name === "AbortError" || this.activeJob !== job)) return null;
       this.events.publish("export:error", { id, error });
       throw error;
     } finally {
-      worker.terminate();
+      worker?.terminate();
       if (this.activeJob === job) this.activeJob = null;
     }
   }
 
+  // Some adapters/libraries do not observe AbortSignal. Stop waiting for them,
+  // consume late rejections, and never publish their late results.
+  #wait(job, promise) {
+    const signal = job.abortController.signal;
+    return new Promise((resolve, reject) => {
+      const abort = () => reject(job.error || new DOMException("Export cancelled", "AbortError"));
+      signal.addEventListener("abort", abort, { once: true });
+      Promise.resolve(promise).then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+      if (signal.aborted) abort();
+    });
+  }
+
+  async #workerRequest(job, message, responseType) {
+    this.#assertActive(job);
+    let receive;
+    const response = new Promise((resolve) => {
+      receive = (event) => {
+        if (event.data?.id === job.id && event.data.type === responseType) resolve(event.data);
+      };
+      job.worker.addEventListener("message", receive);
+    });
+    try {
+      job.worker.postMessage(message);
+      return await this.#wait(job, response);
+    } finally {
+      job.worker.removeEventListener("message", receive);
+    }
+  }
+
   #assertActive(job) {
+    if (job.error) throw job.error;
     if (this.activeJob !== job || job.abortController.signal.aborted) {
       throw new DOMException("Export cancelled", "AbortError");
     }

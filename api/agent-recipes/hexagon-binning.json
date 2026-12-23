@@ -185,7 +185,7 @@
   ],
   "examples": [
     {
-      "checkedOn": "2026-11-20",
+      "checkedOn": "2026-12-23",
       "checkedVersion": "0.54.0",
       "title": "Ventura County population in 3D hexagons",
       "prompt": "Make a 3D hexagon map of Ventura County's population from the 2020 census blocks.",
@@ -249,9 +249,8 @@
       },
       "status": "rendered",
       "checks": [
-        "Opened on MapLibre: 7,843 blocks loaded, 42,232 dots (hidden) and 1,408 H3 resolution 8 cells drawn in 3D with a legend; no console errors.",
-        "The same link with ?tutorial=hex-population starts a seven-step tutorial.",
-        "ArcGIS engine not checked."
+        "Opened on MapLibre and ArcGIS: 7,843 blocks loaded, 42,206 dots (hidden) and 1,417 H3 resolution 8 cells drawn with a legend, in 3D on MapLibre.",
+        "The same link with ?tutorial=hex-population starts a seven-step tutorial (checked 2026-11-20)."
       ]
     }
   ],

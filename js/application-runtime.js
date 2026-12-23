@@ -194,7 +194,7 @@ export class ApplicationRuntime {
       this.state.dispatch("selection:set", {
         layerId: feature?.layerUid || null,
         objectIds: feature?.objectId == null ? [] : [feature.objectId],
-        features: feature ? [{ attributes: feature.attributes || {}, geometry: feature.geometry || null, layerTitle: feature.layerTitle }] : [],
+        features: feature ? [{ attributes: feature.attributes || {}, geometry: null, layerTitle: feature.layerTitle }] : [],
       }, { undoable: false });
     });
     this.events.subscribe("bookmarks:changed", ({ bookmarks }) => this.state.replace({ bookmarks: bookmarks || [] }, { undoable: false }));

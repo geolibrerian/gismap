@@ -17,7 +17,7 @@ import { tourChapterPoint, tourMarkerDataUrl } from "../tour-markers.js?v=0.65.9
 import { madeWithForPage, madeWithHtml } from "../../made-with.js?v=0.65.8-made-with";
 import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.54.0-vector1";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
-import { unsupported } from "../engine-interface.js?v=0.86.0-deck";
+import { unsupported } from "../engine-interface.js?v=0.101.0-data";
 import { openBasemapFor, withUsgsImagery } from "./basemaps.js?v=0.53.0-gallery1";
 import { mountBasemapGallery } from "./basemap-gallery.js?v=0.53.0-gallery1";
 import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0.53.0-gallery1";
@@ -41,13 +41,14 @@ const LAYER_EFFECT_VIEW_FIRST = 800;
 const SETTLED_EDGES_PREFIX = "cinematic-edges:";
 // Native animated effects (Rise, Reveal) use this source/layer prefix.
 const NATIVE_EFFECT_PREFIX = "cinematic-native:";
-import { MAX_FEATURES, describeArcGIS, featureServiceLayers, fetchFeatures, fetchGeometries, queryServiceIds, requestArcGIS, serviceLegend, setArcGISAuth, withHeldToken } from "./arcgis-service.js?v=0.96.1-cancel";
+import { MAX_FEATURES, describeArcGIS, featureServiceLayers, fetchFeatures, fetchGeometries, queryServiceIds, requestArcGIS, serviceLegend, setArcGISAuth, withHeldToken } from "./arcgis-service.js?v=0.101.0-data";
 import { OBJECT_ID_FIELD, boundsIntersect, boundsOf, expandBounds, geometryTypeOf, inferFields, normalizeFeatures, regroupPolygon, representativePoint } from "./geojson.js?v=0.42.0";
 import { loadMaplibre } from "./maplibre-loader.js?v=0.62.5-amd-safe";
 import { HILLSHADE_LAYER_ID, HILLSHADE_SOURCE_ID, MAPLIBRE_GROUNDS, TERRAIN_SOURCE_ID, isTerrainTileFailure, hillshadeLayer, maplibreGround, terrainSource } from "./terrain.js?v=0.43.0";
 import { SPATIAL_CHART_DIM, normalizeSpatialChart, spatialChartAxis, spatialChartLayerSpecs, spatialChartLegend } from "../../spatial-chart.js?v=0.71.0-subsurface";
 import { terracedSurface } from "../../terraced-surface.js?v=0.72.0-terraces";
-import { loadTurf } from "../../spatial-analysis.js?v=0.69.0-extent";
+import { loadTurf } from "../../spatial-analysis.js?v=0.101.0-data";
+import { workingMetadata } from "../../data/working-metadata.js?v=0.101.0-data";
 import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "../../scene3d.js?v=0.1.0";
 import { THREE_LAYER_ID, ThreeHost, loadThree } from "../three/three-host.js?v=0.1.5";
 import { DeckHost, loadDeck } from "../deck/deck-host.js?v=0.1.0";
@@ -1647,7 +1648,7 @@ export class MaplibreEngine {
     for (const part of parts) {
       const features = normalizeFeatures(part.data);
       const title = part.key ? `${file.name} — ${part.key}` : file.name;
-      const added = this.#addRecord({ title, features, fields: inferFields(features), geometryType: geometryTypeOf(features), asset: file, config: { sourceType: parsed.extension === "zip" ? "shapefile" : parsed.extension, fileName: file.name, projectPath: projectPath || `data/${file.name}`, collectionKey: part.key, local: true } });
+      const added = this.#addRecord({ title, features, fields: inferFields(features), geometryType: geometryTypeOf(features), asset: file, config: { sourceType: parsed.extension === "zip" ? "shapefile" : parsed.extension, fileName: file.name, projectPath: projectPath || `data/${file.name}`, collectionKey: part.key, workingDataset: workingMetadata(part.data.gismapWorking), local: true } });
       first ||= added;
     }
     if (parsed.warnings.length) this.events.publish("app:error", { message: `${file.name}: ${parsed.warnings.join(" ")}` });
@@ -1758,6 +1759,23 @@ export class MaplibreEngine {
     return this.#record(uid)?.asset ?? null;
   }
 
+  /**
+   * A service layer's features as this browser holds them, once its load ends, or null
+   * when they cannot stand in for the service: the load failed or was cut short, or the
+   * IDs are not the service's own. `generalized` says the outlines are the overview's.
+   * `where` is the filter the service applied, when the browser holds only its matches.
+   */
+  async heldFeatures(uid) {
+    const record = this.#record(uid);
+    if (record?.kind !== "vector" || !record.service?.objectIdField) return null;
+    let pending;
+    do { pending = record.loaded; await pending; } while (pending !== record.loaded);
+    if (!this.#records.has(record.uid) || record.loadFailed || record.filterError || record.truncated) return null;
+    const field = record.service.objectIdField;
+    if (!record.features.every((feature) => Number.isSafeInteger(feature.id) && feature.properties[field] === feature.id)) return null;
+    return { features: record.features, generalized: record.service.geometryType === "polygon" || record.service.geometryType === "polyline", where: record.serverWhere ? record.where || null : null };
+  }
+
   /** What the service says about the layer (fields, scale range, edit dates, sentinels), for ArcGIS layers. */
   layerMetadata(ref) {
     const record = this.#record(ref);
@@ -1779,6 +1797,7 @@ export class MaplibreEngine {
       fileName: record.config.fileName,
       projectPath: record.config.projectPath,
       collectionKey: record.config.collectionKey ?? null,
+      workingDataset: record.config.workingDataset ?? null,
       local: record.config.local,
       visible: record.visible,
       opacity: record.opacity,

@@ -176,6 +176,7 @@ export function createLayersApi({ mapController, loadLayer, state = null, events
   }
 
   const api = {
+    extract: (options) => mapController.working.extract(options),
     /** Data layers only; drawings, tour markers and other internal graphics are left out. */
     list: () => dataLayers().map(info),
     get: (key) => { const layer = find(key); return layer ? info(layer) : null; },
