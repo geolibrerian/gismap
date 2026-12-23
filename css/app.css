@@ -3136,6 +3136,11 @@ body.utility-panel-open .utility-panel:has([data-utility-pane="data-notes"]:not(
 .effect-parts { grid-column:1 / -1; display:grid; gap:12px; min-width:0; margin:4px 0 6px; }
 .effect-parts [hidden] { display:none !important; }
 .effect-parts__row { display:grid; gap:8px; }
+.effect-colors { display:grid; gap:8px; min-width:0; }
+.effect-parts__by { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+.effect-parts__by > *, .effect-parts__filter select, .effect-parts [data-effect-size] { width:100%; min-width:0; box-sizing:border-box; }
+.effect-parts__by select, .effect-parts__by input { min-height:36px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; color:var(--ink); background:var(--surface); font:inherit; font-size:13px; }
+.effect-parts__filter { display:grid; gap:8px; }
 .effect-parts__label, .effect-parts__toggle { color:var(--ink); font-size:13px; font-weight:600; }
 .effect-parts__toggle { display:flex; align-items:center; justify-content:flex-start; gap:8px; margin:0; cursor:pointer; }
 .effect-parts__toggle input { width:16px; height:16px; margin:0; accent-color:var(--green-2); }

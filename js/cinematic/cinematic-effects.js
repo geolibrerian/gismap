@@ -74,20 +74,32 @@ export function chosenEffectColor(color) {
 export const effectName = (type) => (type === "fire-area" ? "fire" : type);
 
 /**
- * How an effect draws polygons, holding only what was set: { border?: false,
- * interior?: boolean, interiorColor? }. The border is on unless switched off.
+ * What an effect draws beyond its type, holding only what was set. From data
+ * (see effect-data.js): colorBy and interiorColorBy ({ field, ramp } or
+ * { layer: true }), sizeBy ({ field }) and filter ({ field, op, value }).
+ * For polygons: { border?: false, interior?: boolean, interiorColor? }. The border is on unless switched off.
  * An unset interior follows the effect (see interiorShown) in the effect's
  * colour; a set one has its own colour, or the effect's default.
  */
-export function areaSettings(effect) {
+export function effectSettings(effect) {
   const legacy = effect?.type === "fire-area";
   const interior = typeof effect?.interior === "boolean" ? effect.interior : legacy ? true : undefined;
   const color = effect?.interiorColor ?? (legacy ? effect.color : null);
-  return { ...(effect?.border === false ? { border: false } : {}), ...(interior === undefined ? {} : { interior }), ...(interior !== undefined && /^#[0-9a-f]{6}$/i.test(color || "") ? { interiorColor: color } : {}) };
+  const name = (value) => (typeof value === "string" && value.trim() ? value.trim().slice(0, 160) : null);
+  const by = (value) => (value?.layer === true ? { layer: true } : name(value?.field) ? { field: name(value.field), ramp: ["heat", "cool-hot", "ice", "spectrum"].includes(value.ramp) ? value.ramp : "heat" } : null);
+  const colorBy = by(effect?.colorBy), interiorColorBy = interior === undefined ? null : by(effect?.interiorColorBy), size = name(effect?.sizeBy?.field);
+  const filter = effect?.filter, wanted = filter?.value;
+  const filtered = name(filter?.field) && ((typeof wanted === "string" && wanted.trim()) || (typeof wanted === "number" && Number.isFinite(wanted)));
+  return { ...(effect?.border === false ? { border: false } : {}), ...(interior === undefined ? {} : { interior }), ...(interior !== undefined && /^#[0-9a-f]{6}$/i.test(color || "") ? { interiorColor: color } : {}),
+    ...(colorBy ? { colorBy } : {}), ...(interiorColorBy ? { interiorColorBy } : {}), ...(size ? { sizeBy: { field: size } } : {}),
+    ...(filtered ? { filter: { field: name(filter.field), op: ["gte", "lte", "eq", "ne"].includes(filter.op) ? filter.op : "eq", value: typeof wanted === "string" ? wanted.trim().slice(0, 200) : wanted } } : {}) };
 }
 
 /** Whether an effect fills the inside of polygons: as set, else only water does. */
-export const interiorShown = (effect) => areaSettings(effect).interior ?? effect?.type === "water";
+export const interiorShown = (effect) => effectSettings(effect).interior ?? effect?.type === "water";
+
+/** What `sizeBy` changes about an effect, in words. */
+export const sizeLabel = (type) => (type === "fire" ? "Flame height" : "Effect size");
 
 /** Effects drawn as native map layers rather than three.js. */
 export const NATIVE_EFFECTS = Object.freeze(Object.keys(CINEMATIC_EFFECTS).filter((key) => CINEMATIC_EFFECTS[key].native));
@@ -368,7 +380,7 @@ export function effectParts(items = [], { maxPaths = 2500, maxVertices = 150000,
   for (const entry of ordered) {
     if (parts.paths.length >= maxPaths && parts.points.length >= maxPoints) break;
     const feature = entry?.feature ?? entry;
-    const fresh = entry?.fresh === false ? 0 : 1;
+    const fresh = entry?.fresh === false ? 0 : 1, look = entry?.look ? { look: entry.look } : null;
     const attributes = feature?.attributes || feature?.properties || {};
     const found = { paths: [], polygons: [], points: [] };
     collect(feature?.geometry || feature, found);
@@ -376,17 +388,17 @@ export function effectParts(items = [], { maxPaths = 2500, maxVertices = 150000,
     for (const original of found.paths) {
       const path = simplify ? simplifyPath(original, simplify) : original;
       if (parts.paths.length >= maxPaths || vertices + path.length > maxVertices) break;
-      parts.paths.push({ coordinates: path, fresh });
+      parts.paths.push({ coordinates: path, fresh, ...look });
       vertices += path.length;
     }
     for (const rings of found.polygons) {
       const count = rings.reduce((sum, ring) => sum + ring.length, 0);
       if (vertices + count > maxVertices * 1.5) break;
-      parts.polygons.push({ rings, fresh });
+      parts.polygons.push({ rings, fresh, ...look });
     }
     for (const point of found.points) {
       if (parts.points.length >= maxPoints) break;
-      parts.points.push({ coordinates: point, fresh, attributes });
+      parts.points.push({ coordinates: point, fresh, attributes, ...look });
     }
   }
   return parts;
@@ -426,7 +438,7 @@ export function effectFrame(origin, elevationAt = () => 0) {
  * Closed rings mitre across their closing point so corners have no notches.
  */
 export function ribbonBuffers(paths, frame) {
-  const position = [], offset = [], side = [], distance = [], fresh = [], seed = [], size = [], index = [], lngLat = [];
+  const position = [], offset = [], side = [], distance = [], fresh = [], seed = [], size = [], index = [], lngLat = [], look = [];
   for (const [pathIndex, path] of paths.entries()) {
     const points = [];
     for (const coordinate of path.coordinates) {
@@ -462,6 +474,7 @@ export function ribbonBuffers(paths, frame) {
         fresh.push(path.fresh ?? 1);
         seed.push((pathIndex * 0.6180339887) % 1);
         size.push(extent);
+        look.push(path.look);
         lngLat.push(points[i].coordinate[0], points[i].coordinate[1]);
       }
       if (i > 0) {
@@ -470,7 +483,7 @@ export function ribbonBuffers(paths, frame) {
       }
     }
   }
-  return position.length ? { position, offset, side, distance, fresh, seed, size, index, lngLat } : null;
+  return position.length ? { position, offset, side, distance, fresh, seed, size, index, lngLat, look } : null;
 }
 
 /**
@@ -488,11 +501,12 @@ export function quadBuffers(points, frame, { magnitudeField = null, directionFie
   };
   const magnitudeRange = range(magnitudeField, ranges.magnitude), speedRange = range(speedField, ranges.speed);
   const normalize = (value, bounds, fallback) => (bounds && Number.isFinite(value) ? (bounds[1] > bounds[0] ? (value - bounds[0]) / (bounds[1] - bounds[0]) : 1) : fallback);
-  const position = [], corner = [], magnitude = [], heading = [], speed = [], fresh = [], seed = [], index = [], lngLat = [];
+  const position = [], corner = [], magnitude = [], heading = [], speed = [], fresh = [], seed = [], index = [], lngLat = [], look = [];
   const random = seededRandom(points.length * 7919 + 17);
   points.forEach((point, pointIndex) => {
     const local = frame.toLocal(point.coordinates);
-    const m = normalize(number(point.attributes?.[magnitudeField]), magnitudeRange, 0.5);
+    // A size read from data stands in for the magnitude the effect would find by itself.
+    const m = Number.isFinite(point.look?.size) ? point.look.size : normalize(number(point.attributes?.[magnitudeField]), magnitudeRange, 0.5);
     const from = number(point.attributes?.[directionField]);
     // Meteorological direction is where wind comes FROM; streaks blow toward the opposite bearing.
     const toward = Number.isFinite(from) ? ((from + 180) * Math.PI) / 180 : (90 * Math.PI) / 180;
@@ -507,12 +521,13 @@ export function quadBuffers(points, frame, { magnitudeField = null, directionFie
       speed.push(s);
       fresh.push(point.fresh ?? 1);
       seed.push(r);
+      look.push(point.look);
       lngLat.push(point.coordinates[0], point.coordinates[1]);
     }
     const base = pointIndex * 4;
     index.push(base, base + 1, base + 2, base, base + 2, base + 3);
   });
-  return position.length ? { position, corner, magnitude, heading, speed, fresh, seed, index, lngLat, hasDirection: Boolean(directionField) } : null;
+  return position.length ? { position, corner, magnitude, heading, speed, fresh, seed, index, lngLat, look, hasDirection: Boolean(directionField) } : null;
 }
 
 /**
@@ -538,11 +553,11 @@ export function discBuffers(points, frame, { magnitudeField = null, ranges = {},
   const finite = values.filter(Number.isFinite);
   const bounds = Array.isArray(ranges.magnitude) && ranges.magnitude.every(Number.isFinite) ? ranges.magnitude : finite.length ? [Math.min(...finite), Math.max(...finite)] : null;
   const normalized = (value) => (bounds && Number.isFinite(value) ? (bounds[1] > bounds[0] ? (value - bounds[0]) / (bounds[1] - bounds[0]) : 1) : 0.5);
-  const chosen = points.map((point, i) => ({ point, raw: values[i] ?? NaN, m: normalized(values[i] ?? NaN), fresh: point.fresh ?? 1 }))
+  const chosen = points.map((point, i) => ({ point, raw: values[i] ?? NaN, m: point.look?.size ?? normalized(values[i] ?? NaN), fresh: point.fresh ?? 1 }))
     .filter((item) => item.fresh || (bounds && item.m >= 0.5))
     .sort((a, b) => b.fresh - a.fresh || b.m - a.m)
     .slice(0, Math.max(0, maxDiscs));
-  const position = [], radial = [], magnitude = [], fresh = [], seed = [], index = [], lngLat = [];
+  const position = [], radial = [], magnitude = [], fresh = [], seed = [], index = [], lngLat = [], look = [];
   const random = seededRandom(points.length * 104729 + 3);
   for (const item of chosen) {
     const [longitude, latitude] = item.point.coordinates;
@@ -553,7 +568,7 @@ export function discBuffers(points, frame, { magnitudeField = null, ranges = {},
       // Metres east/north to degrees around the epicentre (small-disc approximation).
       const coordinate = [longitude + (u * metres) / (111320 * Math.cos((latitude * Math.PI) / 180)), latitude + (v * metres) / 110540];
       position.push(...frame.toLocal(coordinate));
-      radial.push(u, v); magnitude.push(item.m); fresh.push(item.fresh); seed.push(r);
+      radial.push(u, v); magnitude.push(item.m); fresh.push(item.fresh); seed.push(r); look.push(item.point.look);
       lngLat.push(coordinate[0], coordinate[1]);
     };
     vertex(0, 0);
@@ -569,7 +584,7 @@ export function discBuffers(points, frame, { magnitudeField = null, ranges = {},
       for (let j = 0; j < segments; j += 1) index.push(at(k - 1, j), at(k, j), at(k, j + 1), at(k - 1, j), at(k, j + 1), at(k - 1, j + 1));
     }
   }
-  return position.length ? { position, radial, magnitude, fresh, seed, index, lngLat } : null;
+  return position.length ? { position, radial, magnitude, fresh, seed, index, lngLat, look } : null;
 }
 
 /**
@@ -585,12 +600,12 @@ export function particleSeeds(paths, frame, { count = 900 } = {}) {
       const a = path.coordinates[i - 1], b = path.coordinates[i];
       const la = frame.toLocal(a), lb = frame.toLocal(b);
       const length = Math.hypot(lb[0] - la[0], lb[1] - la[1]);
-      if (length > 0) { segments.push({ la, lb, a, b, start: total, length }); total += length; }
+      if (length > 0) { segments.push({ la, lb, a, b, start: total, length, look: path.look }); total += length; }
     }
   }
   if (!total) return null;
   const random = seededRandom(Math.round(total) + segments.length);
-  const position = [], seed = [], lngLat = [];
+  const position = [], seed = [], lngLat = [], look = [];
   let segment = 0;
   const n = Math.max(1, Math.min(count, Math.round(count)));
   for (let i = 0; i < n; i += 1) {
@@ -601,8 +616,9 @@ export function particleSeeds(paths, frame, { count = 900 } = {}) {
     position.push(la[0] + (lb[0] - la[0]) * t, la[1] + (lb[1] - la[1]) * t, la[2] + (lb[2] - la[2]) * t);
     lngLat.push(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t);
     seed.push(random(), random());
+    look.push(segments[segment].look);
   }
-  return { position, seed, lngLat };
+  return { position, seed, lngLat, look };
 }
 
 /** Halfway between two latitudes on the Mercator map, where edges are drawn straight. */
@@ -620,9 +636,9 @@ function middleLatitude(a, b) {
  * vertices), trimmed by `simplify` degrees just as its edge effects are.
  */
 export function areaBuffers(polygons, frame, triangulate, { maxInterior = 3000, minEdge = 40, simplify = 0 } = {}) {
-  const position = [], lngLat = [], fresh = [];
-  const vertex = (coordinate, isFresh) => {
-    position.push(...frame.toLocal(coordinate)); lngLat.push(coordinate[0], coordinate[1]); fresh.push(isFresh);
+  const position = [], lngLat = [], fresh = [], look = [];
+  const vertex = (coordinate, isFresh, its) => {
+    position.push(...frame.toLocal(coordinate)); lngLat.push(coordinate[0], coordinate[1]); fresh.push(isFresh); look.push(its);
     return fresh.length - 1;
   };
   let triangles = [];
@@ -630,7 +646,7 @@ export function areaBuffers(polygons, frame, triangulate, { maxInterior = 3000, 
     const rings = polygon.rings.map((ring) => simplifyPath(ring, simplify).slice(0, -1)).filter((ring) => ring.length >= 3);
     if (!rings.length) continue;
     const base = fresh.length;
-    rings.flat().forEach((coordinate) => vertex(coordinate, polygon.fresh ?? 1));
+    rings.flat().forEach((coordinate) => vertex(coordinate, polygon.fresh ?? 1, polygon.look));
     const flat = rings.map((ring) => ring.map((coordinate) => frame.toLocal(coordinate).slice(0, 2)));
     for (const [a, b, c] of triangulate(flat[0], flat.slice(1))) triangles.push([base + a, base + b, base + c, polygonIndex]);
   }
@@ -644,7 +660,7 @@ export function areaBuffers(polygons, frame, triangulate, { maxInterior = 3000, 
     const key = (a, b) => (a < b ? `${a},${b}` : `${b},${a}`);
     for (const [a, b, c] of triangles) for (const [p, q] of [[a, b], [b, c], [c, a]]) if (length(p, q) > limit) splits.set(key(p, q), [p, q]);
     if (fresh.length - outline + splits.size > maxInterior) break;
-    for (const [id, [p, q]] of splits) splits.set(id, vertex([(lngLat[p * 2] + lngLat[q * 2]) / 2, middleLatitude(lngLat[p * 2 + 1], lngLat[q * 2 + 1])], fresh[p]));
+    for (const [id, [p, q]] of splits) splits.set(id, vertex([(lngLat[p * 2] + lngLat[q * 2]) / 2, middleLatitude(lngLat[p * 2 + 1], lngLat[q * 2 + 1])], fresh[p], look[p]));
     const next = [];
     for (const [a, b, c, polygonIndex] of triangles) {
       const ab = splits.get(key(a, b)), bc = splits.get(key(b, c)), ca = splits.get(key(c, a));
@@ -659,7 +675,7 @@ export function areaBuffers(polygons, frame, triangulate, { maxInterior = 3000, 
     }
     triangles = next;
   }
-  return { position, lngLat, fresh, triangles, outline, index: triangles.flatMap(([a, b, c]) => [a, b, c]) };
+  return { position, lngLat, fresh, look, triangles, outline, index: triangles.flatMap(([a, b, c]) => [a, b, c]) };
 }
 
 /**
@@ -673,7 +689,7 @@ export function areaBuffers(polygons, frame, triangulate, { maxInterior = 3000, 
  */
 export function areaSeeds(area, { center = [0, 0], radius = 5000, spacing = 100, max = 6000, freshOnly = false, heights = area?.position } = {}) {
   if (!area || !(spacing > 0) || !(radius > 0)) return null;
-  const result = { position: [], spacing: [], seed: [], fresh: [] };
+  const result = { position: [], spacing: [], seed: [], fresh: [], look: [] };
   for (const ring of [0, 1, 2]) {
     const step = spacing * 2 ** ring, outer = radius * 2 ** ring, inner = ring ? outer / 2 : 0;
     const p = area.position;
@@ -704,7 +720,7 @@ export function areaSeeds(area, { center = [0, 0], radius = 5000, spacing = 100,
           if (u < 0 || v < 0 || u + v > 1) continue;
           if (result.seed.length >= max) return areaSeeds(area, { center, radius, spacing: spacing * 2, max, freshOnly, heights });
           result.position.push(x, y, heights[a * 3 + 2] * (1 - u - v) + heights[b * 3 + 2] * u + heights[c * 3 + 2] * v);
-          result.spacing.push(spacing * 1.25 ** ring); result.seed.push(cellRandom(i, j, 3)); result.fresh.push(area.fresh[a]);
+          result.spacing.push(spacing * 1.25 ** ring); result.seed.push(cellRandom(i, j, 3)); result.fresh.push(area.fresh[a]); result.look.push(area.look?.[a]);
         }
       }
     }
@@ -744,6 +760,6 @@ export function normalizeLayerEffect(value) {
     speed: Number.isFinite(speed) ? Math.min(3, Math.max(0.1, speed)) : 1,
     density: Number.isFinite(density) ? Math.min(2.5, Math.max(0.25, density)) : 1,
     ...(field ? { field } : {}),
-    ...areaSettings(value),
+    ...effectSettings(value),
   };
 }

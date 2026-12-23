@@ -60,7 +60,7 @@ import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeC
 import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.77.0-tutorial";
 import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.80.0-grow";
 import { CinematicModeController } from "./cinematic/mode.js?v=0.80.0-grow";
-import { bindEffectParts, effectPartsMarkup, readEffectParts, syncEffectParts } from "./effect-colors.js?v=0.1.0";
+import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.2.0";
 import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.81.0-colors";
 import { PROVENANCE_STATUSES } from "./cinematic/clock.js?v=0.1.0";
 import { recommendAnimations } from "./cinematic/recommend.js?v=0.80.0-grow";
@@ -6498,7 +6498,7 @@ export class UIController {
   #cinematicTrackMotion(item) {
     const uid = escapeHtml(item.uid), timing = item.timing || {};
     const option = (value, label, current) => `<option value="${value}"${String(current) === String(value) ? " selected" : ""}>${label}</option>`;
-    return `<details class="cinematic-track-motion"><summary>Color, motion & label</summary><div data-cinematic-track-parts="${uid}" data-effect-type="${escapeHtml(item.effect)}">${effectPartsMarkup(`track-${item.uid}`, { type: item.effect, color: item.color, ...item.area }, { areas: item.polygons })}</div><div class="cinematic-track-motion__grid">`
+    return `<details class="cinematic-track-motion"><summary>Color, motion & label</summary><div data-cinematic-track-parts="${uid}" data-effect-type="${escapeHtml(item.effect)}">${effectPartsMarkup(`track-${item.uid}`, { type: item.effect, color: item.color, ...item.area }, { areas: item.polygons, fields: this.mapController.getLayer(item.uid)?.fields || [] })}</div><div class="cinematic-track-motion__grid">`
       + `<label>Show effect <input type="checkbox" data-cinematic-track-visible="${uid}"${item.visible !== false ? " checked" : ""}></label>`
       + `<label>Speed <select data-cinematic-track-rate="${uid}">${[0.25, 0.5, 1, 2, 4].map((value) => option(value, `${value}×`, timing.rate ?? 1)).join("")}</select></label>`
       + `<label>Cycle <select data-cinematic-track-cycle="${uid}">${[[0, "Continuous"], [3, "3 s"], [6, "6 s"], [12, "12 s"], [30, "30 s"]].map(([value, label]) => option(value, label, timing.cycleSeconds ?? 0)).join("")}</select></label>`
@@ -6526,7 +6526,7 @@ export class UIController {
     root.querySelectorAll("[data-cinematic-track-parts]").forEach((holder) => bindEffectParts(holder.querySelector("[data-effect-parts]"), () => holder.dataset.effectType, (parts) => {
       this.cinematicController.setTrackParts(holder.dataset.cinematicTrackParts, parts);
       commit();
-    }));
+    }, { valuesOf: async (field) => (await this.mapController.distinctValues(holder.dataset.cinematicTrackParts, field)).values }));
     onTrack("data-cinematic-track-rate", (uid, input) => this.cinematicController.setTrackTiming(uid, { rate: Number(input.value) }));
     onTrack("data-cinematic-track-cycle", (uid, input) => this.cinematicController.setTrackTiming(uid, { cycleSeconds: Number(input.value) }));
     onTrack("data-cinematic-track-policy", (uid, input) => this.cinematicController.setTrackTiming(uid, { policy: input.value }));
@@ -8442,7 +8442,8 @@ export class UIController {
     // Each track's progression is labelled in the movie too (Observed, Modeled, Illustrative…).
     const statuses = [...new Set((this.cinematicController.state()?.layers || []).map((layer) => layer.provenance).filter(Boolean))];
     const shownAs = statuses.length ? `Shown as ${statuses.join(", ")}` : "";
-    const effectNote = [effects.length ? `${effects.map((effect) => CINEMATIC_EFFECTS[effect]?.label || effect).join(", ")}: decorative, not data` : "", shownAs].filter(Boolean).join(" · ");
+    const fromData = (this.cinematicController.state()?.layers || []).some((layer) => readsData(layer.area));
+    const effectNote = [effects.length ? `${effects.map((effect) => CINEMATIC_EFFECTS[effect]?.label || effect).join(", ")}: ${fromData ? "color or size from data, movement decorative" : "decorative, not data"}` : "", shownAs].filter(Boolean).join(" · ");
     return { legend, effectNote };
   }
 
@@ -10139,13 +10140,14 @@ export class UIController {
     const effectsAvailable = this.mapController.getCapabilities().includes("three-3d") && Boolean(layer.geometryType);
     const savedEffect = layerConfig.animatedEffect || null;
     const suggestedEffect = suggestEffect({ title: layer.title, geometryType: layer.geometryType, fields });
-    const effectNote = (type) => {
+    const effectNote = (type, effect = savedEffect) => {
+      if (type !== "none" && readsData(effect)) return "Color or size comes from this layer's data; the map legend explains it. The movement itself is decoration. Applies right away and is saved with the layer.";
       const resolved = type === "auto" ? suggestedEffect : type;
       return resolved && resolved !== "none" ? `${CINEMATIC_EFFECTS[resolved]?.note || ""} Applies right away and is saved with the layer.` : "Animate this layer with glow, flames, seismic pulses, wind, water or flow. Decorative only; it never changes the data.";
     };
     const resolvedEffect = (type) => (type === "auto" ? suggestedEffect : type || "none");
     const effectControls = effectsAvailable
-      ? `<fieldset class="feedback-settings layer-effect"><legend>Animated effect</legend><div class="field-grid"><label class="field"><span>Effect</span><select data-layer-effect>${this.#cinematicEffectOptions(savedEffect?.type || "none", suggestedEffect)}</select></label><label class="field"><span>Visual style</span><select data-layer-effect-style${savedEffect ? "" : " disabled"}><option value="soft"${savedEffect?.style === "soft" ? " selected" : ""}>Soft glow</option><option value="balanced"${!savedEffect?.style || savedEffect.style === "balanced" ? " selected" : ""}>Balanced</option><option value="crisp"${savedEffect?.style === "crisp" ? " selected" : ""}>Crisp</option><option value="vivid"${savedEffect?.style === "vivid" ? " selected" : ""}>Vivid</option></select></label>${effectPartsMarkup("layer-effect", savedEffect, { type: resolvedEffect(savedEffect?.type), areas: /polygon/i.test(layer.geometryType || ""), disabled: !savedEffect })}<label class="opacity-row"><span>Effect opacity</span><input type="range" data-layer-effect-opacity min="0.05" max="1" step="0.05" value="${savedEffect?.opacity ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-opacity-output>${Math.round((savedEffect?.opacity ?? 1) * 100)}%</output></label><label class="opacity-row"><span>Intensity</span><input type="range" data-layer-effect-intensity min="0.25" max="2" step="0.25" value="${savedEffect?.intensity ?? 1}"${savedEffect ? "" : " disabled"} aria-label="Effect intensity"><output data-layer-effect-intensity-output>${Number(savedEffect?.intensity ?? 1).toFixed(2).replace(/\.00$/, "")}×</output></label><label class="opacity-row"><span>Motion speed</span><input type="range" data-layer-effect-speed min="0.1" max="3" step="0.1" value="${savedEffect?.speed ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-speed-output>${Number(savedEffect?.speed ?? 1).toFixed(1)}×</output></label><label class="opacity-row"><span>Symbol density</span><input type="range" data-layer-effect-density min="0.25" max="2.5" step="0.05" value="${savedEffect?.density ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-density-output>${Number(savedEffect?.density ?? 1).toFixed(2).replace(/0$/, "")}×</output></label></div><p class="form-note" data-layer-effect-note>${escapeHtml(effectNote(savedEffect?.type || "none"))}</p></fieldset>`
+      ? `<fieldset class="feedback-settings layer-effect"><legend>Animated effect</legend><div class="field-grid"><label class="field"><span>Effect</span><select data-layer-effect>${this.#cinematicEffectOptions(savedEffect?.type || "none", suggestedEffect)}</select></label><label class="field"><span>Visual style</span><select data-layer-effect-style${savedEffect ? "" : " disabled"}><option value="soft"${savedEffect?.style === "soft" ? " selected" : ""}>Soft glow</option><option value="balanced"${!savedEffect?.style || savedEffect.style === "balanced" ? " selected" : ""}>Balanced</option><option value="crisp"${savedEffect?.style === "crisp" ? " selected" : ""}>Crisp</option><option value="vivid"${savedEffect?.style === "vivid" ? " selected" : ""}>Vivid</option></select></label>${effectPartsMarkup("layer-effect", savedEffect, { type: resolvedEffect(savedEffect?.type), areas: /polygon/i.test(layer.geometryType || ""), disabled: !savedEffect, fields })}<label class="opacity-row"><span>Effect opacity</span><input type="range" data-layer-effect-opacity min="0.05" max="1" step="0.05" value="${savedEffect?.opacity ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-opacity-output>${Math.round((savedEffect?.opacity ?? 1) * 100)}%</output></label><label class="opacity-row"><span>Intensity</span><input type="range" data-layer-effect-intensity min="0.25" max="2" step="0.25" value="${savedEffect?.intensity ?? 1}"${savedEffect ? "" : " disabled"} aria-label="Effect intensity"><output data-layer-effect-intensity-output>${Number(savedEffect?.intensity ?? 1).toFixed(2).replace(/\.00$/, "")}×</output></label><label class="opacity-row"><span>Motion speed</span><input type="range" data-layer-effect-speed min="0.1" max="3" step="0.1" value="${savedEffect?.speed ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-speed-output>${Number(savedEffect?.speed ?? 1).toFixed(1)}×</output></label><label class="opacity-row"><span>Symbol density</span><input type="range" data-layer-effect-density min="0.25" max="2.5" step="0.05" value="${savedEffect?.density ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-density-output>${Number(savedEffect?.density ?? 1).toFixed(2).replace(/0$/, "")}×</output></label></div><p class="form-note" data-layer-effect-note>${escapeHtml(effectNote(savedEffect?.type || "none"))}</p></fieldset>`
       : `<fieldset class="feedback-settings layer-effect"><legend>Animated effect</legend><p class="form-note">${layer.geometryType ? "Animated effects need the MapLibre engine (Display settings → Map engine)." : "Animated effects need a layer with features."}</p></fieldset>`;
     // Below ground: pipes, tunnels, wells and rock units drawn under the surface (js/subsurface.js).
     const belowControls = canDrawBelowGround(layer, this.mapController.getCapabilities())
@@ -10160,13 +10162,13 @@ export class UIController {
     bindSubsurfaceControls(pane, { uid, mapController: this.mapController, toast: (message) => this.toast(message), error: (message) => this.error(message) });
     const effectSelect = pane.querySelector("[data-layer-effect]");
     const effectIntensity = pane.querySelector("[data-layer-effect-intensity]");
-    const effectControlsInputs = [...pane.querySelectorAll("[data-layer-effect-style], .layer-effect [data-effect-parts] input, [data-layer-effect-opacity], [data-layer-effect-intensity], [data-layer-effect-speed], [data-layer-effect-density]")];
+    const effectControlsInputs = [...pane.querySelectorAll("[data-layer-effect-style], .layer-effect [data-effect-parts] input, .layer-effect [data-effect-parts] select, [data-layer-effect-opacity], [data-layer-effect-intensity], [data-layer-effect-speed], [data-layer-effect-density]")];
     const effectParts = pane.querySelector(".layer-effect [data-effect-parts]");
     const applyEffect = async () => {
       const type = effectSelect.value;
       syncEffectParts(effectParts, resolvedEffect(type));
       effectControlsInputs.forEach((input) => { input.disabled = type === "none"; });
-      pane.querySelector("[data-layer-effect-note]").textContent = effectNote(type);
+      pane.querySelector("[data-layer-effect-note]").textContent = effectNote(type, readEffectParts(effectParts));
       try {
         await this.mapController.setLayerEffect(uid, { type,
           intensity: Number(effectIntensity.value) || 1,
@@ -10179,7 +10181,7 @@ export class UIController {
       } catch (error) { this.error(`Could not apply the animated effect: ${error.message}`); }
     };
     effectSelect?.addEventListener("change", () => void applyEffect());
-    bindEffectParts(effectParts, () => resolvedEffect(effectSelect.value), () => void applyEffect());
+    bindEffectParts(effectParts, () => resolvedEffect(effectSelect.value), () => void applyEffect(), { valuesOf: async (field) => (await this.mapController.distinctValues(uid, field)).values });
     const effectOutput = (selector, output, format) => pane.querySelector(selector)?.addEventListener("input", (event) => { pane.querySelector(output).value = format(Number(event.currentTarget.value)); });
     effectOutput("[data-layer-effect-opacity]", "[data-layer-effect-opacity-output]", (value) => `${Math.round(value * 100)}%`);
     effectOutput("[data-layer-effect-intensity]", "[data-layer-effect-intensity-output]", (value) => `${value.toFixed(2).replace(/\.00$/, "")}×`);

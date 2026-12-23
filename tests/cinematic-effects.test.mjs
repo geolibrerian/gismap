@@ -124,7 +124,7 @@ test("flames stand inside the area at an even density around the view, and keep 
 });
 
 test("border and interior are saved everywhere, and maps saved as Burning area open as Flames with an interior", async () => {
-  const { areaSettings, interiorShown, normalizeLayerEffect } = await import("../js/cinematic/cinematic-effects.js");
+  const { effectSettings, interiorShown, normalizeLayerEffect } = await import("../js/cinematic/cinematic-effects.js");
   const { normalizeCinematicClip } = await import("../js/cinematic/clip-model.js");
   const track = (effect) => normalizeCinematicSpec({ layers: [{ layerRef: "a", temporal: { kind: "none" }, animation: { effect } }] }).cinematic.layers[0].animation.effect;
   for (const normalize of [normalizeLayerEffect, track]) {
@@ -135,7 +135,7 @@ test("border and interior are saved everywhere, and maps saved as Burning area o
     // Effects saved before keep exactly the keys they had.
     assert.ok(!["border", "interior", "interiorColor"].some((key) => key in normalize({ type: "glow", color: "#123456" })));
   }
-  assert.deepEqual(areaSettings({ type: "glow", interior: false, interiorColor: "red" }), { interior: false });
+  assert.deepEqual(effectSettings({ type: "glow", interior: false, interiorColor: "red" }), { interior: false });
   assert.deepEqual([{ type: "water" }, { type: "fire" }, { type: "water", interior: false }, { type: "glow", interior: true }].map(interiorShown), [true, false, false, true]);
   assert.equal(typeof normalizeCinematicClip, "function");
   for (const name of ["map-v1", "cinematic"]) assert.match(await readFile(new URL(`../schemas/${name}.schema.json`, import.meta.url), "utf8"), /"interiorColor"/);

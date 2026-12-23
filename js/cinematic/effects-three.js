@@ -5,6 +5,7 @@
 // observation never restarts a flame or a ripple. Newly observed features
 // (`fresh`) flare when they appear; older ones in a build-up settle down.
 import { CINEMATIC_EFFECTS, EFFECT_QUALITY, areaBuffers, areaSeeds, chosenEffectColor, discBuffers, effectFields, effectFrame, effectParts, interiorShown, particleSeeds, partsBounds, quadBuffers, ribbonBuffers } from "./cinematic-effects.js?v=0.81.0-colors";
+import { sizeFactor } from "./effect-data.js?v=0.1.0";
 import { trackTime } from "./clock.js?v=0.1.0";
 
 const EPOCH = globalThis.performance?.now?.() ?? 0;
@@ -596,12 +597,42 @@ void main() {
 
 const COMMON_UNIFORMS = "uniform float uTime, uSince, uPx, uOpacity, uIntensity, uAdd, uSpeed, uSpacing, uGust, uRate, uPalette, uTinted;\nuniform vec3 uColor, uTint;\n";
 
+/**
+ * Colour or size per feature. A set of uniforms marked here (see
+ * buildCinematicEffect) has its colour uniforms replaced by the vertex's own
+ * colour, and its heights and widths multiplied by the vertex's own size. The
+ * shaders themselves are written once; plain effects compile as they are.
+ */
+const LOOKS = new WeakMap();
+const DATA_COLOR = "varying vec3 vTint;\n#define uTint vTint\n#define uTinted 1.0\n#define uPalette 1.0\n#define uColor pow(vTint, vec3(2.2))\n";
+function shaders(uniforms, vertexShader, fragmentShader) {
+  const { tinted = false, sized = false } = LOOKS.get(uniforms) || {};
+  if (sized) {
+    const main = vertexShader.indexOf("void main()");
+    vertexShader = `attribute float aScale;\n${vertexShader.slice(0, main)}${vertexShader.slice(main).replace(/\b(uHeight|uWidth)\b/g, "($1 * aScale)")}`;
+  }
+  if (tinted) {
+    vertexShader = `attribute vec3 aTint;\nvarying vec3 vTint;\n${vertexShader.replace(/void main\(\) \{/, "void main() {\n  vTint = aTint;")}`;
+    fragmentShader = DATA_COLOR + fragmentShader.replace(/uniform (float|vec3) ([^;]+);/g, (_, type, names) => {
+      const kept = names.split(",").map((name) => name.trim()).filter((name) => !["uTint", "uTinted", "uPalette", "uColor"].includes(name));
+      return kept.length ? `uniform ${type} ${kept.join(", ")};` : "";
+    });
+  }
+  return { vertexShader, fragmentShader };
+}
+
+/** Per-vertex colour and size for a set of uniforms that uses them; `Attribute` is instanced for flames. */
+function addLooks(THREE, shape, uniforms, looks, Attribute = THREE.BufferAttribute) {
+  const { tinted, sized, side = "border" } = LOOKS.get(uniforms) || {};
+  if (tinted) shape.setAttribute("aTint", new Attribute(new Float32Array(looks.flatMap((look) => look?.[side] || [0.55, 0.59, 0.64])), 3));
+  if (sized) shape.setAttribute("aScale", new Attribute(new Float32Array(looks.map((look) => sizeFactor(look?.size))), 1));
+}
+
 function material(THREE, uniforms, vertexShader, fragment, overrides = {}) {
   const own = Object.fromEntries(Object.entries(overrides).map(([key, value]) => [key, { value: key === "uColor" ? new THREE.Color(value) : value }]));
   return new THREE.ShaderMaterial({
     uniforms: { ...uniforms, ...own },
-    vertexShader,
-    fragmentShader: `${COMMON_UNIFORMS}${NOISE}\n${FRAGMENTS[fragment]}`,
+    ...shaders(uniforms, vertexShader, `${COMMON_UNIFORMS}${NOISE}\n${FRAGMENTS[fragment]}`),
     transparent: true,
     depthTest: false,
     depthWrite: false,
@@ -615,10 +646,11 @@ function material(THREE, uniforms, vertexShader, fragment, overrides = {}) {
   });
 }
 
-function geometry(THREE, buffers, attributes) {
+function geometry(THREE, buffers, attributes, uniforms) {
   const result = new THREE.BufferGeometry();
   result.setAttribute("position", new THREE.Float32BufferAttribute(buffers.position, 3));
   for (const [name, [key, size]] of Object.entries(attributes)) result.setAttribute(name, new THREE.Float32BufferAttribute(buffers[key], size));
+  if (uniforms) addLooks(THREE, result, uniforms, buffers.look);
   if (buffers.index) result.setIndex(buffers.index);
   result.userData.lngLat = buffers.lngLat;
   return result;
@@ -632,10 +664,11 @@ function emberPoints(THREE, uniforms, seeds) {
   const result = new THREE.BufferGeometry();
   result.setAttribute("position", new THREE.Float32BufferAttribute(seeds.position, 3));
   result.setAttribute("aSeed", new THREE.Float32BufferAttribute(seeds.seed, 2));
+  addLooks(THREE, result, uniforms, seeds.look || []);
   result.userData.lngLat = seeds.lngLat;
   const shader = new THREE.ShaderMaterial({
     uniforms,
-    vertexShader: /* glsl */ `
+    ...shaders(uniforms, /* glsl */ `
 attribute vec2 aSeed;
 uniform float uTime, uPx, uHeight, uDpr;
 varying float vLife, vTwinkle;
@@ -648,8 +681,7 @@ void main() {
   gl_PointSize = mix(4.0, 1.4, life) * uDpr;
   vLife = life; vTwinkle = 0.55 + 0.45 * sin(uTime * 13.0 + aSeed.x * 91.0);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-}`,
-    fragmentShader: /* glsl */ `
+}`, /* glsl */ `
 uniform float uOpacity, uIntensity, uTinted;
 uniform vec3 uTint;
 varying float vLife, vTwinkle;
@@ -659,7 +691,7 @@ void main() {
   vec3 col = mix(mix(vec3(1.0, 0.9, 0.5), vec3(1.0, 0.28, 0.04), vLife), mix(mix(uTint, vec3(1.0), 0.6), uTint, vLife), uTinted);
   float a = smoothstep(0.5, 0.0, d) * (1.0 - vLife) * vTwinkle * uIntensity * uOpacity;
   gl_FragColor = vec4(col * a, a * 0.4);
-}`,
+}`),
     transparent: true, depthTest: false, depthWrite: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
   });
@@ -668,10 +700,11 @@ void main() {
 
 function flamePoints(THREE, uniforms, quads) {
   // One compact, upright incident flame per point (four quad vertices share a point; keep one).
-  const position = [], seed = [], magnitude = [], fresh = [], lngLat = [];
+  const position = [], seed = [], magnitude = [], fresh = [], lngLat = [], looks = [];
   for (let i = 0; i < quads.position.length / 3; i += 4) {
     position.push(...quads.position.slice(i * 3, i * 3 + 3));
     seed.push(quads.seed[i]); magnitude.push(quads.magnitude[i]); fresh.push(quads.fresh[i]);
+    looks.push(quads.look[i]);
     lngLat.push(quads.lngLat[i * 2], quads.lngLat[i * 2 + 1]);
   }
   const result = new THREE.BufferGeometry();
@@ -680,9 +713,14 @@ function flamePoints(THREE, uniforms, quads) {
   result.setAttribute("aMagnitude", new THREE.Float32BufferAttribute(magnitude, 1));
   result.setAttribute("aFresh", new THREE.Float32BufferAttribute(fresh, 1));
   result.userData.lngLat = lngLat;
+  // A marker's size already follows its magnitude; from data it spans a wider range.
+  const { tinted = false, sized = false, side } = LOOKS.get(uniforms) || {};
+  const own = { ...uniforms };
+  LOOKS.set(own, { tinted, side });
+  addLooks(THREE, result, own, looks);
   const shader = new THREE.ShaderMaterial({
     uniforms,
-    vertexShader: /* glsl */ `
+    ...shaders(own, /* glsl */ `
 attribute float aSeed, aMagnitude, aFresh;
 uniform float uPx, uHeight, uDpr, uSince;
 varying float vSeed, vFresh;
@@ -696,8 +734,7 @@ void main() {
   gl_PointSize = size * uDpr;
   vSeed = aSeed; vFresh = aFresh;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-}`,
-    fragmentShader: `${COMMON_UNIFORMS}${NOISE}
+}`.replace("0.34", sized ? "1.1" : "0.34"), `${COMMON_UNIFORMS}${NOISE}
 varying float vSeed, vFresh;
 void main() {
   // gl_PointCoord starts at the marker's base. The previous implementation
@@ -720,7 +757,7 @@ void main() {
   vec3 col = mix(outerColor, coreColor, inner);
   float a = flame * (0.76 + 0.24 * n) * uIntensity * uOpacity;
   ${OUTPUT}
-}`,
+}`),
     transparent: true, depthTest: false, depthWrite: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
   });
@@ -762,16 +799,18 @@ function flameField(THREE, uniforms, { embers, size }) {
     shape.setAttribute("position", new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
     shape.setIndex([0, 1, 2, 0, 2, 3]);
     for (const [name, key, width] of [["aBase", "position", 3], ["aSpacing", "spacing", 1], ["aSeed", "seed", 1], ["aFresh", "fresh", 1]]) shape.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(seeds[key]), width));
+    addLooks(THREE, shape, uniforms, seeds.look, THREE.InstancedBufferAttribute);
     shape.instanceCount = seeds.seed.length;
     tongues.geometry.dispose();
     tongues.geometry = shape;
     if (!sparks) return;
     // Embers rise from some of the flames, chosen by each flame's own number so they stay put.
-    const position = [], seed = [], share = Math.min(0.3, embers / seeds.seed.length);
-    seeds.seed.forEach((value, i) => { if ((value * 97.3) % 1 < share) { position.push(...seeds.position.slice(i * 3, i * 3 + 3)); seed.push(value, (value * 31.7) % 1); } });
+    const position = [], seed = [], look = [], share = Math.min(0.3, embers / seeds.seed.length);
+    seeds.seed.forEach((value, i) => { if ((value * 97.3) % 1 < share) { position.push(...seeds.position.slice(i * 3, i * 3 + 3)); seed.push(value, (value * 31.7) % 1); look.push(seeds.look[i]); } });
     const points = new THREE.BufferGeometry();
     points.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
     points.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 2));
+    addLooks(THREE, points, uniforms, look);
     sparks.geometry.dispose();
     sparks.geometry = points;
     sparks.visible = seed.length > 0;
@@ -783,16 +822,16 @@ function flameField(THREE, uniforms, { embers, size }) {
 function symbolField(THREE, uniforms, fragment, overrides) {
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material(THREE, uniforms, QUAD_VERTEX, fragment, overrides));
   const plant = (seeds) => {
-    const buffers = { position: [], corner: [], magnitude: [], heading: [], speed: [], fresh: [], seed: [], index: [] };
+    const buffers = { position: [], corner: [], magnitude: [], heading: [], speed: [], fresh: [], seed: [], index: [], look: [] };
     seeds.seed.forEach((seed, i) => {
       for (const corner of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
         buffers.position.push(...seeds.position.slice(i * 3, i * 3 + 3)); buffers.corner.push(...corner);
-        buffers.magnitude.push(seed * 0.6); buffers.heading.push(0); buffers.speed.push(0.5); buffers.fresh.push(seeds.fresh[i]); buffers.seed.push(seed);
+        buffers.magnitude.push(seeds.look[i]?.size ?? seed * 0.6); buffers.heading.push(0); buffers.speed.push(0.5); buffers.fresh.push(seeds.fresh[i]); buffers.seed.push(seed); buffers.look.push(seeds.look[i]);
       }
       buffers.index.push(...[0, 1, 2, 0, 2, 3].map((k) => i * 4 + k));
     });
     mesh.geometry.dispose();
-    mesh.geometry = geometry(THREE, buffers, QUAD_ATTRIBUTES);
+    mesh.geometry = geometry(THREE, buffers, QUAD_ATTRIBUTES, uniforms);
   };
   return { objects: [[mesh, 1]], plant };
 }
@@ -807,7 +846,7 @@ function areaInterior(THREE, uniforms, polygons, frame, { fragment, add = 0.1, f
   const vectors = (ring) => ring.map(([x, y]) => new THREE.Vector2(x, y));
   const area = polygons.length ? areaBuffers(polygons, frame, (outer, holes) => THREE.ShapeUtils.triangulateShape(vectors(outer), holes.map(vectors)), { simplify }) : null;
   if (!area) return null;
-  const ground = new THREE.Mesh(geometry(THREE, area, { aFresh: ["fresh", 1] }), material(THREE, uniforms, AREA_VERTEX, fragment, { uAdd: add }));
+  const ground = new THREE.Mesh(geometry(THREE, area, { aFresh: ["fresh", 1] }, uniforms), material(THREE, uniforms, AREA_VERTEX, fragment, { uAdd: add }));
   ground.geometry.userData.scatteredFrom = area.outline;
   const standing = (field?.objects || []).filter(([object]) => object);
   const show = (visible) => standing.forEach(([object]) => { object.visible = visible; });
@@ -842,13 +881,13 @@ const AREA_SYMBOLS = {
 const WATER_SURFACES = ["water", "water-flow", "sailboats", "ships"];
 
 function waterFill(THREE, uniforms, polygons, frame) {
-  const position = [], fresh = [], index = [], lngLat = [];
+  const position = [], fresh = [], index = [], lngLat = [], looks = [];
   for (const polygon of polygons) {
     const [outer, ...holes] = polygon.rings.map((ring) => ring.slice(0, -1));
     if (!outer || outer.length < 3) continue;
     const base = position.length / 3;
     const all = [outer, ...holes].flat();
-    all.forEach((coordinate) => { position.push(...frame.toLocal(coordinate)); fresh.push(polygon.fresh); lngLat.push(coordinate[0], coordinate[1]); });
+    all.forEach((coordinate) => { position.push(...frame.toLocal(coordinate)); fresh.push(polygon.fresh); looks.push(polygon.look); lngLat.push(coordinate[0], coordinate[1]); });
     const toVector = (ring) => ring.map((coordinate) => { const [x, y] = frame.toLocal(coordinate); return new THREE.Vector2(x, y); });
     const triangles = THREE.ShapeUtils.triangulateShape(toVector(outer), holes.map(toVector));
     triangles.forEach(([a, b, c]) => index.push(base + a, base + b, base + c));
@@ -857,6 +896,7 @@ function waterFill(THREE, uniforms, polygons, frame) {
   const result = new THREE.BufferGeometry();
   result.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
   result.setAttribute("aFresh", new THREE.Float32BufferAttribute(fresh, 1));
+  addLooks(THREE, result, uniforms, looks);
   result.setIndex(index);
   result.userData.lngLat = lngLat;
   const shader = material(THREE, uniforms, /* glsl */ `
@@ -921,7 +961,7 @@ export function cachedHeights(key, heightAt) {
  * [{ feature, fresh }] (or bare features), `effect` a CINEMATIC_EFFECTS key.
  * Returns null when nothing drawable was observed.
  */
-export function buildCinematicEffect(THREE, items, { effect = "glow", color, intensity = 1, opacity = 1, style = "balanced", speed = 1, density = 1, fields = [], ranges = {}, elevationAt = () => 0, reducedMotion = false, quality = "cinematic", simplify = 0, timing = null, border = true, interior, interiorColor = null } = {}) {
+export function buildCinematicEffect(THREE, items, { effect = "glow", color, intensity = 1, opacity = 1, style = "balanced", speed = 1, density = 1, fields = [], ranges = {}, elevationAt = () => 0, reducedMotion = false, quality = "cinematic", simplify = 0, timing = null, border = true, interior, interiorColor = null, data = null } = {}) {
   const tier = EFFECT_QUALITY[quality] || EFFECT_QUALITY.cinematic;
   const parts = effectParts(items, { maxPaths: tier.maxPaths, maxVertices: tier.maxVertices, maxPoints: tier.maxPoints, simplify, borders: border !== false });
   const inside = parts.polygons.length > 0 && interiorShown({ type: effect, interior });
@@ -950,12 +990,13 @@ export function buildCinematicEffect(THREE, items, { effect = "glow", color, int
     uRadius: { value: 26 }, uStretch: { value: 0 }, uSpeed: { value: 70 }, uSpacing: { value: 120 }, uGust: { value: 0 }, uRate: { value: 0.32 },
     uViewport: { value: new THREE.Vector2(1024, 768) },
   };
+  if (data) LOOKS.set(uniforms, { tinted: data.tinted, sized: data.sized, side: "border" });
   const scene = new THREE.Scene();
   const add = (object, order) => { if (!object) return; object.renderOrder = order; object.frustumCulled = false; scene.add(object); };
   const ribbon = parts.paths.length ? ribbonBuffers(parts.paths, frame) : null;
   const quads = parts.points.length ? quadBuffers(parts.points, frame, { magnitudeField: found.magnitude, directionField: found.direction, speedField: found.speed, ranges }) : null;
-  const ribbonGeometry = ribbon && geometry(THREE, ribbon, RIBBON_ATTRIBUTES);
-  const quadGeometry = quads && geometry(THREE, quads, QUAD_ATTRIBUTES);
+  const ribbonGeometry = ribbon && geometry(THREE, ribbon, RIBBON_ATTRIBUTES, uniforms);
+  const quadGeometry = quads && geometry(THREE, quads, QUAD_ATTRIBUTES, uniforms);
   const tune = (overrides = {}) => ({ ...overrides,
     ...(overrides.uSpeed !== undefined ? { uSpeed: overrides.uSpeed * motion } : {}),
     ...(overrides.uSpacing !== undefined ? { uSpacing: overrides.uSpacing / spacing } : {}),
@@ -970,6 +1011,7 @@ export function buildCinematicEffect(THREE, items, { effect = "glow", color, int
   if (inside) {
     const insideColor = interior === undefined ? color : interiorColor;
     const insideUniforms = { ...uniforms, ...colorUniforms(chosenEffectColor(insideColor), insideColor || preset.color) };
+    if (data) LOOKS.set(insideUniforms, { tinted: data.insideTinted, sized: data.sized, side: "inside" });
     const symbol = AREA_SYMBOLS[effect], common = { density: spacing, simplify, freshOnly: tier.walls === "fresh" };
     if (WATER_SURFACES.includes(effect)) add(waterFill(THREE, insideUniforms, parts.polygons, frame), 0);
     else if (effect === "fire") filled = areaInterior(THREE, insideUniforms, parts.polygons, frame, { ...common, fragment: "fireGround", max: tier.flames, field: tier.flames > 0 ? flameField(THREE, insideUniforms, { embers: tier.embers, size: styleSize }) : null });
@@ -981,7 +1023,7 @@ export function buildCinematicEffect(THREE, items, { effect = "glow", color, int
     add(ribbonMesh("fireEdge", { uWidth: 9, uAdd: 0.3 }), 1);
     // Flame curtains are the costliest part (fill rate): every edge, only the newest, or none.
     const wallPaths = tier.walls === "all" ? null : tier.walls === "fresh" ? parts.paths.filter((path) => path.fresh) : [];
-    const wallGeometry = wallPaths === null ? ribbonGeometry : wallPaths.length ? geometry(THREE, ribbonBuffers(wallPaths, frame), RIBBON_ATTRIBUTES) : null;
+    const wallGeometry = wallPaths === null ? ribbonGeometry : wallPaths.length ? geometry(THREE, ribbonBuffers(wallPaths, frame), RIBBON_ATTRIBUTES, uniforms) : null;
     add(wallGeometry && new THREE.Mesh(wallGeometry, material(THREE, uniforms, WALL_VERTEX, "fireWall", { uAdd: 0.35, uHeight: 36 })), 2);
     // Embers rise from the flames inside a burning area, else from the edge.
     const seeds = !filled?.sparks && ribbon && tier.embers > 0 && particleSeeds(parts.paths, frame, { count: Math.min(tier.embers, 200 + parts.paths.length * 120) });
@@ -991,7 +1033,7 @@ export function buildCinematicEffect(THREE, items, { effect = "glow", color, int
   } else if (effect === "quake") {
     // Ground glows drape over the terrain under constant-size epicentre dots.
     const discs = parts.points.length ? discBuffers(parts.points, frame, { magnitudeField: found.magnitude, ranges, maxDiscs: tier.discs ?? 48 }) : null;
-    add(discs && new THREE.Mesh(geometry(THREE, discs, DISC_ATTRIBUTES), material(THREE, uniforms, DISC_VERTEX, "quakeGround", { uAdd: 0.4 })), 1);
+    add(discs && new THREE.Mesh(geometry(THREE, discs, DISC_ATTRIBUTES, uniforms), material(THREE, uniforms, DISC_VERTEX, "quakeGround", { uAdd: 0.4 })), 1);
     add(quadMesh("quakeDot", { uRadius: 6, uAdd: 0.35 }), 2);
     add(ribbonMesh("glow", { uWidth: 10 }), 1);
   } else if (effect === "pulse") {

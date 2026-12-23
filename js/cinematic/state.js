@@ -1,4 +1,4 @@
-import { areaSettings, effectName } from "./cinematic-effects.js?v=0.81.0-colors";
+import { effectSettings, effectName } from "./cinematic-effects.js?v=0.81.0-colors";
 import { PROVENANCE_STATUSES, normalizeTiming } from "./clock.js?v=0.1.0";
 import { normalizeSequence } from "./temporal-adapter.js?v=0.4.0-sequence";
 import { TIMELINE_CHART_STATS } from "./timeline-chart.js?v=0.79.0-quakes";
@@ -97,7 +97,7 @@ function normalizeEffect(animation = {}) {
   const style = ["soft", "balanced", "crisp", "vivid"].includes(effect.style) ? effect.style : "balanced";
   // `field`: the attribute a Rise or a Reveal reads (null = chosen from the layer).
   const field = string(effect.field).slice(0, 160);
-  return { type, color, intensity: Math.min(2, Math.max(0.25, finite(effect.intensity, 1))), opacity, speed, density, style, ...(field ? { field } : {}), ...areaSettings(effect) };
+  return { type, color, intensity: Math.min(2, Math.max(0.25, finite(effect.intensity, 1))), opacity, speed, density, style, ...(field ? { field } : {}), ...effectSettings(effect) };
 }
 
 export function exportCinematicSpec(spec) { return structuredClone(normalizeCinematicSpec(spec)); }
