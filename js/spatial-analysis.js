@@ -4,6 +4,7 @@ import { graphicToGeoJSONFeature } from "./export/export-core.js?v=0.18.2";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { BIN_STATISTICS, binPoints } from "./hex-binning.js?v=0.1.0";
 import { randomPointsByValue } from "./random-points.js?v=0.1.0";
+import { loadUmdLibrary } from "./umd-loader.js?v=0.1.0";
 
 export const MAX_ANALYSIS_FEATURES = 20000;
 /** Binning only counts, so it reads more of a layer. */
@@ -264,32 +265,14 @@ export function runSpatialOperation(turf, id, { input, overlay, options = {}, h3
   }
 }
 
-/** A vendored UMD bundle that sets a global, loaded once. */
-function loadVendorScript(url, ready, failure, documentRef) {
-  if (ready()) return Promise.resolve(ready());
-  loadVendorScript.pending ||= new Map();
-  if (!loadVendorScript.pending.has(url)) loadVendorScript.pending.set(url, new Promise((resolve, reject) => {
-    // The ArcGIS loader defines an AMD `define`, which would keep the bundle off globalThis.
-    const amd = globalThis.define?.amd;
-    if (amd) delete globalThis.define.amd;
-    const restore = () => { if (amd) globalThis.define.amd = amd; };
-    const script = documentRef.createElement("script");
-    script.src = url;
-    script.onload = () => { restore(); resolve(ready()); };
-    script.onerror = () => { restore(); loadVendorScript.pending.delete(url); reject(new Error(failure)); };
-    documentRef.head.append(script);
-  }));
-  return loadVendorScript.pending.get(url);
-}
-
 /** The Turf bundle, loaded the first time it is needed. */
-export function loadTurf(documentRef = globalThis.document) {
-  return loadVendorScript(TURF_URL, () => (globalThis.turf?.buffer ? globalThis.turf : null), "The spatial analysis library could not load.", documentRef);
+export function loadTurf() {
+  return loadUmdLibrary({ url: TURF_URL, name: "turf", ready: (value) => Boolean(value?.buffer), failure: "The spatial analysis library could not load." });
 }
 
 /** The h3-js bundle, loaded the first time H3 binning runs. */
-export function loadH3(documentRef = globalThis.document) {
-  return loadVendorScript(H3_URL, () => (globalThis.h3?.latLngToCell ? globalThis.h3 : null), "The H3 library could not load.", documentRef);
+export function loadH3() {
+  return loadUmdLibrary({ url: H3_URL, name: "h3", ready: (value) => Boolean(value?.latLngToCell), failure: "The H3 library could not load." });
 }
 
 /**

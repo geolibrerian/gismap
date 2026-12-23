@@ -6,6 +6,7 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- Fixed: on the ArcGIS engine, a layer in a shared map link sometimes failed to load with "r is not a constructor", along with the analysis steps that used it. The Turf and H3 analysis libraries could register with the ArcGIS SDK's own module loader when they loaded together, and the SDK then used one of them in place of its own code. They now load without touching the SDK's loader.
 - **3D data views, drawn with deck.gl.** On the MapLibre engine, any layer with features can now stand up as **3D columns**, **3D hexagons**, **3D squares** or **3D arcs**: **More layer tools → 3D view**, or **Style → Advanced**. Columns take their height from a number field; hexagons and squares show a count, sum, average or highest value; arcs follow lines end to end, or join points to their destination fields. Heights are proportional from zero, stand on the 3D terrain, and are explained in the map legend. Click a shape for its values. Saved in projects, share links and map specs (`view3d`). deck.gl downloads only when the first 3D view is drawn.
 - **MapLibre is no longer labelled a preview** in the map engine list.
 - Fixed: the **Basemap** list under the layers kept the previous engine's basemaps after switching map engine. It now lists the ones the current engine draws.
