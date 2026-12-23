@@ -1,7 +1,7 @@
 {
   "/": {
-    "hash": "e8901deae1aada30",
-    "lastmod": "2026-12-22"
+    "hash": "4a3d3a1cef020df9",
+    "lastmod": "2026-12-23"
   },
   "/discover/": {
     "hash": "59542e2d2317d455",
@@ -488,8 +488,8 @@
     "lastmod": "2026-12-20"
   },
   "/llms-full.txt": {
-    "hash": "03d5841b10d8f463",
-    "lastmod": "2026-12-20"
+    "hash": "13770c32c821c996",
+    "lastmod": "2026-12-23"
   },
   "/api/catalog.json": {
     "hash": "a8574e593ac4a509",

@@ -1,3 +1,4 @@
+import { effectSettings, effectName } from "./cinematic-effects.js?v=0.81.0-colors";
 import { exportCinematicSpec, importCinematicSpec } from "./state.js?v=0.80.0-grow";
 import { PROVENANCE_STATUSES, normalizeTiming } from "./clock.js?v=0.1.0";
 import { normalizeSequence } from "./temporal-adapter.js?v=0.4.0-sequence";
@@ -57,7 +58,7 @@ function normalizeTrack(track, durationMs) {
       } : null,
       // How the layer looked when captured: its decorative effect and opacity.
       animation: {
-        ...(effect ? { effect: { type: text(effect.type, 20) || "none", color: /^#[0-9a-f]{6}$/i.test(effect.color || "") ? effect.color : null, intensity: Math.min(2, Math.max(0.25, finite(effect.intensity, 1))), ...(text(effect.field, 160) ? { field: text(effect.field, 160) } : {}) } } : {}),
+        ...(effect ? { effect: { type: effectName(text(effect.type, 20)) || "none", color: /^#[0-9a-f]{6}$/i.test(effect.color || "") ? effect.color : null, intensity: Math.min(2, Math.max(0.25, finite(effect.intensity, 1))), ...(text(effect.field, 160) ? { field: text(effect.field, 160) } : {}), ...effectSettings(effect) } } : {}),
         ...(opacity == null ? {} : { opacity: Math.min(1, Math.max(0.05, opacity)) }),
         // Its motion on the master clock, and whether its effect was shown.
         // Default timing (continuous, ×1, no offset) is left out, as older Clips had none.
