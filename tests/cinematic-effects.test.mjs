@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { areaBuffers, areaSeeds, effectFields, effectFrame, effectParts, particleSeeds, quadBuffers, resolveEffect, resolveQuality, ribbonBuffers, simplifyPath, suggestEffect } from "../js/cinematic/cinematic-effects.js";
+import { areaBuffers, areaSeeds, effectFields, effectFrame, effectParts, particleSeeds, quadBuffers, resolveEffect, resolveQuality, ribbonBuffers, simplifyPath, suggestEffect, partsBounds } from "../js/cinematic/cinematic-effects.js";
 import { normalizeCinematicSpec } from "../js/cinematic/state.js";
 
 test("point fire uses a compact upright flame marker", async () => {
@@ -123,13 +123,32 @@ test("flames stand inside the area at an even density around the view, and keep 
   assert.equal(areaSeeds(area, { center: [1e6, 1e6], radius: 100, spacing: 10 }), null);
 });
 
-test("Burning area is its own choice: saved everywhere, never picked by Auto", async () => {
-  const { CINEMATIC_EFFECTS, normalizeLayerEffect } = await import("../js/cinematic/cinematic-effects.js");
-  assert.equal(CINEMATIC_EFFECTS["fire-area"].label, "Burning area");
-  assert.equal(normalizeLayerEffect({ type: "fire-area" }).type, "fire-area");
-  assert.equal(normalizeCinematicSpec({ layers: [{ layerRef: "a", temporal: { kind: "none" }, animation: { effect: { type: "fire-area" } } }] }).cinematic.layers[0].animation.effect.type, "fire-area");
-  assert.equal(suggestEffect({ title: "Fire perimeters", geometryType: "polygon" }), "fire");
-  for (const name of ["map-v1", "cinematic"]) assert.match(await readFile(new URL(`../schemas/${name}.schema.json`, import.meta.url), "utf8"), /"fire", "fire-area"/);
+test("border and interior are saved everywhere, and maps saved as Burning area open as Flames with an interior", async () => {
+  const { areaSettings, interiorShown, normalizeLayerEffect } = await import("../js/cinematic/cinematic-effects.js");
+  const { normalizeCinematicClip } = await import("../js/cinematic/clip-model.js");
+  const track = (effect) => normalizeCinematicSpec({ layers: [{ layerRef: "a", temporal: { kind: "none" }, animation: { effect } }] }).cinematic.layers[0].animation.effect;
+  for (const normalize of [normalizeLayerEffect, track]) {
+    const set = normalize({ type: "fire", color: "#2b7cff", border: false, interior: true, interiorColor: "#2fc45a" });
+    assert.deepEqual([set.border, set.interior, set.interiorColor], [false, true, "#2fc45a"]);
+    const old = normalize({ type: "fire-area", color: "#a8a4c4" });
+    assert.deepEqual([old.type, old.color, old.interior, old.interiorColor], ["fire", "#a8a4c4", true, "#a8a4c4"]);
+    // Effects saved before keep exactly the keys they had.
+    assert.ok(!["border", "interior", "interiorColor"].some((key) => key in normalize({ type: "glow", color: "#123456" })));
+  }
+  assert.deepEqual(areaSettings({ type: "glow", interior: false, interiorColor: "red" }), { interior: false });
+  assert.deepEqual([{ type: "water" }, { type: "fire" }, { type: "water", interior: false }, { type: "glow", interior: true }].map(interiorShown), [true, false, false, true]);
+  assert.equal(typeof normalizeCinematicClip, "function");
+  for (const name of ["map-v1", "cinematic"]) assert.match(await readFile(new URL(`../schemas/${name}.schema.json`, import.meta.url), "utf8"), /"interiorColor"/);
+});
+
+test("switching borders off leaves lines alone and keeps the area's bounds", () => {
+  const square = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]];
+  const items = [{ type: "Polygon", coordinates: [square] }, { type: "LineString", coordinates: [[2, 2], [3, 3]] }].map((geometry) => ({ feature: { geometry }, fresh: true }));
+  assert.equal(effectParts(items).paths.length, 2);
+  const parts = effectParts(items, { borders: false });
+  assert.deepEqual(parts.paths.map((path) => path.coordinates[0]), [[2, 2]]);
+  assert.equal(parts.polygons.length, 1);
+  assert.deepEqual(partsBounds(parts), [0, 0, 3, 3]);
 });
 
 test("auto effect follows the data and specs migrate the v0.1 glow flag", () => {
@@ -377,4 +396,19 @@ test("the timeline chart bins observed records by calendar period and sums seism
   assert.equal(timelineChart(observations, { stat: "none" }), null);
   // A few days of records bin by day.
   assert.equal(timelineChart([at("2024-01-01T00:00Z", 1), at("2024-01-20T00:00Z", 2)], {}).unit, "day");
+});
+
+test("an effect keeps its own colors until someone chooses one", async () => {
+  const { chosenEffectColor, CINEMATIC_EFFECTS: catalogue } = await import("../js/cinematic/cinematic-effects.js");
+  const { EFFECT_SWATCHES, effectPartsMarkup } = await import("../js/effect-colors.js");
+  // Older styles saved the picker's starting value, so a default is not a choice.
+  for (const effect of Object.values(catalogue)) if (effect.color) assert.equal(chosenEffectColor(effect.color), null);
+  assert.equal(chosenEffectColor("#C4471D"), null);
+  assert.equal(chosenEffectColor("blue"), null);
+  for (const [color] of EFFECT_SWATCHES) assert.equal(chosenEffectColor(color), color);
+  const checked = (color) => effectPartsMarkup("x", { type: "glow", color }).match(/type="radio"[^>]*value="([^"]*)"[^>]* checked/)[1];
+  assert.equal(checked(null), "");
+  assert.equal(checked("#ff8136"), "");
+  assert.equal(checked("#2B7CFF"), "#2b7cff");
+  assert.equal(checked("#123456"), "custom");
 });

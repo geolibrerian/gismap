@@ -1,9 +1,9 @@
 import { createCinematicTimeline } from "./timeline-controller.js?v=0.1.0";
 import { normalizeTemporalFeatures, observedFeaturesAt, parsePlaybackValue, temporalModelInExtent } from "./temporal-adapter.js?v=0.4.0-sequence";
 import { exportCinematicSpec, importCinematicSpec } from "./state.js?v=0.80.0-grow";
-import { CINEMATIC_EFFECTS, NATIVE_EFFECTS, effectFields, effectRanges, resolveEffect, resolveQuality } from "./cinematic-effects.js?v=0.81.0-burning";
+import { CINEMATIC_EFFECTS, NATIVE_EFFECTS, areaSettings, effectFields, effectRanges, resolveEffect, resolveQuality } from "./cinematic-effects.js?v=0.81.0-colors";
 import { PROVENANCE_STATUSES, createEffectsClock, normalizeTiming } from "./clock.js?v=0.1.0";
-import { setEffectClock } from "./effects-three.js?v=0.81.0-burning";
+import { setEffectClock } from "./effects-three.js?v=0.81.0-colors";
 import { timelineChart } from "./timeline-chart.js?v=0.79.0-quakes";
 
 // In a build-up, outlines older than the newest few are "settled": drawn as a
@@ -214,7 +214,7 @@ export class CinematicModeController {
           // A Sequence's or labelled sweep's name for each step value.
           labels: model.labels || null, order: config.temporal.order || null, labelField: config.temporal.labelField || null,
           kind: config.temporal.kind || "time", ambient: this.#ambient(entry), effectType: config.animation.effect?.type || "none",
-          timing: { ...config.animation.timing }, visible: config.animation.visible !== false, color: config.animation.effect?.color || null, provenance: config.provenance?.status || "illustrative",
+          timing: { ...config.animation.timing }, visible: config.animation.visible !== false, color: config.animation.effect?.color || null, area: areaSettings(config.animation.effect), polygons: /polygon/i.test(layer.geometryType || ""), provenance: config.provenance?.status || "illustrative",
           effect, effectNote: CINEMATIC_EFFECTS[effect]?.note || "", loadedCount: model.observations.length + model.invalid.length, truncated,
           observedCount: timeline && !this.localEmpty ? this.#observedAt(entry, timeline.observationTime, timeMode).length : 0 };
       }),
@@ -404,11 +404,12 @@ export class CinematicModeController {
     entry.config.animation.visible = visible !== false;
     this.#redrawTrack(entry);
   }
-  /** A track's effect colour (#rrggbb), or null for the effect's own. */
-  setTrackColor(layerUid, color) {
+  /** A track's effect colour (#rrggbb, or null for the effect's own) and how it draws areas: { color, border, interior, interiorColor }. */
+  setTrackParts(layerUid, { color = null, ...area } = {}) {
     const entry = this.layers.get(layerUid);
     if (!entry) return;
-    entry.config.animation.effect = { ...entry.config.animation.effect, color: /^#[0-9a-f]{6}$/i.test(color || "") ? color : null };
+    const { border, interior, interiorColor, ...effect } = entry.config.animation.effect || {};
+    entry.config.animation.effect = { ...effect, color: /^#[0-9a-f]{6}$/i.test(color || "") ? color : null, ...areaSettings(area) };
     this.#redrawTrack(entry);
   }
   /** What the track's progression is: observed, interpolated, modeled, forecast or illustrative. */
@@ -462,7 +463,7 @@ export class CinematicModeController {
       const type = this.#effectFor(layer, config);
       if (!type || type === "none") return [];
       const { intensity = 1, color = null } = config.animation.effect || {};
-      return [{ uid: layer.uid, title: layer.title, effect: { type, intensity, color } }];
+      return [{ uid: layer.uid, title: layer.title, effect: { type, intensity, color, ...areaSettings(config.animation.effect) } }];
     });
   }
 
@@ -507,7 +508,7 @@ export class CinematicModeController {
   async #drawEffects(entry, { effect, observations, observationTime, timeMode, effectRange }) {
     const { layer, config, effectUid } = entry;
     const quality = this.#quality(observations.length);
-    const base = { type: "observed-effect", effect, color: config.animation.effect?.color || null, intensity: config.animation.effect?.intensity ?? 1, opacity: config.animation.effect?.opacity ?? 1, style: config.animation.effect?.style || "balanced", speed: config.animation.effect?.speed ?? 1, density: config.animation.effect?.density ?? 1, field: config.animation.effect?.field || null, fields: layer.fields || [], ranges: effectRange, timing: config.animation.timing, layerUid: layer.uid };
+    const base = { type: "observed-effect", effect, ...areaSettings(config.animation.effect), color: config.animation.effect?.color || null, intensity: config.animation.effect?.intensity ?? 1, opacity: config.animation.effect?.opacity ?? 1, style: config.animation.effect?.style || "balanced", speed: config.animation.effect?.speed ?? 1, density: config.animation.effect?.density ?? 1, field: config.animation.effect?.field || null, fields: layer.fields || [], ranges: effectRange, timing: config.animation.timing, layerUid: layer.uid };
     const asItems = (list) => list.map((observation) => ({ feature: observation.feature, fresh: observation.time === observationTime }));
     if (effect === "strata") {
       // Every record is sent once (`stack`, its slots fixed by the whole timeline); each step only says which show.

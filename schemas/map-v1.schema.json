@@ -138,16 +138,19 @@
         "animatedEffect": {
           "type": "object",
           "required": ["type"],
-          "description": "Decorative animated effect drawn on the layer's features (MapLibre engine; other engines show the layer without it). It is visual annotation, never data. auto picks one from the layer's title, geometry and fields; fire burns along edges and points, and fire-area across the whole inside of polygons; quake glows on the ground at each epicentre and pulse sizes rings, both by a magnitude field, and wind follows direction/speed fields when present.",
+          "description": "Decorative animated effect drawn on the layer's features (MapLibre engine; other engines show the layer without it). It is visual annotation, never data. auto picks one from the layer's title, geometry and fields; fire burns along edges and points; on polygons, border and interior choose whether the effect draws the outline, the inside or both; quake glows on the ground at each epicentre and pulse sizes rings, both by a magnitude field, and wind follows direction/speed fields when present.",
           "properties": {
-            "type": { "enum": ["auto", "glow", "fire", "fire-area", "quake", "pulse", "wind", "air-quality", "snow", "rain", "fog", "lightning", "tornado", "hurricane", "storm", "lava", "water", "water-flow", "flow", "electricity", "traffic", "trains", "sailboats", "ships", "walkers", "birds", "drones", "airplanes", "helicopters", "extrude", "reveal"] },
+            "type": { "enum": ["auto", "glow", "fire", "quake", "pulse", "wind", "air-quality", "snow", "rain", "fog", "lightning", "tornado", "hurricane", "storm", "lava", "water", "water-flow", "flow", "electricity", "traffic", "trains", "sailboats", "ships", "walkers", "birds", "drones", "airplanes", "helicopters", "extrude", "reveal"] },
             "intensity": { "type": "number", "minimum": 0.25, "maximum": 2, "default": 1 },
             "opacity": { "type": "number", "minimum": 0.05, "maximum": 1, "default": 1 },
             "color": { "type": ["string", "null"], "pattern": "^#[0-9a-fA-F]{6}$" },
             "style": { "enum": ["soft", "balanced", "crisp", "vivid"], "default": "balanced" },
             "speed": { "type": "number", "minimum": 0.1, "maximum": 3, "default": 1 },
             "density": { "type": "number", "minimum": 0.25, "maximum": 2.5, "default": 1 },
-            "field": { "type": "string", "maxLength": 160, "description": "The numeric field a Rise (extrude) or Reveal reads; chosen from the layer when absent." }
+            "field": { "type": "string", "maxLength": 160, "description": "The numeric field a Rise (extrude) or Reveal reads; chosen from the layer when absent." },
+            "border": { "type": "boolean", "default": true, "description": "Polygons only: draw the effect along the outline." },
+            "interior": { "type": "boolean", "description": "Polygons only: draw the effect across the inside. When absent, only water fills the inside, in `color`." },
+            "interiorColor": { "type": ["string", "null"], "pattern": "^#[0-9a-fA-F]{6}$", "description": "Polygons only, with `interior`: the inside's color; the effect's own when absent." }
           },
           "additionalProperties": false
         },

@@ -8,8 +8,7 @@ import { MAX_SPATIAL_CHART_GROUPS, spatialChartColor, spatialChartGroupColor } f
 export const CINEMATIC_EFFECTS = Object.freeze({
   none: { label: "None", note: "" },
   glow: { label: "Glow", category: "Essentials", color: "#ff8136", note: "Glow marks observed outlines and points; it is decoration, not data." },
-  fire: { label: "Flames", category: "Hazards & weather", color: "#ff6a1a", note: "Flames and embers decorate the observed edge; they do not model fire behaviour or spread." },
-  "fire-area": { label: "Burning area", category: "Hazards & weather", color: "#ff6a1a", note: "Flames fill each observed area as decoration; they do not show where, when or how strongly it burned inside." },
+  fire: { label: "Flames", category: "Hazards & weather", color: "#ff6a1a", note: "Flames and embers decorate the observed outline or area; they do not model fire behaviour or spread, or where it burned inside." },
   quake: { label: "Earthquake glow", category: "Hazards & weather", color: "#ffa23a", note: "Each observed quake glows on the ground where it struck, sized by magnitude on a display scale; the glow is not a shaking or damage footprint." },
   pulse: { label: "Seismic pulse", category: "Hazards & weather", color: "#ff3b2f", note: "Rings pulse out from observed points; ring size follows the magnitude field when there is one." },
   "air-quality": { label: "Air-quality pulse", category: "Hazards & weather", color: "#187b87", note: "A soft expanding halo marks monitoring stations. The pulse is decorative, not changing concentration or pollutant transport." },
@@ -59,6 +58,36 @@ export function effectColor(effect, { color = null, skin = "" } = {}) {
   if (/^#[0-9a-f]{6}$/i.test(color || "")) return color;
   return SKIN_EFFECT_PALETTES[skin]?.[effect] || CINEMATIC_EFFECTS[effect]?.color || "#ff8136";
 }
+
+const OWN_COLORS = new Set([...Object.values(CINEMATIC_EFFECTS), ...Object.values(SKIN_EFFECT_PALETTES).flatMap((palette) => Object.values(palette).map((color) => ({ color })))].map((entry) => entry.color?.toLowerCase()).filter(Boolean));
+
+/**
+ * The colour someone chose for an effect, or null. Styles used to save the
+ * picker's starting value (an effect's default) even when nobody touched it, so
+ * a default or skin colour counts as "not chosen": flames stay flame-coloured.
+ */
+export function chosenEffectColor(color) {
+  return /^#[0-9a-f]{6}$/i.test(color || "") && !OWN_COLORS.has(color.toLowerCase()) ? color : null;
+}
+
+/** An effect's current name: "fire-area" was briefly its own effect, now Flames with an interior. */
+export const effectName = (type) => (type === "fire-area" ? "fire" : type);
+
+/**
+ * How an effect draws polygons, holding only what was set: { border?: false,
+ * interior?: boolean, interiorColor? }. The border is on unless switched off.
+ * An unset interior follows the effect (see interiorShown) in the effect's
+ * colour; a set one has its own colour, or the effect's default.
+ */
+export function areaSettings(effect) {
+  const legacy = effect?.type === "fire-area";
+  const interior = typeof effect?.interior === "boolean" ? effect.interior : legacy ? true : undefined;
+  const color = effect?.interiorColor ?? (legacy ? effect.color : null);
+  return { ...(effect?.border === false ? { border: false } : {}), ...(interior === undefined ? {} : { interior }), ...(interior !== undefined && /^#[0-9a-f]{6}$/i.test(color || "") ? { interiorColor: color } : {}) };
+}
+
+/** Whether an effect fills the inside of polygons: as set, else only water does. */
+export const interiorShown = (effect) => areaSettings(effect).interior ?? effect?.type === "water";
 
 /** Effects drawn as native map layers rather than three.js. */
 export const NATIVE_EFFECTS = Object.freeze(Object.keys(CINEMATIC_EFFECTS).filter((key) => CINEMATIC_EFFECTS[key].native));
@@ -293,6 +322,7 @@ export function partsBounds(parts) {
   const extend = ([longitude, latitude]) => { west = Math.min(west, longitude); east = Math.max(east, longitude); south = Math.min(south, latitude); north = Math.max(north, latitude); };
   parts.paths.forEach((path) => path.coordinates.forEach(extend));
   parts.points.forEach((point) => extend(point.coordinates));
+  parts.polygons?.forEach((polygon) => polygon.rings[0].forEach(extend));
   return Number.isFinite(west) ? [west, south, east, north] : null;
 }
 
@@ -331,7 +361,7 @@ export function simplifyPath(path, tolerance) {
  * list), so a large build-up never drops the perimeter that just appeared.
  * `simplify` (degrees) trims sub-pixel vertices from decoration.
  */
-export function effectParts(items = [], { maxPaths = 2500, maxVertices = 150000, maxPoints = 8000, simplify = 0 } = {}) {
+export function effectParts(items = [], { maxPaths = 2500, maxVertices = 150000, maxPoints = 8000, simplify = 0, borders = true } = {}) {
   const parts = { paths: [], polygons: [], points: [] };
   let vertices = 0;
   const ordered = [...items.filter((entry) => entry?.fresh === true), ...items.filter((entry) => entry?.fresh !== true).reverse()];
@@ -342,6 +372,7 @@ export function effectParts(items = [], { maxPaths = 2500, maxVertices = 150000,
     const attributes = feature?.attributes || feature?.properties || {};
     const found = { paths: [], polygons: [], points: [] };
     collect(feature?.geometry || feature, found);
+    if (!borders && found.polygons.length) { const rings = new Set(found.polygons.flat()); found.paths = found.paths.filter((path) => !rings.has(path)); }
     for (const original of found.paths) {
       const path = simplify ? simplifyPath(original, simplify) : original;
       if (parts.paths.length >= maxPaths || vertices + path.length > maxVertices) break;
@@ -696,7 +727,7 @@ function cellRandom(i, j, salt) {
  */
 export function normalizeLayerEffect(value) {
   if (!value || typeof value !== "object") return null;
-  const type = ["auto", ...CINEMATIC_EFFECT_TYPES].includes(value.type) ? value.type : null;
+  const type = ["auto", ...CINEMATIC_EFFECT_TYPES].includes(effectName(value.type)) ? effectName(value.type) : null;
   if (!type || type === "none") return null;
   const intensity = Number(value.intensity);
   const opacity = Number(value.opacity);
@@ -713,5 +744,6 @@ export function normalizeLayerEffect(value) {
     speed: Number.isFinite(speed) ? Math.min(3, Math.max(0.1, speed)) : 1,
     density: Number.isFinite(density) ? Math.min(2.5, Math.max(0.25, density)) : 1,
     ...(field ? { field } : {}),
+    ...areaSettings(value),
   };
 }
