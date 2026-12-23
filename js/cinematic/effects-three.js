@@ -4,7 +4,7 @@
 // zoom 16, and whose motion reads one continuous clock, so stepping to the next
 // observation never restarts a flame or a ripple. Newly observed features
 // (`fresh`) flare when they appear; older ones in a build-up settle down.
-import { CINEMATIC_EFFECTS, EFFECT_QUALITY, discBuffers, effectFields, effectFrame, effectParts, particleSeeds, partsBounds, quadBuffers, ribbonBuffers } from "./cinematic-effects.js?v=0.80.0-grow";
+import { CINEMATIC_EFFECTS, EFFECT_QUALITY, areaBuffers, areaSeeds, discBuffers, effectFields, effectFrame, effectParts, particleSeeds, partsBounds, quadBuffers, ribbonBuffers } from "./cinematic-effects.js?v=0.81.0-burning";
 import { trackTime } from "./clock.js?v=0.1.0";
 
 const EPOCH = globalThis.performance?.now?.() ?? 0;
@@ -149,6 +149,40 @@ void main() {
   float heat = clamp(flame * 1.2, 0.0, 1.0);
   vec3 col = fireRamp(heat * 0.92 + n * 0.08);
   float a = smoothstep(0.08, 0.5, heat) * smoothstep(1.0, 0.72, vUp) * uIntensity * uOpacity;
+  ${OUTPUT}
+}`,
+  // Ground alight across a whole area: dark scorch with embers glowing through
+  // in drifting patches, under the flames. The pattern keeps its size on screen by blending between
+  // two scales, so zooming never slides it across the ground.
+  fireGround: /* glsl */ `
+varying vec2 vGround; varying float vFresh;
+float burn(vec2 q) {
+  float patches = fbm(q * 0.6 + vec2(uTime * 0.05, -uTime * 0.07));
+  float grain = fbm(q * 2.6 + patches * 1.6 + vec2(-uTime * 0.12, uTime * 0.2));
+  return smoothstep(0.28, 0.78, patches * 0.55 + grain * 0.5);
+}
+void main() {
+  float level = log2(uPx * 60.0), whole = floor(level), part = level - whole;
+  vec2 q = vGround / exp2(whole);
+  float heat = mix(burn(q), burn(q * 0.5), smoothstep(0.0, 1.0, part));
+  heat *= 0.88 + 0.12 * sin(uTime * 5.0 + heat * 17.0);
+  heat *= mix(0.55, 1.0, vFresh) * (1.0 + 0.6 * vFresh * exp(-uSince * 1.1));
+  vec3 col = mix(vec3(0.16, 0.02, 0.01), fireRamp(clamp(heat * 0.62, 0.0, 0.6)), smoothstep(0.05, 0.6, heat));
+  float a = clamp(0.4 + heat * 0.42, 0.0, 0.85) * mix(0.6, 1.0, vFresh) * clamp(uIntensity, 0.0, 1.2) * uOpacity;
+  ${OUTPUT}
+}`,
+  // One flame standing inside an area: a swaying tongue, broad at its base.
+  fireTongue: /* glsl */ `
+varying vec2 vFlame; varying float vSeed, vFresh;
+void main() {
+  float x = vFlame.x, y = vFlame.y;
+  float sway = (noise(vec2(vSeed * 37.0, y * 1.8 - uTime * 1.5)) - 0.5) * 0.7 * y;
+  float n = noise(vec2(x * 5.0 + vSeed * 53.0, y * 3.2 - uTime * 2.6)) * 0.65 + noise(vec2(x * 11.0 + vSeed * 91.0, y * 7.0 - uTime * 4.3)) * 0.35;
+  float width = 0.03 + 0.4 * pow(max(0.0, 1.0 - y), 0.75) * smoothstep(-0.06, 0.22, y);
+  float heat = clamp((1.0 - abs(x + sway) / width) * 0.95 + (n - 0.5) * 1.1 - y * 0.2, 0.0, 1.0);
+  vec3 col = fireRamp(heat);
+  float a = smoothstep(0.06, 0.5, heat) * smoothstep(0.0, 0.2, y) * smoothstep(1.0, 0.7, y) * smoothstep(0.5, 0.4, abs(x)) * mix(0.55, 1.0, vFresh) * uIntensity * uOpacity;
+  a = clamp(a, 0.0, 1.0);
   ${OUTPUT}
 }`,
   // Cars in two lanes: one lane travels with the line's drawn direction, the
@@ -651,6 +685,85 @@ void main() {
   return new THREE.Points(result, shader);
 }
 
+// A flame faces the screen at any pitch, on its own spot of ground, sized by
+// its distance to its neighbours.
+const TONGUE_VERTEX = /* glsl */ `
+attribute vec3 aBase; attribute float aSpacing, aSeed, aFresh;
+uniform float uPx, uHeight, uSince;
+uniform vec2 uViewport;
+varying vec2 vFlame; varying float vSeed, vFresh;
+vec2 screen(vec4 p) { return p.xy / p.w * 0.5 * uViewport; }
+void main() {
+  mat4 view = projectionMatrix * modelViewMatrix;
+  vec4 base = view * vec4(aBase, 1.0);
+  vFlame = position.xy; vSeed = aSeed; vFresh = aFresh;
+  if (base.w <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  // How large one map pixel is drawn here: smaller towards the horizon.
+  vec2 origin = screen(base);
+  float near = clamp(max(distance(screen(view * vec4(aBase + vec3(uPx, 0.0, 0.0), 1.0)), origin), distance(screen(view * vec4(aBase + vec3(0.0, uPx, 0.0), 1.0)), origin)), 0.0, 3.0);
+  float size = aSpacing / uPx * uHeight * (0.55 + 0.9 * aSeed) * near * mix(0.6, 1.0, aFresh) * (1.0 + 0.5 * aFresh * exp(-uSince * 0.9));
+  base.xy += position.xy * vec2(0.8, 1.0) * size * 2.0 / uViewport * base.w;
+  gl_Position = base;
+}`;
+
+/**
+ * The burning inside of each polygon: a ground mesh over the terrain, and
+ * flames and embers standing on it. `follow(map, px)` plants flames around the
+ * view whenever it has moved or zoomed enough, at an even density on screen.
+ */
+function burningArea(THREE, uniforms, polygons, frame, { flames = 0, embers = 0, freshOnly = false, density = 1, size = 1, simplify = 0 }) {
+  const vectors = (ring) => ring.map(([x, y]) => new THREE.Vector2(x, y));
+  const area = polygons.length ? areaBuffers(polygons, frame, (outer, holes) => THREE.ShapeUtils.triangulateShape(vectors(outer), holes.map(vectors)), { simplify }) : null;
+  if (!area) return {};
+  const ground = new THREE.Mesh(geometry(THREE, area, { aFresh: ["fresh", 1] }), material(THREE, uniforms, /* glsl */ `
+attribute float aFresh;
+varying vec2 vGround; varying float vFresh;
+void main() { vGround = position.xy; vFresh = aFresh; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`, "fireGround", { uAdd: 0.1 }));
+  ground.geometry.userData.scatteredFrom = area.outline;
+  if (!(flames > 0)) return { ground };
+  const tongues = new THREE.Mesh(new THREE.InstancedBufferGeometry(), material(THREE, uniforms, TONGUE_VERTEX, "fireTongue", { uAdd: 0.3, uHeight: 1.9 * size }));
+  const sparks = embers > 0 ? emberPoints(THREE, uniforms, { position: [], seed: [] }) : null;
+  tongues.visible = false;
+  if (sparks) sparks.visible = false;
+  let planted = null;
+  const replant = (seeds) => {
+    tongues.visible = Boolean(seeds);
+    if (sparks) sparks.visible = Boolean(seeds);
+    if (!seeds) return;
+    const shape = new THREE.InstancedBufferGeometry();
+    shape.setAttribute("position", new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
+    shape.setIndex([0, 1, 2, 0, 2, 3]);
+    for (const [name, key, width] of [["aBase", "position", 3], ["aSpacing", "spacing", 1], ["aSeed", "seed", 1], ["aFresh", "fresh", 1]]) shape.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(seeds[key]), width));
+    shape.instanceCount = seeds.seed.length;
+    tongues.geometry.dispose();
+    tongues.geometry = shape;
+    if (!sparks) return;
+    // Embers rise from some of the flames, chosen by each flame's own number so they stay put.
+    const position = [], seed = [], share = Math.min(0.3, embers / seeds.seed.length);
+    seeds.seed.forEach((value, i) => { if ((value * 97.3) % 1 < share) { position.push(...seeds.position.slice(i * 3, i * 3 + 3)); seed.push(value, (value * 31.7) % 1); } });
+    const points = new THREE.BufferGeometry();
+    points.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+    points.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 2));
+    sparks.geometry.dispose();
+    sparks.geometry = points;
+    sparks.visible = seed.length > 0;
+  };
+  return {
+    ground, tongues, sparks,
+    follow(map, px, { force = false } = {}) {
+      const { lng, lat } = map.getCenter();
+      const center = frame.toLocal([lng, lat]).slice(0, 2);
+      const { x: width, y: height } = uniforms.uViewport.value;
+      // Grid steps double, so a small zoom keeps every flame where it is: 14 to 28 px apart.
+      const spacing = 2 ** Math.ceil(Math.log2((14 / Math.sqrt(density)) * px));
+      const radius = Math.hypot(width, height) * 0.75 * px;
+      if (!force && planted && planted.spacing === spacing && Math.hypot(center[0] - planted.center[0], center[1] - planted.center[1]) < planted.radius * 0.2) return;
+      planted = { center, radius, spacing };
+      replant(areaSeeds(area, { center, radius, spacing, max: flames, freshOnly, heights: ground.geometry.getAttribute("position").array }));
+    },
+  };
+}
+
 function waterFill(THREE, uniforms, polygons, frame) {
   const position = [], fresh = [], index = [], lngLat = [];
   for (const polygon of polygons) {
@@ -680,18 +793,19 @@ void main() { vPx = position.xy / uPx; vFresh = aFresh; gl_Position = projection
 /**
  * Terrain heights for every vertex from at most `budget` lookups (each costs
  * ~20 µs): vertices between samples are interpolated along the path, and a
- * sample is always taken on both sides of a jump to another path.
+ * sample is always taken on both sides of a jump to another path. Vertices
+ * from `scatteredFrom` on follow no path, so each is looked up.
  */
-export function sampledHeights(lngLat, heightAt, { budget = 5000, jump = 0.01 } = {}) {
+export function sampledHeights(lngLat, heightAt, { budget = 5000, jump = 0.01, scatteredFrom = Infinity } = {}) {
   const count = lngLat.length / 2;
   const heights = new Float64Array(count);
-  const step = Math.max(1, Math.ceil(count / budget));
+  const step = Math.max(1, Math.ceil(Math.min(count, scatteredFrom) / budget));
   const coordinate = (i) => [lngLat[i * 2], lngLat[i * 2 + 1]];
   let last = -1;
   for (let i = 0; i < count; i += 1) {
     const breaks = i > 0 && Math.abs(lngLat[i * 2] - lngLat[i * 2 - 2]) + Math.abs(lngLat[i * 2 + 1] - lngLat[i * 2 - 1]) > jump;
     if (breaks && last !== i - 1) { heights[i - 1] = heightAt(coordinate(i - 1)); fill(heights, last, i - 1); last = i - 1; }
-    if (i % step === 0 || i === count - 1 || breaks) {
+    if (i % step === 0 || i === count - 1 || i >= scatteredFrom || breaks) {
       heights[i] = heightAt(coordinate(i));
       if (!breaks) fill(heights, last, i);
       last = i;
@@ -752,6 +866,7 @@ export function buildCinematicEffect(THREE, items, { effect = "glow", color, int
     uOpacity: { value: Math.min(1, Math.max(0.05, Number(opacity) || 1)) }, uIntensity: { value: Math.min(2, Math.max(0.25, Number(intensity) || 1)) * styleTone },
     uColor: { value: new THREE.Color(tint) }, uAdd: { value: 0.45 }, uWidth: { value: 14 }, uHeight: { value: 44 },
     uRadius: { value: 26 }, uStretch: { value: 0 }, uSpeed: { value: 70 }, uSpacing: { value: 120 }, uGust: { value: 0 }, uRate: { value: 0.32 }, uPalette: { value: 0 },
+    uViewport: { value: new THREE.Vector2(1024, 768) },
   };
   const scene = new THREE.Scene();
   const add = (object, order) => { if (!object) return; object.renderOrder = order; object.frustumCulled = false; scene.add(object); };
@@ -768,13 +883,19 @@ export function buildCinematicEffect(THREE, items, { effect = "glow", color, int
   const ribbonMesh = (fragment, overrides) => ribbonGeometry && new THREE.Mesh(ribbonGeometry, material(THREE, uniforms, RIBBON_VERTEX, fragment, tune(overrides)));
   const quadMesh = (fragment, overrides) => quadGeometry && new THREE.Mesh(quadGeometry, material(THREE, uniforms, QUAD_VERTEX, fragment, tune(overrides)));
 
-  if (effect === "fire") {
+  let burning = null;
+  if (effect === "fire" || effect === "fire-area") {
+    burning = effect === "fire-area" ? burningArea(THREE, uniforms, parts.polygons, frame, { flames: tier.flames, embers: tier.embers, freshOnly: tier.walls === "fresh", density: spacing, size: styleSize, simplify }) : {};
+    add(burning.ground, 0);
+    add(burning.tongues, 2);
     add(ribbonMesh("fireEdge", { uWidth: 9, uAdd: 0.3 }), 1);
     // Flame curtains are the costliest part (fill rate): every edge, only the newest, or none.
     const wallPaths = tier.walls === "all" ? null : tier.walls === "fresh" ? parts.paths.filter((path) => path.fresh) : [];
     const wallGeometry = wallPaths === null ? ribbonGeometry : wallPaths.length ? geometry(THREE, ribbonBuffers(wallPaths, frame), RIBBON_ATTRIBUTES) : null;
     add(wallGeometry && new THREE.Mesh(wallGeometry, material(THREE, uniforms, WALL_VERTEX, "fireWall", { uAdd: 0.35, uHeight: 36 })), 2);
-    const seeds = ribbon && tier.embers > 0 && particleSeeds(parts.paths, frame, { count: Math.min(tier.embers, 200 + parts.paths.length * 120) });
+    // Embers rise from the flames inside a burning area, else from the edge.
+    add(burning.sparks, 3);
+    const seeds = !burning.sparks && ribbon && tier.embers > 0 && particleSeeds(parts.paths, frame, { count: Math.min(tier.embers, 200 + parts.paths.length * 120) });
     add(seeds && emberPoints(THREE, uniforms, seeds), 3);
     add(quadMesh("spot", { uColor: "#ff5a14", uRadius: 22 }), 1);
     add(quads && flamePoints(THREE, uniforms, quads), 2);
@@ -859,7 +980,7 @@ export function buildCinematicEffect(THREE, items, { effect = "glow", color, int
     const cosOrigin = Math.cos((origin[1] * Math.PI) / 180);
     const heightAt = (coordinate) => metresAt(coordinate) * (cosOrigin / Math.cos((coordinate[1] * Math.PI) / 180));
     for (const shape of geometries) {
-      const heights = sampledHeights(shape.userData.lngLat, heightAt);
+      const heights = sampledHeights(shape.userData.lngLat, heightAt, { scatteredFrom: shape.userData.scatteredFrom });
       const positions = shape.getAttribute("position");
       for (let i = 0; i < positions.count; i += 1) positions.setZ(i, heights[i]);
       positions.needsUpdate = true;
@@ -892,6 +1013,8 @@ export function buildCinematicEffect(THREE, items, { effect = "glow", color, int
       if (map?.getZoom) uniforms.uPx.value = 1 / (512 * 2 ** map.getZoom()) / frame.mercatorScale;
       uniforms.uDpr.value = globalThis.devicePixelRatio || 1;
       if (!map) return;
+      const canvas = map.getCanvas?.();
+      if (canvas?.clientWidth && canvas.clientHeight) uniforms.uViewport.value.set(canvas.clientWidth, canvas.clientHeight);
       const key = `${Boolean(map.getTerrain?.())}:${Math.round(map.getZoom?.() || 0)}`;
       // Terrain tiles arrive after the first frames: a few refreshes while they load, then only on change.
       // Terrain loading is real time, whatever the animation clock is doing.
@@ -900,7 +1023,8 @@ export function buildCinematicEffect(THREE, items, { effect = "glow", color, int
         sampledAt = wall;
         if (loading) loadingRefreshes += 1;
         refreshElevation(map);
-      }
+        burning?.follow?.(map, uniforms.uPx.value, { force: true });
+      } else burning?.follow?.(map, uniforms.uPx.value);
     },
   };
 }

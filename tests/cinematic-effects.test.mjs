@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { effectFields, effectFrame, effectParts, particleSeeds, quadBuffers, resolveEffect, resolveQuality, ribbonBuffers, simplifyPath, suggestEffect } from "../js/cinematic/cinematic-effects.js";
+import { areaBuffers, areaSeeds, effectFields, effectFrame, effectParts, particleSeeds, quadBuffers, resolveEffect, resolveQuality, ribbonBuffers, simplifyPath, suggestEffect } from "../js/cinematic/cinematic-effects.js";
 import { normalizeCinematicSpec } from "../js/cinematic/state.js";
 
 test("point fire uses a compact upright flame marker", async () => {
@@ -73,6 +73,65 @@ test("embers are deterministic and prefer the newest observed edges", () => {
   assert.ok(first.lngLat.filter((_, index) => index % 2 === 1).every((latitude) => Math.abs(latitude - 38.1) < 1e-9));
 });
 
+// A fan from the first vertex: enough for the convex rings used here.
+const fan = (outer) => outer.slice(2).map((_, i) => [0, i + 1, i + 2]);
+const triangleArea = (p, [a, b, c]) => Math.abs((p[b * 3] - p[a * 3]) * (p[c * 3 + 1] - p[a * 3 + 1]) - (p[c * 3] - p[a * 3]) * (p[b * 3 + 1] - p[a * 3 + 1])) / 2;
+
+test("a burning area gets interior vertices for terrain, without moving its outline or opening cracks", () => {
+  const frame = effectFrame([-122, 38]);
+  const ring = [[-122, 38], [-121.9, 38], [-121.88, 38.05], [-121.95, 38.12], [-122, 38]];
+  const area = areaBuffers([{ rings: [ring], fresh: 0 }], frame, fan, { maxInterior: 900 });
+  assert.deepEqual(area.lngLat.slice(0, 8), ring.slice(0, -1).flat());
+  assert.ok(area.fresh.length > 200 && area.fresh.length <= 904 && area.outline === 4);
+  assert.ok(area.fresh.every((value) => value === 0));
+  const flat = [0, 1, 2, 3].map((i) => area.position.slice(i * 3, i * 3 + 3)).flat();
+  const before = fan(ring.slice(0, -1)).reduce((sum, t) => sum + triangleArea(flat, t), 0);
+  const after = area.triangles.reduce((sum, t) => sum + triangleArea(area.position, t), 0);
+  assert.ok(Math.abs(after / before - 1) < 1e-9);
+  // Every inner edge is shared by exactly two triangles; an edge used once lies on the outline.
+  const uses = new Map();
+  for (const [a, b, c] of area.triangles) for (const [p, q] of [[a, b], [b, c], [c, a]]) { const id = [p, q].sort((x, y) => x - y).join(); uses.set(id, (uses.get(id) || 0) + 1); }
+  const onOutline = (i) => ring.slice(1).some((to, k) => {
+    const [ax, ay] = frame.toLocal(ring[k]), [bx, by] = frame.toLocal(to), x = area.position[i * 3], y = area.position[i * 3 + 1];
+    return Math.abs((bx - ax) * (y - ay) - (by - ay) * (x - ax)) / Math.hypot(bx - ax, by - ay) < 1e-3;
+  });
+  for (const [id, count] of uses) {
+    assert.ok(count <= 2);
+    if (count === 1) assert.ok(id.split(",").every((i) => onOutline(Number(i))), "a gap inside the area");
+  }
+  assert.equal(areaBuffers([], frame, fan), null);
+});
+
+test("flames stand inside the area at an even density around the view, and keep their places as it moves", () => {
+  const frame = effectFrame([-122, 38]);
+  const square = (west, size) => [[west, 38], [west + size, 38], [west + size, 38 + size], [west, 38 + size], [west, 38]];
+  const area = areaBuffers([{ rings: [square(-122, 0.1)], fresh: 0 }, { rings: [square(-121.8, 0.1)], fresh: 1 }], frame, fan);
+  const [right, top] = frame.toLocal([-121.9, 38.1]);
+  const all = areaSeeds(area, { center: [right / 2, top / 2], radius: 40000, spacing: 200, max: 1e6 });
+  const places = (seeds) => seeds.seed.map((_, i) => seeds.position.slice(i * 3, i * 3 + 2).map((value) => value.toFixed(3)).join());
+  const left = all.position.filter((_, i) => i % 3 === 0).filter((x) => x <= right).length;
+  assert.ok(Math.abs(left / ((right * top) / 200 ** 2) - 1) < 0.05, "one flame per grid cell of ground");
+  assert.equal(new Set(places(all)).size, all.seed.length, "triangles that share an edge never plant the same flame twice");
+  for (let i = 0; i < all.seed.length; i += 1) assert.ok(all.position[i * 3 + 1] >= 0 && all.position[i * 3 + 1] <= top);
+  const near = areaSeeds(area, { center: [right / 2, top / 2], radius: 2000, spacing: 200, max: 1e6 });
+  const moved = areaSeeds(area, { center: [right / 2 + 500, top / 2], radius: 2000, spacing: 200, max: 1e6 });
+  assert.ok(near.seed.length < areaSeeds(area, { center: [right / 2, top / 2], radius: 8000, spacing: 200, max: 1e6 }).seed.length / 3, "sparser towards the horizon");
+  const before = new Set(places(near));
+  assert.ok(places(moved).filter((place) => before.has(place)).length > moved.seed.length * 0.6);
+  assert.ok(areaSeeds(area, { center: [right / 2, top / 2], radius: 40000, spacing: 200, max: 500 }).seed.length <= 500);
+  assert.ok(areaSeeds(area, { center: [0, 0], radius: 1e5, spacing: 500, freshOnly: true }).fresh.every((value) => value === 1));
+  assert.equal(areaSeeds(area, { center: [1e6, 1e6], radius: 100, spacing: 10 }), null);
+});
+
+test("Burning area is its own choice: saved everywhere, never picked by Auto", async () => {
+  const { CINEMATIC_EFFECTS, normalizeLayerEffect } = await import("../js/cinematic/cinematic-effects.js");
+  assert.equal(CINEMATIC_EFFECTS["fire-area"].label, "Burning area");
+  assert.equal(normalizeLayerEffect({ type: "fire-area" }).type, "fire-area");
+  assert.equal(normalizeCinematicSpec({ layers: [{ layerRef: "a", temporal: { kind: "none" }, animation: { effect: { type: "fire-area" } } }] }).cinematic.layers[0].animation.effect.type, "fire-area");
+  assert.equal(suggestEffect({ title: "Fire perimeters", geometryType: "polygon" }), "fire");
+  for (const name of ["map-v1", "cinematic"]) assert.match(await readFile(new URL(`../schemas/${name}.schema.json`, import.meta.url), "utf8"), /"fire", "fire-area"/);
+});
+
 test("auto effect follows the data and specs migrate the v0.1 glow flag", () => {
   assert.equal(suggestEffect({ title: "Current_Perimeters", geometryType: "polygon" }), "fire");
   assert.equal(suggestEffect({ title: "Earthquakes — past 30 days", geometryType: "point" }), "quake");
@@ -98,6 +157,14 @@ test("terrain sampling stays within budget, interpolates along a path and resamp
   assert.ok(calls.length <= 16);
   assert.ok(Math.abs(heights[37] - 37) < 1e-6);
   assert.deepEqual([...heights.slice(-2)], [5000, 5000]);
+});
+
+test("vertices inside an area are each looked up, however long the outline before them", async () => {
+  const { sampledHeights } = await import("../js/cinematic/effects-three.js");
+  const outline = Array.from({ length: 400 }, (_, i) => [i * 1e-4, 0]).flat();
+  const inside = [0.03, 0.001, 0.002, 0.002, 0.035, 0.003];
+  const heights = sampledHeights([...outline, ...inside], ([x, y]) => x * 1000 + y * 1e5, { budget: 10, scatteredFrom: 400 });
+  assert.deepEqual([...heights.slice(400)].map(Math.round), [130, 202, 335]);
 });
 
 test("layer effects travel in map specs and share links, and bad ones are reported", async () => {

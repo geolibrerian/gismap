@@ -9,6 +9,7 @@ export const CINEMATIC_EFFECTS = Object.freeze({
   none: { label: "None", note: "" },
   glow: { label: "Glow", category: "Essentials", color: "#ff8136", note: "Glow marks observed outlines and points; it is decoration, not data." },
   fire: { label: "Flames", category: "Hazards & weather", color: "#ff6a1a", note: "Flames and embers decorate the observed edge; they do not model fire behaviour or spread." },
+  "fire-area": { label: "Burning area", category: "Hazards & weather", color: "#ff6a1a", note: "Flames fill each observed area as decoration; they do not show where, when or how strongly it burned inside." },
   quake: { label: "Earthquake glow", category: "Hazards & weather", color: "#ffa23a", note: "Each observed quake glows on the ground where it struck, sized by magnitude on a display scale; the glow is not a shaking or damage footprint." },
   pulse: { label: "Seismic pulse", category: "Hazards & weather", color: "#ff3b2f", note: "Rings pulse out from observed points; ring size follows the magnitude field when there is one." },
   "air-quality": { label: "Air-quality pulse", category: "Hazards & weather", color: "#187b87", note: "A soft expanding halo marks monitoring stations. The pulse is decorative, not changing concentration or pollutant transport." },
@@ -275,9 +276,9 @@ function collect(geometry, out) {
  * the scene (resolveQuality).
  */
 export const EFFECT_QUALITY = Object.freeze({
-  eco: { label: "Eco", maxPaths: 800, maxVertices: 30000, maxPoints: 3000, walls: "none", embers: 0, discs: 24 },
-  balanced: { label: "Balanced", maxPaths: 1500, maxVertices: 80000, maxPoints: 6000, walls: "fresh", embers: 600, discs: 48 },
-  cinematic: { label: "Cinematic", maxPaths: 2500, maxVertices: 150000, maxPoints: 8000, walls: "all", embers: 1400, discs: 96 },
+  eco: { label: "Eco", maxPaths: 800, maxVertices: 30000, maxPoints: 3000, walls: "none", embers: 0, flames: 0, discs: 24 },
+  balanced: { label: "Balanced", maxPaths: 1500, maxVertices: 80000, maxPoints: 6000, walls: "fresh", embers: 600, flames: 2500, discs: 48 },
+  cinematic: { label: "Cinematic", maxPaths: 2500, maxVertices: 150000, maxPoints: 8000, walls: "all", embers: 1400, flames: 6000, discs: 96 },
 });
 
 /** "auto" by scene size: small scenes get full detail, large ones a lighter budget. */
@@ -571,6 +572,121 @@ export function particleSeeds(paths, frame, { count = 900 } = {}) {
     seed.push(random(), random());
   }
   return { position, seed, lngLat };
+}
+
+/** Halfway between two latitudes on the Mercator map, where edges are drawn straight. */
+function middleLatitude(a, b) {
+  const y = (latitude) => Math.asinh(Math.tan((latitude * Math.PI) / 180));
+  return (Math.atan(Math.sinh((y(a) + y(b)) / 2)) * 180) / Math.PI;
+}
+
+/**
+ * Polygon interiors as one mesh that can follow terrain. `triangulate(outer,
+ * holes)` takes rings of [x, y] and returns index triples over their vertices
+ * in order. Long edges are halved, longest first, until `maxInterior` more
+ * vertices are spent; an edge is split the same way for both triangles that share it, so
+ * no cracks open. The outline keeps its place (first in the buffers, `outline`
+ * vertices), trimmed by `simplify` degrees just as its edge effects are.
+ */
+export function areaBuffers(polygons, frame, triangulate, { maxInterior = 3000, minEdge = 40, simplify = 0 } = {}) {
+  const position = [], lngLat = [], fresh = [];
+  const vertex = (coordinate, isFresh) => {
+    position.push(...frame.toLocal(coordinate)); lngLat.push(coordinate[0], coordinate[1]); fresh.push(isFresh);
+    return fresh.length - 1;
+  };
+  let triangles = [];
+  for (const [polygonIndex, polygon] of polygons.entries()) {
+    const rings = polygon.rings.map((ring) => simplifyPath(ring, simplify).slice(0, -1)).filter((ring) => ring.length >= 3);
+    if (!rings.length) continue;
+    const base = fresh.length;
+    rings.flat().forEach((coordinate) => vertex(coordinate, polygon.fresh ?? 1));
+    const flat = rings.map((ring) => ring.map((coordinate) => frame.toLocal(coordinate).slice(0, 2)));
+    for (const [a, b, c] of triangulate(flat[0], flat.slice(1))) triangles.push([base + a, base + b, base + c, polygonIndex]);
+  }
+  if (!triangles.length) return null;
+  const length = (a, b) => Math.hypot(position[a * 3] - position[b * 3], position[a * 3 + 1] - position[b * 3 + 1]);
+  const outline = fresh.length;
+  let limit = 0;
+  for (const [a, b, c] of triangles) limit = Math.max(limit, length(a, b), length(b, c), length(c, a));
+  for (limit /= 2; limit >= minEdge; limit /= 2) {
+    const splits = new Map();
+    const key = (a, b) => (a < b ? `${a},${b}` : `${b},${a}`);
+    for (const [a, b, c] of triangles) for (const [p, q] of [[a, b], [b, c], [c, a]]) if (length(p, q) > limit) splits.set(key(p, q), [p, q]);
+    if (fresh.length - outline + splits.size > maxInterior) break;
+    for (const [id, [p, q]] of splits) splits.set(id, vertex([(lngLat[p * 2] + lngLat[q * 2]) / 2, middleLatitude(lngLat[p * 2 + 1], lngLat[q * 2 + 1])], fresh[p]));
+    const next = [];
+    for (const [a, b, c, polygonIndex] of triangles) {
+      const ab = splits.get(key(a, b)), bc = splits.get(key(b, c)), ca = splits.get(key(c, a));
+      // Walk the outline with its new midpoints; cut the corners off, then fan what is left.
+      if (ab !== undefined && bc !== undefined && ca !== undefined) next.push([a, ab, ca, polygonIndex], [ab, b, bc, polygonIndex], [ca, bc, c, polygonIndex], [ab, bc, ca, polygonIndex]);
+      else {
+        const loop = [a, ab, b, bc, c, ca].filter((index) => index !== undefined);
+        // Fan from a midpoint: its two neighbours are collinear with it only across the split edge.
+        const start = Math.max(0, loop.findIndex((index) => index === ab || index === bc || index === ca));
+        for (let i = 1; i < loop.length - 1; i += 1) next.push([loop[start], loop[(start + i) % loop.length], loop[(start + i + 1) % loop.length], polygonIndex]);
+      }
+    }
+    triangles = next;
+  }
+  return { position, lngLat, fresh, triangles, outline, index: triangles.flatMap(([a, b, c]) => [a, b, c]) };
+}
+
+/**
+ * Places for flames inside the areas of `areaBuffers`, around `center` (local
+ * metres). They stand on a jittered grid fixed to the ground, so the same spot
+ * gets the same flame however the view moves: `spacing` metres apart within
+ * `radius`, then twice as far apart in each of two wider rings, where the map
+ * recedes; those are only a little larger (`spacing`, which sizes each flame),
+ * so they still look farther away. Over `max`, the whole grid is coarsened. `heights` overrides the
+ * mesh's own positions once terrain is sampled.
+ */
+export function areaSeeds(area, { center = [0, 0], radius = 5000, spacing = 100, max = 6000, freshOnly = false, heights = area?.position } = {}) {
+  if (!area || !(spacing > 0) || !(radius > 0)) return null;
+  const result = { position: [], spacing: [], seed: [], fresh: [] };
+  for (const ring of [0, 1, 2]) {
+    const step = spacing * 2 ** ring, outer = radius * 2 ** ring, inner = ring ? outer / 2 : 0;
+    const p = area.position;
+    for (const [a, b, c] of area.triangles) {
+      if (freshOnly && !area.fresh[a]) continue;
+      const ax = p[a * 3], ay = p[a * 3 + 1], bx = p[b * 3], by = p[b * 3 + 1], cx = p[c * 3], cy = p[c * 3 + 1];
+      const low = Math.max(Math.min(ay, by, cy), center[1] - outer), high = Math.min(Math.max(ay, by, cy), center[1] + outer);
+      if (low > high || Math.max(ax, bx, cx) < center[0] - outer || Math.min(ax, bx, cx) > center[0] + outer) continue;
+      const det = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+      if (!det) continue;
+      for (let j = Math.floor(low / step); j <= Math.floor(high / step); j += 1) {
+        // The triangle's reach within this row of cells.
+        let left = Infinity, right = -Infinity;
+        for (const [x1, y1, x2, y2] of [[ax, ay, bx, by], [bx, by, cx, cy], [cx, cy, ax, ay]]) {
+          const from = Math.max(Math.min(y1, y2), j * step), to = Math.min(Math.max(y1, y2), (j + 1) * step);
+          if (from > to) continue;
+          for (const y of y1 === y2 ? [y1] : [from, to]) {
+            const xs = y1 === y2 ? [x1, x2] : [x1 + ((x2 - x1) * (y - y1)) / (y2 - y1)];
+            for (const x of xs) { left = Math.min(left, x); right = Math.max(right, x); }
+          }
+        }
+        left = Math.max(left, center[0] - outer); right = Math.min(right, center[0] + outer);
+        for (let i = Math.floor(left / step); i <= Math.floor(right / step); i += 1) {
+          const x = (i + 0.05 + 0.9 * cellRandom(i, j, 1)) * step, y = (j + 0.05 + 0.9 * cellRandom(i, j, 2)) * step;
+          const away = Math.hypot(x - center[0], y - center[1]);
+          if (away >= outer || away < inner) continue;
+          const u = ((x - ax) * (cy - ay) - (cx - ax) * (y - ay)) / det, v = ((bx - ax) * (y - ay) - (x - ax) * (by - ay)) / det;
+          if (u < 0 || v < 0 || u + v > 1) continue;
+          if (result.seed.length >= max) return areaSeeds(area, { center, radius, spacing: spacing * 2, max, freshOnly, heights });
+          result.position.push(x, y, heights[a * 3 + 2] * (1 - u - v) + heights[b * 3 + 2] * u + heights[c * 3 + 2] * v);
+          result.spacing.push(spacing * 1.25 ** ring); result.seed.push(cellRandom(i, j, 3)); result.fresh.push(area.fresh[a]);
+        }
+      }
+    }
+  }
+  return result.seed.length ? result : null;
+}
+
+/** A repeatable 0–1 number for a grid cell. */
+function cellRandom(i, j, salt) {
+  let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(salt, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1103515245);
+  h = Math.imul(h ^ (h >>> 15), 2246822519);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
 /**

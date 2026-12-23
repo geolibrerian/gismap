@@ -31,7 +31,7 @@ registerEngine({
   // Kept in step with MAPLIBRE_CAPABILITIES in maplibre-engine.js (a test checks).
   capabilities: ["view-2d", "view-3d", "spatial-chart-3d", "three-3d", "basemaps", "basemap-themes", "ground", "layers-arcgis", "layers-files", "query", "feature-filter", "renderer-spec", "renderer-native", "identify", "highlight", "capture", "geocode", "buildings-3d", "subsurface", "draw", "measurement", "legend", "tour-markers", "native"],
   load: async ({ events, authController }) => {
-    const { MaplibreEngine } = await import("./maplibre/maplibre-engine.js?v=0.98.11-three-r188");
+    const { MaplibreEngine } = await import("./maplibre/maplibre-engine.js?v=0.98.12-burning");
     return new MaplibreEngine(events, authController);
   },
 });
