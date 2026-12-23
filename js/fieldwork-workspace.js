@@ -80,7 +80,8 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
   const syncWelcome = () => {
     const panel = document.querySelector('#welcome-panel');
     const dismissed = panel?.dataset.dismissed === 'true';
-    welcomeButton.hidden = !dismissed;
+    // Shared links start with the panel hidden and never announce a dismissal, so the button must already be there.
+    welcomeButton.hidden = !dismissed && panel?.dataset.launchSuppressed !== 'true';
     welcomeButton.setAttribute('aria-expanded', String(Boolean(panel && !panel.hidden)));
     if (dismissed && !welcomeIntroduced) {
       welcomeIntroduced = true;
