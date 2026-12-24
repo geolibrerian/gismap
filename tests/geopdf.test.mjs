@@ -96,6 +96,7 @@ test("the Print Editor and Map PDFs georeference their map frames", async () => 
   const mapPdf = ui.slice(ui.indexOf("async #mapPdfFile("), ui.indexOf("Turns a layer into a briefing"));
   assert.match(mapPdf, /#viewCrop\(1\.45\)\?\.geo/);
   assert.match(mapPdf, /, geo \}\)/);
+  assert.match(ui, /const geo = capture\?\.dataUrl \? this\.#viewCrop\(\)\?\.geo : null;/, "a location report's map page");
 });
 
 test("a globe zoomed out past the grid is not georeferenced, and a flat map of any width is", () => {
