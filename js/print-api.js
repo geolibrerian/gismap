@@ -23,6 +23,7 @@ export const PRINT_OPTIONS_SCHEMA = Object.freeze({
     showNorthArrow: { type: "boolean" },
     showScaleBar: { type: "boolean" },
     clickableLinks: { type: "boolean" },
+    georeference: { type: "boolean" },
     pages: { enum: ["current-view", "bookmarks"] },
     dpi: { type: "number", minimum: PRINT_LIMITS.minDpi, maximum: PRINT_LIMITS.maxDpi },
     waitFor: { enum: ["layers", "idle"] },
@@ -67,6 +68,7 @@ export function printFrame(options) {
     showNorth: options.showNorthArrow,
     showScale: options.showScaleBar,
     links: options.clickableLinks,
+    georeference: options.georeference,
   };
 }
 
@@ -80,6 +82,25 @@ export function hasWebgl(documentRef = globalThis.document) {
 export function webglIssue() {
   const error = new GisMapError("WEBGL_UNAVAILABLE", "This browser has no WebGL, so the map cannot render.");
   return { level: "error", code: error.code, message: error.message, hint: error.hint };
+}
+
+const GEOREFERENCE_SKIPPED = {
+  tilted: ["tilted or rotated", "Set tilt and heading to 0 (gisMapOnline.camera.set) to make a GeoPDF."],
+  wide: ["zoomed out too far", "Zoom in to make a GeoPDF."],
+};
+
+/**
+ * Why a PDF asked to be georeferenced is not, or not on every page: only a flat, north-up
+ * map within Web Mercator lines up with a grid. `issues` is [{ page, reason }].
+ */
+export function georeferenceWarnings(issues = [], { bookmarks = false } = {}) {
+  return Object.entries(GEOREFERENCE_SKIPPED).flatMap(([reason, [why, fix]]) => {
+    const pages = issues.filter((issue) => issue.reason === reason).map((issue) => issue.page);
+    if (!pages.length) return [];
+    if (!bookmarks) return [`Not georeferenced: the map is ${why}. ${fix}`];
+    const many = pages.length > 1;
+    return [`Page${many ? "s" : ""} ${pages.join(", ")} not georeferenced: ${many ? "those bookmarks are" : "that bookmark is"} ${why}.`];
+  });
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -137,7 +158,9 @@ export function createPrintApi({ templates, host, now = Date.now, wait = sleep, 
       throw error;
     }
     if (options.showQr && !output.share?.qr && kind !== "preview") warnings.push("No QR code on the page: the live-map link needs a public web layer or a text box, and must fit a QR code.");
-    return { ...output, template: info(options.template), options, warnings };
+    const { geoIssues, ...result } = output;
+    if (kind === "pdf" && options.georeference !== false) warnings.push(...georeferenceWarnings(geoIssues, { bookmarks: options.pages === "bookmarks" }));
+    return { ...result, template: info(options.template), options, warnings };
   }
 
   return Object.freeze({
