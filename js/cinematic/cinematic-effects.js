@@ -2,7 +2,7 @@
 // a data-driven suggestion, and exact-coordinate geometry buffers. Nothing here
 // buffers, simplifies or interpolates observed geometry; widths, heights and
 // motion are applied on the GPU in screen pixels and are visual annotation only.
-import { localFrame } from "../geo-frame.js?v=0.1.0";
+import { localFrame } from "../geo-frame.js?v=0.102.2-umd-loader";
 import { MAX_SPATIAL_CHART_GROUPS, spatialChartColor, spatialChartGroupColor } from "../spatial-chart.js?v=0.71.0-subsurface";
 
 export const CINEMATIC_EFFECTS = Object.freeze({

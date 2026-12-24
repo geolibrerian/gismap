@@ -1,4 +1,4 @@
-// Loads a UMD library (Turf, H3) as a global without the page's AMD loader seeing it.
+// Loads a UMD library (Turf, H3, ECharts, MapLibre…) as a global without the page's AMD loader seeing it.
 //
 // The ArcGIS Maps SDK puts an AMD `define` on the page. A UMD file run from a script tag
 // registers with it as an unnamed module, and the SDK's loader gives that module to
@@ -9,16 +9,19 @@
 
 const pending = new Map();
 
-async function run({ url, name, ready, failure, fetchImpl }) {
+async function run({ url, name, ready, failure, fetchImpl, extendsGlobal }) {
   try {
     const response = await fetchImpl(url);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const source = await response.text();
+    const code = `${source}\n//# sourceURL=${url}`;
     const module = { exports: {} };
-    new Function("module", "exports", "define", `${source}\n//# sourceURL=${url}`).call(globalThis, module, module.exports, undefined);
-    if (!ready(module.exports)) throw new Error("The file did not provide the library.");
-    globalThis[name] = module.exports;
-    return module.exports;
+    if (extendsGlobal) new Function("define", code).call(globalThis, undefined);
+    else new Function("module", "exports", "define", code).call(globalThis, module, module.exports, undefined);
+    const library = extendsGlobal ? globalThis[name] : module.exports;
+    if (!ready(library)) throw new Error("The file did not provide the library.");
+    globalThis[name] = library;
+    return library;
   } catch (cause) {
     throw new Error(failure, { cause });
   }
@@ -26,10 +29,11 @@ async function run({ url, name, ready, failure, fetchImpl }) {
 
 /**
  * The library at `url`, also set as globalThis[name]. It loads once; a failed load can be
- * tried again. `ready(value)` says whether a value really is the library.
+ * tried again. `ready(value)` says whether a value really is the library. `extendsGlobal`
+ * is for a plugin that adds itself to the global `name` instead of exporting (d3-sankey).
  */
-export function loadUmdLibrary({ url, name, ready, failure, fetchImpl = globalThis.fetch }) {
+export function loadUmdLibrary({ url, name, ready, failure, fetchImpl = globalThis.fetch, extendsGlobal = false }) {
   if (ready(globalThis[name])) return Promise.resolve(globalThis[name]);
-  if (!pending.has(url)) pending.set(url, run({ url, name, ready, failure, fetchImpl }).finally(() => pending.delete(url)));
+  if (!pending.has(url)) pending.set(url, run({ url, name, ready, failure, fetchImpl, extendsGlobal }).finally(() => pending.delete(url)));
   return pending.get(url);
 }

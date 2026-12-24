@@ -5,6 +5,7 @@ import { fieldKind, featureFilterFor } from "./presentation-query.js";
 // Pure renderer-JSON readers (no SDK), shared with the map legend so a chart's
 // colours are the colours the legend shows.
 import { rendererValue, symbolColor, symbolPaint } from "./engines/maplibre/arcgis-renderer.js?v=0.42.0";
+import { loadUmdLibrary } from "./umd-loader.js?v=0.102.2-umd-loader";
 
 export const CHART_SCHEMA_VERSION = 1;
 export const ECHARTS_URL = "https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js";
@@ -555,16 +556,9 @@ export function chartOption(result, { palette = THEME_PALETTE, rows = displayCha
   };
 }
 
-export async function loadECharts(documentRef = document) {
-  if (globalThis.echarts) return globalThis.echarts;
-  const existing = documentRef.querySelector(`script[data-gismap-echarts]`);
-  if (existing) return new Promise((resolve, reject) => { existing.addEventListener("load", () => resolve(globalThis.echarts), { once: true }); existing.addEventListener("error", () => reject(new Error("Chart renderer could not load.")), { once: true }); });
-  return new Promise((resolve, reject) => {
-    const script = documentRef.createElement("script"); script.src = ECHARTS_URL; script.async = true; script.dataset.gismapEcharts = "true";
-    script.addEventListener("load", () => globalThis.echarts ? resolve(globalThis.echarts) : reject(new Error("Chart renderer did not initialize.")), { once: true });
-    script.addEventListener("error", () => reject(new Error("Chart renderer could not load.")), { once: true });
-    documentRef.head.append(script);
-  });
+/** ECharts from a pinned CDN build, loaded once. */
+export function loadECharts() {
+  return loadUmdLibrary({ url: ECHARTS_URL, name: "echarts", ready: (value) => Boolean(value?.init), failure: "Chart renderer could not load." });
 }
 
 function renderThreeDimensionalFallback(chart, rows) {

@@ -1,6 +1,6 @@
 // The public facade delegates to the existing tool registry. It is not a second
 // action store. Tools without schemas remain available through the legacy API.
-import { describeAction } from './application-manifest.js?v=0.102.1-umd-loader';
+import { describeAction } from './application-manifest.js?v=0.102.2-umd-loader';
 
 export class ActionError extends Error {
   constructor(code, message) { super(message); this.name = 'ActionError'; this.code = code; }

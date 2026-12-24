@@ -3,7 +3,7 @@
 // with no graphic downloads none of it.
 
 import { endpointExtent } from "./flow-map.js";
-import { loadD3 } from "./d3-loader.js";
+import { loadD3 } from "./d3-loader.js?v=0.102.2-umd-loader";
 
 export const TOPOJSON_URL = "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm";
 export const BOUNDARY_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json";

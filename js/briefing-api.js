@@ -1,10 +1,10 @@
-import { generateFilterSeries } from "./briefing-data-series.js?v=0.80.0-grow";
-import { isDateField } from "./briefing-timeline-dates.js?v=0.80.0-grow";
-import { generateTimeline } from "./briefing-timeline.js?v=0.80.0-grow";
-import { extentToBounds, generateGridAtlas } from "./briefing-grid-atlas.js?v=0.80.0-grow";
-import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.80.0-grow";
-import core, { normalizeBriefing, updateSlide, validateBriefingDocument } from "./gismap-core.js?v=0.102.1-umd-loader";
-import { createShareLink } from "./map-share.js?v=0.98.10-readout-position";
+import { generateFilterSeries } from "./briefing-data-series.js?v=0.102.2-umd-loader";
+import { isDateField } from "./briefing-timeline-dates.js?v=0.102.2-umd-loader";
+import { generateTimeline } from "./briefing-timeline.js?v=0.102.2-umd-loader";
+import { extentToBounds, generateGridAtlas } from "./briefing-grid-atlas.js?v=0.102.2-umd-loader";
+import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.102.2-umd-loader";
+import core, { normalizeBriefing, updateSlide, validateBriefingDocument } from "./gismap-core.js?v=0.102.2-umd-loader";
+import { createShareLink } from "./map-share.js?v=0.102.2-umd-loader";
 import { GisMapError, layerLoadError, toGisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { featureLayerUrl } from "./field-task-share.js?v=0.71.0-subsurface";
 import { brandedQrFile, printPalette } from "./pdf-document.js?v=0.83.0-infographics";
