@@ -1,33 +1,16 @@
 // The vendored D3 bundle (7.9.0) and d3-sankey (0.12.3), loaded only when an
 // infographic needs them. Both are UMD scripts: in the page they attach to
 // globalThis.d3; Node tests load the same files with loadD3ForNode.
+import { loadUmdLibrary } from "../umd-loader.js?v=0.102.2-umd-loader";
 
 export const D3_URL = new URL("../vendor/d3-7.9.0.min.js", import.meta.url).href;
 export const D3_SANKEY_URL = new URL("../vendor/d3-sankey-0.12.3.min.js", import.meta.url).href;
 
-const pending = new Map();
-
-function loadScript(url, ready, failure, documentRef) {
-  if (ready()) return Promise.resolve(ready());
-  if (!pending.has(url)) pending.set(url, new Promise((resolve, reject) => {
-    // The ArcGIS loader defines an AMD `define`, which would keep the bundle off globalThis.
-    const amd = globalThis.define?.amd;
-    if (amd) delete globalThis.define.amd;
-    const restore = () => { if (amd) globalThis.define.amd = amd; };
-    const script = documentRef.createElement("script");
-    script.src = url;
-    script.onload = () => { restore(); const value = ready(); if (value) resolve(value); else { pending.delete(url); reject(new Error(failure)); } };
-    script.onerror = () => { restore(); pending.delete(url); reject(new Error(failure)); };
-    documentRef.head.append(script);
-  }));
-  return pending.get(url);
-}
-
 /** D3 with d3.sankey, in the page. */
-export async function loadD3(documentRef = globalThis.document) {
-  await loadScript(D3_URL, () => (globalThis.d3?.geoPath && globalThis.d3?.chordDirected ? globalThis.d3 : null), "D3 could not load.", documentRef);
+export async function loadD3() {
+  await loadUmdLibrary({ url: D3_URL, name: "d3", ready: (value) => Boolean(value?.geoPath && value?.chordDirected), failure: "D3 could not load." });
   // d3-sankey's UMD build adds itself to the global d3 it finds.
-  return loadScript(D3_SANKEY_URL, () => (globalThis.d3?.sankey ? globalThis.d3 : null), "The Sankey layout could not load.", documentRef);
+  return loadUmdLibrary({ url: D3_SANKEY_URL, name: "d3", ready: (value) => Boolean(value?.sankey), failure: "The Sankey layout could not load.", extendsGlobal: true });
 }
 
 /** The same vendored files in Node, for tests. Returns a d3 object with sankey attached. */

@@ -2,7 +2,7 @@
 // This is not a project serializer: feature data, URLs and free text are excluded.
 import { APPLICATION_PRESETS } from './application-config.js?v=0.68.0-charts1';
 import { INTERFACE_SKINS } from './skin-catalog.js?v=0.83.0-infographics';
-import { listEngines } from './engines/engine-registry.js?v=0.102.1-umd-loader';
+import { listEngines } from './engines/engine-registry.js?v=0.102.2-umd-loader';
 import { LAYER_TOOL_DEFINITIONS } from './layer-tools.js?v=0.29.0';
 import { AUTHORING_TOOL_DEFINITIONS } from './agent-authoring-tools.js?v=0.53.0';
 

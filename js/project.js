@@ -9,11 +9,11 @@ import { normalizeDataCatalog } from "./data-catalog.js?v=0.18.2";
 import { normalizeSkin, normalizeSkinColors } from "./skin-catalog.js?v=0.83.0-infographics";
 import { normalizeMapColors } from "./basemap-themes.js?v=0.53.0-mapcolors1";
 import { normalizeMobileWorkflow } from "./mobile-feed-store.js?v=0.18.7";
-import { normalizeBriefing } from "./briefing-document.js?v=0.80.0-grow";
-import { importCinematicSpec } from "./cinematic/state.js?v=0.80.0-grow";
-import { normalizeCinematicClips } from "./cinematic/clip-model.js?v=0.80.0-grow";
+import { normalizeBriefing } from "./briefing-document.js?v=0.102.2-umd-loader";
+import { importCinematicSpec } from "./cinematic/state.js?v=0.102.2-umd-loader";
+import { normalizeCinematicClips } from "./cinematic/clip-model.js?v=0.102.2-umd-loader";
 import { composeSmartImage, embedProjectInPng, readProjectFromPng } from "./smart-image.js?v=0.82.0-geopdf";
-import { normalizeCharts } from "./charting-tools.js?v=0.68.0-charts1";
+import { normalizeCharts } from "./charting-tools.js?v=0.102.2-umd-loader";
 import { stripProjectCredentials } from "./project-privacy.js?v=0.62.7-save-all";
 
 const STORAGE_KEY = "gismap-online:projects:v1";

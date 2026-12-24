@@ -1,7 +1,7 @@
 // A below-ground layer (js/subsurface.js) as a ThreeHost item: pipes, shafts and
 // bedrock units under the map. The item is drawn in x-ray (ThreeHost clears the
 // depth buffer first), so terrain and buildings do not hide what is under them.
-import { localFrame } from "../../geo-frame.js?v=0.1.0";
+import { localFrame } from "../../geo-frame.js?v=0.102.2-umd-loader";
 import { buildSubsurfaceGeometry, featuresBounds } from "../../subsurface.js?v=0.71.0-subsurface";
 
 /**

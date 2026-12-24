@@ -1,30 +1,17 @@
 // deck.gl inside MapLibre: one overlay shares the map's WebGL context, so 3D
 // data views hide behind terrain and buildings, and prints and movies include
 // them. deck.gl loads from a pinned build only when the first view is added.
+import { loadUmdLibrary } from "../../umd-loader.js?v=0.102.2-umd-loader";
+
 const VERSION = "9.4.3";
 const SCRIPT_URL = `https://cdn.jsdelivr.net/npm/deck.gl@${VERSION}/dist.min.js`;
 const INTEGRITY = "sha384-i1oEksWcnrBq2c6M9ZD1WeS/+NNIeLYtazbzBSrlSCJrzS75zOAlZxpJJ+DJdLNq";
-let loading = null;
 
 export function loadDeck() {
-  if (globalThis.deck?.MapLibreOverlay) return Promise.resolve(globalThis.deck);
-  loading ??= new Promise((resolve, reject) => {
-    // An ArcGIS AMD loader left on the page would swallow the UMD build (see maplibre-loader.js).
-    const amdDefine = globalThis.define?.amd ? globalThis.define : null;
-    if (amdDefine) globalThis.define = undefined;
-    const restore = () => { if (amdDefine && globalThis.define === undefined) globalThis.define = amdDefine; };
-    const fail = (message) => { restore(); loading = null; reject(new Error(message)); };
-    const script = document.createElement("script");
-    Object.assign(script, { src: SCRIPT_URL, integrity: INTEGRITY, crossOrigin: "anonymous" });
-    script.addEventListener("load", () => {
-      if (!globalThis.deck?.MapLibreOverlay) return fail("deck.gl loaded without its map overlay.");
-      restore();
-      resolve(globalThis.deck);
-    }, { once: true });
-    script.addEventListener("error", () => fail("deck.gl did not load. Check the network connection."), { once: true });
-    document.head.append(script);
+  return loadUmdLibrary({
+    url: SCRIPT_URL, name: "deck", ready: (value) => Boolean(value?.MapLibreOverlay), failure: "deck.gl did not load. Check the network connection.",
+    fetchImpl: (url) => globalThis.fetch(url, { integrity: INTEGRITY }),
   });
-  return loading;
 }
 
 // Above this many shapes each stands on the ground at its middle only.

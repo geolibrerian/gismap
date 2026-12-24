@@ -31,7 +31,7 @@ import { legendForLayer } from "./legend.js?v=0.71.0-subsurface";
 import { inspectExternalTiles } from "./external-tiles.js?v=0.71.0-subsurface";
 import { hostCredit, joinCredits, legendSwatch, plainAttribution } from "../map-credits.js?v=0.1.0";
 import { effectData } from "../../cinematic/effect-data.js?v=0.2.0";
-import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_TYPES, effectSettings, effectFields, effectName, interiorShown, sizeLabel, effectRanges, resolveQuality, suggestEffect } from "../../cinematic/cinematic-effects.js?v=0.81.0-colors";
+import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_TYPES, effectSettings, effectFields, effectName, interiorShown, sizeLabel, effectRanges, resolveQuality, suggestEffect } from "../../cinematic/cinematic-effects.js?v=0.102.2-umd-loader";
 
 // A layer effect draws over at most this many features; more would cost frame rate for no visible gain.
 const LAYER_EFFECT_MAX_FEATURES = 20000;
@@ -43,15 +43,15 @@ const SETTLED_EDGES_PREFIX = "cinematic-edges:";
 const NATIVE_EFFECT_PREFIX = "cinematic-native:";
 import { MAX_FEATURES, describeArcGIS, featureServiceLayers, fetchFeatures, fetchGeometries, queryServiceIds, requestArcGIS, serviceLegend, setArcGISAuth, withHeldToken } from "./arcgis-service.js?v=0.101.0-data";
 import { OBJECT_ID_FIELD, boundsIntersect, boundsOf, expandBounds, geometryTypeOf, inferFields, normalizeFeatures, regroupPolygon, representativePoint } from "./geojson.js?v=0.42.0";
-import { loadMaplibre } from "./maplibre-loader.js?v=0.62.5-amd-safe";
+import { loadMaplibre } from "./maplibre-loader.js?v=0.102.2-umd-loader";
 import { HILLSHADE_LAYER_ID, HILLSHADE_SOURCE_ID, MAPLIBRE_GROUNDS, TERRAIN_SOURCE_ID, isTerrainTileFailure, hillshadeLayer, maplibreGround, terrainSource } from "./terrain.js?v=0.43.0";
 import { SPATIAL_CHART_DIM, normalizeSpatialChart, spatialChartAxis, spatialChartLayerSpecs, spatialChartLegend } from "../../spatial-chart.js?v=0.71.0-subsurface";
 import { terracedSurface } from "../../terraced-surface.js?v=0.72.0-terraces";
-import { loadTurf } from "../../spatial-analysis.js?v=0.102.1-umd-loader";
+import { loadTurf } from "../../spatial-analysis.js?v=0.102.2-umd-loader";
 import { workingMetadata } from "../../data/working-metadata.js?v=0.101.0-data";
 import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "../../scene3d.js?v=0.1.0";
 import { THREE_LAYER_ID, ThreeHost, loadThree } from "../three/three-host.js?v=0.1.5";
-import { DeckHost, loadDeck } from "../deck/deck-host.js?v=0.1.0";
+import { DeckHost, loadDeck } from "../deck/deck-host.js?v=0.102.2-umd-loader";
 import { VIEW3D_TYPES, buildView3d, normalizeView3d, view3dProblem } from "../../view3d.js?v=0.1.0";
 import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, parseColor, rendererColorResolver, subsurfaceSummary } from "../../subsurface.js?v=0.71.0-subsurface";
 
@@ -355,7 +355,7 @@ export class MaplibreEngine {
     // A track switched from a native effect (Rise, Reveal, Strata) leaves no layers behind.
     this.#removeNativeEffect(id);
     this.three ??= new ThreeHost({ map: this.map, THREE, notify: (message) => this.events.publish("app:error", { message }) });
-    const [{ buildCinematicEffect }, { effectColor }] = await Promise.all([import("../../cinematic/effects-three.js?v=0.81.0-colors"), import("../../cinematic/cinematic-effects.js?v=0.81.0-colors")]);
+    const [{ buildCinematicEffect }, { effectColor }] = await Promise.all([import("../../cinematic/effects-three.js?v=0.102.2-umd-loader"), import("../../cinematic/cinematic-effects.js?v=0.102.2-umd-loader")]);
     if (!this.#cinematicEffectIsCurrent(id, revision)) return false;
     // Decoration is simplified to half a screen pixel at the current zoom; the map draws the exact outline.
     const simplify = Number.isFinite(effect.simplify) ? effect.simplify : 0.5 * 360 / (512 * 2 ** (this.map?.getZoom?.() ?? 0));
@@ -457,7 +457,7 @@ export class MaplibreEngine {
    */
   async #drawNativeEffect(id, name, effect, revision) {
     const [{ effectColor, nativeEffectData, valueField, riseAmount, revealAmount }, { effectSeconds, effectClockRunning }, { trackTime, normalizeTiming }] = await Promise.all([
-      import("../../cinematic/cinematic-effects.js?v=0.81.0-colors"), import("../../cinematic/effects-three.js?v=0.81.0-colors"), import("../../cinematic/clock.js?v=0.1.0"),
+      import("../../cinematic/cinematic-effects.js?v=0.102.2-umd-loader"), import("../../cinematic/effects-three.js?v=0.102.2-umd-loader"), import("../../cinematic/clock.js?v=0.1.0"),
     ]);
     if (!this.#cinematicEffectIsCurrent(id, revision)) return false;
     this.#effectClockRunning = effectClockRunning;
@@ -519,7 +519,7 @@ export class MaplibreEngine {
    */
   async #drawGrowEffect(id, effect, revision) {
     const [{ effectColor, nativeEffectData, valueField, growAmount, growHeight }, { effectSeconds, effectClockRunning }, { trackTime, normalizeTiming }] = await Promise.all([
-      import("../../cinematic/cinematic-effects.js?v=0.81.0-colors"), import("../../cinematic/effects-three.js?v=0.81.0-colors"), import("../../cinematic/clock.js?v=0.1.0"),
+      import("../../cinematic/cinematic-effects.js?v=0.102.2-umd-loader"), import("../../cinematic/effects-three.js?v=0.102.2-umd-loader"), import("../../cinematic/clock.js?v=0.1.0"),
     ]);
     if (!this.#cinematicEffectIsCurrent(id, revision) || !this.map) return false;
     this.#effectClockRunning = effectClockRunning;
@@ -576,7 +576,7 @@ export class MaplibreEngine {
    */
   async #drawStrataEffect(id, effect, revision) {
     const [{ effectColor, strataData, strataLanding }, { effectSeconds, effectClockRunning }] = await Promise.all([
-      import("../../cinematic/cinematic-effects.js?v=0.81.0-colors"), import("../../cinematic/effects-three.js?v=0.81.0-colors"),
+      import("../../cinematic/cinematic-effects.js?v=0.102.2-umd-loader"), import("../../cinematic/effects-three.js?v=0.102.2-umd-loader"),
     ]);
     if (!this.#cinematicEffectIsCurrent(id, revision) || !this.map) return false;
     this.#effectClockRunning = effectClockRunning;
@@ -664,7 +664,7 @@ export class MaplibreEngine {
    * and far cheaper than shader ribbons for thousands of outlines.
    */
   async #drawSettledEdges(id, name, effect, revision) {
-    const { effectColor, effectParts } = await import("../../cinematic/cinematic-effects.js?v=0.81.0-colors");
+    const { effectColor, effectParts } = await import("../../cinematic/cinematic-effects.js?v=0.102.2-umd-loader");
     if (!this.#cinematicEffectIsCurrent(id, revision)) return false;
     this.three?.remove(id);
     const simplify = Number.isFinite(effect.simplify) ? effect.simplify : 0.5 * 360 / (512 * 2 ** (this.map?.getZoom?.() ?? 0));
@@ -1616,8 +1616,8 @@ export class MaplibreEngine {
     const options = normalizeScene3d(config.scene3d, type);
     const THREE = await loadThree();
     this.three ??= new ThreeHost({ map: this.map, THREE, notify: (message) => this.events.publish("app:error", { message }) });
-    const { buildPointCloud } = type === "pointcloud" ? await import("../three/point-cloud.js?v=0.1.0") : {};
-    const { buildModel } = type === "model" ? await import("../three/model.js?v=0.1.1-r188") : {};
+    const { buildPointCloud } = type === "pointcloud" ? await import("../three/point-cloud.js?v=0.102.2-umd-loader") : {};
+    const { buildModel } = type === "model" ? await import("../three/model.js?v=0.102.2-umd-loader") : {};
     const built = await (type === "pointcloud" ? buildPointCloud : buildModel)(THREE, file ? { file } : { url: config.url }, options);
     const handle = this.#addRecord({
       ...this.#common(config), kind: "three", type, title: config.title?.trim() || (file ? file.name : titleFromUrl(config.url)), url: config.url || null,
@@ -2162,7 +2162,7 @@ export class MaplibreEngine {
     const THREE = await loadThree();
     if (record.subsurfaceRevision !== revision || !this.#records.has(record.uid) || !record.subsurface) return;
     this.three ??= new ThreeHost({ map: this.map, THREE, notify: (message) => this.events.publish("app:error", { message }) });
-    const { buildSubsurfaceItem } = await import("../three/subsurface.js?v=0.71.0-subsurface");
+    const { buildSubsurfaceItem } = await import("../three/subsurface.js?v=0.102.2-umd-loader");
     if (record.subsurfaceRevision !== revision || !record.subsurface) return;
     const renderer = record.renderer ?? record.serviceRenderer;
     const color = record.subsurface.color ? parseColor(record.subsurface.color) : null;
