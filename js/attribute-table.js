@@ -2,7 +2,7 @@ import { captureSource, openSource, DATA_LIMITS } from "./data/source-provider.j
 import { formatAttributeValue } from "./attribute-format.js?v=0.18.2";
 
 const DISPLAY_SETTINGS_KEY = "gismap-online:display:v1";
-const TABLE_POSITIONS = new Set(["overlay-bottom", "dock-left", "dock-right", "dock-bottom"]);
+const TABLE_POSITIONS = new Set(["overlay-bottom", "dock-left", "dock-right", "dock-top", "dock-bottom"]);
 
 export class AttributeTableController {
   constructor(events, mapController) {
