@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { buildLocationReportPdf } from "../js/location-report.js";
+import { fitsMercator } from "../js/geo-fit.js";
 import { PdfDocument, geoExtent, geoViewport } from "../js/pdf-document.js";
 
 const pdfText = async (pdf) => Buffer.from(await (pdf.toBlob ? pdf.toBlob() : pdf).arrayBuffer()).toString("latin1");
@@ -85,8 +86,43 @@ test("the Print Editor and Map PDFs georeference their map frames", async () => 
   const templates = await readFile(new URL("../js/map-templates.js", import.meta.url), "utf8");
   assert.match(templates, /return \{ canvas, links, template, geo \}/);
   const templatePdf = ui.slice(ui.indexOf("async #templatePdf("), ui.indexOf("async #bookmarkPages("));
-  assert.match(templatePdf, /pdf\.georeference\(/);
+  assert.match(templatePdf, /wanted = frame\.georeference !== false/, "the Print Editor's switch can turn it off");
+  assert.match(templatePdf, /wanted && geo && !geoIssue && pdf\.georeference\(/);
+  assert.match(templatePdf, /georeferenced: wanted && !geoIssues\.length/);
+  assert.equal(ui.match(/renderTemplate\(/g).length, 1, "every page goes through #renderPage, which keeps why a map was skipped");
+  assert.match(ui, /data-frame-geo\b/);
+  assert.match(ui, /data-frame-flatten/);
+  assert.match(ui, /georeference: frame\.georeference !== false/, "the editor's choice is the print API default");
   const mapPdf = ui.slice(ui.indexOf("async #mapPdfFile("), ui.indexOf("Turns a layer into a briefing"));
-  assert.match(mapPdf, /#viewCrop\(1\.45\)/);
-  assert.match(mapPdf, /geo: extent/);
+  assert.match(mapPdf, /#viewCrop\(1\.45\)\?\.geo/);
+  assert.match(mapPdf, /, geo \}\)/);
+});
+
+test("a globe zoomed out past the grid is not georeferenced, and a flat map of any width is", () => {
+  const radians = Math.PI / 180;
+  const uv = [[0, 0], [1, 0], [0, 1], [1, 1]];
+  const inverse = (y) => (2 * Math.atan(Math.exp(y)) - Math.PI / 2) / radians;
+  // A Web Mercator map, as MapLibre draws it.
+  const flat = ({ west, south, east, north }) => fitsMercator({ west, south, east, north }, uv.map(([u, v]) => ({ u, v, point: [west + u * (east - west), inverse(mercatorY(north) - v * (mercatorY(north) - mercatorY(south)))] })));
+  assert.equal(flat({ west: -160, south: -70, east: 160, north: 75 }), true);
+  assert.equal(flat({ west: 150, south: -40, east: 200, north: 10 }), true, "across the antimeridian");
+  // A globe seen from straight above 37 N, as ArcGIS draws it: `width` in earth radii.
+  const globe = (width) => {
+    const at = (u, v) => {
+      const x = (u - 0.5) * width;
+      const y = (0.5 - v) * width / 1.4;
+      const z = Math.sqrt(1 - x * x - y * y);
+      if (!Number.isFinite(z)) return null;
+      const lat0 = 37 * radians;
+      return [-119 + Math.atan2(x, z * Math.cos(lat0) - y * Math.sin(lat0)) / radians, Math.asin(z * Math.sin(lat0) + y * Math.cos(lat0)) / radians];
+    };
+    const extent = { west: at(0, 0.5)[0], east: at(1, 0.5)[0], north: at(0.5, 0)[1], south: at(0.5, 1)[1] };
+    return fitsMercator(extent, uv.map(([u, v]) => ({ u, v, point: at(u, v) })));
+  };
+  assert.equal(globe(0.01), true, "a city");
+  assert.equal(globe(0.12), true, "a state");
+  assert.equal(globe(0.5), false, "a country");
+  assert.equal(globe(1.7), false, "corners off the globe");
+  assert.equal(fitsMercator(null), false);
+  assert.equal(fitsMercator({ west: 0, south: 80, east: 10, north: 89 }), false, "beyond Web Mercator");
 });

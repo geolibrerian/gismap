@@ -23,7 +23,7 @@ import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsur
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.102.2-umd-loader";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.102.2-umd-loader";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.102.3-table-dock";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.103.0-geopdf";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
@@ -38,13 +38,14 @@ import { APP_VERSION } from "./version.js?v=0.54.0-print";
 import { bindMobileSheetResize } from "./mobile-sheet-resize.js?v=0.52.7";
 import { BRAND } from "./brand.js";
 import { BRAND_LOGO, PdfDocument, brandedMapImage, brandedQrCanvas, imageToJpeg, loadBrandLogo, printPalette, qrAsset } from "./pdf-document.js?v=0.83.0-infographics";
+import { fitsMercator } from "./geo-fit.js?v=0.103.0-geopdf";
 import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImage, renderTemplate, templateCompact, templateMapAspect } from "./map-templates.js?v=0.82.0-geopdf";
 import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.71.0-subsurface";
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.102.3-table-dock";
+import { BriefingSlides } from "./briefing-slides.js?v=0.103.0-geopdf";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.102.2-umd-loader";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -2735,7 +2736,7 @@ export class UIController {
             <label class="field"><span>Margin colour</span><input type="color" data-frame-margin-color value="${escapeHtml(frame.marginColor)}"></label>
             <label class="opacity-row"><span>Border</span><input type="range" min="0" max="12" step="0.5" data-frame-border value="${frame.borderWidth}"><output>${frame.borderWidth} pt</output></label>
             <label class="field"><span>Border colour</span><input type="color" data-frame-border-color value="${escapeHtml(frame.borderColor)}"></label>
-          </div><label class="menu__toggle map-templates__qr"><input type="checkbox" data-frame-qr${frame.showQr !== false ? " checked" : ""}><span>Show QR code</span></label><label class="menu__toggle"><input type="checkbox" data-frame-north${frame.showNorth !== false ? " checked" : ""}><span>Show north arrow</span></label><label class="menu__toggle"><input type="checkbox" data-frame-scale${frame.showScale !== false ? " checked" : ""}><span>Show scale bar</span></label><label class="menu__toggle"><input type="checkbox" data-frame-links${frame.links !== false ? " checked" : ""}><span>Clickable links in the PDF</span></label><p class="form-note" data-frame-qr-note hidden>No QR code: the live-map link needs a public web layer or a text box on the map.</p></fieldset>
+          </div><label class="menu__toggle map-templates__qr"><input type="checkbox" data-frame-qr${frame.showQr !== false ? " checked" : ""}><span>Show QR code</span></label><label class="menu__toggle"><input type="checkbox" data-frame-north${frame.showNorth !== false ? " checked" : ""}><span>Show north arrow</span></label><label class="menu__toggle"><input type="checkbox" data-frame-scale${frame.showScale !== false ? " checked" : ""}><span>Show scale bar</span></label><label class="menu__toggle"><input type="checkbox" data-frame-links${frame.links !== false ? " checked" : ""}><span>Clickable links in the PDF</span></label><label class="menu__toggle"><input type="checkbox" data-frame-geo${frame.georeference !== false ? " checked" : ""}><span>Georeferenced PDF (GeoPDF)</span></label><p class="form-note" data-frame-geo-note></p><button type="button" class="map-templates__flatten" data-frame-flatten hidden>Flatten the map (north up, no tilt)</button><p class="form-note" data-frame-qr-note hidden>No QR code: the live-map link needs a public web layer or a text box on the map.</p></fieldset>
           <fieldset class="feedback-settings map-templates__images" data-template-images-panel hidden><legend>Images on the map</legend>
             <p class="form-note">Add logos, photos or callouts. They stay in this browser session and are not saved in the project.</p>
             <div data-template-images></div>
@@ -2771,6 +2772,21 @@ export class UIController {
       root.querySelector("[data-frame-qr-note]").hidden = Boolean(page.liveQr);
       return page;
     };
+    // Says whether the PDF will carry map coordinates, and offers to flatten a view that cannot.
+    let geoIssue = null;
+    const showGeo = () => {
+      const on = frame.georeference !== false;
+      const bookmarks = root.querySelector("[data-template-pages]").value === "bookmarks";
+      root.querySelector("[data-frame-geo-note]").textContent = !on
+        ? "Off: the PDF will not carry map coordinates."
+        : bookmarks
+          ? "Each bookmark saved flat and north up is georeferenced. Tilted or rotated bookmarks, and very zoomed-out ones, stay plain pages."
+          : {
+            tilted: "Not georeferenced: the map is tilted or rotated, so it does not line up with a grid. Flatten it to make a GeoPDF.",
+            wide: "Not georeferenced: the map is zoomed out too far. Zoom in to make a GeoPDF.",
+          }[geoIssue] || "The map frame will be georeferenced (Web Mercator, EPSG:3857), so GIS apps such as QGIS, ArcGIS and Avenza open the PDF in place.";
+      root.querySelector("[data-frame-flatten]").hidden = !on || bookmarks || geoIssue !== "tilted";
+    };
     let pending = 0;
     const preview = () => draw().catch((error) => { status.textContent = error.message; });
     const draw = async () => {
@@ -2786,13 +2802,15 @@ export class UIController {
       status.textContent = "Capturing the map…";
       const sheet = getTemplate(templateId).page;
       const ppi = Math.min(this.dialog.classList.contains("app-dialog--fullwindow") ? 96 : 48, 1100 / Math.max(sheet.width, sheet.height));
-      const page = renderTemplate(templateId, await data(), { ppi, frame });
+      const page = this.#renderPage(templateId, await data(), { ppi, frame });
       if (ticket !== pending || this.dialogSession !== session) return;
       const canvas = root.querySelector("[data-template-preview]");
       canvas.width = page.canvas.width;
       canvas.height = page.canvas.height;
       canvas.getContext("2d").drawImage(page.canvas, 0, 0);
       status.textContent = `${page.template.label} · ${page.template.page.width} × ${page.template.page.height} in`;
+      geoIssue = page.geoIssue;
+      showGeo();
     };
     const renderImages = () => {
       root.querySelector("[data-template-images]").innerHTML = this.templateImages.map((item, index) => `<div class="map-templates__image" data-template-image="${index}">
@@ -2830,10 +2848,15 @@ export class UIController {
       frame.showNorth = frameInputs.querySelector("[data-frame-north]").checked;
       frame.showScale = frameInputs.querySelector("[data-frame-scale]").checked;
       frame.links = frameInputs.querySelector("[data-frame-links]").checked;
+      frame.georeference = frameInputs.querySelector("[data-frame-geo]").checked;
       frameInputs.querySelector("[data-frame-margin] + output").value = `${frame.margin.toFixed(2)} in`;
       frameInputs.querySelector("[data-frame-border] + output").value = `${frame.borderWidth} pt`;
       try { localStorage.setItem("gismap.mapTemplateFrame", JSON.stringify(frame)); } catch { /* Preference only. */ }
       preview();
+    });
+    // The preview follows the view, so the note updates once the map settles.
+    root.querySelector("[data-frame-flatten]").addEventListener("click", () => {
+      this.mapController.setView({ heading: 0, tilt: 0 }).catch((error) => this.error(error.message));
     });
     const expand = root.querySelector("[data-template-fullwindow]");
     const setFullWindow = (on) => {
@@ -2882,6 +2905,7 @@ export class UIController {
       root.querySelector("[data-template-pages-note]").textContent = many
         ? "The PDF gets one page per bookmark, each titled with its name. The map visits every bookmark while it is made, then returns here."
         : "The preview follows the map. Dock the editor in the workspace panel to pan and zoom while you watch.";
+      showGeo();
     });
     if ((() => { try { return localStorage.getItem("gismap.mapTemplateFullWindow") === "1"; } catch { return false; } })()) setFullWindow(true);
     const images = root.querySelector("[data-template-images]");
@@ -2908,13 +2932,13 @@ export class UIController {
           exporting = true;
           const pages = await this.#bookmarkPages(templateId, data, frame, status);
           const stem = templateId === "branded" ? "" : `-${templateId}`;
-          this.#download(await this.#templatePdf(pages, `${this.#fileStem()}${stem}-bookmarks.pdf`));
+          this.#download((await this.#templatePdf(pages, `${this.#fileStem()}${stem}-bookmarks.pdf`, frame)).file);
           return;
         }
         this.toast(kind === "pdf" ? "Making the map PDF…" : "Rendering the Smart Image…");
-        const page = renderTemplate(templateId, await data(), { ppi: this.#templatePpi(templateId, kind === "pdf" ? 150 : 120), frame });
+        const page = this.#renderPage(templateId, await data(), { ppi: this.#templatePpi(templateId, kind === "pdf" ? 150 : 120), frame });
         const stem = (page.template.id === "branded" ? "" : `-${page.template.id}`);
-        if (kind === "pdf") this.#download(await this.#templatePdf(page, `${this.#fileStem()}${stem}-map.pdf`));
+        if (kind === "pdf") this.#download((await this.#templatePdf(page, `${this.#fileStem()}${stem}-map.pdf`, frame)).file);
         else {
           const blob = await new Promise((resolve) => page.canvas.toBlob(resolve, "image/png"));
           await this.projectManager.exportSmartImage({ visual: blob, suffix: `smart-map${stem}`, template: page.template.id });
@@ -2931,7 +2955,7 @@ export class UIController {
 
   /** The saved page frame, or the editor's defaults. */
   #templateFrame() {
-    return { ...DEFAULT_PAGE_FRAME, showQr: true, showNorth: true, showScale: true, links: true, ...(() => { try { return JSON.parse(localStorage.getItem("gismap.mapTemplateFrame")) || {}; } catch { return {}; } })() };
+    return { ...DEFAULT_PAGE_FRAME, showQr: true, showNorth: true, showScale: true, links: true, georeference: true, ...(() => { try { return JSON.parse(localStorage.getItem("gismap.mapTemplateFrame")) || {}; } catch { return {}; } })() };
   }
 
   /** The editor's title, subtitle and description for the current project. */
@@ -2970,7 +2994,7 @@ export class UIController {
     return {
       title, subtitle, description,
       marginIn: frame.margin, marginColor: frame.marginColor, borderPt: frame.borderWidth, borderColor: frame.borderColor,
-      showQr: frame.showQr !== false, showNorthArrow: frame.showNorth !== false, showScaleBar: frame.showScale !== false, clickableLinks: frame.links !== false,
+      showQr: frame.showQr !== false, showNorthArrow: frame.showNorth !== false, showScaleBar: frame.showScale !== false, clickableLinks: frame.links !== false, georeference: frame.georeference !== false,
     };
   }
 
@@ -2987,15 +3011,15 @@ export class UIController {
     const stem = templateId === "branded" ? "" : `-${templateId}`;
     if (kind === "pdf" && pages === "bookmarks") {
       const list = await this.#bookmarkPages(templateId, data, frame, {});
-      const file = await this.#templatePdf(list, `${this.#fileStem()}${stem}-bookmarks.pdf`);
-      return { file, blob: file, share: this.#printShare() };
+      const { file, ...placed } = await this.#templatePdf(list, `${this.#fileStem()}${stem}-bookmarks.pdf`, frame);
+      return { file, blob: file, ...placed, share: this.#printShare() };
     }
     const fallback = { preview: 48, pdf: 150, "smart-image": 120 }[kind];
-    const page = renderTemplate(templateId, await data(), { ppi: this.#templatePpi(templateId, dpi || fallback), frame });
+    const page = this.#renderPage(templateId, await data(), { ppi: this.#templatePpi(templateId, dpi || fallback), frame });
     const share = this.#printShare();
     if (kind === "pdf") {
-      const file = await this.#templatePdf(page, `${this.#fileStem()}${stem}-map.pdf`);
-      return { file, blob: file, share };
+      const { file, ...placed } = await this.#templatePdf(page, `${this.#fileStem()}${stem}-map.pdf`, frame);
+      return { file, blob: file, ...placed, share };
     }
     const png = await new Promise((resolve, reject) => page.canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("The browser could not encode the page.")), "image/png"));
     if (kind === "preview") return { blob: png, file: null, share };
@@ -3065,14 +3089,21 @@ export class UIController {
   async #templateCapture(aspect) {
     const shot = await this.mapController.captureImage({ format: "jpg", quality: 92, width: 2400, aspect });
     const image = shot?.dataUrl ? await loadImage(shot.dataUrl) : null;
-    const { groundWidth = null, extent = null } = this.#viewCrop(aspect) || {};
-    return { map: image, groundWidth, extent };
+    const { groundWidth = null, extent = null, geoIssue = "tilted" } = this.#viewCrop(aspect) || {};
+    return { map: image, groundWidth, extent, geoIssue };
+  }
+
+  /** A drawn template page, with why its map cannot be georeferenced (see #templateCapture). */
+  #renderPage(templateId, page, options) {
+    return { ...renderTemplate(templateId, page, options), geoIssue: page.geoIssue ?? null };
   }
 
   /**
    * The centred crop of the flat map view with this width ÷ height (the whole view without
    * one), as captureImage takes it: its ground width in metres, and its extent in degrees
-   * when the map is also north up, which georeferences a map PDF. Null in a tilted view.
+   * when the map is also north up. `geo` is that extent when it can georeference a map PDF;
+   * otherwise geoIssue says why not: "tilted" (or rotated) or "wide" (zoomed out so far that
+   * the map does not line up with a grid). Null in a tilted view.
    */
   #viewCrop(aspect = null) {
     const size = this.mapController.getContainerSize();
@@ -3095,28 +3126,37 @@ export class UIController {
       groundWidth = 6371008.8 * Math.abs(east[0] - west[0]) * radians * Math.cos(lat);
     }
     const heading = Math.abs(camera?.heading || 0);
-    const extent = west && east && north && south && (heading < 0.5 || heading > 359.5) ? { west: west[0], east: east[0], north: north[1], south: south[1] } : null;
-    return { groundWidth, extent };
+    const northUp = heading < 0.5 || heading > 359.5;
+    const extent = west && east && north && south && northUp ? { west: west[0], east: east[0], north: north[1], south: south[1] } : null;
+    const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => ({ u, v, point: this.mapController.screenToMap(left + u * cropWidth, top + v * cropHeight) }));
+    const geoIssue = !northUp ? "tilted" : fitsMercator(extent, corners) ? null : "wide";
+    return { groundWidth, extent, geo: geoIssue ? null : extent, geoIssue };
   }
 
-  /** A template page as a one-page PDF: the page image plus its clickable areas. */
-  /** Template pages as a PDF: each page image plus its clickable areas. */
-  async #templatePdf(pages, name) {
+  /**
+   * Template pages as a PDF: each page image plus its clickable areas. Returns { file,
+   * georeferenced, geoIssues }: whether every page's map is georeferenced, and
+   * [{ page, reason }] for those that could not be. frame.georeference false turns it off.
+   */
+  async #templatePdf(pages, name, frame = {}) {
     const list = Array.isArray(pages) ? pages : [pages];
     const { template } = list[0];
     const width = template.page.width * 72;
     const height = template.page.height * 72;
     const pdf = new PdfDocument({ header: false, homeUrl: null, pageWidth: width, pageHeight: height, margin: 0 });
-    for (const [index, { canvas, links, geo }] of list.entries()) {
+    const wanted = frame.georeference !== false;
+    const geoIssues = [];
+    for (const [index, { canvas, links, geo, geoIssue }] of list.entries()) {
       if (index) pdf.newPage();
       const asset = await imageToJpeg(canvas.toDataURL("image/png"), { width: canvas.width, height: canvas.height, quality: 0.9 });
       pdf.addImageAt(asset, { x: 0, y: height, width, height });
       const scale = 72 / (canvas.width / template.page.width);
       for (const link of links) pdf.addLink([link.x * scale, height - (link.y + link.h) * scale, (link.x + link.w) * scale, height - link.y * scale], link.url);
       // A flat, north-up map frame is georeferenced, so GIS apps open the PDF in place.
-      if (geo) pdf.georeference({ x: geo.rect.x * scale, y: height - (geo.rect.y + geo.rect.h) * scale, width: geo.rect.w * scale, height: geo.rect.h * scale }, geo.extent, { name: geo.name });
+      const placed = wanted && geo && !geoIssue && pdf.georeference({ x: geo.rect.x * scale, y: height - (geo.rect.y + geo.rect.h) * scale, width: geo.rect.w * scale, height: geo.rect.h * scale }, geo.extent, { name: geo.name });
+      if (wanted && !placed) geoIssues.push({ page: index + 1, reason: geoIssue || "tilted" });
     }
-    return new File([pdf.toBlob()], name, { type: "application/pdf" });
+    return { file: new File([pdf.toBlob()], name, { type: "application/pdf" }), georeferenced: wanted && !geoIssues.length, geoIssues };
   }
 
   /** One rendered page per bookmark; the map visits each and then returns to where it was. */
@@ -3134,7 +3174,7 @@ export class UIController {
         await new Promise((resolve) => setTimeout(resolve, 250));
         const shot = await this.#templateCapture(aspect);
         const link = await this.#templateLink(base.palette);
-        pages.push(renderTemplate(templateId, {
+        pages.push(this.#renderPage(templateId, {
           ...base,
           ...shot,
           ...link,
@@ -3188,11 +3228,11 @@ export class UIController {
     const title = this.projectManager.current.name || "Map";
     const now = new Date();
     const [shot] = await this.mapController.captureViews([null], { aspect: 1.45 });
-    const extent = shot ? this.#viewCrop(1.45)?.extent : null;
+    const geo = shot ? this.#viewCrop(1.45)?.geo : null;
     const framed = shot ? await brandedMapImage(shot, { title, subtitle: `${now.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })} · ${this.#basemapLabel(this.mapController.getBasemapId())}`, palette }) : null;
     const pdf = new PdfDocument({ heading: title.toUpperCase(), logo: await loadBrandLogo(palette), palette, pageWidth: 792, pageHeight: 612 });
     const column = { x: 548, width: 196 };
-    if (framed) pdf.addImageAt(framed, { x: 48, y: pdf.top + 12, width: 484, height: pdf.top - 34, link: link?.url || null, geo: extent });
+    if (framed) pdf.addImageAt(framed, { x: 48, y: pdf.top + 12, width: 484, height: pdf.top - 34, link: link?.url || null, geo });
     let y = pdf.addTextAt("Layers", { x: column.x, y: pdf.top, width: column.width, size: 12, bold: true, color: pdf.colors.accent });
     const styleLabel = (renderer) => {
       const field = renderer?.field1 || renderer?.field;
@@ -10870,7 +10910,7 @@ export class UIController {
     const mapLink = derived && opened ? opened : await this.#mapShareLink().then((link) => link.url).catch(() => null);
     const links = { map: mapLink, place: locationUrl(globalThis.location.href, { latitude: point.latitude, longitude: point.longitude }), partial: derived && !opened };
     const capture = await this.mapController.captureImage().catch(() => null);
-    const geo = capture?.dataUrl ? this.#viewCrop()?.extent : null;
+    const geo = capture?.dataUrl ? this.#viewCrop()?.geo : null;
     const mapImage = capture?.dataUrl
       ? await brandedMapImage(capture, { title: String(place.address || "Location").split(",")[0], subtitle: `Location intelligence map · ${new Date().toLocaleString()}` })
       : null;

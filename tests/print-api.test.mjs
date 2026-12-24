@@ -4,7 +4,7 @@ import test from "node:test";
 import { smartImages } from "../js/gismap-core.js";
 import { embedProjectInPng, readProjectFromPng } from "../js/smart-image.js";
 import { MAP_TEMPLATES } from "../js/map-templates.js";
-import { createPrintApi, printFrame, resolvePrintOptions } from "../js/print-api.js";
+import { createPrintApi, georeferenceWarnings, printFrame, resolvePrintOptions } from "../js/print-api.js";
 import { createBriefingApi } from "../js/briefing-api.js";
 
 const PNG = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="), (c) => c.charCodeAt(0));
@@ -96,4 +96,33 @@ test("legacy extensions stay importable and writers use the current ones", async
   const project = await readFile(new URL("../js/project.js", import.meta.url), "utf8");
   assert.match(project, /zip\|gisx\|gmop\|gismap/);
   assert.doesNotMatch(project, /`[^`]*\.gmop?`/);
+});
+
+test("georeference is an option, reaches the frame, and an export says whether it happened", async () => {
+  assert.equal(printFrame({ georeference: false }).georeference, false);
+  assert.throws(() => resolvePrintOptions({ georeference: "yes" }, { template: "branded" }, MAP_TEMPLATES), code("INVALID_SPEC"));
+  const flat = api({ render: async () => ({ blob: new Blob(["x"]), file: new File(["x"], "x"), georeferenced: true, share: { url: "u", qr: true } }) });
+  const placed = await flat.print.exportPdf({ georeference: true });
+  assert.equal(placed.georeferenced, true);
+  assert.deepEqual(placed.warnings, []);
+  const tilted = api({ render: async (kind, options) => ({ blob: new Blob(["x"]), file: new File(["x"], "x"), georeferenced: false, geoIssues: options.frame.georeference === false ? [] : [{ page: 1, reason: "tilted" }], frame: options.frame, share: { url: "u", qr: true } }) });
+  const skipped = await tilted.print.exportPdf({ georeference: true });
+  assert.equal(skipped.georeferenced, false);
+  assert.match(skipped.warnings.join(" "), /Not georeferenced: the map is tilted or rotated/);
+  assert.equal("geoIssues" in skipped, false, "the reasons are told as warnings");
+  const off = await tilted.print.exportPdf({ georeference: false });
+  assert.equal(off.frame.georeference, false);
+  assert.deepEqual(off.warnings, [], "no warning when the caller turned it off");
+});
+
+test("the georeference warning names the real reason, and the bookmark pages it is about", () => {
+  assert.deepEqual(georeferenceWarnings([]), []);
+  assert.deepEqual(georeferenceWarnings(undefined), []);
+  const [wide] = georeferenceWarnings([{ page: 1, reason: "wide" }]);
+  assert.match(wide, /zoomed out too far\. Zoom in/);
+  assert.doesNotMatch(wide, /tilt/, "flattening would not help");
+  assert.deepEqual(georeferenceWarnings([{ page: 2, reason: "tilted" }, { page: 3, reason: "wide" }, { page: 5, reason: "tilted" }], { bookmarks: true }), [
+    "Pages 2, 5 not georeferenced: those bookmarks are tilted or rotated.",
+    "Page 3 not georeferenced: that bookmark is zoomed out too far.",
+  ]);
 });
