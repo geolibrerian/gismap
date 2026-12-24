@@ -115,7 +115,8 @@ body.fieldwork-desktop .workspace-pin:focus-visible { outline:2px solid var(--fo
 body.fieldwork-desktop .workspace-pin[aria-pressed="true"] { color:var(--green-2); border-color:var(--border-subtle); background:var(--surface-2); }
 body.fieldwork-desktop .workspace-pin[aria-pressed="true"] .workspace-pin__head { fill:currentColor; }
 @media (min-width: 881px), (min-width: 641px) and (orientation: landscape) {
-  body.fieldwork-desktop { padding-top: 56px; }
+  /* The space the header takes, for what docks below it (the attribute table in css/app.css). Unset where there is no header. */
+  body.fieldwork-desktop { --studio-header-height: 56px; padding-top: var(--studio-header-height); }
   body.fieldwork-desktop #app.app-shell { --sidebar: var(--workspace-width, 372px); grid-template-columns: var(--sidebar) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
   body.fieldwork-desktop.utility-panel-open #app.app-shell { grid-template-columns: var(--sidebar) minmax(260px, 1fr) min(var(--utility-panel-width, 360px), 38vw); }
   body.fieldwork-desktop.application-right-open #app.app-shell { grid-template-columns: var(--sidebar) minmax(260px, 1fr) var(--application-right-width, 380px); }
@@ -264,7 +265,7 @@ body.fieldwork-desktop .workspace-pin[aria-pressed="true"] .workspace-pin__head 
 .connection-panel [data-connection-results] { max-height: 220px; }
 .connection-panel [data-connection-status] { font-size: 12px; }
 body.briefing-presenting :is(.studio-header,.workspace-rail), body.shared-tour-only :is(.studio-header,.workspace-rail), body.shared-embed :is(.studio-header,.workspace-rail) { display: none; }
-body.fieldwork-desktop:is(.briefing-presenting,.shared-tour-only,.shared-embed) { padding-top: 0; }
+body.fieldwork-desktop:is(.briefing-presenting,.shared-tour-only,.shared-embed) { --studio-header-height: 0px; padding-top: 0; }
 /* An embed hides the sidebar, so the map takes the single remaining column. */
 body.fieldwork-desktop:is(.shared-embed,.shared-tour-only) #app.app-shell { grid-template-columns: minmax(0, 1fr); }
 body.fieldwork-desktop:is(.shared-embed,.shared-tour-only) #app .map-workspace { grid-column: 1 / -1; }

@@ -20,6 +20,17 @@ assert.match(css, /grid-template-areas:\s*"mobile-content"/);
 assert.match(css, /body\.insights-open\[data-insights-position="dock-top"\] (?:#app )?\.map-workspace/);
 assert.match(css, /body\.table-open\[data-table-position="dock-top"\] \.table-dialog/);
 assert.match(css, /body\.table-open\[data-table-position="dock-top"\] \.table-dialog\s*\{\s*inset:\s*var\(--mobile-brand-height\) 0 auto/, "On phones the attribute table opens below the app header.");
+// On desktop the docked attribute table opens below the app header, which reserves the same space for the page.
+const fieldwork = await readFile(new URL("../css/fieldwork.css", import.meta.url), "utf8");
+assert.match(css, /\[data-table-position="dock-left"\] \.table-dialog\s*\{\s*inset:\s*var\(--studio-header-height, 0px\) auto 0 /);
+assert.match(css, /\[data-table-position="dock-right"\] \.table-dialog\s*\{\s*inset:\s*var\(--studio-header-height, 0px\) 0 0 auto/);
+assert.match(css, /\[data-table-position="dock-top"\] \.table-dialog\s*\{\s*inset:\s*var\(--studio-header-height, 0px\) 0 auto /);
+assert.match(fieldwork, /body\.fieldwork-desktop \{ --studio-header-height: 56px; padding-top: var\(--studio-header-height\); \}/);
+assert.match(fieldwork, /:is\(\.briefing-presenting,\.shared-tour-only,\.shared-embed\) \{ --studio-header-height: 0px; padding-top: 0; \}/, "Modes without the header leave no gap above the table.");
+// Both files read the saved position, so a position missing from one is lost when the table is resized.
+const positions = await Promise.all(["../js/ui.js", "../js/attribute-table.js"].map(async (path) => (await readFile(new URL(path, import.meta.url), "utf8")).match(/const TABLE_POSITIONS = new Set\((\[[^\]]*\])\)/)?.[1]));
+assert.ok(positions[0]?.includes("dock-top"));
+assert.equal(positions[1], positions[0]);
 assert.match(css, /body\[data-insights-position\] \.insights-overlay\s*\{[^}]*inset:\s*0 auto [^;]*0;[^}]*width:\s*var\(--insights-overlay-width, 33\.333%\)/s, "Mobile Map Insight is a left side panel, one third of the map wide.");
 assert.match(css, /body\.insights-expanded\[data-insights-position\] \.insights-overlay\s*\{[^}]*width:\s*100%/s, "Mobile Map Insight expands to full screen.");
 assert.match(css, /@media \(max-width: 640px\)[\s\S]*\.map-workspace,\s*#viewDiv\s*\{[^}]*touch-action:\s*none;/);
