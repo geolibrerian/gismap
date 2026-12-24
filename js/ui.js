@@ -23,7 +23,7 @@ import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsur
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.102.2-umd-loader";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.102.2-umd-loader";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.103.0-geopdf";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.103.0-sheet-ticks";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
@@ -39,13 +39,13 @@ import { bindMobileSheetResize } from "./mobile-sheet-resize.js?v=0.52.7";
 import { BRAND } from "./brand.js";
 import { BRAND_LOGO, PdfDocument, brandedMapImage, brandedQrCanvas, imageToJpeg, loadBrandLogo, printPalette, qrAsset } from "./pdf-document.js?v=0.83.0-infographics";
 import { fitsMercator } from "./geo-fit.js?v=0.103.0-geopdf";
-import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImage, renderTemplate, templateCompact, templateMapAspect } from "./map-templates.js?v=0.82.0-geopdf";
+import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImage, renderTemplate, templateCompact, templateMapAspect } from "./map-templates.js?v=0.103.0-sheet-ticks";
 import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.71.0-subsurface";
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.103.0-geopdf";
+import { BriefingSlides } from "./briefing-slides.js?v=0.103.0-sheet-ticks";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.102.2-umd-loader";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -3089,8 +3089,8 @@ export class UIController {
   async #templateCapture(aspect) {
     const shot = await this.mapController.captureImage({ format: "jpg", quality: 92, width: 2400, aspect });
     const image = shot?.dataUrl ? await loadImage(shot.dataUrl) : null;
-    const { groundWidth = null, extent = null, geoIssue = "tilted" } = this.#viewCrop(aspect) || {};
-    return { map: image, groundWidth, extent, geoIssue };
+    const { groundWidth = null, extent = null, edges = null, geoIssue = "tilted" } = this.#viewCrop(aspect) || {};
+    return { map: image, groundWidth, extent, edges, geoIssue };
   }
 
   /** A drawn template page, with why its map cannot be georeferenced (see #templateCapture). */
@@ -3103,7 +3103,8 @@ export class UIController {
    * one), as captureImage takes it: its ground width in metres, and its extent in degrees
    * when the map is also north up. `geo` is that extent when it can georeference a map PDF;
    * otherwise geoIssue says why not: "tilted" (or rotated) or "wide" (zoomed out so far that
-   * the map does not line up with a grid). Null in a tilted view.
+   * the map does not line up with a grid). `edges` is the ground along each side, for
+   * edgeTicks. Null in a tilted view.
    */
   #viewCrop(aspect = null) {
     const size = this.mapController.getContainerSize();
@@ -3128,9 +3129,12 @@ export class UIController {
     const heading = Math.abs(camera?.heading || 0);
     const northUp = heading < 0.5 || heading > 359.5;
     const extent = west && east && north && south && northUp ? { west: west[0], east: east[0], north: north[1], south: south[1] } : null;
-    const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => ({ u, v, point: this.mapController.screenToMap(left + u * cropWidth, top + v * cropHeight) }));
+    const ground = (u, v) => this.mapController.screenToMap(left + u * cropWidth, top + v * cropHeight);
+    const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => ({ u, v, point: ground(u, v) }));
+    const along = (place) => Array.from({ length: 33 }, (_, index) => place(index / 32));
+    const edges = extent && { top: along((u) => ground(u, 0)), bottom: along((u) => ground(u, 1)), left: along((v) => ground(0, v)), right: along((v) => ground(1, v)) };
     const geoIssue = !northUp ? "tilted" : fitsMercator(extent, corners) ? null : "wide";
-    return { groundWidth, extent, geo: geoIssue ? null : extent, geoIssue };
+    return { groundWidth, extent, edges, geo: geoIssue ? null : extent, geoIssue };
   }
 
   /**

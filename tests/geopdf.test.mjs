@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { buildLocationReportPdf } from "../js/location-report.js";
 import { fitsMercator } from "../js/geo-fit.js";
+import { edgeTicks } from "../js/map-templates.js";
 import { PdfDocument, geoExtent, geoViewport } from "../js/pdf-document.js";
 
 const pdfText = async (pdf) => Buffer.from(await (pdf.toBlob ? pdf.toBlob() : pdf).arrayBuffer()).toString("latin1");
@@ -126,4 +127,53 @@ test("a globe zoomed out past the grid is not georeferenced, and a flat map of a
   assert.equal(globe(1.7), false, "corners off the globe");
   assert.equal(fitsMercator(null), false);
   assert.equal(fitsMercator({ west: 0, south: 80, east: 10, north: 89 }), false, "beyond Web Mercator");
+});
+
+// What each side of a map shows, given the ground at a share of its width and height.
+const steps = Array.from({ length: 33 }, (_, index) => index / 32);
+const sides = (at) => ({ top: steps.map((u) => at(u, 0)), bottom: steps.map((u) => at(u, 1)), left: steps.map((v) => at(0, v)), right: steps.map((v) => at(1, v)) });
+const values = (ticks) => ticks.map(({ value }) => value);
+
+test("field sheet ticks on a flat map sit on the Web Mercator grid", () => {
+  const inverse = (y) => (2 * Math.atan(Math.exp(y)) - Math.PI / 2) * (180 / Math.PI);
+  const flat = ({ west, south, east, north }) => edgeTicks(sides((u, v) => [west + u * (east - west), inverse(mercatorY(north) - v * (mercatorY(north) - mercatorY(south)))]));
+  const box = { west: -125, south: 19, east: -65, north: 56 };
+  const ticks = flat(box);
+  assert.deepEqual(values(ticks.bottom), [-120, -110, -100, -90, -80, -70]);
+  assert.deepEqual(values(ticks.left), [20, 25, 30, 35, 40, 45, 50, 55]);
+  for (const side of ["bottom", "top"]) for (const { value, at } of ticks[side]) assert.ok(Math.abs(at - (value + 125) / 60) < 1e-9);
+  for (const side of ["left", "right"]) for (const { value, at } of ticks[side]) assert.ok(Math.abs(at - (mercatorY(56) - mercatorY(value)) / (mercatorY(56) - mercatorY(19))) < 0.001);
+  // The Pacific, with the engine reporting longitudes either side of the 180° line.
+  const pacific = edgeTicks(sides((u, v) => { const lon = 120 + u * 120; return [lon > 180 ? lon - 360 : lon, 40 - v * 60]; }));
+  assert.deepEqual(values(pacific.bottom).map((value) => ((value % 360) + 360) % 360), [120, 140, 160, 180, 200, 220, 240]);
+  pacific.bottom.forEach(({ at }, index) => assert.ok(Math.abs(at - index / 6) < 1e-9, "evenly spaced, with no jump at 180°"));
+});
+
+test("field sheet ticks on a globe sit where the lines cross each side", () => {
+  const radians = Math.PI / 180;
+  const [lat0, lon0, width, height] = [37 * radians, -119, 1, 0.9];
+  // A globe from straight above 37° N, as ArcGIS draws it, and the page position of a place on it.
+  const ground = (u, v) => {
+    const [x, y] = [(u - 0.5) * width, (0.5 - v) * height];
+    const z = Math.sqrt(1 - x * x - y * y);
+    return [lon0 + Math.atan2(x, z * Math.cos(lat0) - y * Math.sin(lat0)) / radians, Math.asin(z * Math.sin(lat0) + y * Math.cos(lat0)) / radians];
+  };
+  const edges = sides(ground);
+  const ticks = edgeTicks(edges);
+  const place = { bottom: (at) => ground(at, 1), top: (at) => ground(at, 0), left: (at) => ground(0, at), right: (at) => ground(1, at) };
+  for (const [side, axis] of [["bottom", 0], ["top", 0], ["left", 1], ["right", 1]]) {
+    assert.ok(ticks[side].length >= 3, side);
+    for (const { value, at } of ticks[side]) assert.ok(Math.abs(place[side](at)[axis] - value) < 0.1, `${side} ${value}`);
+  }
+  const at = (side, value) => ticks[side].find((tick) => tick.value === value).at;
+  assert.ok(Math.abs(at("bottom", -100) - at("top", -100)) > 0.05, "a leaning meridian meets the top and bottom at different places");
+  // Space past the globe's rim has no ground, and so no ticks.
+  const rim = edgeTicks({ ...edges, top: edges.top.map((point, index) => (index > 8 && index < 24 ? point : null)) });
+  assert.ok(rim.top.length && rim.top.every((tick) => tick.at > 8 / 32 && tick.at < 24 / 32));
+  assert.deepEqual(edgeTicks({ ...edges, right: edges.right.map(() => null) }).right, []);
+});
+
+test("rough ground along a side gives one tick per line", () => {
+  const ticks = edgeTicks(sides((u, v) => [-119 + u * 0.4 + 0.006 * Math.sin(u * 300), 34 - v * 0.4]));
+  assert.equal(new Set(values(ticks.bottom)).size, ticks.bottom.length);
 });

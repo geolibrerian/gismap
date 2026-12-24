@@ -241,35 +241,69 @@ function qr(context, data, x, y, size, { caption = "Open the live map", color = 
   return data.linkUrl ? { x, y, w: size, h: size, url: data.linkUrl } : null;
 }
 
+/**
+ * Where round longitudes and latitudes cross the edges of a north-up map. `edges` has the
+ * [longitude, latitude] at even steps along each side (top and bottom from the left, left and
+ * right from the top), or null where the map shows no ground. Reading each side keeps the ticks
+ * true on a globe, where meridians lean and parallels curve. Each tick is { value, at }, with
+ * `at` the share of the side from its start; top and right repeat the values labelled opposite.
+ */
+export function edgeTicks(edges) {
+  const middle = edges.bottom[(edges.bottom.length - 1) / 2]?.[0] ?? 0;
+  // One continuous run of longitudes, so a map across the 180° line has no jump.
+  const longitudes = (side) => side.map((point) => (point ? point[0] - 360 * Math.round((point[0] - middle) / 360) : null));
+  const latitudes = (side) => side.map((point) => (point ? point[1] : null));
+  const marks = (values) => {
+    const known = values.filter((value) => value !== null);
+    const min = Math.min(...known);
+    const max = Math.max(...known);
+    if (!(max > min)) return [];
+    const step = niceDistance((max - min) / 4);
+    const list = [];
+    for (let index = Math.ceil(min / step); index * step <= max; index += 1) list.push(Number((index * step).toFixed(6)));
+    return list;
+  };
+  const crossings = (values, wanted) => wanted.flatMap((mark) => {
+    const found = [];
+    for (let index = 1; index < values.length; index += 1) {
+      const [from, to] = [values[index - 1], values[index]];
+      if (from === null || to === null || from === to || Math.abs(to - from) > 180 || (from - mark) * (to - mark) > 0) continue;
+      const at = (index - 1 + (mark - from) / (to - from)) / (values.length - 1);
+      // Hills can make a side cross the same line twice in one place.
+      if (!found.length || at - found.at(-1).at > 0.03) found.push({ value: mark, at });
+    }
+    return found;
+  });
+  const [bottom, top] = [edges.bottom, edges.top].map(longitudes);
+  const [left, right] = [edges.left, edges.right].map(latitudes);
+  const [meridians, parallels] = [marks(bottom), marks(left)];
+  return { bottom: crossings(bottom, meridians), top: crossings(top, meridians), left: crossings(left, parallels), right: crossings(right, parallels) };
+}
+
 /** Latitude/longitude ticks around a flat map, labelled at the outside edge. */
 function graticule(context, data, rect, size) {
-  const extent = data.extent;
-  if (!extent) return;
-  const ticks = (min, max) => {
-    const step = niceDistance((max - min) / 4) || 1;
-    const values = [];
-    for (let value = Math.ceil(min / step) * step; value <= max; value += step) values.push(Number(value.toFixed(6)));
-    return values;
-  };
-  const mercator = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
-  const yFor = (lat) => rect.y + rect.h * (mercator(extent.north) - mercator(lat)) / (mercator(extent.north) - mercator(extent.south));
-  const xFor = (lon) => rect.x + rect.w * (lon - extent.west) / (extent.east - extent.west);
+  if (!data.extent || !data.edges) return;
+  const ticks = edgeTicks(data.edges);
   const label = (value, positive, negative) => `${Math.abs(value).toFixed(Math.abs(value) % 1 ? 2 : 0)}°${value >= 0 ? positive : negative}`;
+  const line = (x, y, dx, dy) => { context.beginPath(); context.moveTo(x, y); context.lineTo(x + dx, y + dy); context.stroke(); };
   context.save();
   context.strokeStyle = "#17201d";
   context.lineWidth = Math.max(1, size / 12);
-  for (const lon of ticks(extent.west, extent.east)) {
-    const x = xFor(lon);
-    context.beginPath(); context.moveTo(x, rect.y - size * 0.5); context.lineTo(x, rect.y); context.moveTo(x, rect.y + rect.h); context.lineTo(x, rect.y + rect.h + size * 0.5); context.stroke();
-    text(context, label(lon, "E", "W"), x - size * 3, rect.y + rect.h + size * 0.6, size * 6, { size: size * 0.8, align: "center" });
+  for (const { at } of ticks.top) line(rect.x + rect.w * at, rect.y, 0, -size * 0.5);
+  for (const { at } of ticks.right) line(rect.x + rect.w, rect.y + rect.h * at, size * 0.5, 0);
+  for (const { value, at } of ticks.bottom) {
+    const x = rect.x + rect.w * at;
+    line(x, rect.y + rect.h, 0, size * 0.5);
+    const longitude = value - 360 * Math.round(value / 360);
+    text(context, label(longitude, "E", "W"), x - size * 3, rect.y + rect.h + size * 0.6, size * 6, { size: size * 0.8, align: "center" });
   }
-  for (const lat of ticks(extent.south, extent.north)) {
-    const y = yFor(lat);
-    context.beginPath(); context.moveTo(rect.x - size * 0.5, y); context.lineTo(rect.x, y); context.moveTo(rect.x + rect.w, y); context.lineTo(rect.x + rect.w + size * 0.5, y); context.stroke();
+  for (const { value, at } of ticks.left) {
+    const y = rect.y + rect.h * at;
+    line(rect.x, y, -size * 0.5, 0);
     context.save();
     context.translate(rect.x - size * 0.7, y);
     context.rotate(-Math.PI / 2);
-    text(context, label(lat, "N", "S"), -size * 3, -size * 0.9, size * 6, { size: size * 0.8, align: "center" });
+    text(context, label(value, "N", "S"), -size * 3, -size * 0.9, size * 6, { size: size * 0.8, align: "center" });
     context.restore();
   }
   context.restore();
