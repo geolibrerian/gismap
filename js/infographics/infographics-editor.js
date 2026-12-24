@@ -13,8 +13,8 @@ import { drawingCsv, drawnFlowTable, startFlowDrawing } from "./flow-draw.js?v=0
 import { GRID_COLUMNS, checkGridRows, parsePastedRows, typedFlowTable } from "./flow-table-grid.js?v=0.86.0-owndata";
 import { placeKeyFields, placeLayerUid, placeLayers, placeLookupId, readPlaceLookup } from "./flow-places.js?v=0.86.0-owndata";
 import { FLOW_OVERLAY_ID, buildFlowArcsItem, flowArcsModel } from "./flow-map-3d.js?v=0.85.4-flow-pan";
-import { BOUNDARY_CREDIT, flowMapGeo, loadGeoModules } from "./infographics-geo.js";
-import { loadD3 } from "./d3-loader.js";
+import { BOUNDARY_CREDIT, flowMapGeo, loadGeoModules } from "./infographics-geo.js?v=0.102.2-umd-loader";
+import { loadD3 } from "./d3-loader.js?v=0.102.2-umd-loader";
 import { VIEW_LABELS } from "./flow-views.js";
 import { flowReportFileStem, flowReportPdf } from "./flow-map-pdf.js";
 import { dataUrlBytes, loadBrandLogo, printPalette } from "../pdf-document.js?v=0.83.0-infographics";

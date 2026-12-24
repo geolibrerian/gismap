@@ -5,7 +5,7 @@ import { graphicToGeoJSONFeature } from "./export/export-core.js?v=0.18.2";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { BIN_STATISTICS, binPoints } from "./hex-binning.js?v=0.1.0";
 import { randomPointsByValue } from "./random-points.js?v=0.1.0";
-import { loadUmdLibrary } from "./umd-loader.js?v=0.102.1-umd-loader";
+import { loadUmdLibrary } from "./umd-loader.js?v=0.102.2-umd-loader";
 
 export const MAX_ANALYSIS_FEATURES = 20000;
 /** Binning only counts, so it reads more of a layer. */

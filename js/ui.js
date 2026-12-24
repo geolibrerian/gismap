@@ -1,4 +1,4 @@
-import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.102.1-umd-loader";
+import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.102.2-umd-loader";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.100.1-welcome-button";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
@@ -16,14 +16,14 @@ import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.100.0-delete-projects";
 import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.100.0-delete-projects";
-import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.102.1-umd-loader";
-import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.95.4-menus";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.102.2-umd-loader";
+import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.102.2-umd-loader";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsurface";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.102.1-umd-loader";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.98.10-readout-position";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.102.2-umd-loader";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.102.2-umd-loader";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.102.1-umd-loader";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.102.2-umd-loader";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
@@ -44,29 +44,29 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.102.1-umd-loader";
-import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.80.0-grow";
+import { BriefingSlides } from "./briefing-slides.js?v=0.102.2-umd-loader";
+import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.102.2-umd-loader";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
 import { conditionsToWhere } from "./filter-sql.js?v=0.1.0";
-import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.80.0-grow";
+import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.102.2-umd-loader";
 import { briefingFileStem } from "./briefing-pdf.js?v=0.82.0-geopdf";
 import { RAMPS, rampColors, compileRenderer } from "./renderer-spec.js?v=0.29.1";
 import { bindSubsurfaceControls, canDrawBelowGround, subsurfaceControlsMarkup } from "./subsurface-controls.js?v=0.71.0-subsurface";
 import { listedOrder, spatialChartColor, spatialChartGroupColor, spreadColors } from "./spatial-chart.js?v=0.71.0-subsurface";
 import { saveEngine } from "./engine-preference.js?v=0.52.1";
 import { BASEMAPS } from "./basemap-catalog.js?v=0.53.0-gallery1";
-import { CartographyLab } from "./cartography-lab.js?v=0.80.0-grow";
+import { CartographyLab } from "./cartography-lab.js?v=0.102.2-umd-loader";
 import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=7";
 import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.77.0-tutorial";
-import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.80.0-grow";
-import { CinematicModeController } from "./cinematic/mode.js?v=0.80.0-grow";
-import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.2.0";
+import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.102.2-umd-loader";
+import { CinematicModeController } from "./cinematic/mode.js?v=0.102.2-umd-loader";
+import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.102.2-umd-loader";
 import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.1.0";
 import { bindEnginePickers, engineOptionsMarkup, syncEnginePickers } from "./engine-picker.js?v=0.1.0";
-import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.81.0-colors";
+import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.102.2-umd-loader";
 import { PROVENANCE_STATUSES } from "./cinematic/clock.js?v=0.1.0";
-import { recommendAnimations } from "./cinematic/recommend.js?v=0.80.0-grow";
+import { recommendAnimations } from "./cinematic/recommend.js?v=0.102.2-umd-loader";
 
 // What each provenance label tells a viewer about a track's displayed progression.
 const PROVENANCE_HELP = Object.freeze({
@@ -77,10 +77,10 @@ const PROVENANCE_HELP = Object.freeze({
   illustrative: "Illustrative: decorative motion that does not measure anything.",
 });
 import { numericFieldCandidates, temporalFieldCandidates, textFieldCandidates } from "./cinematic/temporal-adapter.js?v=0.4.0-sequence";
-import { buildClipPackage, clipToCinematicSpec, createCinematicClip, exportCinematicClip, normalizeCinematicClip } from "./cinematic/clip-model.js?v=0.80.0-grow";
-import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, exportCinematicVideo, observationIndexAt, renderClipPoster } from "./cinematic/clip-export.js?v=0.80.0-grow";
-import { CHART_PANEL_PLACEMENTS, CHART_TYPES, PRESENTATION_TARGETS, chartFields, chartOption, createChartSpec, displayChartRows, loadECharts, queryChart, recommendCharts, renderChartFallback, rowsAsCsv } from "./charting-tools.js?v=0.68.0-charts1";
-import { MapChartOverlayController } from "./map-chart-tools.js?v=0.68.0-charts1";
+import { buildClipPackage, clipToCinematicSpec, createCinematicClip, exportCinematicClip, normalizeCinematicClip } from "./cinematic/clip-model.js?v=0.102.2-umd-loader";
+import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, exportCinematicVideo, observationIndexAt, renderClipPoster } from "./cinematic/clip-export.js?v=0.102.2-umd-loader";
+import { CHART_PANEL_PLACEMENTS, CHART_TYPES, PRESENTATION_TARGETS, chartFields, chartOption, createChartSpec, displayChartRows, loadECharts, queryChart, recommendCharts, renderChartFallback, rowsAsCsv } from "./charting-tools.js?v=0.102.2-umd-loader";
+import { MapChartOverlayController } from "./map-chart-tools.js?v=0.102.2-umd-loader";
 import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummary } from "./text-box-editor.js?v=0.65.0-paths";
 import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.65.0-paths";
 import { normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
@@ -2151,7 +2151,7 @@ export class UIController {
           break;
         }
         case "tools-spatial-analysis": {
-          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.102.1-umd-loader");
+          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.102.2-umd-loader");
           openSpatialAnalysis(this, globalThis.gisMapOnline.analysis);
           break;
         }
@@ -3670,7 +3670,7 @@ export class UIController {
   /** Tools › Infographics: the editor and D3 geography load only when it opens. */
   async #openInfographics({ layerUid = null, source = null } = {}) {
     try {
-      const { openInfographicsEditor } = await import("./infographics/infographics-editor.js?v=0.87.2-flow-pan");
+      const { openInfographicsEditor } = await import("./infographics/infographics-editor.js?v=0.102.2-umd-loader");
       await openInfographicsEditor(this, { layerUid, source });
     } catch (error) {
       this.error(error.message || "The infographics editor could not open.");
@@ -9968,7 +9968,7 @@ export class UIController {
           this.#openLabelEditor(uid);
           break;
         case "random-points": {
-          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.102.1-umd-loader");
+          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.102.2-umd-loader");
           const fields = numericLayerFields(layer);
           const field = fields.find((item) => /pop/i.test(item.name)) || fields[0];
           await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -9976,7 +9976,7 @@ export class UIController {
           break;
         }
         case "hexbin": {
-          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.102.1-umd-loader");
+          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.102.2-umd-loader");
           // Activating the layer redraws the side panel; the tool docks once that has settled.
           await new Promise((resolve) => requestAnimationFrame(resolve));
           openSpatialAnalysis(this, globalThis.gisMapOnline.analysis, { operation: "hexbin", input: uid });

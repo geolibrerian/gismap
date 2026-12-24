@@ -1,20 +1,16 @@
 // LiDAR point clouds (LAS, LAZ, XYZ) as three.js Points in a local metre frame.
 import { lasCrs, parseLas, readLasHeader, readLasPoints } from "../../pointcloud-las.js?v=0.1.0";
 import { parseXyz, pointColors } from "../../pointcloud-color.js?v=0.1.0";
-import { localFrame, projectionFor, unitFactor } from "../../geo-frame.js?v=0.1.0";
+import { localFrame, projectionFor, unitFactor } from "../../geo-frame.js?v=0.102.2-umd-loader";
+import { loadUmdLibrary } from "../../umd-loader.js?v=0.102.2-umd-loader";
 
 const LAZ_PERF = "https://cdn.jsdelivr.net/npm/laz-perf@0.0.6/lib/web/";
 let lazPerfLoading = null;
 
 /** The laz-perf WebAssembly decoder (LASzip), loaded once. */
 function loadLazPerf() {
-  lazPerfLoading ??= new Promise((resolve, reject) => {
-    if (globalThis.createLazPerf) return resolve(globalThis.createLazPerf);
-    const script = document.createElement("script");
-    script.src = `${LAZ_PERF}laz-perf.js`;
-    script.addEventListener("load", () => (globalThis.createLazPerf ? resolve(globalThis.createLazPerf) : reject(new Error("The LAZ decoder did not load."))), { once: true });
-    script.addEventListener("error", () => reject(new Error("The LAZ decoder could not be downloaded.")), { once: true });
-    document.head.append(script);
+  lazPerfLoading ??= loadUmdLibrary({
+    url: `${LAZ_PERF}laz-perf.js`, name: "createLazPerf", ready: (value) => typeof value === "function", failure: "The LAZ decoder could not be downloaded.",
   }).then((create) => create({ locateFile: (name) => `${LAZ_PERF}${name}` })).catch((error) => { lazPerfLoading = null; throw error; });
   return lazPerfLoading;
 }

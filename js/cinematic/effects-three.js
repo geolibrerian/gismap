@@ -4,7 +4,7 @@
 // zoom 16, and whose motion reads one continuous clock, so stepping to the next
 // observation never restarts a flame or a ripple. Newly observed features
 // (`fresh`) flare when they appear; older ones in a build-up settle down.
-import { CINEMATIC_EFFECTS, EFFECT_QUALITY, areaBuffers, areaSeeds, chosenEffectColor, discBuffers, effectFields, effectFrame, effectParts, interiorShown, particleSeeds, partsBounds, quadBuffers, ribbonBuffers } from "./cinematic-effects.js?v=0.81.0-colors";
+import { CINEMATIC_EFFECTS, EFFECT_QUALITY, areaBuffers, areaSeeds, chosenEffectColor, discBuffers, effectFields, effectFrame, effectParts, interiorShown, particleSeeds, partsBounds, quadBuffers, ribbonBuffers } from "./cinematic-effects.js?v=0.102.2-umd-loader";
 import { sizeFactor } from "./effect-data.js?v=0.2.0";
 import { trackTime } from "./clock.js?v=0.1.0";
 

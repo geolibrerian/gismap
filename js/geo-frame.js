@@ -1,6 +1,7 @@
 // Coordinate helpers for 3D data on a web map: projection definitions for proj4,
 // unit factors, and a local east-north-up frame in metres around an origin.
 // proj4 itself loads only when a layer needs it (see loadProj4).
+import { loadUmdLibrary } from "./umd-loader.js?v=0.102.2-umd-loader";
 
 const PROJ4_URL = "https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js";
 const EARTH_CIRCUMFERENCE = 40075016.68557849;
@@ -52,19 +53,9 @@ export function localFrame([originLon, originLat]) {
   };
 }
 
-let proj4Loading = null;
 /** proj4js from a pinned CDN build, loaded once. */
 export function loadProj4() {
-  if (globalThis.proj4) return Promise.resolve(globalThis.proj4);
-  if (typeof document === "undefined") return Promise.reject(new Error("Reprojection needs a browser."));
-  proj4Loading ??= new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = PROJ4_URL;
-    script.addEventListener("load", () => (globalThis.proj4 ? resolve(globalThis.proj4) : reject(new Error("proj4 did not load."))), { once: true });
-    script.addEventListener("error", () => reject(new Error("proj4 could not be downloaded.")), { once: true });
-    document.head.append(script);
-  }).catch((error) => { proj4Loading = null; throw error; });
-  return proj4Loading;
+  return loadUmdLibrary({ url: PROJ4_URL, name: "proj4", ready: (value) => typeof value === "function", failure: "proj4 could not be downloaded." });
 }
 
 /**
