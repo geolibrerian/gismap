@@ -14,7 +14,7 @@ This branch implements the Fieldwork brand guide as an update to the existing GI
 
 - **Add layer:** choose a local file, ArcGIS service, Geo URL or the data catalog.
 - **Map Notes:** target and note first; optional metadata and map context use disclosures. Draft/session warnings and validation remain available. The existing right-panel separator handles resizing.
-- **Style layer:** Color, Height, Filter and Effects tabs retain input values. Height is enabled for 3D charts. Live preview, apply, saved styles and sharing retain their existing behavior. Advanced style remains available under More layer tools.
+- **Style:** one panel with two tabs. Style holds the flat look (what varies, colours, symbols, sizes and classes). Advanced holds everything else: 3D, animated effect with suggested animations, below ground, filter, saved styles and sharing. Both keep unsaved input while you switch. Live preview draws changes as you make them; Advanced style under More layer tools opens the panel on its second tab.
 - **ArcGIS service:** URL and optional title first; type, refresh and compatibility help under Advanced settings. Connection errors stay outside the disclosure.
 - **DuckDB:** Local file, Remote URL and Advanced tabs. Import/load starts the existing runtime on demand. SQL, runtime controls and technical help remain in Advanced. Local data is still cleared on reload.
 - Briefing and tour empty-state copy is shorter; their existing authoring workflows remain intact.

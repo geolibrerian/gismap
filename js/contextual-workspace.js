@@ -62,10 +62,10 @@ export const CONTEXT_ACTIONS = Object.freeze({
   "create-briefing": { label: "Create a briefing", description: "Open the briefing workspace", category: "create", command: "briefing", mutatesProject: true },
   "create-tour": { label: "Create a tour", description: "Open the guided tour workspace", category: "create", command: "tour", mutatesProject: true },
   "presentation-skins": { label: "Interface skins", description: "Choose a look for the app and its Skin basemap", category: "create", command: "skins", mutatesProject: false },
-  "style-layer": { label: "Style layer", description: "Open this layer in Cartography Lab", category: "style", command: "style", mutatesProject: false },
-  "filter-layer": { label: "Filter layer", description: "Choose conditions in Cartography Lab", category: "filter", command: "filter", mutatesProject: false },
-  "explore-time": { label: "Explore change over time", description: "Choose a date or year condition in Cartography Lab", category: "filter", command: "time", mutatesProject: false },
-  "explore-3d": { label: "Make a 3D map", description: "Open Cartography Lab to configure a 3D view", category: "visualize", command: "threeDimensional", mutatesProject: false },
+  "style-layer": { label: "Style layer", description: "Open this layer in the Style panel", category: "style", command: "style", mutatesProject: false },
+  "filter-layer": { label: "Filter layer", description: "Choose conditions in Advanced style", category: "filter", command: "filter", mutatesProject: false },
+  "explore-time": { label: "Explore change over time", description: "Choose a date or year condition in Advanced style", category: "filter", command: "time", mutatesProject: false },
+  "explore-3d": { label: "Make a 3D map", description: "Open Advanced style to set up a 3D view", category: "visualize", command: "threeDimensional", mutatesProject: false },
   "view-table": { label: "View table", description: "Inspect layer records", category: "inspect", command: "table", mutatesProject: false },
 });
 

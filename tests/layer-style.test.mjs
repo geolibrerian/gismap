@@ -1,4 +1,4 @@
-// Layer styles (Cartography Lab): the file format, what it becomes, and the in-page API.
+// Layer styles (Style › Advanced): the file format, what it becomes, and the in-page API.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { describeLayerStyle, layerStyleBriefing, layerStyleFileName, layerStyleFromLayer, layerStyleMapSpec, layerStyleRankField, mergeLayerStyles, normalizeLayerStyle, stylesForSource } from "../js/layer-style.js";

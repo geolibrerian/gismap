@@ -7,7 +7,7 @@ import { madeWithForPage, madeWithHtml } from "../../made-with.js?v=0.65.8-made-
 import { tourChapterPoint, tourMarkerDataUrl } from "../tour-markers.js?v=0.65.9-tourpins";
 import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.54.0-vector1";
 import { arcgisMetadata } from "../../source-inspector.js?v=0.71.0-subsurface";
-import { chooseStyleField, compileRenderer, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.29.1";
+import { MARKER_SYMBOLS, chooseStyleField, compileRenderer, markerSymbolName, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.103.4-markers";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
 import { ENGINE_CAPABILITIES, unsupported } from "../engine-interface.js?v=0.101.0-data";
 import { loadArcGISRuntime } from "./arcgis-loader.js?v=0.38.0";
@@ -15,8 +15,8 @@ import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0
 import { normalizeSpatialChart } from "../../spatial-chart.js?v=0.71.0-subsurface";
 import { spatialChartArcgis } from "../../spatial-chart-arcgis.js?v=0.71.0-subsurface";
 import { readPointColumns } from "../../point-columns.js?v=0.103.2-point-columns";
-import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, subsurfaceArcgis } from "../../subsurface.js?v=0.71.0-subsurface";
-import { legendForLayer } from "../maplibre/legend.js?v=0.103.1-category-fields";
+import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, subsurfaceArcgis } from "../../subsurface.js?v=0.103.4-markers";
+import { legendForLayer } from "../maplibre/legend.js?v=0.103.4-markers";
 import { queryGeometry } from "../maplibre/arcgis-service.js?v=0.101.0-data";
 import { workingMetadata } from "../../data/working-metadata.js?v=0.101.0-data";
 
@@ -1324,9 +1324,9 @@ export class ArcGISEngine {
         categories = [...counts].map(([value, count]) => ({ value, count }));
       }
       const alias = (layer.fields || []).find((field) => field.name === spec.field)?.alias;
-      layer.renderer = compileRenderer(spec, { geometryType: layer.geometryType, values, categories, fieldAlias: alias });
+      layer.renderer = loadableAssets(compileRenderer(spec, { geometryType: layer.geometryType, values, categories, fieldAlias: alias }));
     }
-    config.renderer = layer.renderer?.toJSON?.() ?? null;
+    config.renderer = portableAssets(layer.renderer?.toJSON?.() ?? null);
     config.rendererSpec = spec;
     this.layerConfigs.set(uid, config);
     this.events.publish("layer:changed", { uid });
@@ -1751,7 +1751,7 @@ export class ArcGISEngine {
   #withSymbols(renderer, makeSymbol, fallback = "#1b7f6a") {
     const copy = renderer.clone?.() ?? structuredClone(renderer);
     const remake = (symbol) => {
-      const color = symbol?.color ?? symbol?.symbolLayers?.getItemAt?.(0)?.material?.color ?? symbol?.symbolLayers?.[0]?.material?.color;
+      const color = symbol?.color ?? symbol?.symbolLayers?.getItemAt?.(0)?.material?.color ?? symbol?.symbolLayers?.[0]?.material?.color ?? MARKER_SYMBOLS[markerSymbolName(symbol?.url)]?.color;
       return makeSymbol(color?.toRgba?.() ?? color ?? fallback);
     };
     if (copy.type === "simple") copy.symbol = remake(copy.symbol);
@@ -1764,7 +1764,7 @@ export class ArcGISEngine {
   /** The current style's classes and colours (live SDK renderer), for extruding without losing them. */
   #rendererPalette(renderer) {
     const colorOf = (symbol) => {
-      const color = symbol?.color ?? symbol?.symbolLayers?.getItemAt?.(0)?.material?.color ?? symbol?.symbolLayers?.[0]?.material?.color;
+      const color = symbol?.color ?? symbol?.symbolLayers?.getItemAt?.(0)?.material?.color ?? symbol?.symbolLayers?.[0]?.material?.color ?? MARKER_SYMBOLS[markerSymbolName(symbol?.url)]?.color;
       return color?.toRgba?.() ?? color ?? null;
     };
     const otherVariables = (renderer?.visualVariables || []).filter((variable) => variable.type !== "size").map((variable) => variable.toJSON?.() ?? variable);

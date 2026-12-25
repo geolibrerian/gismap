@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://gismap.online/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://gismap.online/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://gismap.online/discover/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/discover/examples/3d-strata/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://gismap.online/discover/engines/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://gismap.online/discover/engines/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://gismap.online/discover/learn/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/discover/ai/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/discover/ai/publish-with-gismap-si/</loc><lastmod>2026-12-21</lastmod></url>
@@ -67,7 +67,7 @@
   <url><loc>https://gismap.online/ai-story-map-generator/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/guides/course/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/guides/course/basics/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://gismap.online/guides/course/level-1/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://gismap.online/guides/course/level-1/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://gismap.online/guides/course/level-1b/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/guides/course/level-2/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/guides/course/level-3/</loc><lastmod>2026-12-21</lastmod></url>
@@ -121,7 +121,7 @@
   <url><loc>https://gismap.online/support/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/philosophy/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/gismap-si/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://gismap.online/llms.txt</loc><lastmod>2026-12-20</lastmod></url>
-  <url><loc>https://gismap.online/llms-full.txt</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://gismap.online/llms.txt</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://gismap.online/llms-full.txt</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://gismap.online/api/catalog.json</loc><lastmod>2026-11-30</lastmod></url>
 </urlset>

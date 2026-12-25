@@ -1,4 +1,4 @@
-// The "Below ground" controls (Style layer › Below, and Advanced style): depth,
+// The "Below ground" controls (Style › Advanced): depth,
 // thickness or diameter from a fixed value or a field in its units, depth
 // exaggeration and colour. Changes apply right away, like an animated effect.
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);

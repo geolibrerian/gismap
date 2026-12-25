@@ -59,7 +59,7 @@ runs its own animation loop.
 
 ## UX entry points
 
-- **Layer → More layer tools → Animate**: ranked suggestions with the reason
+- **Layer → Style → Advanced → Suggested animations**: ranked suggestions with the reason
   each was offered and its provenance; Ambient ones apply on the map without
   Cinematic mode, any can open in Cinematic.
 - **Cinematic panel**: Ambient scenes show Play/Pause for the loop (no

@@ -1,7 +1,7 @@
 // Build the legend from the same ArcGIS renderer symbols used by MapLibre's
 // paint adapter. The Mapbox legend plugin works on style layers, but GISMap Online
 // creates several style layers per dataset and retains class labels here.
-import { categoryKey, rendererToPaint, rendererValue, symbolColor, symbolPaint } from "./arcgis-renderer.js?v=0.103.1-category-fields";
+import { categoryKey, rendererToPaint, rendererValue, symbolColor, symbolPaint } from "./arcgis-renderer.js?v=0.103.4-markers";
 
 export function legendForLayer(record, fallbackColor) {
   // A map or image service draws its own pictures; its published legend swatches stand in for symbols.

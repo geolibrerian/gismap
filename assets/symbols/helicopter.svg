@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <style>.spin{animation:spin 1.2s linear infinite;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:center}.bob{animation:bob 1.2s ease-in-out infinite;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:center}.rotor{animation:rotor 1.2s linear infinite;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:center}@keyframes spin{to{transform:rotate(180deg)}}@keyframes bob{0%,50%,100%{transform:none}25%,75%{transform:translateY(-1.5px)}}@keyframes rotor{0%,25%,50%,75%,100%{transform:none}12.5%,37.5%,62.5%,87.5%{transform:scaleX(.35)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+  <g fill="#fffaf2" stroke="#fffaf2" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+    <path d="M18 33c0-9 7-14 18-14 13 0 21 6 21 14 0 7-6 11-14 11H31c-8 0-13-4-13-11Z" class="bob"/>
+    <path d="M22 30 11 27" class="bob" fill="none" stroke-width="10"/>
+    <path d="M36 19v-6" class="bob" fill="none" stroke-width="9"/>
+    <path d="M24 53h28M31 44v8M44 44v8" class="bob" fill="none" stroke-width="8.5"/>
+    <path d="M10 11h50" class="rotor" fill="none" stroke-width="9"/>
+    <path d="M11 21v12" class="spin" fill="none" stroke-width="8.5"/>
+  </g>
+  <path fill="#d9480f" d="M18 33c0-9 7-14 18-14 13 0 21 6 21 14 0 7-6 11-14 11H31c-8 0-13-4-13-11Z" class="bob"/>
+  <path fill="none" stroke="#d9480f" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" d="M22 30 11 27" class="bob"/>
+  <path fill="none" stroke="#33383d" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M36 19v-6" class="bob"/>
+  <path fill="none" stroke="#33383d" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" d="M24 53h28M31 44v8M44 44v8" class="bob"/>
+  <path fill="none" stroke="#33383d" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M10 11h50" class="rotor"/>
+  <path fill="none" stroke="#33383d" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" d="M11 21v12" class="spin"/>
+  <path fill="#cfe8f2" d="M40 23c8 0 13 4 13 10H40Z" class="bob"/>
+  <path fill="none" stroke="#fffaf2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" d="M23 34h12" class="bob"/>
+</svg>

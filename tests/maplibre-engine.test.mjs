@@ -388,7 +388,7 @@ test("GeoJSON layers draw, filter, query and identify in the browser", async () 
   assert.ok(Object.isFrozen(layer));
   assert.equal(published[0][0], "layer:added");
   assert.equal(published[0][1].layer, layer);
-  assert.deepEqual([...engine.map.layers.keys()].map((id) => id.split("-").at(-1)), ["fill", "extrusion", "outline", "line", "circle"]);
+  assert.deepEqual([...engine.map.layers.keys()].map((id) => id.split("-").at(-1)), ["fill", "extrusion", "outline", "line", "circle", "marker"]);
 
   assert.equal(await engine.queryFeatureCount(layer.uid), 3);
   const { features, exceededTransferLimit } = await engine.queryFeatures(layer.uid, { where: "KIND = 'a'", outFields: ["NAME"], orderByFields: ["NAME DESC"], num: 1 });

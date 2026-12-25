@@ -3,14 +3,16 @@
 // functions only, shared by the in-page API and headless callers.
 //
 //   { type: "service" }                                   the publisher's own style
-//   { type: "simple", color, outline, size }
+//   { type: "simple", color, outline, size, marker }
 //   { type: "choropleth", field, classes, method, breaks, ramp, normalizeBy, exclude }
-//   { type: "graduated-symbols", field, classes, method, breaks, color, minSize, maxSize, exclude }
-//   { type: "categories", field, maxCategories, colors }
+//   { type: "graduated-symbols", field, classes, method, breaks, color, minSize, maxSize, marker, exclude }
+//   { type: "categories", field, maxCategories, colors, markers }
 //   { type: "heatmap", field }
 //   { type: "arcgis", json }                              raw ArcGIS renderer JSON
 //   { type: "auto", field, ramp, classes, exclude }       chosen from the data when the map opens
 //
+// marker draws points with a built-in picture (MARKER_SYMBOLS), in its own colours;
+// markers does so for particular categories: { "Oak": "broadleaf" }.
 // method "auto" picks natural breaks, quantile or equal interval from the
 // field's distribution. `breaks` (class upper bounds) fixes the classes exactly.
 // The app resolves "auto" when it draws the layer, and records the resolved
@@ -19,6 +21,120 @@
 
 export const RENDERER_TYPES = Object.freeze(["service", "simple", "choropleth", "graduated-symbols", "categories", "heatmap", "arcgis", "auto"]);
 export const BREAK_METHODS = Object.freeze(["natural-breaks", "quantile", "equal-interval", "auto"]);
+
+/** Headings for the marker pictures, in the order the Style panel lists them. */
+export const MARKER_GROUPS = Object.freeze({
+  general: "General",
+  agriculture: "Agriculture",
+  forestry: "Forestry",
+  flora: "Plants and fungi",
+  fauna: "Animals",
+  industry: "Industry",
+  manufacturing: "Manufacturing",
+  firefighting: "Firefighting",
+  police: "Police",
+  coastguard: "Coast guard",
+  campus: "College campus",
+  retail: "Stores and groceries",
+  realestate: "Real estate",
+  animated: "Animated",
+});
+
+/**
+ * Built-in point pictures: the asset each draws, its MARKER_GROUPS heading, and
+ * its main colour for keys that cannot show a picture. Saved maps and shared
+ * links hold these names, so keep them once released. `motion` marks a picture
+ * whose SVG animates itself with CSS: one loop's length and the frames to draw it
+ * in. An engine that cannot animate pictures draws it standing still.
+ */
+export const MARKER_SYMBOLS = Object.freeze({
+  fire: { label: "Fire", group: "general", url: "/assets/symbols/fire.svg", color: "#ea5b32" },
+  sensor: { label: "Sensor", group: "general", url: "/assets/symbols/sensor.svg", color: "#187b87" },
+  quake: { label: "Quake", group: "general", url: "/assets/symbols/quake.svg", color: "#b63c4a" },
+  pin: { label: "Place", group: "general", url: "/assets/symbols/pin.svg", color: "#3567a6" },
+  crop: { label: "Crop", group: "agriculture", url: "/assets/symbols/crop.svg", color: "#c58a12" },
+  orchard: { label: "Orchard", group: "agriculture", url: "/assets/symbols/orchard.svg", color: "#d6303f" },
+  livestock: { label: "Livestock", group: "agriculture", url: "/assets/symbols/livestock.svg", color: "#7a4a2b" },
+  farm: { label: "Farm", group: "agriculture", url: "/assets/symbols/farm.svg", color: "#8f2f1f" },
+  tractor: { label: "Tractor", group: "agriculture", url: "/assets/symbols/tractor.svg", color: "#3f8f2e" },
+  irrigation: { label: "Irrigation", group: "agriculture", url: "/assets/symbols/irrigation.svg", color: "#1f7fd1" },
+  conifer: { label: "Conifer", group: "forestry", url: "/assets/symbols/conifer.svg", color: "#1d5c3a" },
+  broadleaf: { label: "Broadleaf", group: "forestry", url: "/assets/symbols/broadleaf.svg", color: "#4c8f3a" },
+  seedling: { label: "Seedling", group: "forestry", url: "/assets/symbols/seedling.svg", color: "#7aa82a" },
+  timber: { label: "Timber", group: "forestry", url: "/assets/symbols/timber.svg", color: "#a8693a" },
+  logging: { label: "Logging", group: "forestry", url: "/assets/symbols/logging.svg", color: "#6b5a4a" },
+  flower: { label: "Flower", group: "flora", url: "/assets/symbols/flower.svg", color: "#d1499b" },
+  leaf: { label: "Leaf", group: "flora", url: "/assets/symbols/leaf.svg", color: "#2f9e5b" },
+  grass: { label: "Grass", group: "flora", url: "/assets/symbols/grass.svg", color: "#93a51f" },
+  cactus: { label: "Cactus", group: "flora", url: "/assets/symbols/cactus.svg", color: "#0f7a5c" },
+  fungi: { label: "Fungi", group: "flora", url: "/assets/symbols/fungi.svg", color: "#c2603a" },
+  mammal: { label: "Mammal", group: "fauna", url: "/assets/symbols/mammal.svg", color: "#6a4428" },
+  bird: { label: "Bird", group: "fauna", url: "/assets/symbols/bird.svg", color: "#4a6fd0" },
+  fish: { label: "Fish", group: "fauna", url: "/assets/symbols/fish.svg", color: "#1598a8" },
+  reptile: { label: "Reptile", group: "fauna", url: "/assets/symbols/reptile.svg", color: "#5f7d1c" },
+  amphibian: { label: "Amphibian", group: "fauna", url: "/assets/symbols/amphibian.svg", color: "#35a845" },
+  insect: { label: "Insect", group: "fauna", url: "/assets/symbols/insect.svg", color: "#8a4fc0" },
+  factory: { label: "Factory", group: "industry", url: "/assets/symbols/factory.svg", color: "#55606e" },
+  mine: { label: "Mine", group: "industry", url: "/assets/symbols/mine.svg", color: "#3b3f46" },
+  oil: { label: "Oil and gas", group: "industry", url: "/assets/symbols/oil.svg", color: "#1f2a37" },
+  power: { label: "Power", group: "industry", url: "/assets/symbols/power.svg", color: "#6b3fa0" },
+  turbine: { label: "Wind turbine", group: "industry", url: "/assets/symbols/turbine.svg", color: "#4f7f9f" },
+  storage: { label: "Storage tank", group: "industry", url: "/assets/symbols/storage.svg", color: "#8a6f9e" },
+  gear: { label: "Machinery", group: "manufacturing", url: "/assets/symbols/gear.svg", color: "#5d6b7a" },
+  robot: { label: "Robot arm", group: "manufacturing", url: "/assets/symbols/robot.svg", color: "#ee8b1c" },
+  conveyor: { label: "Assembly line", group: "manufacturing", url: "/assets/symbols/conveyor.svg", color: "#47566b" },
+  warehouse: { label: "Warehouse", group: "manufacturing", url: "/assets/symbols/warehouse.svg", color: "#3d7a94" },
+  forklift: { label: "Forklift", group: "manufacturing", url: "/assets/symbols/forklift.svg", color: "#e0a100" },
+  hydrant: { label: "Hydrant", group: "firefighting", url: "/assets/symbols/hydrant.svg", color: "#c9302c" },
+  helmet: { label: "Fire helmet", group: "firefighting", url: "/assets/symbols/helmet.svg", color: "#a8231f" },
+  extinguisher: { label: "Extinguisher", group: "firefighting", url: "/assets/symbols/extinguisher.svg", color: "#e03a2f" },
+  firestation: { label: "Fire station", group: "firefighting", url: "/assets/symbols/firestation.svg", color: "#7d2b26" },
+  lookout: { label: "Fire lookout", group: "firefighting", url: "/assets/symbols/lookout.svg", color: "#8a5a2b" },
+  badge: { label: "Badge", group: "police", url: "/assets/symbols/badge.svg", color: "#2b4c9b" },
+  policestation: { label: "Police station", group: "police", url: "/assets/symbols/policestation.svg", color: "#33518c" },
+  siren: { label: "Emergency light", group: "police", url: "/assets/symbols/siren.svg", color: "#d62f3a" },
+  handcuffs: { label: "Handcuffs", group: "police", url: "/assets/symbols/handcuffs.svg", color: "#6d7884" },
+  camera: { label: "Security camera", group: "police", url: "/assets/symbols/camera.svg", color: "#46505c" },
+  lifering: { label: "Life ring", group: "coastguard", url: "/assets/symbols/lifering.svg", color: "#f0592a" },
+  anchor: { label: "Anchor", group: "coastguard", url: "/assets/symbols/anchor.svg", color: "#1f3a5f" },
+  lighthouse: { label: "Lighthouse", group: "coastguard", url: "/assets/symbols/lighthouse.svg", color: "#c43d4b" },
+  patrolboat: { label: "Patrol boat", group: "coastguard", url: "/assets/symbols/patrolboat.svg", color: "#2a6fa8" },
+  buoy: { label: "Buoy", group: "coastguard", url: "/assets/symbols/buoy.svg", color: "#e8871e" },
+  college: { label: "College", group: "campus", url: "/assets/symbols/college.svg", color: "#8c3b4a" },
+  graduate: { label: "Graduation", group: "campus", url: "/assets/symbols/graduate.svg", color: "#2d3142" },
+  library: { label: "Library", group: "campus", url: "/assets/symbols/library.svg", color: "#6a3d8f" },
+  lab: { label: "Laboratory", group: "campus", url: "/assets/symbols/lab.svg", color: "#0f8f8a" },
+  dormitory: { label: "Dormitory", group: "campus", url: "/assets/symbols/dormitory.svg", color: "#b0673a" },
+  athletics: { label: "Athletics", group: "campus", url: "/assets/symbols/athletics.svg", color: "#d0642a" },
+  grocery: { label: "Grocery store", group: "retail", url: "/assets/symbols/grocery.svg", color: "#2f8f4e" },
+  store: { label: "Shop", group: "retail", url: "/assets/symbols/store.svg", color: "#c2417f" },
+  shopping: { label: "Shopping", group: "retail", url: "/assets/symbols/shopping.svg", color: "#a63fa0" },
+  bakery: { label: "Bakery", group: "retail", url: "/assets/symbols/bakery.svg", color: "#c98b3f" },
+  produce: { label: "Produce", group: "retail", url: "/assets/symbols/produce.svg", color: "#ef7a1a" },
+  dairy: { label: "Dairy", group: "retail", url: "/assets/symbols/dairy.svg", color: "#4b9bd6" },
+  house: { label: "House", group: "realestate", url: "/assets/symbols/house.svg", color: "#d1662f" },
+  apartment: { label: "Apartments", group: "realestate", url: "/assets/symbols/apartment.svg", color: "#5a6fb5" },
+  office: { label: "Office", group: "realestate", url: "/assets/symbols/office.svg", color: "#2f7f9e" },
+  forsale: { label: "For sale", group: "realestate", url: "/assets/symbols/forsale.svg", color: "#1f9d6b" },
+  key: { label: "Rental", group: "realestate", url: "/assets/symbols/key.svg", color: "#b8891a" },
+  parcel: { label: "Lot", group: "realestate", url: "/assets/symbols/parcel.svg", color: "#7f9a3a" },
+  plowing: { label: "Moving tractor", group: "animated", url: "/assets/symbols/plowing.svg", color: "#3a7d1f", motion: { seconds: 1.2, frames: 8 } },
+  mower: { label: "Lawn mower", group: "animated", url: "/assets/symbols/mower.svg", color: "#e4572e", motion: { seconds: 1.2, frames: 8 } },
+  car: { label: "Car", group: "animated", url: "/assets/symbols/car.svg", color: "#2f62c9", motion: { seconds: 1.2, frames: 8 } },
+  truck: { label: "Truck", group: "animated", url: "/assets/symbols/truck.svg", color: "#b5561f", motion: { seconds: 1.2, frames: 8 } },
+  bus: { label: "Bus", group: "animated", url: "/assets/symbols/bus.svg", color: "#eab308", motion: { seconds: 1.2, frames: 8 } },
+  policecar: { label: "Police car", group: "animated", url: "/assets/symbols/policecar.svg", color: "#1d2f66", motion: { seconds: 1.2, frames: 8 } },
+  firetruck: { label: "Fire truck", group: "animated", url: "/assets/symbols/firetruck.svg", color: "#cf1f26", motion: { seconds: 1.2, frames: 8 } },
+  ambulance: { label: "Ambulance", group: "animated", url: "/assets/symbols/ambulance.svg", color: "#1f9a8f", motion: { seconds: 1.2, frames: 8 } },
+  helicopter: { label: "Helicopter", group: "animated", url: "/assets/symbols/helicopter.svg", color: "#d9480f", motion: { seconds: 1.2, frames: 8 } },
+  christmastree: { label: "Christmas tree", group: "animated", url: "/assets/symbols/christmastree.svg", color: "#14733f", motion: { seconds: 3, frames: 6 } },
+});
+
+/** The MARKER_SYMBOLS name a symbol's picture URL stands for, or null. */
+export function markerSymbolName(url) {
+  const name = String(url || "").match(/\/assets\/symbols\/([a-z]+)\.svg$/)?.[1];
+  return name && Object.hasOwn(MARKER_SYMBOLS, name) ? name : null;
+}
 
 /** Named colour ramps, light to dark (diverging ramps run low to high). */
 export const RAMPS = Object.freeze({
@@ -128,6 +244,20 @@ export function validateRendererSpec(input, { fields = null, geometryType = null
     if (!Array.isArray(input.classColors) || !input.classColors.length || input.classColors.length > MAX_CLASSES || !input.classColors.every(isColor)) return problem("INVALID_SPEC", "renderer.classColors", `classColors must contain 1 to ${MAX_CLASSES} hex colours.`);
     spec.classColors = input.classColors.slice();
   };
+  const marker = () => {
+    if (input.marker === undefined) return;
+    if (!Object.hasOwn(MARKER_SYMBOLS, String(input.marker))) return problem("INVALID_SPEC", "renderer.marker", `Unknown marker "${input.marker}".`, `Use one of: ${Object.keys(MARKER_SYMBOLS).join(", ")}.`);
+    if (geometryType && !/point/i.test(geometryType)) return problem("INVALID_SPEC", "renderer.marker", "Marker pictures need point features, so the marker is left out.", null, "warning");
+    spec.marker = input.marker;
+  };
+  const markers = () => {
+    if (input.markers === undefined) return;
+    if (!input.markers || typeof input.markers !== "object" || Array.isArray(input.markers)) return problem("INVALID_SPEC", "renderer.markers", 'markers must map values to marker names, such as { "Oak": "broadleaf" }.');
+    const unknown = Object.values(input.markers).find((name) => !Object.hasOwn(MARKER_SYMBOLS, String(name)));
+    if (unknown !== undefined) return problem("INVALID_SPEC", "renderer.markers", `Unknown marker "${unknown}".`, `Use one of: ${Object.keys(MARKER_SYMBOLS).join(", ")}.`);
+    if (geometryType && !/point/i.test(geometryType)) return problem("INVALID_SPEC", "renderer.markers", "Marker pictures need point features, so the markers are left out.", null, "warning");
+    if (Object.keys(input.markers).length) spec.markers = { ...input.markers };
+  };
   const reverseRamp = () => { if (input.reverseRamp !== undefined) { if (typeof input.reverseRamp !== "boolean") problem("INVALID_SPEC", "renderer.reverseRamp", "reverseRamp must be true or false."); else spec.reverseRamp = input.reverseRamp; } };
   const method = () => {
     spec.method = input.method === undefined ? "natural-breaks" : input.method;
@@ -147,6 +277,7 @@ export function validateRendererSpec(input, { fields = null, geometryType = null
       color("color", "#1b7f6a");
       color("outline");
       number("size", { min: 1, max: 64, fallback: 8 });
+      marker();
       break;
     case "choropleth":
       field("field", { numeric: true });
@@ -169,6 +300,7 @@ export function validateRendererSpec(input, { fields = null, geometryType = null
       classColors(); reverseRamp();
       number("minSize", { min: 2, max: 48, fallback: 6 });
       number("maxSize", { min: 4, max: 96, fallback: 28 });
+      marker();
       exclude();
       if (geometryType && /polygon/i.test(geometryType)) problem("INVALID_SPEC", "renderer.type", "Graduated symbols need point or line features; this layer has polygons, so a choropleth is drawn instead.", 'Use { "type": "choropleth" } for polygons.', "warning");
       break;
@@ -179,6 +311,7 @@ export function validateRendererSpec(input, { fields = null, geometryType = null
         if (!input.colors || typeof input.colors !== "object" || Array.isArray(input.colors) || !Object.values(input.colors).every(isColor)) problem("INVALID_SPEC", "renderer.colors", 'colors must map values to hex colours, such as { "Active": "#d9951e" }.');
         else spec.colors = { ...input.colors };
       }
+      markers();
       break;
     case "heatmap":
       field("field", { numeric: true, required: false });
@@ -285,9 +418,14 @@ export function rampColors(name, count) {
 
 const formatNumber = (value) => (Math.abs(value) >= 1000 ? Math.round(value).toLocaleString("en-US") : Number(value.toFixed(2)).toLocaleString("en-US"));
 
-function symbolFor(geometryType, color, { size = 8, outline = null } = {}) {
+function symbolFor(geometryType, color, { size = 8, outline = null, marker = null } = {}) {
   if (/polygon/i.test(geometryType || "")) return { type: "simple-fill", color, outline: { color: outline || "rgba(255,255,255,0.55)", width: 0.4 } };
   if (/line/i.test(geometryType || "")) return { type: "simple-line", color, width: Math.max(1, size / 3) };
+  if (marker) {
+    // The pictures leave a margin in their square, so 1.25 matches a circle of the same size.
+    const side = Math.max(10, Number((size * 1.25).toFixed(2)));
+    return { type: "picture-marker", url: MARKER_SYMBOLS[marker].url, width: side, height: side };
+  }
   return { type: "simple-marker", color, size, outline: { color: outline || "#ffffff", width: 0.8 } };
 }
 
@@ -308,15 +446,18 @@ function valueExpression(field, exclude = [], normalizeBy = null) {
  */
 export function compileRenderer(spec, { geometryType = "polygon", values = [], categories = [], fieldAlias = null } = {}) {
   const noData = (label = "No data") => ({ defaultSymbol: symbolFor(geometryType, NO_DATA_COLOR, { size: 6 }), defaultLabel: label });
+  // A picture needs more room than a dot of the same size to be read.
+  const pictureSize = (size = 8) => size * 1.6;
   switch (spec.type) {
     case "simple":
-      return { type: "simple", symbol: symbolFor(geometryType, spec.color || "#1b7f6a", { size: spec.size, outline: spec.outline }) };
+      return { type: "simple", symbol: symbolFor(geometryType, spec.color || "#1b7f6a", { size: spec.marker ? pictureSize(spec.size) : spec.size, outline: spec.outline, marker: spec.marker }) };
     case "categories": {
       const top = categories.slice().sort((a, b) => b.count - a.count).slice(0, spec.maxCategories || 10);
+      const picture = (value) => (spec.markers && Object.hasOwn(spec.markers, String(value)) ? { marker: spec.markers[value], size: pictureSize() } : {});
       return {
         type: "unique-value",
         field: spec.field,
-        uniqueValueInfos: top.map((item, index) => ({ value: item.value, label: String(item.value ?? "(empty)"), symbol: symbolFor(geometryType, spec.colors?.[item.value] || CATEGORY_COLORS[index % CATEGORY_COLORS.length]) })),
+        uniqueValueInfos: top.map((item, index) => ({ value: item.value, label: String(item.value ?? "(empty)"), symbol: symbolFor(geometryType, spec.colors?.[item.value] || CATEGORY_COLORS[index % CATEGORY_COLORS.length], picture(item.value)) })),
         ...noData("Other"),
       };
     }
@@ -343,7 +484,7 @@ export function compileRenderer(spec, { geometryType = "polygon", values = [], c
       const sizes = breaks.map((_, index) => (breaks.length === 1 ? spec.maxSize || 28 : (spec.minSize || 6) + (((spec.maxSize || 28) - (spec.minSize || 6)) * index) / (breaks.length - 1)));
       let lower = min;
       const classBreakInfos = breaks.map((upper, index) => {
-        const info = { minValue: lower, maxValue: upper, label: `${formatNumber(lower)} – ${formatNumber(upper)}`, symbol: symbolFor(geometryType, colors[index], { size: asSymbols ? sizes[index] : 8 }) };
+        const info = { minValue: lower, maxValue: upper, label: `${formatNumber(lower)} – ${formatNumber(upper)}`, symbol: symbolFor(geometryType, colors[index], { size: asSymbols ? sizes[index] : 8, marker: asSymbols ? spec.marker : null }) };
         lower = upper;
         return info;
       });
