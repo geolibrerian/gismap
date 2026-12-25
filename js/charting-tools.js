@@ -4,7 +4,7 @@
 import { fieldKind, featureFilterFor } from "./presentation-query.js";
 // Pure renderer-JSON readers (no SDK), shared with the map legend so a chart's
 // colours are the colours the legend shows.
-import { rendererValue, symbolColor, symbolPaint } from "./engines/maplibre/arcgis-renderer.js?v=0.42.0";
+import { rendererValue, symbolColor, symbolPaint } from "./engines/maplibre/arcgis-renderer.js?v=0.103.1-category-fields";
 import { loadUmdLibrary } from "./umd-loader.js?v=0.102.2-umd-loader";
 
 export const CHART_SCHEMA_VERSION = 1;
