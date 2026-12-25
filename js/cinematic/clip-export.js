@@ -143,7 +143,9 @@ function roundedRect(context, x, y, width, height, radius) {
 function drawSwatch(context, entry, x, y, size) {
   const fill = entry.fill || "#7a8a84";
   context.save();
-  if (entry.geometry === "point") {
+  if (entry.picture) {
+    context.drawImage(entry.picture, x - size * 0.15, y - size * 0.15, size * 1.3, size * 1.3);
+  } else if (entry.geometry === "point") {
     const radius = Math.max(size * 0.22, Math.min(size * 0.5, entry.radius ? entry.radius * size / 14 : size * 0.32));
     context.beginPath(); context.arc(x + size / 2, y + size / 2, radius, 0, Math.PI * 2);
     context.fillStyle = fill; context.fill();

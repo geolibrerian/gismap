@@ -6,6 +6,8 @@ import { readFile, readdir } from "node:fs/promises";
 import { MARKER_GROUPS, MARKER_SYMBOLS, compileRenderer, markerSymbolName, validateRendererSpec } from "../js/renderer-spec.js";
 import { rendererToPaint } from "../js/engines/maplibre/arcgis-renderer.js";
 import { legendForLayer } from "../js/engines/maplibre/legend.js";
+import { legendSwatch } from "../js/engines/map-credits.js";
+import { withLegendPictures } from "../js/legend-pictures.js";
 
 const fields = [{ name: "mag", type: "double" }];
 const compile = (input, values = [1, 2, 3, 4, 5, 6]) => {
@@ -29,7 +31,7 @@ test("every picture file is registered once, in a listed group, with its own col
   const symbols = Object.values(MARKER_SYMBOLS);
   assert.deepEqual(files.map((file) => `/assets/symbols/${file}`).sort(), symbols.map(({ url }) => url).sort());
   assert.deepEqual([...new Set(symbols.map(({ group }) => group))], Object.keys(MARKER_GROUPS));
-  assert.equal(new Set(symbols.map(({ color }) => color)).size, symbols.length, "print legends tell markers apart by colour alone");
+  assert.equal(new Set(symbols.map(({ color }) => color)).size, symbols.length, "a marker's color stands in for its picture in 3D columns and when the picture cannot load");
   assert.equal(new Set(symbols.map(({ label }) => label)).size, symbols.length);
 });
 
@@ -94,4 +96,19 @@ test("the Style panel offers one entry per layer: flat controls first, everythin
   assert.ok(flat.includes("rendererControls") && flat.includes("pointSymbolControls"));
   assert.doesNotMatch(ui, /data-layer-action="animate"/);
   assert.doesNotMatch(page, /utility-lab-content|tools-cartography-lab/);
+});
+
+test("print and movie legends load each marker's picture once, and keep the dot when one fails", async () => {
+  const categories = ["a", "b", "c", "d", "e"].map((value) => ({ value, count: 1 }));
+  const { spec } = validateRendererSpec({ type: "categories", field: "kind", markers: { a: "conifer", b: "christmastree", c: "conifer", d: "bird" } }, { geometryType: "point" });
+  const renderer = compileRenderer(spec, { geometryType: "point", categories });
+  const entries = legendForLayer({ kind: "vector", geometryType: "point", renderer }, "#000").entries.map(legendSwatch);
+  assert.deepEqual(entries.slice(0, 5).map((entry) => entry.marker), ["conifer", "christmastree", "conifer", "bird", undefined]);
+  const asked = [];
+  const [layer] = await withLegendPictures([{ title: "Kinds", entries }], async (url) => { asked.push(url.split("/").pop()); return url.includes("bird") ? null : { url }; });
+  assert.deepEqual(asked, ["conifer.svg", "christmastree.svg", "bird.svg"]);
+  assert.deepEqual(layer.entries.slice(0, 5).map((entry) => Boolean(entry.picture)), [true, true, true, false, false]);
+  for (const file of ["map-templates.js", "cinematic/clip-export.js"]) {
+    assert.match(await readFile(new URL(`../js/${file}`, import.meta.url), "utf8"), /if \(entry\.picture\) \{\s+context\.drawImage\(entry\.picture/);
+  }
 });
