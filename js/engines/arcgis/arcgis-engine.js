@@ -1278,6 +1278,7 @@ export class ArcGISEngine {
     await layer.load();
     if (!("renderer" in layer)) throw new GisMapError("UNSUPPORTED_LAYER_TYPE", `${layer.title || "This layer"} is drawn by its service and cannot be restyled.`);
     this.#dropSpatialChart(layer);
+    this.#forgetColumns(layer.uid);
     const fields = (layer.fields || []).map((field) => ({ name: field.name, alias: field.alias, type: field.type }));
     const { valid, issues, spec: validated } = validateRendererSpec(input, { fields, geometryType: layer.geometryType });
     if (!valid) {
@@ -1510,6 +1511,7 @@ export class ArcGISEngine {
     const layer = this.#layer(ref);
     if (!layer || !("renderer" in layer) || !rendererJson) return;
     this.#dropSpatialChart(layer);
+    this.#forgetColumns(layer.uid);
     // renderer.toJSON() produces WebMap JSON names such as `classBreaks`,
     // `PolygonSymbol3D`, `Extrude`, and `sizeInfo`. Convert that serialized
     // form back into live SDK objects before assigning it. Direct autocasting
@@ -1551,9 +1553,8 @@ export class ArcGISEngine {
   }
 
   /**
-   * Styles a layer. `preserveClasses` keeps its current colours and classes: with
-   * `extrusionEnabled` they are raised into 3D, without it point columns go back
-   * to the flat style they were made from.
+   * Styles a layer. `preserveClasses` with `extrusionEnabled` raises its current colours
+   * and classes into 3D; `flatten` puts point columns back to the flat style they were made from.
    */
   async setLayerSymbology(uid, options = {}) {
     const layer = this.#layer(uid);
@@ -1571,7 +1572,7 @@ export class ArcGISEngine {
     const raisePoints = isPoint && Boolean(options.extrusionEnabled);
     if (raisePoints && this.layerConfigs.get(layer.uid)?.subsurface) await this.setSubsurface(layer.uid, null);
     if (isPoint) this.#dropPointColumns(layer);
-    if (isPoint && options.preserveClasses && !raisePoints) {
+    if (options.flatten) {
       this.events.publish("layer:changed", { uid });
       return;
     }
@@ -1726,6 +1727,12 @@ export class ArcGISEngine {
     layer.elevationInfo = elevationInfo || { mode: "on-the-ground" };
     config.spatialChart = null;
     config.chartRestore = null;
+  }
+
+  /** Another style replaces the flat one the columns were made from. */
+  #forgetColumns(uid) {
+    const config = this.layerConfigs.get(uid);
+    if (config?.columnsRestore) config.columnsRestore = null;
   }
 
   /** Point columns back to their flat style: the one they were made from, or (in a reopened map) markers in the same colours. */

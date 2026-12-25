@@ -10421,12 +10421,13 @@ export class UIController {
     extrusionEnabled?.addEventListener("change", fitColumns);
     pane.querySelector("[data-extrusion-field]")?.addEventListener("change", fitColumns);
     const applyColumns = async (enabled) => {
-      if (enabled) await columnsFitted;
-      await this.mapController.setLayerSymbology(uid, { preserveClasses: true, color: pane.querySelector("[data-symbol-color]").value, extrusionEnabled: enabled, extrusionSource: extrusionSource.value, extrusionField: pane.querySelector("[data-extrusion-field]").value, extrusionValue: columnInputs.value.value, extrusionMultiplier: columnInputs.multiplier.value, extrusionWidth: columnInputs.width.value });
+      if (!enabled) return this.mapController.setLayerSymbology(uid, { flatten: true });
+      await columnsFitted;
+      await this.mapController.setLayerSymbology(uid, { preserveClasses: true, color: pane.querySelector("[data-symbol-color]").value, extrusionEnabled: true, extrusionSource: extrusionSource.value, extrusionField: pane.querySelector("[data-extrusion-field]").value, extrusionValue: columnInputs.value.value, extrusionMultiplier: columnInputs.multiplier.value, extrusionWidth: columnInputs.width.value });
     };
     // Whether the flat style was edited since it was last applied; columns are raised from the flat style.
     let restyled = false;
-    const flatStyleInputs = "[data-style-mode], [data-style-field], [data-symbol-color], [data-symbol-outline], [data-symbol-size], [data-class-color], [data-class-ramp], [data-class-reverse]";
+    const flatStyleInputs = "[data-style-mode], [data-style-field], [data-symbol-color], [data-symbol-outline], [data-symbol-size], [data-class-color], [data-class-ramp], [data-class-reverse], [data-style-ramp]";
     if (extrudes === "columns") {
       ["input", "change"].forEach((type) => pane.firstElementChild.addEventListener(type, (event) => { if (event.target.matches(flatStyleInputs)) restyled = true; }));
       pane.querySelectorAll("[data-symbol-gallery]").forEach((button) => button.addEventListener("click", () => { restyled = true; }));

@@ -8,7 +8,7 @@ import { extrusionRoute, fitPointColumns, readPointColumns } from "../js/point-c
 
 const marker = (color) => ({ type: "simple-marker", color, size: 8, outline: { color: "#fffaf2", width: 1.5 } });
 const columns = { preserveClasses: true, extrusionEnabled: true, extrusionSource: "field", extrusionField: "mag", extrusionMultiplier: "50000", extrusionWidth: "20000", color: "#1b7f6a" };
-const flat = { preserveClasses: true, extrusionEnabled: false };
+const flat = { flatten: true };
 
 function pointMap(renderer, { geometryType = "point", config = {} } = {}) {
   const engine = new ArcGISEngine({ publish() {} });
@@ -98,4 +98,22 @@ test("column sizes start visible at the current zoom", () => {
   assert.ok(world.multiplier * 8 > 100_000 && world.width > 10_000);
   assert.ok(street.multiplier * 8 < 500 && street.width < 50);
   assert.equal(fitPointColumns({ max: 0, zoom: 4, niceScale }).multiplier, 1);
+});
+
+test("a marker picture with categories is still a new style, not a request to turn columns off", async () => {
+  const { engine, layer } = pointMap({ type: "simple", symbol: marker("#b63c4a") });
+  layer.queryFeatures = async () => ({ features: [{ attributes: { kind: "quake" } }, { attributes: { kind: "blast" } }] });
+  await engine.setLayerSymbology("quakes", { mode: "categorized", field: "kind", preserveClasses: true, markerSymbol: "/assets/symbols/quake.svg", extrusionEnabled: false });
+  assert.equal(layer.renderer.type, "unique-value");
+  assert.deepEqual(layer.renderer.uniqueValueInfos.map((info) => [info.value, info.symbol.type]), [["quake", "picture-marker"], ["blast", "picture-marker"]]);
+});
+
+test("a style set some other way replaces what turning columns off returns to", async () => {
+  const { engine, layer } = pointMap({ type: "simple", symbol: marker("#b63c4a") });
+  await engine.setLayerSymbology("quakes", columns);
+  const raised = structuredClone(layer.renderer);
+  raised.symbol.symbolLayers[0].material.color = "#0000aa";
+  engine.restoreRenderer("quakes", raised);
+  await engine.setLayerSymbology("quakes", flat);
+  assert.deepEqual([layer.renderer.symbol.type, layer.renderer.symbol.color], ["simple-marker", "#0000aa"]);
 });
