@@ -245,18 +245,9 @@ body.fieldwork-desktop .workspace-pin[aria-pressed="true"] .workspace-pin__head 
 .studio-tabs button[aria-selected="true"] { border-bottom-color: var(--action-primary); color: var(--text-primary); font-weight: 600; }
 [data-studio-pane][hidden] { display: none !important; }
 .cartography-lab { gap: 16px; }
-.cartography-lab > .field-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
-.cartography-lab__dimension { border-radius: 8px; }
-.cartography-lab__dimension button { min-height: 36px; border-radius: 6px; font-size: 12px; }
-.cartography-lab__dimension button.is-active { color: var(--text-primary); background: var(--surface-raised); }
-.cartography-lab__step { padding: 0; border: 0; border-radius: 0; background: transparent; }
-.cartography-lab__step h4 { margin: 0 0 16px; font: 600 13px var(--ui-font); }
-.cartography-lab__step h4 > span { display: none; }
-.cartography-lab__step .field-grid { grid-template-columns: minmax(0,1fr); }
-.cartography-lab__step[data-studio-pane] > h4 { display: none; }
-.cartography-lab__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; padding: 12px 0; border-block: 1px solid var(--border-subtle); }
+.cartography-lab__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; padding: 12px 16px; border-block: 1px solid var(--border-subtle); }
 .cartography-lab__actions .display-checkbox { margin-right: auto; font-size: 11px; }
-.cartography-lab__actions [data-lab-status] { flex-basis: 100%; font-size: 11px; }
+.cartography-lab__actions [data-style-status] { flex-basis: 100%; font-size: 11px; }
 .cartography-lab__save { grid-template-columns: minmax(0,1fr) auto; }
 .connection-panel .connection-group { border: 0; padding: 0; }
 .connection-panel .connection-group > h3 { display: none; }
@@ -473,7 +464,7 @@ body.fieldwork-desktop .layer-card__more summary::after { display: none; }
 :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .workspace-tabs .workspace-collapse:hover { background: var(--hover-fill); }
 
 /* Metadata never drops below 11px. */
-:root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) :is(.panel > summary small, .layer-card__head small, .workspace-layer-actions > span, .notes-hub__tabs button, .cartography-lab__actions [data-lab-status], .map-note-mode .form-note) { font-size: var(--meta-font-size); }
+:root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) :is(.panel > summary small, .layer-card__head small, .workspace-layer-actions > span, .notes-hub__tabs button, .cartography-lab__actions [data-style-status], .map-note-mode .form-note) { font-size: var(--meta-font-size); }
 :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .panel > summary small { color: var(--text-muted); letter-spacing: .04em; }
 body.fieldwork-desktop #app .sidebar__footer { font-size: var(--meta-font-size); letter-spacing: .04em; color: var(--text-muted); }
 body.fieldwork-desktop .layer-card__head strong { font-size: var(--control-font-size); }

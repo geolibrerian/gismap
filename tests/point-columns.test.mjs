@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { niceScale } from "../js/cartography-lab.js";
 import { ArcGISEngine } from "../js/engines/arcgis/arcgis-engine.js";
+import { MARKER_SYMBOLS } from "../js/renderer-spec.js";
 import { extrusionRoute, fitPointColumns, readPointColumns } from "../js/point-columns.js";
 
 const marker = (color) => ({ type: "simple-marker", color, size: 8, outline: { color: "#fffaf2", width: 1.5 } });
@@ -31,9 +32,12 @@ test("polygons are charts on both engines; points are columns on ArcGIS only", (
 
 test("the Style panel sends only the chart route to setSpatialChart", async () => {
   const ui = await readFile(new URL("../js/ui.js", import.meta.url), "utf8");
-  const panel = ui.slice(ui.indexOf("#openSymbologyUtility(uid) {"), ui.indexOf("async #showStyleOptions("));
+  const panel = ui.slice(ui.indexOf("#openSymbologyUtility(uid, {"), ui.indexOf("async #showStyleOptions("));
   assert.match(panel, /if \(extrudes === "columns"\) \{ await fitColumns\(\); await applyColumns\(true\);[^\n]*\n\s*else if \(option\.heightField[^\n]*setSpatialChart/, "suggestions");
-  assert.match(panel, /if \(extrudes === "chart" && extrusionEnabled\?\.checked[^\n]*\n[^\n]*\n\s*await this\.mapController\.setSpatialChart/, "Apply");
+  // Applying a style leaves by the columns path before it reaches the polygon charts.
+  const apply = panel.slice(panel.indexOf("const drawStyle = async"), panel.indexOf("const applyStyle ="));
+  const columnsPath = apply.search(/if \(extrudes === "columns"\) \{[\s\S]*?\n        return;\n      \}/);
+  assert.ok(columnsPath > 0 && columnsPath < apply.indexOf('type: "spatial-3d-chart"'), "Apply");
   const markup = panel.slice(panel.indexOf('extrudes === "columns"\n'), panel.indexOf(": extrudes\n"));
   assert.match(markup, /Show as 3D columns/);
   assert.doesNotMatch(markup, /data-spatial-|temporal-strata/, "points are not offered the charts that need polygons");
@@ -116,4 +120,13 @@ test("a style set some other way replaces what turning columns off returns to", 
   engine.restoreRenderer("quakes", raised);
   await engine.setLayerSymbology("quakes", flat);
   assert.deepEqual([layer.renderer.symbol.type, layer.renderer.symbol.color], ["simple-marker", "#0000aa"]);
+});
+
+test("columns raised from a picture take the picture's color, and the picture comes back", async () => {
+  const picture = { type: "simple", symbol: { type: "picture-marker", url: "/assets/symbols/firetruck.svg", width: 18, height: 18 } };
+  const { engine, layer } = pointMap(picture);
+  await engine.setLayerSymbology("quakes", columns);
+  assert.equal(columnColor(layer.renderer.symbol), MARKER_SYMBOLS.firetruck.color);
+  await engine.setLayerSymbology("quakes", flat);
+  assert.deepEqual(layer.renderer, picture);
 });

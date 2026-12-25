@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <style>.spin{animation:spin 1.2s linear infinite;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:center}.bob{animation:bob 1.2s ease-in-out infinite;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:center}.on{animation:blink 1.2s steps(1) infinite;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:center}@keyframes spin{to{transform:rotate(180deg)}}@keyframes bob{0%,50%,100%{transform:none}25%,75%{transform:translateY(-1.5px)}}@keyframes blink{0%,100%{opacity:1}50%{opacity:.12}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+  <g fill="#fffaf2" stroke="#fffaf2" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+    <path d="M5 47V29h32V19h14l7 13v15Z" class="bob"/>
+    <path d="M42 12h5a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-5a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2Z" class="bob"/>
+    <path d="M7 23h28" class="bob" fill="none" stroke-width="10"/>
+    <circle cx="17" cy="48" r="7.5"/>
+    <circle cx="46" cy="48" r="7.5"/>
+  </g>
+  <path fill="#cf1f26" d="M5 47V29h32V19h14l7 13v15Z" class="bob"/>
+  <path fill="#8896a8" d="M42 12h5a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-5a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2Z" class="bob"/>
+  <path fill="none" stroke="#9aa5b0" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" d="M7 23h28" class="bob"/>
+  <circle fill="#33383d" cx="17" cy="48" r="7.5"/>
+  <circle fill="#33383d" cx="46" cy="48" r="7.5"/>
+  <path fill="#cfe8f2" d="M43 23h6l5 9H43Z" class="bob"/>
+  <path fill="none" stroke="#fffaf2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 21v4M18 21v4M25 21v4M31 21v4" class="bob"/>
+  <path fill="none" stroke="#fffaf2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M8 36h27" class="bob"/>
+  <path fill="#ff2e3a" d="M41 12h2.5a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-2.5a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1Z" class="bob"/>
+  <path fill="#ffc21f" d="M45.5 12h2.5a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-2.5a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1Z" class="bob" style="--d:-0.6s"/>
+  <circle fill="#d5dadd" cx="17" cy="48" r="3.9"/>
+  <path fill="none" stroke="#33383d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M13.1 48h7.8M17 44.1v7.8" class="spin"/>
+  <circle fill="#d5dadd" cx="46" cy="48" r="3.9"/>
+  <path fill="none" stroke="#33383d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M42.1 48h7.8M46 44.1v7.8" class="spin"/>
+</svg>

@@ -5,6 +5,8 @@
 // result is MapLibre paint for each layer kind, with data expressions for
 // categories and class breaks. Pure: no DOM, no map SDK.
 
+import { MARKER_SYMBOLS, markerSymbolName } from "../../renderer-spec.js?v=0.103.4-markers";
+
 const POINTS_PER_PIXEL = 0.75;
 
 /** A symbol colour as an rgba() string, or null. */
@@ -22,7 +24,8 @@ export function symbolColor(value, { webMap = false } = {}) {
 
 /**
  * The paint properties one symbol stands for: { fill, outline, outlineWidth,
- * line, lineWidth, circle, radius, stroke, strokeWidth }, all optional.
+ * line, lineWidth, circle, radius, stroke, strokeWidth, marker }, all optional.
+ * `marker` names a built-in picture (MARKER_SYMBOLS) drawn in place of the circle.
  */
 export function symbolPaint(symbol) {
   if (!symbol || typeof symbol !== "object") return {};
@@ -43,8 +46,10 @@ export function symbolPaint(symbol) {
     case "simple-marker":
       return { circle: color(symbol.color), radius: pixels(symbol.size, 8) / 2, stroke: color(symbol.outline?.color), strokeWidth: pixels(symbol.outline?.width, 1) };
     case "esriPMS":
-    case "picture-marker":
-      return { radius: pixels(symbol.width || symbol.size, 12) / 2 };
+    case "picture-marker": {
+      const marker = markerSymbolName(symbol.url);
+      return { radius: pixels(symbol.width || symbol.size, 12) / 2, ...(marker ? { marker, circle: MARKER_SYMBOLS[marker].color } : {}) };
+    }
     case "esriPFS":
     case "picture-fill":
       return { outline: color(symbol.outline?.color), outlineWidth: pixels(symbol.outline?.width, 1) };
@@ -92,7 +97,10 @@ function valueOf({ field, normalizeBy, exclude }) {
   return { value: ["/", ["to-number", raw, 0], ["to-number", by, 1]], missing: ["any", missing, ["==", by, null], ["==", by, 0]] };
 }
 
-const KEYS = ["fill", "outline", "outlineWidth", "line", "lineWidth", "circle", "radius", "stroke", "strokeWidth"];
+const KEYS = ["fill", "outline", "outlineWidth", "line", "lineWidth", "circle", "radius", "stroke", "strokeWidth", "marker"];
+
+/** What a class without its own value draws with. */
+const unset = (key) => (key === "marker" ? "" : /Width|radius/.test(key) ? 1 : "rgba(0,0,0,0)");
 
 /** One paint property across classes: a constant when every class agrees. */
 function combine(key, defaultPaint, cases, build) {
@@ -100,14 +108,16 @@ function combine(key, defaultPaint, cases, build) {
   const values = cases.map(({ paint }) => paint[key] ?? fallback);
   if (values.every((value) => value === null)) return undefined;
   if (values.every((value) => value === values[0]) && values[0] === fallback) return fallback ?? undefined;
-  return build(values.map((value) => value ?? fallback ?? (/Width|radius/.test(key) ? 1 : "rgba(0,0,0,0)")), fallback ?? (/Width|radius/.test(key) ? 1 : "rgba(0,0,0,0)"));
+  return build(values.map((value) => value ?? fallback ?? unset(key)), fallback ?? unset(key));
 }
 
 /**
  * MapLibre paint for an ArcGIS renderer: { fill: {...}, line: {...}, circle: {...} }
  * keyed by layer kind, each holding MapLibre paint properties (colours carry
  * their own alpha, so opacities stay for the layer's opacity). Null for
- * renderers MapLibre cannot draw this way (heat maps, dot density).
+ * renderers MapLibre cannot draw this way (heat maps, dot density). When points
+ * draw as pictures, `marker` is { name, diameter }: a MARKER_SYMBOLS name (or an
+ * expression giving one, "" where the circle stays) and its size in pixels.
  */
 export function rendererToPaint(renderer, { transparency = 0 } = {}) {
   if (!renderer || typeof renderer !== "object") return null;
@@ -176,5 +186,6 @@ export function rendererToPaint(renderer, { transparency = 0 } = {}) {
       "circle-opacity": visibility,
       "circle-stroke-opacity": visibility,
     },
+    ...(props.marker ? { marker: { name: props.marker, diameter: typeof props.radius === "number" ? props.radius * 2 : ["*", 2, props.radius] } } : {}),
   };
 }

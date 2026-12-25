@@ -13,7 +13,7 @@ import { normalizeBriefing } from "./briefing-document.js?v=0.102.2-umd-loader";
 import { importCinematicSpec } from "./cinematic/state.js?v=0.102.2-umd-loader";
 import { normalizeCinematicClips } from "./cinematic/clip-model.js?v=0.102.2-umd-loader";
 import { composeSmartImage, embedProjectInPng, readProjectFromPng } from "./smart-image.js?v=0.82.0-geopdf";
-import { normalizeCharts } from "./charting-tools.js?v=0.102.2-umd-loader";
+import { normalizeCharts } from "./charting-tools.js?v=0.103.4-markers";
 import { stripProjectCredentials } from "./project-privacy.js?v=0.62.7-save-all";
 
 const STORAGE_KEY = "gismap-online:projects:v1";
@@ -86,7 +86,7 @@ export class ProjectManager {
       application: null,
       dataCatalog: normalizeDataCatalog(),
       mobile: normalizeMobileWorkflow(),
-      // Saved Cartography Lab styles (schemas/layer-style-v1.schema.json).
+      // Saved layer styles (schemas/layer-style-v1.schema.json).
       layerStyles: [],
       // Chart definitions (never copied result data) reconnect to their layers on load.
       charts: [],

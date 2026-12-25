@@ -62,7 +62,6 @@
   },
   "tools": {
     "cartography": "Cartography",
-    "cartographyLab": "Cartography Lab",
     "dashboards": "Dashboards",
     "dashboardStudio": "Dashboard Studio",
     "createDashboard": "Create dashboard",

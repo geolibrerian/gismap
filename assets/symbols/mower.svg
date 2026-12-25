@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <style>.spin{animation:spin 1.2s linear infinite;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:center}.bob{animation:bob 1.2s ease-in-out infinite;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:center}.clip{animation:clip 1.2s linear infinite;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:center}@keyframes spin{to{transform:rotate(180deg)}}@keyframes bob{0%,50%,100%{transform:none}25%,75%{transform:translateY(-1.5px)}}@keyframes clip{0%{transform:translate(6px,6px);opacity:1}100%{transform:translate(-6px,-9px);opacity:.1}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+  <g fill="#fffaf2" stroke="#fffaf2" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+    <path d="M20 45l3-11h30c3 0 5 3 5 6v5Z" class="bob"/>
+    <path d="M35 23h10a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2Z" class="bob"/>
+    <path d="M24 35 9 11h-3" class="bob" fill="none" stroke-width="9.5"/>
+    <circle cx="26" cy="48" r="6.5"/>
+    <circle cx="51" cy="48" r="6.5"/>
+    <path d="M5 58h54" fill="none" stroke-width="8.5"/>
+  </g>
+  <path fill="#e4572e" d="M20 45l3-11h30c3 0 5 3 5 6v5Z" class="bob"/>
+  <path fill="#33383d" d="M35 23h10a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2Z" class="bob"/>
+  <path fill="none" stroke="#33383d" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5" d="M24 35 9 11h-3" class="bob"/>
+  <circle fill="#33383d" cx="26" cy="48" r="6.5"/>
+  <circle fill="#33383d" cx="51" cy="48" r="6.5"/>
+  <path fill="none" stroke="#3f9a45" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" d="M5 58h54"/>
+  <path fill="none" stroke="#fffaf2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M27 39h22" class="bob"/>
+  <circle fill="#d5dadd" cx="26" cy="48" r="3.4"/>
+  <path fill="none" stroke="#33383d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M22.6 48h6.8M26 44.6v6.8" class="spin"/>
+  <circle fill="#d5dadd" cx="51" cy="48" r="3.4"/>
+  <path fill="none" stroke="#33383d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M47.6 48h6.8M51 44.6v6.8" class="spin"/>
+  <path fill="none" stroke="#3f9a45" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M13 42l-3-3" class="clip"/>
+  <path fill="none" stroke="#5cb85f" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M16 47l-4-1" class="clip" style="--d:-0.4s"/>
+  <path fill="none" stroke="#3f9a45" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M11 50l-2-4" class="clip" style="--d:-0.8s"/>
+</svg>

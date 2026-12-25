@@ -1,9 +1,9 @@
 // Layer styles (schemas/layer-style-v1.schema.json): a reusable "layer file"
 // that records how one layer is drawn — its renderer, an optional 3D spatial
 // chart, a filter and opacity — apart from the map it was made on. The
-// Cartography Lab saves them per layer, and they become map-v1 layers,
+// Style › Advanced saves them per layer, and they become map-v1 layers,
 // briefings and tours.
-import { validateRendererSpec } from "./renderer-spec.js?v=0.29.1";
+import { validateRendererSpec } from "./renderer-spec.js?v=0.103.4-markers";
 import { SPATIAL_CHART_MODES, SPATIAL_CHART_TYPE } from "./spatial-chart.js?v=0.71.0-subsurface";
 import { createSlide, normalizeBriefing } from "./briefing-document.js?v=0.102.2-umd-loader";
 

@@ -99,8 +99,8 @@
     <link rel="preconnect" href="https://js.arcgis.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="./css/app.css?v=0.103.0-geopdf" />
-    <link rel="stylesheet" href="./css/fieldwork.css?v=0.102.2-table-dock" />
+    <link rel="stylesheet" href="./css/app.css?v=0.103.4-markers" />
+    <link rel="stylesheet" href="./css/fieldwork.css?v=0.103.4-markers" />
     <link rel="stylesheet" href="./css/si-maps.css?v=0.72.0-si-maps" />
     <!-- three.js for point clouds, models and 3D animation; loaded only when a 3D layer is added. -->
     <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/" } }</script>
@@ -231,7 +231,7 @@
             <button class="menu__trigger" aria-expanded="false" data-i18n="nav.tools">Tools</button>
             <div class="menu__content" role="menu">
               <span data-i18n="menu:tools.cartography" class="menu__label">Cartography</span>
-              <button data-i18n="menu:tools.cartographyLab" data-action="tools-cartography-lab">Cartography Lab</button>
+              <button data-i18n="workspace:draw.advancedStyle" data-action="tools-advanced-style">Advanced style</button>
               <hr />
               <span data-i18n="menu:tools.dashboards" class="menu__label">Dashboards</span>
               <button data-i18n="menu:tools.dashboardStudio" type="button" data-action="dashboard-studio">Dashboard Studio</button>
@@ -524,7 +524,6 @@
           <div id="utility-legend-content" class="utility-content" data-utility-pane="legend" hidden></div>
           <div id="utility-measurement-content" class="utility-content" data-utility-pane="measurement" hidden></div>
           <div id="utility-draw-content" class="utility-content workspace-tool-pane" data-utility-pane="draw" hidden></div>
-          <div id="utility-lab-content" class="utility-content workspace-tool-pane" data-utility-pane="lab" hidden></div>
           <div id="utility-style-content" class="utility-content workspace-tool-pane" data-utility-pane="style" hidden></div>
           <div id="utility-source-content" class="utility-content workspace-tool-pane" data-utility-pane="source" hidden></div>
           <div id="utility-intelligence-content" class="utility-content intelligence-utility" data-utility-pane="intelligence" hidden></div>
@@ -600,6 +599,6 @@
     </section>
     <noscript>GISMap Online is a geospatial application and needs JavaScript. Without it, a map can still be described as a link: see <a href="./llms.txt">/llms.txt</a> and the <a href="./guides/ai-agents/">guide for AI agents</a>.</noscript>
 <script src="./installation-config.js"></script>
-<script type="module" src="./js/app.js?v=0.103.2-point-columns"></script>
+<script type="module" src="./js/app.js?v=0.103.4-markers"></script>
   </body>
 </html>

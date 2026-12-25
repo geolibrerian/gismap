@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <style>.spin{animation:spin 1.2s linear infinite;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:center}.bob{animation:bob 1.2s ease-in-out infinite;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:center}@keyframes spin{to{transform:rotate(180deg)}}@keyframes bob{0%,50%,100%{transform:none}25%,75%{transform:translateY(-1.5px)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+  <g fill="#fffaf2" stroke="#fffaf2" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+    <path d="M5 46v-9c0-4 2-6 6-7l7-1 7-9c2-2 4-3 6-3h9c3 0 5 1 6 3l6 9 4 1c3 1 4 3 4 6v10Z" class="bob"/>
+    <circle cx="18" cy="47" r="7.5"/>
+    <circle cx="46" cy="47" r="7.5"/>
+  </g>
+  <path fill="#2f62c9" d="M5 46v-9c0-4 2-6 6-7l7-1 7-9c2-2 4-3 6-3h9c3 0 5 1 6 3l6 9 4 1c3 1 4 3 4 6v10Z" class="bob"/>
+  <circle fill="#33383d" cx="18" cy="47" r="7.5"/>
+  <circle fill="#33383d" cx="46" cy="47" r="7.5"/>
+  <path fill="#cfe8f2" d="M23 29l5-7c1-1 2-1 3-1h2v8ZM37 21h3c1 0 2 0 3 1l4 7H37Z" class="bob"/>
+  <circle fill="#ffd23f" cx="56" cy="38" r="2.2" class="bob"/>
+  <circle fill="#d5dadd" cx="18" cy="47" r="3.9"/>
+  <path fill="none" stroke="#33383d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M14.1 47h7.8M18 43.1v7.8" class="spin"/>
+  <circle fill="#d5dadd" cx="46" cy="47" r="3.9"/>
+  <path fill="none" stroke="#33383d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M42.1 47h7.8M46 43.1v7.8" class="spin"/>
+</svg>

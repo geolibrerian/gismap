@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <style>.lit{animation:lit 3.0s steps(1) infinite;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:center}@keyframes lit{0%{fill:#ff3b3b}16.67%{fill:#ffd23f}33.33%{fill:#4fa8ff}50%{fill:#ff6fd0}66.67%{fill:#ffffff}83.33%{fill:#ff8c1a}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+  <g fill="#fffaf2" stroke="#fffaf2" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+    <path d="M28 50h8v9h-8Z"/>
+    <path d="M32 9 44 24h-5l10 13h-5l11 15H9l11-15h-5l10-13h-5Z"/>
+    <path d="M32.0 2.9L33.5 6.5L37.3 6.8L34.4 9.3L35.3 13.0L32.0 11.0L28.7 13.0L29.6 9.3L26.7 6.8L30.5 6.5Z"/>
+  </g>
+  <path fill="#7a4f2c" d="M28 50h8v9h-8Z"/>
+  <path fill="#14733f" d="M32 9 44 24h-5l10 13h-5l11 15H9l11-15h-5l10-13h-5Z"/>
+  <path fill="#ffd23f" d="M32.0 2.9L33.5 6.5L37.3 6.8L34.4 9.3L35.3 13.0L32.0 11.0L28.7 13.0L29.6 9.3L26.7 6.8L30.5 6.5Z"/>
+  <circle fill="#ff3b3b" cx="32" cy="20" r="2.7" class="lit" style="--d:0.0s"/>
+  <circle fill="#ffd23f" cx="27" cy="27" r="2.7" class="lit" style="--d:-0.5s"/>
+  <circle fill="#4fa8ff" cx="37" cy="28" r="2.7" class="lit" style="--d:-1.0s"/>
+  <circle fill="#ff6fd0" cx="23" cy="37" r="2.7" class="lit" style="--d:-1.5s"/>
+  <circle fill="#ffffff" cx="32" cy="35" r="2.7" class="lit" style="--d:-2.0s"/>
+  <circle fill="#ff8c1a" cx="42" cy="38" r="2.7" class="lit" style="--d:-2.5s"/>
+  <circle fill="#ffd23f" cx="18" cy="48" r="2.7" class="lit" style="--d:-0.5s"/>
+  <circle fill="#ff6fd0" cx="28" cy="46" r="2.7" class="lit" style="--d:-1.5s"/>
+  <circle fill="#ff3b3b" cx="37" cy="47" r="2.7" class="lit" style="--d:0.0s"/>
+  <circle fill="#4fa8ff" cx="47" cy="49" r="2.7" class="lit" style="--d:-1.0s"/>
+</svg>
