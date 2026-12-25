@@ -26,7 +26,7 @@ const APP_ROOT = new URL("../../../", import.meta.url).href;
 const assetUrls = (value, from, to) => JSON.parse(JSON.stringify(value), (key, item) => (key === "url" && typeof item === "string" && item.startsWith(from) ? to + item.slice(from.length) : item));
 const loadableAssets = (value) => (value ? assetUrls(value, "/assets/", `${APP_ROOT}assets/`) : value);
 const portableAssets = (value) => (value ? assetUrls(value, `${APP_ROOT}assets/`, "/assets/") : value);
-import { hostCredit, joinCredits, legendSwatch, plainAttribution } from "../map-credits.js?v=0.1.0";
+import { hostCredit, joinCredits, legendSwatch, plainAttribution } from "../map-credits.js?v=0.103.4-markers";
 
 const ARCGIS_WORLD_GEOCODER =
   "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer";
