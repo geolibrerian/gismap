@@ -14,6 +14,7 @@ import { loadArcGISRuntime } from "./arcgis-loader.js?v=0.38.0";
 import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0.53.0-gallery1";
 import { normalizeSpatialChart } from "../../spatial-chart.js?v=0.71.0-subsurface";
 import { spatialChartArcgis } from "../../spatial-chart-arcgis.js?v=0.71.0-subsurface";
+import { readPointColumns } from "../../point-columns.js?v=0.103.1-point-columns";
 import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, subsurfaceArcgis } from "../../subsurface.js?v=0.71.0-subsurface";
 import { legendForLayer } from "../maplibre/legend.js?v=0.71.0-subsurface";
 import { queryGeometry } from "../maplibre/arcgis-service.js?v=0.101.0-data";
@@ -1549,6 +1550,11 @@ export class ArcGISEngine {
     if (source) source.rendererSpec = rendererSpec;
   }
 
+  /**
+   * Styles a layer. `preserveClasses` keeps its current colours and classes: with
+   * `extrusionEnabled` they are raised into 3D, without it point columns go back
+   * to the flat style they were made from.
+   */
   async setLayerSymbology(uid, options = {}) {
     const layer = this.#layer(uid);
     if (!layer || !("renderer" in layer)) throw new Error("This layer does not support client-side renderers.");
@@ -1561,16 +1567,20 @@ export class ArcGISEngine {
     if (["polygon", "point", "multipoint"].includes(geometryType) && options.extrusionEnabled && options.extrusionSource === "field") {
       this.#requireStyleField(layer, options.extrusionField, true);
     }
+    const isPoint = ["point", "multipoint"].includes(geometryType);
+    const raisePoints = isPoint && Boolean(options.extrusionEnabled);
+    if (raisePoints && this.layerConfigs.get(layer.uid)?.subsurface) await this.setSubsurface(layer.uid, null);
+    if (isPoint) this.#dropPointColumns(layer);
+    if (isPoint && options.preserveClasses && !raisePoints) {
+      this.events.publish("layer:changed", { uid });
+      return;
+    }
     const makeSymbol = (symbolColor) => this.#styleSymbol(geometryType, { ...options, color: symbolColor }, outline);
     let renderer;
 
-    if (options.extrusionEnabled && options.preserveClasses && ["class-breaks", "unique-value"].includes(layer.renderer?.type)) {
-      const current = layer.renderer.toJSON?.() ?? structuredClone(layer.renderer);
-      const colorOf = (symbol) => symbol?.color ?? symbol?.symbolLayers?.[0]?.material?.color ?? color;
-      renderer = { ...current, type: layer.renderer.type };
-      if (renderer.classBreakInfos) renderer.classBreakInfos = renderer.classBreakInfos.map((item) => ({ ...item, symbol: makeSymbol(colorOf(item.symbol)) }));
-      if (renderer.uniqueValueInfos) renderer.uniqueValueInfos = renderer.uniqueValueInfos.map((item) => ({ ...item, symbol: makeSymbol(colorOf(item.symbol)) }));
-      if (renderer.defaultSymbol) renderer.defaultSymbol = makeSymbol(colorOf(renderer.defaultSymbol));
+    const flat = layer.renderer;
+    if (options.extrusionEnabled && options.preserveClasses && ["class-breaks", "unique-value", ...(isPoint ? ["simple"] : [])].includes(flat?.type)) {
+      renderer = this.#withSymbols(flat, makeSymbol, color);
     } else if (mode === "categorized") {
       const field = this.#requireStyleField(layer, options.field);
       const values = await this.#styleFieldValues(layer, field.name, false);
@@ -1613,9 +1623,12 @@ export class ArcGISEngine {
       renderer = { type: "simple", symbol: makeSymbol(color) };
     }
     const extrusionVariable = this.#extrusionVisualVariable(geometryType, options);
-    if (extrusionVariable) renderer.visualVariables = [extrusionVariable];
-    layer.renderer = renderer;
+    // Without a width of its own, a column would grow wider with its height.
+    if (extrusionVariable) renderer.visualVariables = [...(renderer.visualVariables || []), extrusionVariable, ...(isPoint ? [{ type: "size", axis: "width-and-depth", useSymbolValue: true }] : [])];
     const config = this.layerConfigs.get(uid) ?? {};
+    // The flat style the columns were made from, so turning them off returns to it.
+    config.columnsRestore = raisePoints ? { renderer: flat?.clone?.() ?? flat, saved: config.renderer, spec: config.rendererSpec } : null;
+    layer.renderer = renderer;
     config.renderer = layer.renderer.toJSON?.() ?? structuredClone(layer.renderer);
     config.rendererSpec = null;
     this.layerConfigs.set(uid, config);
@@ -1715,6 +1728,32 @@ export class ArcGISEngine {
     config.chartRestore = null;
   }
 
+  /** Point columns back to their flat style: the one they were made from, or (in a reopened map) markers in the same colours. */
+  #dropPointColumns(layer) {
+    if (!readPointColumns(layer.renderer?.toJSON?.() ?? layer.renderer)) return;
+    const config = this.layerConfigs.get(layer.uid) ?? {};
+    this.layerConfigs.set(layer.uid, config);
+    const restore = config.columnsRestore;
+    layer.renderer = restore?.renderer ?? this.#withSymbols(layer.renderer, (color) => this.#styleSymbol(layer.geometryType, { color }, "#ffffff"));
+    config.renderer = restore ? restore.saved : layer.renderer.toJSON?.() ?? structuredClone(layer.renderer);
+    config.rendererSpec = restore?.spec ?? null;
+    config.columnsRestore = null;
+  }
+
+  /** A copy of a renderer with every symbol made again in its own colour. Sizes go with the old symbols; colour and opacity by value stay. */
+  #withSymbols(renderer, makeSymbol, fallback = "#1b7f6a") {
+    const copy = renderer.clone?.() ?? structuredClone(renderer);
+    const remake = (symbol) => {
+      const color = symbol?.color ?? symbol?.symbolLayers?.getItemAt?.(0)?.material?.color ?? symbol?.symbolLayers?.[0]?.material?.color;
+      return makeSymbol(color?.toRgba?.() ?? color ?? fallback);
+    };
+    if (copy.type === "simple") copy.symbol = remake(copy.symbol);
+    for (const info of copy.classBreakInfos ?? copy.uniqueValueInfos ?? []) info.symbol = remake(info.symbol);
+    if (copy.defaultSymbol) copy.defaultSymbol = remake(copy.defaultSymbol);
+    copy.visualVariables = (copy.visualVariables || []).filter((variable) => variable.type !== "size");
+    return copy;
+  }
+
   /** The current style's classes and colours (live SDK renderer), for extruding without losing them. */
   #rendererPalette(renderer) {
     const colorOf = (symbol) => {
@@ -1785,11 +1824,14 @@ export class ArcGISEngine {
     const field = String(options.extrusionField || "").trim();
     if (!field) throw new Error("Choose a numeric field to drive extrusion height.");
     const multiplier = Math.max(0, Number(options.extrusionMultiplier) || 1);
+    const value = `$feature[${JSON.stringify(field)}]`;
+    const isPoint = geometryType === "point" || geometryType === "multipoint";
     return {
       type: "size",
-      valueExpression: `$feature[${JSON.stringify(field)}] * ${multiplier}`,
+      // A column has no height below zero or without a value.
+      valueExpression: `${isPoint ? `Max(0, DefaultValue(${value}, 0))` : value} * ${multiplier}`,
       valueUnit: "meters",
-      ...((geometryType === "point" || geometryType === "multipoint") ? { axis: "height" } : {}),
+      ...(isPoint ? { axis: "height" } : {}),
     };
   }
 
