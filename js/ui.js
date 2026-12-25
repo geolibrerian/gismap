@@ -23,7 +23,7 @@ import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsur
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.102.2-umd-loader";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.102.2-umd-loader";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.103.0-geopdf";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.103.1-quakes-tutorial";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
@@ -45,7 +45,7 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.103.0-geopdf";
+import { BriefingSlides } from "./briefing-slides.js?v=0.103.1-quakes-tutorial";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.102.2-umd-loader";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -59,7 +59,7 @@ import { saveEngine } from "./engine-preference.js?v=0.52.1";
 import { BASEMAPS } from "./basemap-catalog.js?v=0.53.0-gallery1";
 import { CartographyLab } from "./cartography-lab.js?v=0.102.2-umd-loader";
 import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=7";
-import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.77.0-tutorial";
+import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.103.1-quakes-tutorial";
 import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.102.2-umd-loader";
 import { CinematicModeController } from "./cinematic/mode.js?v=0.102.2-umd-loader";
 import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.102.2-umd-loader";
@@ -1723,7 +1723,6 @@ export class UIController {
   #startHistoricalQuakesBriefingTutorial() {
     const prepare = async (index, { signal }) => {
       const step = HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS[index];
-      if (index === 0) return true;
       const presentation = this.projectManager.current.presentation;
       const layer = this.mapController.getLayer(presentation?.primaryLayerId || this.presentationState.layerUid);
       if (!layer) throw new Error("The Historical Quakes layer is no longer available. Reopen the example and start the tutorial again.");
@@ -1731,15 +1730,24 @@ export class UIController {
         this.#openLayerSource(layer.uid);
       } else if (index === 2) {
         this.#openSymbologyUtility(layer.uid);
-      } else if (index === 3) {
-        // The briefing already has its M6.5+ source scope. Explain it in the
-        // visible Data dock instead of opening a filter modal over the guide.
-        this.#openBriefingInspector();
       } else {
         if (presentation?.template !== "briefing") throw new Error("The Historical Quakes briefing is no longer open. Reopen the example and start the tutorial again.");
-        this.briefingTab = "slides";
+        // Phones and the classic layout have no Data dock: the same controls are
+        // on the briefing's Features tab. On phones the Source and Style steps
+        // also cover the briefing sheet, so close them and bring it back.
+        const compact = this.mobileMedia.matches;
+        if (compact) {
+          this.#closeUtilityTab("style");
+          this.#closeUtilityTab("source");
+        }
+        // The briefing already has its M6.5+ source scope. Step 4 explains it in
+        // the visible Data controls instead of opening a filter modal over the guide.
+        this.briefingTab = index === 3 && !this.#briefingV2Active() ? "features" : "slides";
         this.#renderPresentationDashboard(presentation);
+        if (compact) this.#setSidebarCollapsed(false);
         this.#openBriefingInspector();
+        // A collapsed Data dock hides the controls step 4 points at.
+        if (index === 3) document.querySelector('#briefing-data-dock.is-collapsed [data-briefing-dock-toggle]')?.click();
       }
       await waitForWalkthroughTarget(this.mobileMedia.matches ? step.mobile : step.desktop, { signal });
       return true;
