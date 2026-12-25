@@ -20,7 +20,7 @@ registerEngine({
   label: "ArcGIS",
   capabilities: ENGINE_CAPABILITIES.filter((name) => !["view-2d", "three-3d", "deck-3d", "basemap-themes", "buildings-3d"].includes(name)),
   load: async ({ events, authController }) => {
-    const { ArcGISEngine } = await import("./arcgis/arcgis-engine.js?v=0.103.1-point-columns");
+    const { ArcGISEngine } = await import("./arcgis/arcgis-engine.js?v=0.103.2-point-columns");
     return new ArcGISEngine(events, authController);
   },
 });
