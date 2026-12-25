@@ -23,7 +23,7 @@ import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsur
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.102.2-umd-loader";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.102.2-umd-loader";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.103.0-sheet-ticks";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.103.3-sheet-ticks";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
@@ -39,13 +39,13 @@ import { bindMobileSheetResize } from "./mobile-sheet-resize.js?v=0.52.7";
 import { BRAND } from "./brand.js";
 import { BRAND_LOGO, PdfDocument, brandedMapImage, brandedQrCanvas, imageToJpeg, loadBrandLogo, printPalette, qrAsset } from "./pdf-document.js?v=0.83.0-infographics";
 import { fitsMercator } from "./geo-fit.js?v=0.103.0-geopdf";
-import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImage, renderTemplate, templateCompact, templateMapAspect } from "./map-templates.js?v=0.103.0-sheet-ticks";
+import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImage, renderTemplate, templateCompact, templateMapAspect } from "./map-templates.js?v=0.103.3-sheet-ticks";
 import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.71.0-subsurface";
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.103.0-sheet-ticks";
+import { BriefingSlides } from "./briefing-slides.js?v=0.103.3-sheet-ticks";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.102.2-umd-loader";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -57,9 +57,10 @@ import { bindSubsurfaceControls, canDrawBelowGround, subsurfaceControlsMarkup } 
 import { listedOrder, spatialChartColor, spatialChartGroupColor, spreadColors } from "./spatial-chart.js?v=0.71.0-subsurface";
 import { saveEngine } from "./engine-preference.js?v=0.52.1";
 import { BASEMAPS } from "./basemap-catalog.js?v=0.53.0-gallery1";
-import { CartographyLab } from "./cartography-lab.js?v=0.102.2-umd-loader";
+import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.102.2-umd-loader";
+import { extrusionRoute, fitPointColumns, readPointColumns } from "./point-columns.js?v=0.103.2-point-columns";
 import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=7";
-import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.77.0-tutorial";
+import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.103.1-quakes-tutorial";
 import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.102.2-umd-loader";
 import { CinematicModeController } from "./cinematic/mode.js?v=0.102.2-umd-loader";
 import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.102.2-umd-loader";
@@ -1723,7 +1724,6 @@ export class UIController {
   #startHistoricalQuakesBriefingTutorial() {
     const prepare = async (index, { signal }) => {
       const step = HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS[index];
-      if (index === 0) return true;
       const presentation = this.projectManager.current.presentation;
       const layer = this.mapController.getLayer(presentation?.primaryLayerId || this.presentationState.layerUid);
       if (!layer) throw new Error("The Historical Quakes layer is no longer available. Reopen the example and start the tutorial again.");
@@ -1731,15 +1731,24 @@ export class UIController {
         this.#openLayerSource(layer.uid);
       } else if (index === 2) {
         this.#openSymbologyUtility(layer.uid);
-      } else if (index === 3) {
-        // The briefing already has its M6.5+ source scope. Explain it in the
-        // visible Data dock instead of opening a filter modal over the guide.
-        this.#openBriefingInspector();
       } else {
         if (presentation?.template !== "briefing") throw new Error("The Historical Quakes briefing is no longer open. Reopen the example and start the tutorial again.");
-        this.briefingTab = "slides";
+        // Phones and the classic layout have no Data dock: the same controls are
+        // on the briefing's Features tab. On phones the Source and Style steps
+        // also cover the briefing sheet, so close them and bring it back.
+        const compact = this.mobileMedia.matches;
+        if (compact) {
+          this.#closeUtilityTab("style");
+          this.#closeUtilityTab("source");
+        }
+        // The briefing already has its M6.5+ source scope. Step 4 explains it in
+        // the visible Data controls instead of opening a filter modal over the guide.
+        this.briefingTab = index === 3 && !this.#briefingV2Active() ? "features" : "slides";
         this.#renderPresentationDashboard(presentation);
+        if (compact) this.#setSidebarCollapsed(false);
         this.#openBriefingInspector();
+        // A collapsed Data dock hides the controls step 4 points at.
+        if (index === 3) document.querySelector('#briefing-data-dock.is-collapsed [data-briefing-dock-toggle]')?.click();
       }
       await waitForWalkthroughTarget(this.mobileMedia.matches ? step.mobile : step.desktop, { signal });
       return true;
@@ -10172,9 +10181,11 @@ export class UIController {
     const heightVariable = renderer.visualVariables?.find((variable) => variable.type === "size" && (variable.axis === "height" || layer.geometryType === "polygon"));
     const expressionField = String(heightVariable?.valueExpression || "").match(/\$feature\[(?:"([^"]+)"|'([^']+)')\]/)?.slice(1).find(Boolean);
     const expressionMultiplier = Number(String(heightVariable?.valueExpression || "").match(/\*\s*([0-9]+(?:\.[0-9]+)?)/)?.[1]);
-    const extrusionEnabledByRenderer = Boolean(savedChart || (objectSymbol && (heightVariable || Number(objectSymbol.height ?? objectSymbol.size) > 1)));
-    const initialExtrusionSource = (savedChart?.height?.field || heightVariable) ? "field" : "fixed";
-    const extrusionField = savedChart?.height?.field || heightVariable?.field || expressionField || preferredNumericField?.name || "";
+    const extrudes = extrusionRoute({ engineId: this.mapController.getEngineId(), geometryType: layer.geometryType });
+    const savedColumns = extrudes === "columns" ? readPointColumns(renderer) : null;
+    const extrusionEnabledByRenderer = Boolean(savedChart || savedColumns || (objectSymbol && (heightVariable || Number(objectSymbol.height ?? objectSymbol.size) > 1)));
+    const initialExtrusionSource = savedColumns?.source || ((savedChart?.height?.field || heightVariable) ? "field" : extrudes === "columns" ? "field" : "fixed");
+    const extrusionField = savedChart?.height?.field || savedColumns?.field || heightVariable?.field || expressionField || preferredNumericField?.name || "";
     const chartGroupField = savedChart?.groupBy || fields.find((field) => /year|date|time|period/i.test(`${field.name} ${field.alias || ""}`))?.name || fields[0]?.name || "";
     const fieldOptions = (items, emptyLabel, selected = "") => items.length
       ? items.map((field) => `<option value="${escapeHtml(field.name)}"${field.name === selected ? " selected" : ""}>${escapeHtml(field.alias || field.name)} (${escapeHtml(field.name)})</option>`).join("")
@@ -10188,9 +10199,10 @@ export class UIController {
     const pointSymbolControls = /point/i.test(layer.geometryType || "")
       ? `<fieldset class="feedback-settings symbol-gallery"><legend>Marker symbol <small>SVG markers</small></legend><div class="symbol-gallery__choices" role="radiogroup" aria-label="Marker symbol"><button type="button" class="symbol-gallery__choice${!selectedMarkerSymbol ? " is-selected" : ""}" data-symbol-gallery="" role="radio" aria-checked="${!selectedMarkerSymbol}"><span class="symbol-gallery__dot"></span><span>Circle</span></button>${[["/assets/symbols/fire.svg", "Fire"], ["/assets/symbols/sensor.svg", "Sensor"], ["/assets/symbols/quake.svg", "Quake"], ["/assets/symbols/pin.svg", "Place"]].map(([url, label]) => `<button type="button" class="symbol-gallery__choice${selectedMarkerSymbol === url ? " is-selected" : ""}" data-symbol-gallery="${url}" role="radio" aria-checked="${selectedMarkerSymbol === url}"><img src="${url}" alt=""><span>${label}</span></button>`).join("")}</div><p class="form-note">SVG markers render in the ArcGIS engine. MapLibre keeps the same color and size as a compatible circle marker.</p></fieldset>`
       : "";
-    const extrudable = this.mapController.getEngineId() === "maplibre" ? layer.geometryType === "polygon" : ["polygon", "point", "multipoint"].includes(layer.geometryType);
-    const extrusionControls = !extrudable && this.mapController.getCapabilities().includes("deck-3d") ? "" : extrudable
-      ? `<fieldset class="feedback-settings"><legend>3D visualization</legend><label class="display-checkbox"><input data-extrusion-enabled type="checkbox"${extrusionEnabledByRenderer ? " checked" : ""} /><span>Show as a 3D chart</span></label><div data-extrusion-options hidden><div class="field-grid"><label class="field"><span>Visualization type</span><select data-spatial-chart-mode><option value="attribute-extrusion">Attribute extrusion</option><option value="temporal-strata">Temporal strata</option><option value="stacked-footprints">Stacked footprints</option><option value="exploded-timeline">Exploded timeline</option></select></label><label class="field" data-spatial-group-control hidden><span>Vertical group field</span><select data-spatial-group-field>${fieldOptions(fields, "No fields available", chartGroupField)}</select></label><label class="field"><span>Height source</span><select data-extrusion-source><option value="fixed"${initialExtrusionSource === "fixed" ? " selected" : ""}>Fixed slab</option><option value="field"${initialExtrusionSource === "field" ? " selected" : ""}>Numeric field</option></select></label><label class="field" data-extrusion-value-control><span>Slab thickness <small>display meters</small></span><input data-extrusion-value type="number" min="1" step="1" value="${savedChart?.height?.thicknessMeters || Number(objectSymbol?.height ?? objectSymbol?.size) || 250}" /></label><label class="field" data-extrusion-field-control hidden><span>Height / thickness field</span><select data-extrusion-field>${fieldOptions(numericFields, "No numeric fields available", extrusionField)}</select></label><label class="field" data-extrusion-multiplier-control hidden><span>Height multiplier</span><input data-extrusion-multiplier type="number" min="0" step="0.01" value="${savedChart?.height?.scale ?? (Number.isFinite(expressionMultiplier) ? expressionMultiplier : 1)}" /></label><label class="field" data-spatial-slot-control hidden><span>Slot separation <small>display meters</small></span><input data-spatial-slot type="number" min="1" step="50" value="${savedChart?.height?.slotMeters || 400}" /></label><label class="field" data-spatial-gap-control hidden><span>Gap <small>display meters</small></span><input data-spatial-gap type="number" min="0" step="25" value="${savedChart?.height?.gapMeters ?? 100}" /></label><label class="display-checkbox"><input data-spatial-ground-outlines type="checkbox"${savedChart?.groundOutlines ? " checked" : ""} /><span>Show outlines on the ground <small>the flat perimeters under the 3D shapes</small></span></label><label class="display-checkbox" data-spatial-order-control hidden><input data-spatial-order type="checkbox"${savedChart?.order === "descending" || savedChart?.reversed ? " checked" : ""} /><span>Reverse stacking order <small>${savedChart?.order === "listed" ? "last listed group at the bottom" : "highest value at the bottom"}; colours follow</small></span></label><div class="field" data-spatial-colors-control hidden><span>Slab colours</span><div class="style-class-palette"><select data-spatial-palette aria-label="Slab colour palette"><option value="">Default</option>${Object.keys(RAMPS).map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("")}</select><label class="display-checkbox"><input data-spatial-palette-reverse type="checkbox" /><span>Reverse palette</span></label></div><div data-spatial-colors></div><p class="form-note">These colour the 3D slabs. Classes and colors above style the flat map.</p></div>${layer.geometryType === "polygon" ? "" : `<label class="field"><span>Column width <small>meters</small></span><input data-extrusion-width type="number" min="1" step="50" value="${Number(objectSymbol?.width) || 650}" /></label>`}</div><p class="form-note" data-spatial-chart-note>Virtual Z is separate from terrain elevation. The legend labels what height and vertical position mean.</p></div></fieldset>`
+    const extrusionControls = !extrudes && this.mapController.getCapabilities().includes("deck-3d") ? "" : extrudes === "columns"
+      ? `<fieldset class="feedback-settings"><legend>3D visualization</legend><label class="display-checkbox"><input data-extrusion-enabled type="checkbox"${savedColumns ? " checked" : ""} /><span>Show as 3D columns</span></label><div data-extrusion-options hidden><div class="field-grid"><label class="field"><span>Height source</span><select data-extrusion-source><option value="field"${initialExtrusionSource === "field" ? " selected" : ""}>Numeric field</option><option value="fixed"${initialExtrusionSource === "fixed" ? " selected" : ""}>Fixed height</option></select></label><label class="field" data-extrusion-value-control><span>Column height <small>display meters</small></span><input data-extrusion-value type="number" min="1" step="any" value="${savedColumns?.value || 250}" /></label><label class="field" data-extrusion-field-control hidden><span>Height field</span><select data-extrusion-field>${fieldOptions(numericFields, "No numeric fields available", extrusionField)}</select></label><label class="field" data-extrusion-multiplier-control hidden><span>Height multiplier</span><input data-extrusion-multiplier type="number" min="0" step="any" value="${savedColumns?.multiplier ?? 1}" /></label><label class="field"><span>Column width <small>meters</small></span><input data-extrusion-width type="number" min="1" step="any" value="${savedColumns?.width || 650}" /></label></div><p class="form-note">Height is a display value, separate from terrain or physical altitude. Columns keep the layer’s colors; tilt the map to see them.</p></div></fieldset>`
+      : extrudes
+      ? `<fieldset class="feedback-settings"><legend>3D visualization</legend><label class="display-checkbox"><input data-extrusion-enabled type="checkbox"${extrusionEnabledByRenderer ? " checked" : ""} /><span>Show as a 3D chart</span></label><div data-extrusion-options hidden><div class="field-grid"><label class="field"><span>Visualization type</span><select data-spatial-chart-mode><option value="attribute-extrusion">Attribute extrusion</option><option value="temporal-strata">Temporal strata</option><option value="stacked-footprints">Stacked footprints</option><option value="exploded-timeline">Exploded timeline</option></select></label><label class="field" data-spatial-group-control hidden><span>Vertical group field</span><select data-spatial-group-field>${fieldOptions(fields, "No fields available", chartGroupField)}</select></label><label class="field"><span>Height source</span><select data-extrusion-source><option value="fixed"${initialExtrusionSource === "fixed" ? " selected" : ""}>Fixed slab</option><option value="field"${initialExtrusionSource === "field" ? " selected" : ""}>Numeric field</option></select></label><label class="field" data-extrusion-value-control><span>Slab thickness <small>display meters</small></span><input data-extrusion-value type="number" min="1" step="1" value="${savedChart?.height?.thicknessMeters || Number(objectSymbol?.height ?? objectSymbol?.size) || 250}" /></label><label class="field" data-extrusion-field-control hidden><span>Height / thickness field</span><select data-extrusion-field>${fieldOptions(numericFields, "No numeric fields available", extrusionField)}</select></label><label class="field" data-extrusion-multiplier-control hidden><span>Height multiplier</span><input data-extrusion-multiplier type="number" min="0" step="0.01" value="${savedChart?.height?.scale ?? (Number.isFinite(expressionMultiplier) ? expressionMultiplier : 1)}" /></label><label class="field" data-spatial-slot-control hidden><span>Slot separation <small>display meters</small></span><input data-spatial-slot type="number" min="1" step="50" value="${savedChart?.height?.slotMeters || 400}" /></label><label class="field" data-spatial-gap-control hidden><span>Gap <small>display meters</small></span><input data-spatial-gap type="number" min="0" step="25" value="${savedChart?.height?.gapMeters ?? 100}" /></label><label class="display-checkbox"><input data-spatial-ground-outlines type="checkbox"${savedChart?.groundOutlines ? " checked" : ""} /><span>Show outlines on the ground <small>the flat perimeters under the 3D shapes</small></span></label><label class="display-checkbox" data-spatial-order-control hidden><input data-spatial-order type="checkbox"${savedChart?.order === "descending" || savedChart?.reversed ? " checked" : ""} /><span>Reverse stacking order <small>${savedChart?.order === "listed" ? "last listed group at the bottom" : "highest value at the bottom"}; colours follow</small></span></label><div class="field" data-spatial-colors-control hidden><span>Slab colours</span><div class="style-class-palette"><select data-spatial-palette aria-label="Slab colour palette"><option value="">Default</option>${Object.keys(RAMPS).map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("")}</select><label class="display-checkbox"><input data-spatial-palette-reverse type="checkbox" /><span>Reverse palette</span></label></div><div data-spatial-colors></div><p class="form-note">These colour the 3D slabs. Classes and colors above style the flat map.</p></div></div><p class="form-note" data-spatial-chart-note>Virtual Z is separate from terrain elevation. The legend labels what height and vertical position mean.</p></div></fieldset>`
       : `<fieldset class="feedback-settings"><legend>3D extrusion</legend><p class="form-note">3D extrusion is not available for this layer’s geometry in the current engine.</p></fieldset>`;
     const view3dAvailable = this.mapController.getCapabilities().includes("deck-3d") && Boolean(layer.geometryType);
     const view3dControls = view3dAvailable ? view3dMarkup(layerConfig.view3d, { fields, geometryType: layer.geometryType }) : "";
@@ -10384,7 +10396,7 @@ export class UIController {
       if (spatialGapControl) spatialGapControl.hidden = !grouped;
       if (spatialOrderControl) spatialOrderControl.hidden = !grouped;
       if (spatialColorsControl) spatialColorsControl.hidden = !grouped;
-      if (extrusionSource && !grouped) extrusionSource.value = "field";
+      if (extrusionSource && extrudes === "chart" && !grouped) extrusionSource.value = "field";
       const usingField = extrusionSource?.value === "field";
       if (extrusionValueControl) extrusionValueControl.hidden = usingField;
       if (extrusionFieldControl) extrusionFieldControl.hidden = !usingField;
@@ -10398,6 +10410,40 @@ export class UIController {
     extrusionSource?.addEventListener("change", syncExtrusion);
     spatialChartMode?.addEventListener("change", syncExtrusion);
     syncExtrusion();
+    // Columns: heights and width start at sizes that show at this zoom, until someone sets their own.
+    const columnInputs = extrudes === "columns" ? { multiplier: pane.querySelector("[data-extrusion-multiplier]"), value: pane.querySelector("[data-extrusion-value]"), width: pane.querySelector("[data-extrusion-width]") } : {};
+    const ownSizes = new Set(savedColumns ? Object.keys(columnInputs) : []);
+    let fittedField = pane.querySelector("[data-extrusion-field]")?.value;
+    Object.entries(columnInputs).forEach(([name, input]) => input.addEventListener("input", () => ownSizes.add(name)));
+    let columnsFitted = Promise.resolve();
+    const fitColumns = () => {
+      if (extrudes !== "columns" || !extrusionEnabled.checked) return columnsFitted;
+      const field = pane.querySelector("[data-extrusion-field]").value;
+      // A multiplier belongs to its field.
+      if (field !== fittedField) ownSizes.delete("multiplier");
+      fittedField = field;
+      columnsFitted = (async () => {
+        const values = field ? (await this.mapController.fieldValues(uid, field).catch(() => [])).map(Number).filter(Number.isFinite) : [];
+        if (pane.querySelector("[data-extrusion-field]")?.value !== field) return;
+        const sizes = fitPointColumns({ max: values.reduce((most, value) => Math.max(most, value), 0), zoom: globalThis.gisMapOnline?.camera?.get?.().zoom ?? 8, niceScale });
+        Object.entries(columnInputs).forEach(([name, input]) => { if (!ownSizes.has(name)) input.value = String(sizes[name]); });
+      })();
+      return columnsFitted;
+    };
+    extrusionEnabled?.addEventListener("change", fitColumns);
+    pane.querySelector("[data-extrusion-field]")?.addEventListener("change", fitColumns);
+    const applyColumns = async (enabled) => {
+      if (!enabled) return this.mapController.setLayerSymbology(uid, { flatten: true });
+      await columnsFitted;
+      await this.mapController.setLayerSymbology(uid, { preserveClasses: true, color: pane.querySelector("[data-symbol-color]").value, extrusionEnabled: true, extrusionSource: extrusionSource.value, extrusionField: pane.querySelector("[data-extrusion-field]").value, extrusionValue: columnInputs.value.value, extrusionMultiplier: columnInputs.multiplier.value, extrusionWidth: columnInputs.width.value });
+    };
+    // Whether the flat style was edited since it was last applied; columns are raised from the flat style.
+    let restyled = false;
+    const flatStyleInputs = "[data-style-mode], [data-style-field], [data-symbol-color], [data-symbol-outline], [data-symbol-size], [data-class-color], [data-class-ramp], [data-class-reverse], [data-style-ramp]";
+    if (extrudes === "columns") {
+      ["input", "change"].forEach((type) => pane.firstElementChild.addEventListener(type, (event) => { if (event.target.matches(flatStyleInputs)) restyled = true; }));
+      pane.querySelectorAll("[data-symbol-gallery]").forEach((button) => button.addEventListener("click", () => { restyled = true; }));
+    }
     const populateSpec = (spec) => {
       selectedSpec = structuredClone(spec);
       if (styleMode) styleMode.value = spec.type === "categories" ? "categorized" : spec.type === "choropleth" ? "color" : spec.type === "graduated-symbols" ? (spec.ramp ? "size-color" : "graduated") : spec.type === "heatmap" ? "heatmap" : "simple";
@@ -10421,7 +10467,8 @@ export class UIController {
         extrusionSource.value = option.heightField ? "field" : "fixed";
         if (option.heightField) pane.querySelector("[data-extrusion-field]").value = option.heightField;
         syncExtrusion();
-        if (option.heightField && this.mapController.getCapabilities().includes("spatial-chart-3d")) await this.mapController.setSpatialChart(uid, { type:"spatial-3d-chart", mode:"attribute-extrusion", height:{ field:option.heightField, scale:Number(pane.querySelector("[data-extrusion-multiplier]").value) || 1 }, color:{ field:option.heightField, strategy:"original" }, geometry:{ strategy:"source-footprints", aggregation:"none" } });
+        if (extrudes === "columns") { await fitColumns(); await applyColumns(true); restyled = false; }
+        else if (option.heightField && this.mapController.getCapabilities().includes("spatial-chart-3d")) await this.mapController.setSpatialChart(uid, { type:"spatial-3d-chart", mode:"attribute-extrusion", height:{ field:option.heightField, scale:Number(pane.querySelector("[data-extrusion-multiplier]").value) || 1 }, color:{ field:option.heightField, strategy:"original" }, geometry:{ strategy:"source-footprints", aggregation:"none" } });
         else await this.mapController.setLayerSymbology(uid, { mode: "simple", color: pane.querySelector("[data-symbol-color]").value, outline: pane.querySelector("[data-symbol-outline]").value, size: pane.querySelector("[data-symbol-size]").value, extrusionEnabled: true, extrusionSource: extrusionSource.value, extrusionField: option.heightField, extrusionValue: pane.querySelector("[data-extrusion-value]").value, extrusionMultiplier: pane.querySelector("[data-extrusion-multiplier]").value, extrusionWidth: pane.querySelector("[data-extrusion-width]")?.value });
       } else {
         const result = await this.mapController.applyRendererSpec(uid, option.pinnedSpec);
@@ -10432,7 +10479,10 @@ export class UIController {
     };
     pane.querySelector("[data-apply-symbology]").addEventListener("click", async () => {
       try {
-        if (selectedSpec && !extrusionEnabled?.checked && !selectedMarkerSymbol) {
+        const asColumns = extrudes === "columns" && extrusionEnabled.checked;
+        if (extrudes === "columns" && !restyled && (asColumns || readPointColumns(this.mapController.getLayer(uid)?.renderer))) {
+          await applyColumns(asColumns);
+        } else if (selectedSpec && (asColumns || !extrusionEnabled?.checked) && !selectedMarkerSymbol) {
           const spec = structuredClone(selectedSpec);
           if (spec.type === "choropleth") spec.ramp = spec.ramp || classRamp.value || "greens";
           if (["simple", "graduated-symbols"].includes(spec.type)) spec.color = pane.querySelector("[data-symbol-color]").value;
@@ -10457,14 +10507,14 @@ export class UIController {
           markerSymbol: selectedMarkerSymbol || undefined,
           fillOpacity: fillOpacity?.value,
           noFill: pane.querySelector("[data-symbol-no-fill]")?.checked ?? false,
-          extrusionEnabled: extrusionEnabled?.checked ?? false,
+          extrusionEnabled: !asColumns && (extrusionEnabled?.checked ?? false),
           extrusionSource: extrusionSource?.value || "fixed",
           extrusionValue: pane.querySelector("[data-extrusion-value]")?.value,
           extrusionField: pane.querySelector("[data-extrusion-field]")?.value,
           extrusionMultiplier: pane.querySelector("[data-extrusion-multiplier]")?.value,
           extrusionWidth: pane.querySelector("[data-extrusion-width]")?.value,
           };
-          if (extrusionEnabled?.checked && this.mapController.getCapabilities().includes("spatial-chart-3d")) {
+          if (extrudes === "chart" && extrusionEnabled?.checked && this.mapController.getCapabilities().includes("spatial-chart-3d")) {
             const grouped = spatialChartMode.value !== "attribute-extrusion";
             await this.mapController.setSpatialChart(uid, {
               type: "spatial-3d-chart",
@@ -10496,6 +10546,8 @@ export class UIController {
             renderSpatialColors();
           } else await this.mapController.setLayerSymbology(uid, symbology);
         }
+        if (asColumns && restyled) await applyColumns(true);
+        restyled = false;
         const persisted = this.projectManager.persistCurrentIfSaved();
         this.toast(`Updated ${layer.title || "layer"} symbology${persisted ? " and saved it" : ""}.`);
       } catch (error) { this.error(error.message); }
@@ -10521,7 +10573,7 @@ export class UIController {
       rampControl.value = options.find((option) => option.spec?.type === "choropleth")?.spec.ramp || rampControl.value;
       list.closest(".workspace-tool").querySelector("[data-symbol-color]").value = rampColors(rampControl.value, 5)[2];
     }
-    if ((this.mapController.getEngineId() === "arcgis" && ["polygon", "point", "multipoint"].includes(layer.geometryType)) || (this.mapController.getEngineId() === "maplibre" && layer.geometryType === "polygon")) {
+    if (extrusionRoute({ engineId: this.mapController.getEngineId(), geometryType: layer.geometryType })) {
       const heightField = stats.min != null && stats.min >= 0 && stats.max > 0 ? field : null;
       options.push({ label: layer.geometryType === "polygon" ? "3D extruded areas" : "3D columns", reason: heightField ? `Height is based on ${fieldAlias}; adjust its multiplier below.` : "A fixed height gives features depth; adjust it below.", is3d: true, heightField, spec: {} });
     }

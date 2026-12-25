@@ -59,6 +59,10 @@ test('Historical Quakes has a finished-example walkthrough from source to share'
   assert.match(HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS[1].desktop, /utility-source-content/);
   assert.match(HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS[2].desktop, /utility-style-content/);
   assert.match(HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS[3].desktop, /briefing-data-dock__filters/);
+  // The Data dock is only built in the desktop v2 layout: phones and the classic layout use the Features tab.
+  assert.match(HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS[3].desktop, /body:not\(\.briefing-v2\) \.briefing-select/);
+  assert.equal(HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS[3].mobile, '.briefing-select');
+  assert.match(HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS[6].mobile, /#mobile-action-bar/);
   assert.match(HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS[5].desktop, /nth-child\(3\)/);
   assert.match(HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS[5].description, /MapLibre seismic pulse/i);
   const ui = await readFile(new URL('../js/ui.js', import.meta.url), 'utf8');
@@ -71,6 +75,8 @@ test('Historical Quakes has a finished-example walkthrough from source to share'
   assert.match(ui, /this\.#openLayerSource\(layer\.uid\)/);
   assert.match(ui, /this\.#openSymbologyUtility\(layer\.uid\)/);
   assert.match(ui, /this\.#openBriefingInspector\(\);/);
+  assert.match(ui, /index === 3 && !this\.#briefingV2Active\(\) \? "features" : "slides"/);
+  assert.match(ui, /if \(index === 3\) document\.querySelector\('#briefing-data-dock\.is-collapsed \[data-briefing-dock-toggle\]'\)\?\.click\(\)/);
 });
 
 test('walkthrough target waiting resolves on rendering and aborts or times out safely', async () => {
