@@ -30,7 +30,7 @@ import { rendererToPaint } from "./arcgis-renderer.js?v=0.103.4-markers";
 import { legendForLayer } from "./legend.js?v=0.103.4-markers";
 import { markerFrames, movingMarkerImage } from "./moving-marker.js?v=0.103.4-markers";
 import { inspectExternalTiles } from "./external-tiles.js?v=0.71.0-subsurface";
-import { hostCredit, joinCredits, legendSwatch, plainAttribution } from "../map-credits.js?v=0.1.0";
+import { hostCredit, joinCredits, legendSwatch, plainAttribution } from "../map-credits.js?v=0.103.5-marker-keys";
 import { effectData } from "../../cinematic/effect-data.js?v=0.2.0";
 import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_TYPES, effectSettings, effectFields, effectName, interiorShown, sizeLabel, effectRanges, resolveQuality, suggestEffect } from "../../cinematic/cinematic-effects.js?v=0.102.2-umd-loader";
 

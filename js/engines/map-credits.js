@@ -30,10 +30,10 @@ export function joinCredits(parts) {
   return unique.join(" | ");
 }
 
-/** A legend entry in canvas terms: { label, geometry, fill, stroke, radius }. */
+/** A legend entry in canvas terms: { label, geometry, fill, stroke, radius }, and the `marker` name when a picture draws it. */
 export function legendSwatch(entry) {
   const paint = entry?.paint || {};
   const geometry = entry?.geometry === "point" || entry?.geometry === "line" ? entry.geometry : "polygon";
   const fill = geometry === "point" ? paint.circle : geometry === "line" ? paint.line : paint.fill;
-  return { label: String(entry?.label ?? ""), geometry, fill: fill || null, stroke: paint.stroke || paint.outline || null, radius: Number(paint.radius) || null };
+  return { label: String(entry?.label ?? ""), geometry, fill: fill || null, stroke: paint.stroke || paint.outline || null, radius: Number(paint.radius) || null, ...(geometry === "point" && paint.marker ? { marker: paint.marker } : {}) };
 }

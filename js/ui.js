@@ -23,7 +23,7 @@ import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsur
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.103.4-markers";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.102.2-umd-loader";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.103.4-markers";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.103.5-marker-keys";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
@@ -39,13 +39,14 @@ import { bindMobileSheetResize } from "./mobile-sheet-resize.js?v=0.52.7";
 import { BRAND } from "./brand.js";
 import { BRAND_LOGO, PdfDocument, brandedMapImage, brandedQrCanvas, imageToJpeg, loadBrandLogo, printPalette, qrAsset } from "./pdf-document.js?v=0.83.0-infographics";
 import { fitsMercator } from "./geo-fit.js?v=0.103.0-geopdf";
-import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImage, renderTemplate, templateCompact, templateMapAspect } from "./map-templates.js?v=0.82.0-geopdf";
+import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImage, renderTemplate, templateCompact, templateMapAspect } from "./map-templates.js?v=0.103.5-marker-keys";
+import { withLegendPictures } from "./legend-pictures.js?v=0.103.5-marker-keys";
 import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.71.0-subsurface";
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.103.4-markers";
+import { BriefingSlides } from "./briefing-slides.js?v=0.103.5-marker-keys";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.102.2-umd-loader";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -81,7 +82,7 @@ const PROVENANCE_HELP = Object.freeze({
 });
 import { numericFieldCandidates, temporalFieldCandidates, textFieldCandidates } from "./cinematic/temporal-adapter.js?v=0.4.0-sequence";
 import { buildClipPackage, clipToCinematicSpec, createCinematicClip, exportCinematicClip, normalizeCinematicClip } from "./cinematic/clip-model.js?v=0.102.2-umd-loader";
-import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, exportCinematicVideo, observationIndexAt, renderClipPoster } from "./cinematic/clip-export.js?v=0.102.2-umd-loader";
+import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, exportCinematicVideo, observationIndexAt, renderClipPoster } from "./cinematic/clip-export.js?v=0.103.5-marker-keys";
 import { CHART_PANEL_PLACEMENTS, CHART_TYPES, PRESENTATION_TARGETS, chartFields, chartOption, createChartSpec, displayChartRows, loadECharts, queryChart, recommendCharts, renderChartFallback, rowsAsCsv } from "./charting-tools.js?v=0.103.4-markers";
 import { MapChartOverlayController } from "./map-chart-tools.js?v=0.103.4-markers";
 import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummary } from "./text-box-editor.js?v=0.65.0-paths";
@@ -3073,7 +3074,7 @@ export class UIController {
       date: new Date().toLocaleString(),
       credits,
       layers: this.mapController.getAllLayerConfigs().filter((config) => config.visible !== false).map((config) => ({ title: config.title || "Layer" })),
-      legend: (() => { try { return this.mapController.getLegendData?.() || []; } catch { return []; } })(),
+      legend: await withLegendPictures((() => { try { return this.mapController.getLegendData?.() || []; } catch { return []; } })()),
     };
   }
 
@@ -8348,7 +8349,7 @@ export class UIController {
     try {
       this.cinematicController.pause();
       await this.cinematicController.load(clipToCinematicSpec(clip));
-      const blob = await renderClipPoster({ clip, controller: this.cinematicController, mapController: this.mapController, attributionText: this.#mapAttributionText(), ...this.#clipFrameKey(clip) });
+      const blob = await renderClipPoster({ clip, controller: this.cinematicController, mapController: this.mapController, attributionText: this.#mapAttributionText(), ...await this.#clipFrameKey(clip) });
       await restore();
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
@@ -8430,7 +8431,7 @@ export class UIController {
         root.querySelector("[data-export-stage]").textContent = `Rendering ${format.container.toUpperCase()} at ${width} × ${height}, ${fps} fps…`;
         const result = await exportCinematicVideo({
           clip, controller: this.cinematicController, mapController: this.mapController, format, width, height, fps,
-          attributionText: this.#mapAttributionText(), ...this.#clipFrameKey(clip), signal: controller.signal,
+          attributionText: this.#mapAttributionText(), ...await this.#clipFrameKey(clip), signal: controller.signal,
           onProgress: (done, total) => {
             const bar = root.querySelector("[data-export-progress]");
             if (bar) { bar.value = done; root.querySelector("[data-export-count]").textContent = `${done} of ${total} frames`; }
@@ -8487,7 +8488,7 @@ export class UIController {
    * What a Clip frame's key shows (call after the Clip is loaded): the legend
    * of the Clip's own layers, and a note naming any effect as decoration.
    */
-  #clipFrameKey(clip) {
+  async #clipFrameKey(clip) {
     const refs = new Set(clip.tracks.filter((track) => track.type === "temporalLayer").map((track) => track.layerRef));
     let legend = [];
     try { legend = (this.mapController.getLegendData?.() || []).filter((layer) => refs.has(layer.uid)); } catch { /* No legend from this engine. */ }
@@ -8497,7 +8498,7 @@ export class UIController {
     const shownAs = statuses.length ? `Shown as ${statuses.join(", ")}` : "";
     const fromData = (this.cinematicController.state()?.layers || []).some((layer) => readsData(layer.area));
     const effectNote = [effects.length ? `${effects.map((effect) => CINEMATIC_EFFECTS[effect]?.label || effect).join(", ")}: ${fromData ? "color or size from data, movement decorative" : "decorative, not data"}` : "", shownAs].filter(Boolean).join(" · ");
-    return { legend, effectNote };
+    return { legend: await withLegendPictures(legend), effectNote };
   }
 
   /** The engine's credits for the basemap, terrain and visible data, so exported frames credit the real providers. */
