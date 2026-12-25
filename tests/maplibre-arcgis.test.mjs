@@ -4,6 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { rendererToPaint, rendererValue, symbolColor } from "../js/engines/maplibre/arcgis-renderer.js";
+import { legendForLayer } from "../js/engines/maplibre/legend.js";
 import { serviceLegend, describeArcGIS, fetchFeatures, parseQueryUrl, queryGeometry, queryServiceIds, serviceFields, serviceName } from "../js/engines/maplibre/arcgis-service.js";
 import { regroupPolygon } from "../js/engines/maplibre/geojson.js";
 import { compileRenderer } from "../js/renderer-spec.js";
@@ -43,6 +44,22 @@ test("service renderers (WebMap JSON) become MapLibre paint with data expression
   assert.deepEqual(expression[2], "rgba(0,0,0,0)", "features without a value draw nothing, as in ArcGIS");
   assert.deepEqual(expression[3], ["all", [">=", ["to-number", ["get", "POP"], 0], 0], ["<=", ["to-number", ["get", "POP"], 0], 10]]);
   assert.equal(rendererToPaint({ type: "heatmap" }), null, "heat maps are not drawn this way");
+});
+
+test("categories named only by field1, as services and the ArcGIS SDK save them, keep their colours and legend", () => {
+  const symbol = (color) => ({ type: "esriSMS", color, size: 6 });
+  const renderer = { type: "uniqueValue", field1: "KIND", field2: null, defaultLabel: "Other", defaultSymbol: symbol([9, 9, 9, 255]), uniqueValueInfos: [
+    { value: "AL", label: "American", symbol: symbol([255, 0, 0, 255]) },
+    { value: "<Null>", label: "Unknown", symbol: symbol([0, 0, 255, 255]) },
+  ] };
+  assert.deepEqual(rendererToPaint(renderer).circle["circle-color"], ["match", ["to-string", ["get", "KIND"]], "AL", "rgba(255,0,0,1)", "", "rgba(0,0,255,1)", "rgba(9,9,9,1)"]);
+  const legend = legendForLayer({ kind: "vector", renderer, geometryType: "point" }, "#000000");
+  assert.equal(legend.field, "KIND");
+  assert.deepEqual(legend.entries.map((entry) => [entry.label, entry.paint.circle]), [["American", "rgba(255,0,0,1)"], ["Unknown", "rgba(0,0,255,1)"], ["Other", "rgba(9,9,9,1)"]]);
+  assert.deepEqual(legend.entries[1].match, ["==", ["to-string", ["get", "KIND"]], ""]);
+  // Combined fields and value expressions are not a single field's categories.
+  assert.equal(rendererValue({ ...renderer, field2: "SIZE" }).field, null);
+  assert.equal(rendererValue({ ...renderer, valueExpression: "1 + 1" }).field, null);
 });
 
 test("GIS Map styles compiled by renderer-spec draw the same, sentinel codes as no data", () => {

@@ -62,10 +62,13 @@ export function symbolPaint(symbol) {
  * What a renderer is drawn from: { field, normalizeBy, exclude }. Arcade value
  * expressions are read only in the shape renderer-spec.js writes (one field,
  * optional normalisation, excluded codes); anything else gives no field.
+ * Published services and the SDK's saved JSON name a category field `field1`;
+ * with a `field2` the values are combinations, which no single field answers.
  */
 export function rendererValue(renderer) {
   if (renderer?.field) return { field: renderer.field, normalizeBy: renderer.normalizationField || null, exclude: [] };
   const expression = String(renderer?.valueExpression || "");
+  if (!expression && renderer?.field1 && !renderer.field2) return { field: renderer.field1, normalizeBy: null, exclude: [] };
   const fields = [...expression.matchAll(/\$feature\[("(?:[^"\\]|\\.)*")\]/g)].map((match) => JSON.parse(match[1]));
   if (!fields.length) return { field: null, normalizeBy: null, exclude: [] };
   let exclude = [];
@@ -75,6 +78,9 @@ export function rendererValue(renderer) {
   }
   return { field: fields[0], normalizeBy: fields[1] || null, exclude };
 }
+
+/** A category's value as ["to-string", ["get", field]] gives it; ArcGIS writes the class for empty values as "<Null>". */
+export const categoryKey = (value) => (value === "<Null>" ? "" : String(value));
 
 /** The value expression for a renderer's field, null where the feature has no usable value. */
 function valueOf({ field, normalizeBy, exclude }) {
@@ -115,8 +121,8 @@ export function rendererToPaint(renderer, { transparency = 0 } = {}) {
     const defaultPaint = symbolPaint(renderer.defaultSymbol);
     const seen = new Set();
     const cases = (renderer.uniqueValueInfos || [])
-      .filter((info) => info?.value != null && !seen.has(String(info.value)) && seen.add(String(info.value)))
-      .map((info) => ({ value: String(info.value), paint: symbolPaint(info.symbol) }));
+      .filter((info) => info?.value != null && !seen.has(categoryKey(info.value)) && seen.add(categoryKey(info.value)))
+      .map((info) => ({ value: categoryKey(info.value), paint: symbolPaint(info.symbol) }));
     props = {};
     for (const key of KEYS) {
       const value = !field || !cases.length ? defaultPaint[key] : combine(key, defaultPaint, cases, (values, fallback) => ["match", ["to-string", ["get", field]], ...cases.flatMap((item, index) => [item.value, values[index]]), fallback]);

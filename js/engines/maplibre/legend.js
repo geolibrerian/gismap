@@ -1,7 +1,7 @@
 // Build the legend from the same ArcGIS renderer symbols used by MapLibre's
 // paint adapter. The Mapbox legend plugin works on style layers, but GISMap Online
 // creates several style layers per dataset and retains class labels here.
-import { rendererToPaint, rendererValue, symbolColor, symbolPaint } from "./arcgis-renderer.js?v=0.42.0";
+import { categoryKey, rendererToPaint, rendererValue, symbolColor, symbolPaint } from "./arcgis-renderer.js?v=0.103.1-category-fields";
 
 export function legendForLayer(record, fallbackColor) {
   // A map or image service draws its own pictures; its published legend swatches stand in for symbols.
@@ -42,7 +42,7 @@ function classMatches(renderer) {
   const { field, normalizeBy, exclude } = rendererValue(renderer);
   if (!field) return [];
   const raw = ["get", field];
-  if (renderer.uniqueValueInfos) return renderer.uniqueValueInfos.map((info) => info?.value != null ? ["==", ["to-string", raw], String(info.value)] : null);
+  if (renderer.uniqueValueInfos) return renderer.uniqueValueInfos.map((info) => info?.value != null ? ["==", ["to-string", raw], categoryKey(info.value)] : null);
   const value = normalizeBy ? ["/", ["to-number", raw, 0], ["to-number", ["get", normalizeBy], 1]] : ["to-number", raw, 0];
   const present = ["all", ["!=", raw, null], ...(exclude.length ? [["!", ["in", raw, ["literal", exclude]]]] : []), ...(normalizeBy ? [["!=", ["get", normalizeBy], null], ["!=", ["get", normalizeBy], 0]] : [])];
   let lower = Number.isFinite(renderer.minValue) ? renderer.minValue : -Infinity;
