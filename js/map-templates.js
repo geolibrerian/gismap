@@ -120,7 +120,9 @@ function swatch(context, entry, x, y, size) {
   context.fillStyle = entry.fill || "#2f7d6d";
   context.strokeStyle = entry.stroke || "rgba(0,0,0,.35)";
   context.lineWidth = Math.max(1, size / 12);
-  if (entry.geometry === "point") {
+  if (entry.picture) {
+    context.drawImage(entry.picture, x - size * 0.15, y - size * 0.15, size * 1.3, size * 1.3);
+  } else if (entry.geometry === "point") {
     context.beginPath();
     context.arc(x + size / 2, y + size / 2, size * 0.32, 0, Math.PI * 2);
     context.fill();

@@ -2,9 +2,9 @@
 
 See https://gismap.online/schemas/renderer-v1.schema.json and https://gismap.online/api/capabilities.json. Inspect source fields and their types first; build a renderer with supported types such as `choropleth`, using the real field and an advertised classification method/ramp. `renderers.validate` can check a renderer and field compatibility when supplied fields; `layers.suggestStyles` can recommend styles for a loaded layer. Preserve pinned class breaks when reproducibility matters.
 
-## Layer styles (Cartography Lab)
+## Layer styles
 
-A layer style ([schema](https://gismap.online/schemas/layer-style-v1.schema.json)) is a reusable layer file: a `renderer`, an optional 3D `spatialChart`, a `where` filter and `opacity` for one source. People make them in Tools › Cartography Lab; agents use `gisMapOnline.layerStyles` in the page:
+A layer style ([schema](https://gismap.online/schemas/layer-style-v1.schema.json)) is a reusable layer file: a `renderer`, an optional 3D `spatialChart`, a `where` filter and `opacity` for one source. People save them in a layer's Style panel, under Advanced; agents use `gisMapOnline.layerStyles` in the page:
 
 ```js
 const style = gisMapOnline.layerStyles.save({ type: "gismap-layer-style", version: 1, name: "Acres in 3D",

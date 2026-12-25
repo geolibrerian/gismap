@@ -25,17 +25,23 @@ import { applyBasemapTheme, withBuildings3d } from "./basemap-theme.js?v=0.52.0"
 import { compileWhere } from "./where.js?v=0.40.0-timeline";
 import { arcgisMetadata } from "../../source-inspector.js?v=0.71.0-subsurface";
 import { OpenGeocoder } from "./geocoder.js?v=0.47.0";
-import { chooseStyleField, compileRenderer, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.29.1";
-import { rendererToPaint } from "./arcgis-renderer.js?v=0.103.1-category-fields";
-import { legendForLayer } from "./legend.js?v=0.103.1-category-fields";
+import { MARKER_SYMBOLS, chooseStyleField, compileRenderer, markerSymbolName, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.103.4-markers";
+import { rendererToPaint } from "./arcgis-renderer.js?v=0.103.4-markers";
+import { legendForLayer } from "./legend.js?v=0.103.4-markers";
+import { markerFrames, movingMarkerImage } from "./moving-marker.js?v=0.103.4-markers";
 import { inspectExternalTiles } from "./external-tiles.js?v=0.71.0-subsurface";
-import { hostCredit, joinCredits, legendSwatch, plainAttribution } from "../map-credits.js?v=0.1.0";
+import { hostCredit, joinCredits, legendSwatch, plainAttribution } from "../map-credits.js?v=0.103.5-marker-keys";
 import { effectData } from "../../cinematic/effect-data.js?v=0.2.0";
 import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_TYPES, effectSettings, effectFields, effectName, interiorShown, sizeLabel, effectRanges, resolveQuality, suggestEffect } from "../../cinematic/cinematic-effects.js?v=0.102.2-umd-loader";
 
 // A layer effect draws over at most this many features; more would cost frame rate for no visible gain.
 const LAYER_EFFECT_MAX_FEATURES = 20000;
 // Above this many features a layer effect spends its budget on what is in view first.
+// Built-in marker pictures (renderer-spec.js MARKER_SYMBOLS) as style images: drawn once at
+// twice their nominal size so they stay sharp, and scaled by icon-size.
+const MARKER_IMAGE_PREFIX = "gismap-marker:";
+const MARKER_IMAGE_SIZE = 48;
+const markerAssetUrl = (name) => new URL(`../../..${MARKER_SYMBOLS[name].url}`, import.meta.url).href;
 const LAYER_EFFECT_VIEW_FIRST = 800;
 // Settled cinematic build-ups draw as native line layers under this source/layer prefix.
 const SETTLED_EDGES_PREFIX = "cinematic-edges:";
@@ -53,7 +59,7 @@ import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "../../scene3d.j
 import { THREE_LAYER_ID, ThreeHost, loadThree } from "../three/three-host.js?v=0.1.5";
 import { DeckHost, loadDeck } from "../deck/deck-host.js?v=0.102.2-umd-loader";
 import { VIEW3D_TYPES, buildView3d, normalizeView3d, view3dProblem } from "../../view3d.js?v=0.1.0";
-import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, parseColor, rendererColorResolver, subsurfaceSummary } from "../../subsurface.js?v=0.71.0-subsurface";
+import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, parseColor, rendererColorResolver, subsurfaceSummary } from "../../subsurface.js?v=0.103.4-markers";
 
 export const MAPLIBRE_CAPABILITIES = Object.freeze(["view-2d", "view-3d", "spatial-chart-3d", "three-3d", "deck-3d", "basemaps", "basemap-themes", "ground", "layers-arcgis", "layers-files", "query", "feature-filter", "renderer-spec", "renderer-native", "identify", "highlight", "capture", "geocode", "buildings-3d", "subsurface", "draw", "measurement", "legend", "tour-markers", "native"]);
 
@@ -277,6 +283,7 @@ export class MaplibreEngine {
       for (const record of this.#records.values()) if (record.animatedEffect && record.effectBuilt?.viewBounds && view && !containsBounds(record.effectBuilt.viewBounds, view)) this.#queueLayerEffect(record);
       this.#sharpen();
     });
+    this.map.on("styleimagemissing", (event) => void this.#addMarkerImage(event?.id));
     this.map.on("error", (event) => {
       // Basemap tiles come and go; a failure in a data layer's source is worth reporting.
       if (!String(event.sourceId || "").startsWith("gismap-")) return;
@@ -1053,6 +1060,13 @@ export class MaplibreEngine {
     const outline = dim(scaled({ "line-color": color, "line-width": 1.5, "line-opacity": 1, ...styled.outline }, ["line-opacity"]), ["line-opacity"]);
     const line = dim(scaled({ "line-color": color, "line-width": 2.5, "line-opacity": 1, ...styled.line }, ["line-opacity"]), ["line-opacity"]);
     const circle = dim(scaled({ "circle-color": color, "circle-radius": 4.5, "circle-stroke-color": halo, "circle-stroke-width": 1.5, "circle-opacity": 1, "circle-stroke-opacity": 1, ...styled.circle }, ["circle-opacity", "circle-stroke-opacity"]), ["circle-opacity", "circle-stroke-opacity"]);
+    // Points drawn as built-in pictures: the circle gives way wherever a feature has one.
+    const marker = styled.marker || null;
+    const everyMarker = typeof marker?.name === "string";
+    if (marker && !everyMarker) for (const key of ["circle-opacity", "circle-stroke-opacity"]) circle[key] = ["*", circle[key], ["case", ["==", marker.name, ""], 1, 0]];
+    const markerLayout = marker
+      ? { "icon-image": everyMarker ? `${MARKER_IMAGE_PREFIX}${marker.name}` : ["case", ["==", marker.name, ""], "", ["concat", MARKER_IMAGE_PREFIX, marker.name]], "icon-size": typeof marker.diameter === "number" ? marker.diameter / MARKER_IMAGE_SIZE : ["/", marker.diameter, MARKER_IMAGE_SIZE] }
+      : {};
     const { extrusion, height } = this.#extrusionOf(record);
     const chart = record.spatialChart;
     // A Strata timeline draws this layer's slabs itself. Footprint outlines on the
@@ -1067,7 +1081,8 @@ export class MaplibreEngine {
       { id: `${source}-extrusion`, type: "fill-extrusion", source, ...range, filter: filtered(["Polygon", "MultiPolygon"]), layout: { visibility: extrusion && !chart && !stacked && !grown ? visibility : "none" }, paint: { "fill-extrusion-color": fill["fill-color"], "fill-extrusion-height": height, "fill-extrusion-base": 0, "fill-extrusion-opacity": opacity } },
       { id: `${source}-outline`, type: "line", source, ...range, filter: filtered(["Polygon", "MultiPolygon"]), layout: { visibility: outlineVisibility }, paint: outline },
       { id: `${source}-line`, type: "line", source, ...range, filter: filtered(["LineString", "MultiLineString"]), layout: { visibility, "line-cap": "round", "line-join": "round" }, paint: line },
-      { id: `${source}-circle`, type: "circle", source, ...range, filter: filtered(["Point", "MultiPoint"]), layout: { visibility }, paint: circle },
+      { id: `${source}-circle`, type: "circle", source, ...range, filter: filtered(["Point", "MultiPoint"]), layout: { visibility: everyMarker ? "none" : visibility }, paint: circle },
+      { id: `${source}-marker`, type: "symbol", source, ...range, filter: filtered(["Point", "MultiPoint"]), layout: { visibility: marker ? visibility : "none", "icon-allow-overlap": true, "icon-ignore-placement": true, ...markerLayout }, paint: dim({ "icon-opacity": styled.circle ? styled.circle["circle-opacity"] * opacity : opacity }, ["icon-opacity"]) },
     ];
     if (chart) specs.push(...spatialChartLayerSpecs({ chart, idPrefix: source, source, surfaceSource: record.terraces ? this.#terraceSourceId(record) : null, range, visibility: stacked ? "none" : visibility, opacity, polygonFilter: ["match", ["geometry-type"], ["Polygon", "MultiPolygon"], true, false], featureFilter, originalColor: fill["fill-color"], focus: focus?.slot }));
     return specs;
@@ -1096,7 +1111,38 @@ export class MaplibreEngine {
   #layerIds(record) {
     if (record.kind === "three") return [];
     if (record.kind === "tiles" && !record.renderLayerIds?.length) return this.#layerSpecs(record).map((spec) => spec.id);
-    return record.renderLayerIds?.length ? [...record.renderLayerIds] : record.kind === "raster" ? [`${this.#sourceId(record)}-raster`] : ["fill", "extrusion", "outline", "line", "circle"].map((suffix) => `${this.#sourceId(record)}-${suffix}`);
+    return record.renderLayerIds?.length ? [...record.renderLayerIds] : record.kind === "raster" ? [`${this.#sourceId(record)}-raster`] : ["fill", "extrusion", "outline", "line", "circle", "marker"].map((suffix) => `${this.#sourceId(record)}-${suffix}`);
+  }
+
+  /** Adds a marker picture the style asked for; MapLibre redraws the layers waiting on it. */
+  async #addMarkerImage(id) {
+    const name = String(id || "").startsWith(MARKER_IMAGE_PREFIX) ? id.slice(MARKER_IMAGE_PREFIX.length) : "";
+    if (!Object.hasOwn(MARKER_SYMBOLS, name)) return;
+    const map = this.map;
+    const pixels = MARKER_IMAGE_SIZE * 2;
+    const { motion } = MARKER_SYMBOLS[name];
+    const still = () => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+    try {
+      if (motion && !still()) {
+        const response = await fetch(markerAssetUrl(name));
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const frames = await markerFrames(await response.text(), motion, pixels);
+        if (this.map !== map || map.hasImage(id)) return;
+        map.addImage(id, movingMarkerImage({ frames, seconds: motion.seconds, pixels, still, repaint: () => { if (this.map === map) map.triggerRepaint(); } }), { pixelRatio: 2 });
+        return;
+      }
+      const picture = new Image();
+      picture.src = markerAssetUrl(name);
+      await picture.decode();
+      if (this.map !== map || map.hasImage(id)) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = pixels;
+      const context = canvas.getContext("2d");
+      context.drawImage(picture, 0, 0, pixels, pixels);
+      map.addImage(id, context.getImageData(0, 0, pixels, pixels), { pixelRatio: 2 });
+    } catch (error) {
+      this.events.publish("app:error", { message: `The ${MARKER_SYMBOLS[name].label} marker could not be loaded (${error.message}).` });
+    }
   }
 
   #rebuildRecordLayers(record) {
@@ -2000,7 +2046,7 @@ export class MaplibreEngine {
     }
     if (!options.extrusionEnabled) {
       const type = options.mode === "categorized" ? "categories" : options.mode === "graduated" ? (record.geometryType === "polygon" ? "choropleth" : "graduated-symbols") : "simple";
-      return this.applyRendererSpec(uid, { type, ...(type === "simple" ? { color: options.color, outline: options.outline, size: Number(options.size) || 9 } : { field: options.field }) });
+      return this.applyRendererSpec(uid, { type, ...(type === "simple" ? { color: options.color, outline: options.outline, size: Number(options.size) || 9, ...(markerSymbolName(options.markerSymbol) ? { marker: markerSymbolName(options.markerSymbol) } : {}) } : { field: options.field }) });
     }
     if (record.geometryType !== "polygon") throw unsupported("3d-symbols", "MapLibre 3D extrusion currently requires polygon features.");
     const field = String(options.extrusionField || "");
@@ -2162,7 +2208,7 @@ export class MaplibreEngine {
     const THREE = await loadThree();
     if (record.subsurfaceRevision !== revision || !this.#records.has(record.uid) || !record.subsurface) return;
     this.three ??= new ThreeHost({ map: this.map, THREE, notify: (message) => this.events.publish("app:error", { message }) });
-    const { buildSubsurfaceItem } = await import("../three/subsurface.js?v=0.102.2-umd-loader");
+    const { buildSubsurfaceItem } = await import("../three/subsurface.js?v=0.103.4-markers");
     if (record.subsurfaceRevision !== revision || !record.subsurface) return;
     const renderer = record.renderer ?? record.serviceRenderer;
     const color = record.subsurface.color ? parseColor(record.subsurface.color) : null;
@@ -2661,6 +2707,11 @@ export class MaplibreEngine {
           const size = Math.min(24, Math.max(6, entry.paint.radius * 2));
           swatch.style.width = `${size}px`;
           swatch.style.height = `${size}px`;
+        }
+        if (entry.paint.marker) {
+          swatch.classList.add("maplibre-legend__swatch--marker");
+          swatch.style.backgroundColor = "transparent";
+          swatch.style.backgroundImage = `url("${markerAssetUrl(entry.paint.marker)}")`;
         }
         if (single) { head.prepend(swatch); continue; }
         list.append(this.#legendRow(entry.match && record.kind === "vector" ? { uid: record.uid, index, label: entry.label } : null, swatch, entry.label));

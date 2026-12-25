@@ -1,7 +1,7 @@
 {
   "/": {
-    "hash": "0677b3da01157035",
-    "lastmod": "2026-12-23"
+    "hash": "5caa432470a0869b",
+    "lastmod": "2026-12-25"
   },
   "/discover/": {
     "hash": "59542e2d2317d455",
@@ -12,8 +12,8 @@
     "lastmod": "2026-12-21"
   },
   "/discover/engines/": {
-    "hash": "65ff40221f8946a1",
-    "lastmod": "2026-12-21"
+    "hash": "b48ff194b240c702",
+    "lastmod": "2026-12-25"
   },
   "/discover/learn/": {
     "hash": "86530271b605a861",
@@ -268,8 +268,8 @@
     "lastmod": "2026-12-22"
   },
   "/guides/course/level-1/": {
-    "hash": "01ab646f454eb6b8",
-    "lastmod": "2026-12-22"
+    "hash": "d430ca9e974d3714",
+    "lastmod": "2026-12-25"
   },
   "/guides/course/level-1b/": {
     "hash": "85023c4c10f56608",
@@ -484,12 +484,12 @@
     "lastmod": "2026-12-21"
   },
   "/llms.txt": {
-    "hash": "7dde4a178b1b4119",
-    "lastmod": "2026-12-20"
+    "hash": "bb0b68c660bf419b",
+    "lastmod": "2026-12-25"
   },
   "/llms-full.txt": {
-    "hash": "e352b47e16a7a087",
-    "lastmod": "2026-12-24"
+    "hash": "75f082cacf3e8e5d",
+    "lastmod": "2026-12-25"
   },
   "/api/catalog.json": {
     "hash": "a8574e593ac4a509",

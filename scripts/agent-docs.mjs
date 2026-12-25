@@ -4,6 +4,7 @@
 // read through readText(path).
 import { POPULAR_SERVICES } from "../js/catalog.js";
 import { MAP_SPEC_JSON_LIMIT, QR_SAFE_LENGTH } from "../js/map-share.js";
+import { MARKER_GROUPS, MARKER_SYMBOLS } from "../js/renderer-spec.js";
 import { SHARE_BASEMAPS, SHARE_CAMERA_ZOOM_MODES, SHARE_LAYER_TYPES, SHARE_LIMITS, SHARE_STYLE_NAMES } from "../js/share.js";
 
 const SITE = "https://gismap.online";
@@ -272,6 +273,9 @@ export function renderGuideMarkdown(guide) {
   ].filter(Boolean).join("\n\n")).join("\n\n");
 }
 
+/** The marker names by group, as one line. */
+const markerNames = () => Object.entries(MARKER_GROUPS).map(([group, heading]) => `${heading}: ${Object.keys(MARKER_SYMBOLS).filter((name) => MARKER_SYMBOLS[name].group === group).join(", ")}.`).join(" ");
+
 /**
  * `examples` (optional): the worked examples for chatbots and agents,
  * { items: [{ title, url, summary }], markdown } (scripts/ai-examples.mjs).
@@ -381,7 +385,7 @@ Follow-up refinement: [derive year and acreage maps from one filtered California
 - [Map spec schema](${SITE}/schemas/map-v1.schema.json): layers, renderers, filters, linked charts, camera, basemap
 - [Renderer schema](${SITE}/schemas/renderer-v1.schema.json): choropleth, graduated symbols, categories, heat map, simple
 - [Briefing schema](${SITE}/schemas/briefing-v1.schema.json): slides that present a map
-- [Layer style schema](${SITE}/schemas/layer-style-v1.schema.json): a reusable 2D or 3D layer file from the Cartography Lab (colour, 3D height, filter, opacity); \`gisMapOnline.layerStyles\` saves, applies and turns it into a map link or briefing
+- [Layer style schema](${SITE}/schemas/layer-style-v1.schema.json): a reusable 2D or 3D layer file from Style › Advanced (colour, 3D height, filter, opacity); \`gisMapOnline.layerStyles\` saves, applies and turns it into a map link or briefing
 - [Agent recipe schema](${SITE}/schemas/agent-recipe-v1.schema.json): the format of /api/agent-recipes/*.json
 - Tours and field tasks without the app: \`createEmbeddedTourUrl\` from [tour-share.js](${SITE}/js/tour-share.js) and \`createFieldTaskUrl\` from [field-task-share.js](${SITE}/js/field-task-share.js) build their links (see the [tour](${SITE}/agent-recipes/geographic-tour/) and [field task](${SITE}/agent-recipes/field-tasks/) recipes)
 - Public embeds: \`createEmbedUrl\` and \`createEmbedIframe\` from [embed-share.js](${SITE}/js/embed-share.js) make map, briefing or tour iframe URLs; the share URL remains authoritative
@@ -403,6 +407,7 @@ ${examples?.items?.length ? `\n## Worked examples\n${examples.items.map((item) =
 - At most ${SHARE_LIMITS.maxLayers} layers per map; HTTPS only; URLs containing tokens or keys are refused; sources must allow browser (CORS) access.
 - Layer types: ${(capabilities.layerTypes || []).join(", ")}.
 - Renderer types: ${(capabilities.rendererTypes || []).join(", ")}.
+- Marker pictures: on point layers, \`simple\` and \`graduated-symbols\` styles take \`marker\`, a built-in picture drawn in place of the circle, and \`categories\` takes \`markers\`, a picture per value: \`{ "type": "categories", "field": "SPECIES", "markers": { "Oak": "broadleaf", "Trout": "fish" } }\`. The animated ones move on the MapLibre engine and stand still on ArcGIS. ${markerNames()}
 - Basemaps: ${(capabilities.basemaps || [...SHARE_BASEMAPS]).join(", ")}.
 - Colour ramps: ${(capabilities.ramps || []).join(", ")}.
 
