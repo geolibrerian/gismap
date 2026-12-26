@@ -1,7 +1,8 @@
 // 3D models (glTF/GLB, OBJ, PLY) for CAD and asset data, placed either at an
 // anchor (longitude, latitude, altitude) or from absolute projected coordinates.
-import { loadThreeAddon } from "./three-host.js?v=0.1.0";
+import { loadThreeAddon } from "./three-host.js?v=0.104.0-memory";
 import { localFrame, projectionFor } from "../../geo-frame.js?v=0.102.2-umd-loader";
+import { megabytes, readBuffer } from "../../data/bounded-read.js?v=0.104.0-memory";
 
 const METERS_PER_DEGREE_LAT = 110540;
 const METERS_PER_DEGREE_LON = 111320;
@@ -22,12 +23,14 @@ export function floatAttributes(THREE, geometry) {
   return geometry;
 }
 
-async function readModel(THREE, { url, file }) {
+async function readModel(THREE, { url, file, maxBytes = Infinity }) {
+  const tooLarge = `This model is larger than the ${megabytes(maxBytes)} this device can open safely. Use a simplified copy or a computer, or allow more under Tools → Memory & performance.`;
+  if (file?.size > maxBytes) throw new Error(tooLarge);
   const name = file?.name || url;
   const extension = name.split(/[?#]/)[0].split(".").pop().toLowerCase();
   const buffer = file ? await file.arrayBuffer() : await fetch(url).then((response) => {
     if (!response.ok) throw new Error(`The model could not be downloaded (HTTP ${response.status}).`);
-    return response.arrayBuffer();
+    return readBuffer(response, { maxBytes, tooLarge });
   });
   if (extension === "glb" || extension === "gltf") {
     const { GLTFLoader } = await loadThreeAddon("loaders/GLTFLoader.js");

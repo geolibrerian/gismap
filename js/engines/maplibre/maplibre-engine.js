@@ -15,9 +15,9 @@
 import { createConsoleBridge } from "./console-overlay.js?v=0.67.0-si-console";
 import { tourChapterPoint, tourMarkerDataUrl } from "../tour-markers.js?v=0.65.9-tourpins";
 import { madeWithForPage, madeWithHtml } from "../../made-with.js?v=0.65.8-made-with";
-import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.54.0-vector1";
+import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.104.0-memory";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
-import { unsupported } from "../engine-interface.js?v=0.101.0-data";
+import { unsupported } from "../engine-interface.js?v=0.104.0-memory";
 import { openBasemapFor, withUsgsImagery } from "./basemaps.js?v=0.53.0-gallery1";
 import { mountBasemapGallery } from "./basemap-gallery.js?v=0.53.0-gallery1";
 import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0.53.0-gallery1";
@@ -47,21 +47,35 @@ const LAYER_EFFECT_VIEW_FIRST = 800;
 const SETTLED_EDGES_PREFIX = "cinematic-edges:";
 // Native animated effects (Rise, Reveal) use this source/layer prefix.
 const NATIVE_EFFECT_PREFIX = "cinematic-native:";
-import { MAX_FEATURES, describeArcGIS, featureServiceLayers, fetchFeatures, fetchGeometries, queryServiceIds, requestArcGIS, serviceLegend, setArcGISAuth, withHeldToken } from "./arcgis-service.js?v=0.101.0-data";
-import { OBJECT_ID_FIELD, boundsIntersect, boundsOf, expandBounds, geometryTypeOf, inferFields, normalizeFeatures, regroupPolygon, representativePoint } from "./geojson.js?v=0.42.0";
+import { MAX_FEATURES, describeArcGIS, featureServiceLayers, fetchFeatures, fetchGeometries, queryServiceIds, requestArcGIS, serviceLegend, setArcGISAuth, withHeldToken } from "./arcgis-service.js?v=0.104.0-memory";
+import { OBJECT_ID_FIELD, boundsIntersect, boundsOf, expandBounds, geometryTypeOf, inferFields, normalizeFeatures, regroupPolygon, representativePoint } from "./geojson.js?v=0.104.0-memory";
 import { loadMaplibre } from "./maplibre-loader.js?v=0.102.2-umd-loader";
 import { HILLSHADE_LAYER_ID, HILLSHADE_SOURCE_ID, MAPLIBRE_GROUNDS, TERRAIN_SOURCE_ID, isTerrainTileFailure, hillshadeLayer, maplibreGround, terrainSource } from "./terrain.js?v=0.43.0";
 import { SPATIAL_CHART_DIM, normalizeSpatialChart, spatialChartAxis, spatialChartLayerSpecs, spatialChartLegend } from "../../spatial-chart.js?v=0.71.0-subsurface";
 import { terracedSurface } from "../../terraced-surface.js?v=0.72.0-terraces";
-import { loadTurf } from "../../spatial-analysis.js?v=0.102.2-umd-loader";
+import { loadTurf } from "../../spatial-analysis.js?v=0.104.0-memory";
 import { workingMetadata } from "../../data/working-metadata.js?v=0.101.0-data";
 import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "../../scene3d.js?v=0.1.0";
-import { THREE_LAYER_ID, ThreeHost, loadThree } from "../three/three-host.js?v=0.1.5";
-import { DeckHost, loadDeck } from "../deck/deck-host.js?v=0.102.2-umd-loader";
+import { THREE_LAYER_ID, ThreeHost, loadThree } from "../three/three-host.js?v=0.104.0-memory";
+import { DeckHost, loadDeck } from "../deck/deck-host.js?v=0.104.0-memory";
 import { VIEW3D_TYPES, buildView3d, normalizeView3d, view3dProblem } from "../../view3d.js?v=0.1.0";
 import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, parseColor, rendererColorResolver, subsurfaceSummary } from "../../subsurface.js?v=0.103.4-markers";
+import { DEFAULT_LIMITS } from "../../data/memory-profile.js?v=0.104.0-memory";
+import { estimateFeaturesBytes } from "../../data/memory-budget.js?v=0.104.0-memory";
+import { readJson, megabytes } from "../../data/bounded-read.js?v=0.104.0-memory";
 
 export const MAPLIBRE_CAPABILITIES = Object.freeze(["view-2d", "view-3d", "spatial-chart-3d", "three-3d", "deck-3d", "basemaps", "basemap-themes", "ground", "layers-arcgis", "layers-files", "query", "feature-filter", "renderer-spec", "renderer-native", "identify", "highlight", "capture", "geocode", "buildings-3d", "subsurface", "draw", "measurement", "legend", "tour-markers", "native"]);
+
+// Memory (js/data/resource-manager.js). A drawn layer is held here, copied by MapLibre's worker
+// and cut into tiles there: about this many times its size here.
+const DRAWN_COPIES = 2.5;
+// A hidden layer smaller than this is not worth sending to the worker again when it is shown.
+const PARK_ABOVE_BYTES = 4 * 1024 * 1024;
+const PARK_AFTER_MS = 4000;
+const CONTEXT_WAIT_MS = 8000;
+// Map methods that need the style, which MapLibre drops when the browser takes its graphics context away.
+const STYLE_READS = ["getSource", "getLayer", "getPaintProperty", "getLayoutProperty", "getFilter", "getProjection", "getStyle", "hasImage"];
+const STYLE_WRITES = ["addSource", "removeSource", "addLayer", "removeLayer", "moveLayer", "setFilter", "setPaintProperty", "setLayoutProperty", "setLayerZoomRange", "setTerrain", "setSky", "addImage", "removeImage"];
 
 const ZOOM_OFFSET = 1;
 const SCALE_AT_ZOOM_0 = 591657527.591555;
@@ -184,9 +198,13 @@ export class MaplibreEngine {
     if (this.legendFocus.hover) this.#setLegendFocus("hover", null);
   };
 
-  constructor(events, authController = null) {
+  constructor(events, authController = null, { resources = null } = {}) {
     this.id = "maplibre";
     this.events = events;
+    // The memory manager's budgets, read when needed: they change with the memory mode.
+    this.resources = resources;
+    this.contextLost = false;
+    this.resolutionHolds = 0;
     // Secured ArcGIS services: the sign-in controller supplies tokens and prompts when a service asks.
     setArcGISAuth(authController);
     this.maplibregl = null;
@@ -212,10 +230,15 @@ export class MaplibreEngine {
     this.underground = { ...UNDERGROUND_DEFAULTS };
   }
 
+  get limits() { return this.resources?.limits ?? DEFAULT_LIMITS; }
+
   /* ---------------- Lifecycle ---------------- */
 
   async initialize(container = "viewDiv") {
     this.maplibregl = await loadMaplibre();
+    const { limits } = this;
+    // Only ever fewer workers than MapLibre would start: each holds its own copy of what it draws.
+    if (this.maplibregl.getWorkerCount?.() > limits.workers) this.maplibregl.setWorkerCount(limits.workers);
     const { center, zoom, heading, tilt } = this.defaultView;
     this.map = new this.maplibregl.Map({
       container,
@@ -225,6 +248,8 @@ export class MaplibreEngine {
       bearing: heading,
       pitch: tilt,
       maxPitch: MAX_PITCH,
+      maxTileCacheZoomLevels: limits.tileZoomLevels,
+      ...(this.#pixelRatio() < (globalThis.devicePixelRatio || 1) ? { pixelRatio: this.#pixelRatio() } : {}),
       attributionControl: { compact: true, ...(madeWithForPage() ? { customAttribution: madeWithHtml() } : {}) },
       // Captures (Smart images, briefing PDFs) read the canvas after drawing.
       canvasContextAttributes: { preserveDrawingBuffer: true },
@@ -245,6 +270,10 @@ export class MaplibreEngine {
   }
 
   #bindEvents() {
+    this.limitsSubscription = this.events.subscribe?.("memory:limits", () => this.#applyLimits());
+    this.map.on("webglcontextlost", () => this.#contextWentAway());
+    this.map.on("webglcontextrestored", () => this.#contextCameBack());
+    this.map.on("movestart", () => this.sharpenAbort?.abort());
     const point = (lngLat) => ({ longitude: lngLat.lng, latitude: lngLat.lat, x: lngLat.lng, y: lngLat.lat, spatialReference: { wkid: 4326 } });
     this.map.on("click", (event) => {
       if (this.measurement) return this.#measureClick(event);
@@ -308,7 +337,180 @@ export class MaplibreEngine {
     });
   }
 
+  /* ---------------- Memory ---------------- */
+
+  /** Screen pixels drawn per CSS pixel: the device's own, up to this device's budget. */
+  #pixelRatio() { return Math.min(globalThis.devicePixelRatio || 1, this.limits.pixelRatio); }
+
+  #applyLimits() {
+    if (!this.map) return;
+    if (!this.resolutionHolds && this.map.getPixelRatio?.() !== this.#pixelRatio()) this.map.setPixelRatio?.(this.#pixelRatio());
+    if (this.terrainAllowed !== this.limits.terrain) void this.#applyGround();
+    for (const record of this.#records.values()) this.#parkLater(record);
+  }
+
+  /**
+   * Draws at the device's own resolution while a picture `width` pixels wide is taken, when the
+   * memory budget draws the map coarser than that. Returns a function that ends it.
+   */
+  holdFullResolution(width = Infinity) {
+    const full = globalThis.devicePixelRatio || 1;
+    if (!this.map?.setPixelRatio || this.contextLost || full <= this.#pixelRatio() || (!this.resolutionHolds && this.map.getCanvas().width >= width)) return () => {};
+    this.resolutionHolds += 1;
+    if (this.resolutionHolds === 1) this.map.setPixelRatio(full);
+    let held = true;
+    return () => {
+      if (!held) return;
+      held = false;
+      this.resolutionHolds -= 1;
+      if (!this.resolutionHolds) this.map?.setPixelRatio(this.#pixelRatio());
+    };
+  }
+
+  /** Estimated bytes of the features held for every layer except `skip`. */
+  #heldBytes(skip = null) {
+    let bytes = 0;
+    for (const record of this.#records.values()) if (record !== skip) bytes += (record.bytes || 0) + (record.boxQuery?.bytes || 0);
+    return bytes;
+  }
+
+  /** Puts a finished load on the layer. What was derived from the old features goes with them. */
+  #hold(record, loaded) {
+    Object.assign(record, { features: loaded.features, bytes: loaded.bytes ?? estimateFeaturesBytes(loaded.features), truncated: Boolean(loaded.truncated), deviceLimited: Boolean(loaded.deviceLimited), serviceTotal: loaded.total ?? null, serverWhere: Boolean(loaded.serverWhere), overviewDetail: loaded.overviewDetail ?? null });
+    record.detail = null;
+    record.boxQuery = null;
+  }
+
+  /** Why a layer shows only part of its features, and what to do about it. */
+  #partialMessage(record, features = "features") {
+    const shown = record.features.length.toLocaleString();
+    if (!record.deviceLimited) return `${record.title}: showing the first ${shown} ${features}. ${features === "features" ? "Add a filter to see the rest." : "Narrow the filter to see all results."}`;
+    const of = Number.isFinite(record.serviceTotal) ? ` of ${record.serviceTotal.toLocaleString()}` : "";
+    return `${record.title}: showing the first ${shown}${of} ${features} to stay within this device's memory. Filter the layer, or allow more under Tools → Memory & performance.`;
+  }
+
+  /** Hidden layers give back the copies MapLibre holds, on devices short of memory; the features stay here. */
+  #shouldPark(record) { return record.kind === "vector" && !record.visible && this.limits.parkHidden && (record.bytes || 0) > PARK_ABOVE_BYTES; }
+
+  #parkLater(record) {
+    clearTimeout(record.parkTimer);
+    // Not at once: flicking a layer off and on, or a timeline swapping layers, should cost nothing.
+    if (!record.parked && this.#shouldPark(record)) record.parkTimer = setTimeout(() => { if (this.#records.has(record.uid) && this.#shouldPark(record)) this.#park(record); }, PARK_AFTER_MS);
+  }
+
+  #park(record) {
+    clearTimeout(record.parkTimer);
+    record.parked = true;
+    this.map?.getSource?.(this.#sourceId(record))?.setData(this.#sourceSpec(record).data);
+    if (record.view3d) this.#syncView3d(record);
+    this.events.publish("memory:usage", {});
+  }
+
+  /** Tiles MapLibre holds for a source: { bytes, tiles, cached }. Reads its internals, so a changed library reports none. */
+  #tileUse(manager) {
+    try {
+      const inView = manager._inViewTiles.getAllTiles();
+      const cached = manager._outOfViewCache.order.length;
+      const { type, tileSize = 512 } = manager._source;
+      // Decoded pictures take 4 bytes a pixel, and a third more for the smaller copies drawn when zoomed out.
+      const each = type === "raster" ? tileSize ** 2 * 5.3 : type === "raster-dem" ? tileSize ** 2 * 8 : 700_000;
+      return { bytes: (inView.length + cached) * each, tiles: inView.length + cached, cached };
+    } catch { return { bytes: 0, tiles: 0, cached: 0 }; }
+  }
+
+  /** What this map holds, for the memory manager: rows of { id, label, kind, bytes, detail, layer? }. Estimates. */
+  memoryUsage() {
+    if (!this.map) return [];
+    const rows = [];
+    const managers = { ...(this.map.style?.tileManagers || {}) };
+    for (const record of this.#records.values()) {
+      const source = this.#sourceId(record);
+      const layer = { uid: record.uid, visible: record.visible, local: Boolean(record.config.local) };
+      const overlays = [record.uid, this.#layerEffectId(record), this.#subsurfaceId(record)].reduce((sum, id) => sum + (this.three?.bytes?.(id) || 0), this.deck?.bytes?.(record.uid) || 0);
+      let bytes = overlays;
+      let detail = "";
+      if (record.kind === "vector") {
+        bytes += (record.bytes || 0) * (record.parked ? 1 : 1 + DRAWN_COPIES) + (record.boxQuery?.bytes || 0);
+        detail = `${record.features.length.toLocaleString()} features${record.truncated ? " (part of the layer)" : ""}${record.parked ? " · resting while hidden" : ""}`;
+      } else if (record.kind === "three") {
+        const points = record.scene3dInfo?.points;
+        detail = points ? `${points.toLocaleString()} points` : "3D model";
+      } else {
+        const use = managers[source] ? this.#tileUse(managers[source]) : { bytes: 0, tiles: 0 };
+        bytes += use.bytes;
+        detail = `${use.tiles} map tiles`;
+      }
+      delete managers[source];
+      rows.push({ id: record.uid, label: record.title, kind: "layer", bytes, detail, layer });
+    }
+    const tiles = Object.entries(managers).filter(([id]) => !id.startsWith("gismap-") || [TERRAIN_SOURCE_ID, HILLSHADE_SOURCE_ID, "gismap-usgs-basemap"].includes(id)).map(([, manager]) => this.#tileUse(manager));
+    if (tiles.length) rows.push({ id: "basemap", label: "Basemap and terrain", kind: "map", bytes: tiles.reduce((sum, use) => sum + use.bytes, 0), detail: `${tiles.reduce((sum, use) => sum + use.tiles, 0)} tiles, ${tiles.reduce((sum, use) => sum + use.cached, 0)} kept off screen` });
+    const canvas = this.map.getCanvas?.();
+    // Colour front and back, depth and stencil.
+    if (canvas?.width) rows.push({ id: "screen", label: "Map drawing surface", kind: "map", bytes: canvas.width * canvas.height * 12, detail: `${canvas.width} × ${canvas.height} pixels` });
+    return rows;
+  }
+
+  /** Frees what can be fetched or built again, and returns names of what it freed. Data and styles stay. */
+  trimMemory(level = "high") {
+    if (!this.map || this.contextLost) return [];
+    const freed = new Set();
+    for (const manager of Object.values(this.map.style?.tileManagers || {})) {
+      try { if (manager._outOfViewCache.order.length) { manager._outOfViewCache.reset(); freed.add("map tiles kept off screen"); } } catch { /* Another MapLibre version. */ }
+    }
+    for (const record of this.#records.values()) {
+      if (record.boxQuery) { record.boxQuery = null; freed.add("saved query results"); }
+      if (record.kind !== "vector") continue;
+      if (!record.visible && !record.parked && (record.bytes || 0) > PARK_ABOVE_BYTES) { this.#park(record); freed.add("drawing copies of hidden layers"); }
+      if (level === "high" && this.#coarsen(record, { keep: 0 })) { this.#refresh(record, { data: true }); freed.add("sharp outlines outside the view"); }
+    }
+    if (this.three?.releaseHidden?.()) freed.add("3D buffers of hidden layers");
+    return [...freed];
+  }
+
+  /**
+   * The browser took the graphics context back, usually because the device ran short of memory.
+   * MapLibre drops its style until the context returns, and its style methods would then throw,
+   * so they answer "nothing there" meanwhile. The layers are safe in #records.
+   */
+  #contextWentAway() {
+    if (this.contextLost || !this.map) return;
+    this.contextLost = true;
+    const { map } = this;
+    for (const name of STYLE_READS) map[name] = () => undefined;
+    for (const name of STYLE_WRITES) map[name] = () => map;
+    // With terrain on, MapLibre draws to find the place under each touch, which needs the style too.
+    this.#ignoreTouches(map, true);
+    // Before MapLibre's own listener, which needs these methods again.
+    map.getCanvas().addEventListener?.("webglcontextrestored", () => this.#restoreStyleMethods(map), { capture: true, once: true });
+    // deck.gl draws with this context too, and cannot take up a new one.
+    this.deck?.destroy();
+    this.deck = null;
+    for (const record of this.#records.values()) record.view3dBuilt = null;
+    this.contextTimer = setTimeout(() => { if (this.contextLost) this.events.publish("map:context-lost", { waiting: false }); }, CONTEXT_WAIT_MS);
+    this.events.publish("map:context-lost", { waiting: true });
+  }
+
+  #ignoreTouches(map, ignore) { const container = map.getCanvasContainer?.(); if (container?.style) container.style.pointerEvents = ignore ? "none" : ""; }
+
+  #restoreStyleMethods(map) { for (const name of [...STYLE_READS, ...STYLE_WRITES]) delete map[name]; }
+
+  #contextCameBack() {
+    if (!this.contextLost || !this.map) return;
+    this.#restoreStyleMethods(this.map);
+    this.#ignoreTouches(this.map, false);
+    clearTimeout(this.contextTimer);
+    this.contextLost = false;
+    // MapLibre redraws the style it had; this brings back what it cannot (3D layers) and what changed meanwhile.
+    void this.#applyStyle().then(() => this.#rebuildViews3d()).then(() => this.events.publish("map:context-restored", {})).catch((error) => this.events.publish("app:error", { message: `The map could not be redrawn (${error.message}).` }));
+  }
+
   destroy() {
+    this.limitsSubscription?.remove?.();
+    clearTimeout(this.contextTimer);
+    clearTimeout(this.sharpenTimer);
+    for (const record of this.#records.values()) this.#stopWork(record);
+    if (this.contextLost && this.map) this.#restoreStyleMethods(this.map);
     if (this.measurement) this.toggleWidget("measurement");
     if (this.legendHost) this.toggleWidget("legend");
     if (this.basemapGallery) this.toggleWidget("basemapGallery");
@@ -318,7 +520,6 @@ export class MaplibreEngine {
     this.map = null;
     this.three = null;
     this.deck = null;
-    for (const record of this.#records.values()) this.#stopLoading(record);
     this.#records.clear();
   }
 
@@ -809,8 +1010,11 @@ export class MaplibreEngine {
       await this.#whenStyleReady(10000);
       if (!this.map) return;
     }
+    // Redrawn with the rest once the graphics context is back.
+    if (this.contextLost) return;
     const option = maplibreGround(this.groundId);
-    if (!option.terrain) {
+    this.terrainAllowed = this.limits.terrain;
+    if (!option.terrain || !this.terrainAllowed) {
       this.map.setTerrain?.(null);
       this.map.setSky?.(null);
       if (this.map.getLayer?.(HILLSHADE_LAYER_ID)) this.map.removeLayer(HILLSHADE_LAYER_ID);
@@ -934,7 +1138,7 @@ export class MaplibreEngine {
     const style = await this.#styleFor(this.basemapId);
     // A style still loading cannot be diffed (MapLibre would rebuild from scratch); wait for it.
     await this.#whenStyleReady(10000);
-    if (token !== this.#styleToken || !this.map) return;
+    if (token !== this.#styleToken || !this.map || this.contextLost) return;
     this.map.once?.("style.load", () => { if (token === this.#styleToken) { void this.#applyGround({ styleReady: true }); this.three?.attach(); this.#applyUnderground(); } });
     this.map.setStyle(style, {
       diff: true,
@@ -1002,7 +1206,7 @@ export class MaplibreEngine {
       const { tiles, minzoom, maxzoom, bounds } = record.tiles;
       return { type: "vector", tiles, ...(Number.isFinite(minzoom) ? { minzoom } : {}), ...(Number.isFinite(maxzoom) ? { maxzoom } : {}), ...(bounds ? { bounds } : {}), ...(record.attribution ? { attribution: record.attribution } : {}) };
     }
-    return { type: "geojson", data: { type: "FeatureCollection", features: this.#visibleFeatures(record) } };
+    return { type: "geojson", data: { type: "FeatureCollection", features: record.parked ? [] : this.#visibleFeatures(record) } };
   }
 
   /** The publisher's scale range as MapLibre zooms (ignored when the person chose "Show anyway"). */
@@ -1155,6 +1359,10 @@ export class MaplibreEngine {
 
   /** Redraws a layer after its data, filter, range or style changed. */
   #refresh(record, { data = false } = {}) {
+    if (record.visible && record.parked) { record.parked = false; data = true; }
+    // A hidden layer still loading, or filtered, has no need to send each step to the worker.
+    else if (data && this.#shouldPark(record)) record.parked = true;
+    this.#parkLater(record);
     if (record.subsurface) record.subsurfaceSync = this.#syncSubsurface(record, { rebuild: data });
     if (record.kind === "three") {
       this.three?.set(record.uid, { visible: record.visible, opacity: record.opacity });
@@ -1215,7 +1423,16 @@ export class MaplibreEngine {
     const map = this.map, deck = await loadDeck();
     // The map may have closed, or another layer made the host, while deck.gl loaded.
     if (!map || this.map !== map) throw new GisMapError("NOT_READY", "The map closed before the 3D view was drawn.");
+    // Without a graphics context there is nothing to draw on; the view is built when it returns.
+    if (this.contextLost) return null;
     return this.deck ??= new DeckHost({ map, deck });
+  }
+
+  /** Draws every 3D view again on a new graphics context. */
+  async #rebuildViews3d() {
+    const records = [...this.#records.values()].filter((record) => record.view3d);
+    if (!records.length || !await this.#deckHost()) return;
+    records.forEach((record) => this.#syncView3d(record));
   }
 
   #flatHidden(record) { return Boolean(record.view3d && !record.view3d.showFlat); }
@@ -1234,7 +1451,7 @@ export class MaplibreEngine {
   #syncView3d(record) {
     clearTimeout(record.view3dTimer);
     if (!this.deck) return;
-    if (!record.view3d || !this.#records.has(record.uid)) { record.view3dBuilt = null; this.deck.remove(record.uid); return; }
+    if (!record.view3d || record.parked || !this.#records.has(record.uid)) { record.view3dBuilt = null; this.deck.remove(record.uid); return; }
     const from = [record.view3d, record.features, record.where, record.featureFilter, record.renderer || record.serviceRenderer, this.#dataColor()];
     if (!record.view3dBuilt || from.some((value, i) => record.view3dBuilt.from[i] !== value)) {
       const kept = record.featureFilter && new Set(record.featureFilter);
@@ -1345,15 +1562,21 @@ export class MaplibreEngine {
     record.effectBuilt = built;
     const name = effect.type === "auto" ? suggestEffect({ title: record.title, geometryType: record.geometryType, fields: record.fields }) : effect.type;
     // Off-screen features wait for the view to reach them; detail follows how many are near it.
-    const shown = (viewBounds ? nearView(features, viewBounds) : features).slice(0, LAYER_EFFECT_MAX_FEATURES);
+    const shown = (viewBounds ? nearView(features, viewBounds) : features).slice(0, Math.min(LAYER_EFFECT_MAX_FEATURES, this.limits.effectFeatures));
     const drawn = await this.setCinematicEffect(id, {
-      type: "observed-effect", effect: name, ...effectSettings(effect), population: features, layerUid: record.uid, color: effect.color, intensity: effect.intensity, opacity: record.opacity * (effect.opacity ?? 1), speed: effect.speed, density: effect.density, style: effect.style, field: effect.field || null, fields: record.fields, quality: resolveQuality(effect.quality || "auto", shown.length),
+      type: "observed-effect", effect: name, ...effectSettings(effect), population: features, layerUid: record.uid, color: effect.color, intensity: effect.intensity, opacity: record.opacity * (effect.opacity ?? 1), speed: effect.speed, density: effect.density, style: effect.style, field: effect.field || null, fields: record.fields, quality: this.#effectQuality(effect.quality || "auto", shown.length),
       ranges: effectRanges(features, effectFields(record.fields, shown[0]?.properties)),
       items: shown.map((feature) => ({ feature, fresh: true })),
     });
     // The layer may have changed (or gone) while three.js loaded.
     if (record.effectBuilt !== built || !this.#records.has(record.uid)) return;
     if (drawn) this.three?.set(id, { opacity: record.opacity * (effect.opacity ?? 1) });
+  }
+
+  /** The detail asked for, or the most this device should draw. */
+  #effectQuality(quality, count) {
+    const order = ["eco", "balanced", "cinematic"];
+    return order[Math.min(order.indexOf(resolveQuality(quality, count)), order.indexOf(this.limits.effectQuality))];
   }
 
   /** A new layer record, drawn and announced. */
@@ -1399,6 +1622,8 @@ export class MaplibreEngine {
       record.where = String(fields.where).trim() || null;
       record.config.definitionExpression = record.where;
     }
+    if (record.kind === "vector") record.bytes ??= estimateFeaturesBytes(record.features);
+    record.parked = this.#shouldPark(record);
     this.#records.set(record.uid, record);
     // three.js layers draw through the shared custom layer, not MapLibre sources.
     if (record.kind !== "three") {
@@ -1420,7 +1645,7 @@ export class MaplibreEngine {
     record.handle = layerHandle(record);
     this.#renderLegend();
     this.events.publish("layer:added", { layer: record.handle, config: this.getLayerConfig(record) });
-    if (record.truncated) this.events.publish("app:error", { message: `${record.title}: showing the first ${record.features.length.toLocaleString()} features. Add a filter to see the rest.` });
+    if (record.truncated) this.events.publish("app:error", { message: this.#partialMessage(record) });
     return record.handle;
   }
 
@@ -1443,7 +1668,7 @@ export class MaplibreEngine {
     if (type === "geojson" || (type === "arcgis-auto" && isGeoJsonUrl(url))) {
       const response = await fetch(url);
       if (!response.ok) throw new Error(`The GeoJSON could not be read (HTTP ${response.status}).`);
-      const features = normalizeFeatures(await response.json());
+      const features = normalizeFeatures(await this.#readGeoJson(response));
       return this.#addRecord({ ...this.#common(config), title: config.title?.trim() || titleFromUrl(url), url, features, fields: inferFields(features), geometryType: geometryTypeOf(features), where: config.definitionExpression, config: { sourceType: "geojson", url } });
     }
     if (type === "wms") return this.#addWms(url, config);
@@ -1492,38 +1717,43 @@ export class MaplibreEngine {
     const record = this.#record(handle);
     record.loadAbort = new AbortController();
     let drawn = 0;
+    let every = this.limits.redrawMs;
     let done = false;
-    // What has arrived so far, by ID, drawn while the rest loads; emptied when the load ends.
-    const byId = new Map();
-    // How far the full-detail pages have got, for loading indicators: `features` is what has arrived so far.
+    // How far the pages have got, for loading indicators: `features` is what has arrived so far.
     let received = 0;
     let expected = null;
     let told = 0;
     const progress = () => this.events.publish("layer:progress", { uid: record.uid, loaded: done ? record.features.length : received, total: done ? record.features.length : expected, done, features: record.features });
-    const redraw = () => { drawn = Date.now(); record.features = [...byId.values()]; this.#refresh(record, { data: true }); progress(); };
-    const take = (features) => {
-      if (done || !this.#records.has(record.uid)) return;
-      for (const feature of features) byId.set(feature.id, feature);
-      if (Date.now() - drawn > 500) redraw();
+    const redraw = () => {
+      const started = performance.now();
+      this.#refresh(record, { data: true });
+      // A layer that takes long to hand over is handed over less often.
+      every = Math.max(this.limits.redrawMs, (performance.now() - started) * 8);
+      drawn = Date.now();
+      progress();
     };
-    record.loaded = this.#loadFeatures(service, where, {
+    record.loaded = this.#loadFeatures(record, where, {
       signal: record.loadAbort.signal,
-      onPage: take,
+      onPage: (features, bytes) => {
+        if (done || !this.#records.has(record.uid)) return;
+        record.bytes = bytes;
+        // A new list, not a copy of the features: effects and previews tell a change by the list.
+        if (Date.now() - drawn > every) { record.features = features.slice(); redraw(); }
+      },
       onTotal: (count) => { expected = count; },
+      onRestart: () => { received = 0; },
       // Counted as each page arrives, ahead of the ordered pages that redraw the layer.
       onFetched: (count) => { received += count; if (Date.now() - told > 400) { told = Date.now(); progress(); } },
     }).then((loaded) => {
       done = true;
-      if (!this.#records.has(record.uid)) { byId.clear(); return; }
-      Object.assign(record, { features: loaded.features, truncated: loaded.truncated, serverWhere: loaded.serverWhere });
+      if (!this.#records.has(record.uid)) return;
+      this.#hold(record, loaded);
       record.geometryType ||= geometryTypeOf(loaded.features);
       redraw();
-      byId.clear();
-      if (loaded.truncated) this.events.publish("app:error", { message: `${record.title}: showing the first ${record.features.length.toLocaleString()} features. Add a filter to see the rest.` });
+      if (loaded.truncated) this.events.publish("app:error", { message: this.#partialMessage(record) });
       this.events.publish("layer:changed", { uid: record.uid });
       this.#sharpen();
     }).catch((error) => {
-      byId.clear();
       if (error.name === "AbortError" || !this.#records.has(record.uid)) return;
       record.loadFailed = error;
       this.events.publish("app:error", { message: `${record.title}: ${error.message}` });
@@ -1536,9 +1766,6 @@ export class MaplibreEngine {
     }
     return handle;
   }
-
-  /** The outline detail the overview of line and polygon layers is fetched at (degrees, about 50 m). */
-  static OVERVIEW_DETAIL = 0.0005;
 
   /**
    * Zoomed in, the line and polygon features in view are refetched at the
@@ -1556,18 +1783,28 @@ export class MaplibreEngine {
     if (!bounds) return;
     // Degrees per screen pixel at the view's latitude: half a pixel is as sharp as the eye can tell.
     const detail = ((bounds[2] - bounds[0]) / Math.max(1, this.map.getContainer().clientWidth)) * 0.5;
-    if (detail >= MaplibreEngine.OVERVIEW_DETAIL) return;
-    for (const record of this.#records.values()) {
-      if (record.kind !== "vector" || !record.service || !record.visible || !/polygon|polyline/.test(record.geometryType || "")) continue;
+    for (const record of this.#records.values()) if (this.#coarsen(record)) this.#refresh(record, { data: true });
+    this.sharpenAbort?.abort();
+    const { signal } = this.sharpenAbort = new AbortController();
+    for (const record of [...this.#records.values()]) {
+      if (record.kind !== "vector" || !record.service || !record.visible || !/polygon|polyline/.test(record.geometryType || "") || detail >= record.overviewDetail) continue;
+      const sharpened = await fetchGeometries(record.service, { bounds, maxAllowableOffset: detail, where: record.serverWhere ? record.where : null, limit: Math.min(2000, this.limits.sharpenFeatures) }, { signal, background: true });
+      // The map moved on, or the layer went away or was read again.
+      if (signal.aborted) return;
+      if (!this.#records.has(record.uid) || !sharpened.length) continue;
       record.detail ??= new Map();
-      const sharpened = await fetchGeometries(record.service, { bounds, maxAllowableOffset: detail, where: record.serverWhere ? record.where : null });
+      const wanted = new Map(sharpened.map(({ id, geometry }) => [id, geometry]));
       let changed = false;
-      const byId = new Map(record.features.map((feature) => [feature.id, feature]));
-      for (const { id, geometry } of sharpened) {
-        const feature = byId.get(id);
-        if (!feature || (record.detail.get(id) ?? MaplibreEngine.OVERVIEW_DETAIL) <= detail) continue;
+      for (const feature of record.features) {
+        const geometry = wanted.get(feature.id);
+        const held = record.detail.get(feature.id);
+        if (!geometry || (held?.detail ?? record.overviewDetail) <= detail) continue;
+        const overview = held?.overview ?? feature.geometry;
         feature.geometry = geometry.type === "Polygon" ? regroupPolygon(geometry) : geometry;
-        record.detail.set(id, detail);
+        const extra = estimateFeaturesBytes([feature]);
+        record.bytes += extra - (held?.extra || 0);
+        record.detail.set(feature.id, { feature, overview, detail, extra });
+        featureBounds.delete(feature);
         changed = true;
       }
       if (changed) this.#refresh(record, { data: true });
@@ -1575,23 +1812,85 @@ export class MaplibreEngine {
   }
 
   /**
+   * Puts the overview outlines back on sharpened features well outside the view, once more than
+   * `keep` are sharp. Detail would otherwise only ever grow while a map is explored.
+   */
+  #coarsen(record, { keep = this.limits.sharpenFeatures } = {}) {
+    if (!record.detail || record.detail.size <= keep) return false;
+    const view = this.#viewBounds();
+    if (!view) return false;
+    const near = expandBounds(view, 2);
+    let changed = false;
+    for (const [id, { feature, overview, extra }] of record.detail) {
+      const box = boundsOf(overview);
+      if (box && boundsIntersect(box, near)) continue;
+      feature.geometry = overview;
+      featureBounds.delete(feature);
+      record.bytes -= extra;
+      record.detail.delete(id);
+      changed = true;
+    }
+    return changed;
+  }
+
+  /** A GeoJSON download, up to what this device should read. */
+  #readGeoJson(response) {
+    const maxBytes = this.limits.downloadBytes;
+    return readJson(response, { maxBytes, tooLarge: `This GeoJSON is larger than the ${megabytes(maxBytes)} this device can open safely. Use a filtered address, a feature service or vector tiles, or allow more under Tools → Memory & performance.` });
+  }
+
+  /**
    * A feature layer's features. Layers that fit in the browser are fetched
    * whole and filtered here; bigger ones are fetched already filtered, and
-   * fetched again when the filter changes.
+   * fetched again when the filter changes. "Fit" means both a number of features
+   * and this device's memory budget, which every layer on the map shares.
    */
-  async #loadFeatures(service, where, { onPage = () => {}, onTotal = () => {}, onFetched = () => {}, signal } = {}) {
+  async #loadFeatures(record, where, { onPage = () => {}, onTotal = () => {}, onFetched = () => {}, onRestart = () => {}, signal } = {}) {
+    const { service } = record;
+    const { overviewDetail } = this.limits;
+    const most = Math.min(MAX_FEATURES, this.limits.previewFeatures);
     const count = async (filter) => (await requestArcGIS(`${service.url}/query`, { where: filter, returnCountOnly: true }, { signal })).count ?? Infinity;
     let total = Infinity;
     try { total = await count("1=1"); } catch { /* Count unknown: fetch filtered. */ }
-    const serverWhere = total > MAX_FEATURES ? where || null : null;
-    // What this layer will fetch, at most MAX_FEATURES; only a progress figure, so a failed count is left unknown.
-    const expected = serverWhere ? await count(serverWhere).catch(() => Infinity) : total;
-    if (Number.isFinite(expected)) onTotal(Math.min(expected, MAX_FEATURES));
-    const prepare = (features) => normalizeFeatures({ type: "FeatureCollection", features: features.map((feature) => (feature.geometry?.type === "Polygon" ? { ...feature, geometry: regroupPolygon(feature.geometry) } : feature)) }, { objectIdField: service.objectIdField });
+    const serverWhere = total > most ? where || null : null;
+    // What this layer will fetch, at most `most`; only a progress figure, so a failed count is left unknown.
+    let expected = serverWhere ? await count(serverWhere).catch(() => Infinity) : total;
+    if (Number.isFinite(expected)) onTotal(Math.min(expected, most));
+    const prepare = (features, firstIndex) => normalizeFeatures({ type: "FeatureCollection", features: features.map((feature) => (feature.geometry?.type === "Polygon" ? { ...feature, geometry: regroupPolygon(feature.geometry) } : feature)) }, { objectIdField: service.objectIdField, firstIndex });
     // Lines and polygons arrive generalized for the overview (a fraction of the size); zooming in sharpens them.
-    const simplify = /polygon|polyline/.test(service.geometryType || "") ? { maxAllowableOffset: MaplibreEngine.OVERVIEW_DETAIL, geometryPrecision: 5 } : null;
-    const { features, truncated } = await fetchFeatures(service, { where: serverWhere, simplify, concurrency: 4, signal, onFetched, onPage: (batch) => onPage(prepare(batch)) });
-    return { features: prepare(features), truncated, serverWhere: total > MAX_FEATURES };
+    const simplify = /polygon|polyline/.test(service.geometryType || "") ? { maxAllowableOffset: overviewDetail, geometryPrecision: 5 } : null;
+    // One list, filled as pages arrive. Another layer may load meanwhile, so what is left is worked out for each page.
+    const read = async (filter) => {
+      const features = [];
+      let bytes = 0;
+      const { truncated, stopped = false } = await fetchFeatures(service, { where: filter, simplify, concurrency: Math.min(4, this.limits.backgroundRequests), maxFeatures: most, background: true, collect: false, signal, onFetched, onPage: (batch) => {
+        const page = prepare(batch, features.length);
+        const size = estimateFeaturesBytes(page);
+        // The first page always shows, so a crowded map still gets something of the layer.
+        if (features.length && bytes + size > this.limits.featureBytes - this.#heldBytes(record)) return false;
+        bytes += size;
+        for (const feature of page) features.push(feature);
+        onPage(features, bytes);
+        return true;
+      } });
+      return { features, bytes, truncated, stopped };
+    };
+    let answer = await read(serverWhere);
+    let byService = total > most;
+    if (answer.stopped) {
+      byService = true;
+      // Stopped for memory before the filter was applied: ask the service for the matching features only.
+      if (where && !serverWhere) {
+        onRestart();
+        expected = await count(where).catch(() => Infinity);
+        if (Number.isFinite(expected)) onTotal(Math.min(expected, most));
+        answer = await read(where);
+      }
+    }
+    const { features, bytes, truncated, stopped } = answer;
+    // Would the layer have been whole on a device with more room?
+    const deviceLimited = truncated && (stopped || (most < MAX_FEATURES && expected <= MAX_FEATURES));
+    return { features, bytes, truncated, deviceLimited, total: expected, serverWhere: byService, overviewDetail };
   }
 
   async #addWms(url, config) {
@@ -1662,9 +1961,12 @@ export class MaplibreEngine {
     const options = normalizeScene3d(config.scene3d, type);
     const THREE = await loadThree();
     this.three ??= new ThreeHost({ map: this.map, THREE, notify: (message) => this.events.publish("app:error", { message }) });
-    const { buildPointCloud } = type === "pointcloud" ? await import("../three/point-cloud.js?v=0.102.2-umd-loader") : {};
-    const { buildModel } = type === "model" ? await import("../three/model.js?v=0.102.2-umd-loader") : {};
-    const built = await (type === "pointcloud" ? buildPointCloud : buildModel)(THREE, file ? { file } : { url: config.url }, options);
+    const { buildPointCloud } = type === "pointcloud" ? await import("../three/point-cloud.js?v=0.104.0-memory") : {};
+    const { buildModel } = type === "model" ? await import("../three/model.js?v=0.104.0-memory") : {};
+    // The limits apply to this visit only; the layer keeps the options it was given.
+    const maxPoints = Math.min(options.maxPoints ?? Infinity, this.limits.points);
+    const built = await (type === "pointcloud" ? buildPointCloud : buildModel)(THREE, { ...(file ? { file } : { url: config.url }), maxBytes: this.limits.pointFileBytes }, type === "pointcloud" ? { ...options, maxPoints } : options);
+    if (type === "pointcloud" && maxPoints < options.maxPoints && built.info.total > built.info.points) this.events.publish("app:error", { message: `${config.title?.trim() || file?.name || titleFromUrl(config.url)}: showing ${built.info.points.toLocaleString()} of ${built.info.total.toLocaleString()} points to stay within this device's memory.` });
     const handle = this.#addRecord({
       ...this.#common(config), kind: "three", type, title: config.title?.trim() || (file ? file.name : titleFromUrl(config.url)), url: config.url || null,
       bounds: built.bounds, scene3d: options, scene3dInfo: built.info, asset: file,
@@ -1685,7 +1987,7 @@ export class MaplibreEngine {
       const scene3d = scene3dType === "model" && !options.scene3d?.anchor && !options.scene3d?.crs ? { ...options.scene3d, anchor: [center.lng, center.lat, 0] } : options.scene3d;
       return this.#addScene3d({ scene3d }, scene3dType, { file, projectPath });
     }
-    const parsed = await parseLocalVectorFile(file);
+    const parsed = await parseLocalVectorFile(file, { maxBytes: this.limits.importBytes });
     // A basemap may still be swapping in when an address runs analysis or adds a file.
     await this.#whenStyleReady(3000);
     const parts = options.collectionKey != null ? parsed.collections.filter((part) => part.key === options.collectionKey) : parsed.collections;
@@ -1710,25 +2012,24 @@ export class MaplibreEngine {
   async refreshLayer(uid) {
     const record = this.#record(uid);
     if (!record || record.kind !== "vector" || record.config.local) return;
+    // A refresh during the first load must not end it halfway and leave part of the layer looking whole.
+    await record.loaded;
+    if (!this.#records.has(record.uid)) return;
     if (record.service) {
-      // A load under way finishes first: cancelling it here could leave part of a layer looking whole.
-      await record.loaded;
-      if (!this.#records.has(record.uid)) return;
       record.refreshAbort?.abort();
       const { signal } = record.refreshAbort = new AbortController();
       let loaded;
-      try {
-        loaded = await this.#loadFeatures(record.service, record.where, { signal });
-      } catch (error) {
-        if (signal.aborted) return;
-        throw error;
-      }
-      if (signal.aborted) return;
-      Object.assign(record, { features: loaded.features, truncated: loaded.truncated, serverWhere: loaded.serverWhere });
+      try { loaded = await this.#loadFeatures(record, record.where, { signal }); } catch (error) { if (signal.aborted) return; throw error; }
+      if (signal.aborted || !this.#records.has(record.uid)) return;
+      this.#hold(record, loaded);
+      record.loadFailed = null;
+      if (loaded.truncated) this.events.publish("app:error", { message: this.#partialMessage(record) });
     } else if (record.url) {
       const response = await fetch(record.url);
       if (!response.ok) return;
-      record.features = normalizeFeatures(await response.json());
+      const features = normalizeFeatures(await this.#readGeoJson(response));
+      if (!this.#records.has(record.uid)) return;
+      this.#hold(record, { features });
       record.fields = inferFields(record.features);
     }
     this.#refresh(record, { data: true });
@@ -1741,13 +2042,19 @@ export class MaplibreEngine {
     record.refreshAbort?.abort();
   }
 
+  /** Ends everything still running for a layer that is going away. */
+  #stopWork(record) {
+    this.#stopLoading(record);
+    clearTimeout(record.effectTimer);
+    clearTimeout(record.parkTimer);
+    clearTimeout(record.view3dTimer);
+  }
+
   removeLayer(uid) {
     const record = this.#record(uid);
     if (!record) return;
-    this.#stopLoading(record);
+    this.#stopWork(record);
     if (record.kind === "three") this.three?.remove(record.uid);
-    clearTimeout(record.effectTimer);
-    clearTimeout(record.view3dTimer);
     this.deck?.remove(record.uid);
     this.three?.remove(this.#layerEffectId(record));
     this.three?.remove(this.#subsurfaceId(record));
@@ -1761,10 +2068,8 @@ export class MaplibreEngine {
 
   async clearOperationalLayers() {
     for (const record of [...this.#records.values()]) {
-      this.#stopLoading(record);
+      this.#stopWork(record);
       if (record.kind === "three") this.three?.remove(record.uid);
-      clearTimeout(record.effectTimer);
-      clearTimeout(record.view3dTimer);
       this.deck?.remove(record.uid);
       this.three?.remove(this.#layerEffectId(record));
       this.three?.remove(this.#subsurfaceId(record));
@@ -1797,7 +2102,12 @@ export class MaplibreEngine {
     do { pending = record.loaded; await pending; } while (pending !== record.loaded);
     if (record.loadFailed) throw record.loadFailed;
     if (record.filterError) { const error = record.filterError; record.filterError = null; throw error; }
-    if (record.truncated && !allowTruncated) throw new Error(`${record.title}: the layer exceeds the feature limit; apply a narrower filter before sharing.`);
+    // "device": part of a layer will do when only this device's memory budget cut it short, as when opening a shared map.
+    if (record.truncated && !(allowTruncated === true || (allowTruncated === "device" && record.deviceLimited))) {
+      throw new Error(record.deviceLimited
+        ? `${record.title}: this device holds only the first ${record.features.length.toLocaleString()} features, to stay within its memory. Filter the layer, or allow more under Tools → Memory & performance.`
+        : `${record.title}: the layer exceeds the feature limit; apply a narrower filter before sharing.`);
+    }
     return this.getLayer(uid);
   }
 
@@ -1928,13 +2238,12 @@ export class MaplibreEngine {
       // Share/export callers must wait for the new subset, not the original load.
       this.#stopLoading(record);
       record.loadAbort = new AbortController();
-      record.loaded = this.#loadFeatures(record.service, value, { signal: record.loadAbort.signal }).then((loaded) => {
+      record.loaded = this.#loadFeatures(record, value, { signal: record.loadAbort.signal }).then((loaded) => {
         if (record.filterRequest !== request || !this.#records.has(record.uid)) return;
-        Object.assign(record, { features: loaded.features, truncated: loaded.truncated, serverWhere: loaded.serverWhere });
-        record.detail?.clear();
+        this.#hold(record, loaded);
         record.filterCommitted = { where: value, configWhere: persist ? value : record.config.definitionExpression };
         this.#refresh(record, { data: true });
-        if (loaded.truncated) this.events.publish("app:error", { message: `${record.title}: showing the first ${record.features.length.toLocaleString()} matching features. Narrow the filter to see all results.` });
+        if (loaded.truncated) this.events.publish("app:error", { message: this.#partialMessage(record, "matching features") });
         this.events.publish("layer:changed", { uid: record.uid });
       }).catch((error) => {
         if (record.filterRequest !== request || !this.#records.has(record.uid)) return;
@@ -2332,11 +2641,12 @@ export class MaplibreEngine {
     if (record.boxQuery?.key !== key) {
       const envelope = { xmin: box.xmin, ymin: box.ymin, xmax: box.xmax, ymax: box.ymax, spatialReference: box.spatialReference || { wkid: 4326 } };
       const query = { geometry: JSON.stringify(envelope), geometryType: "esriGeometryEnvelope", inSR: String(envelope.spatialReference.wkid || 4326), spatialRel: "esriSpatialRelIntersects" };
-      const promise = fetchFeatures(record.service, { where, query, concurrency: 6 }).then(({ features, truncated }) => ({
+      const promise = fetchFeatures(record.service, { where, query, concurrency: this.limits.previewFeatures < MAX_FEATURES ? 2 : 6, maxFeatures: Math.min(MAX_FEATURES, this.limits.previewFeatures) }).then(({ features, truncated }) => ({
         truncated,
         features: normalizeFeatures({ type: "FeatureCollection", features: features.map((feature) => (feature.geometry?.type === "Polygon" ? { ...feature, geometry: regroupPolygon(feature.geometry) } : feature)) }, { objectIdField: record.service.objectIdField }),
       }));
-      record.boxQuery = { key, promise };
+      const saved = record.boxQuery = { key, promise, bytes: 0 };
+      void promise.then(({ features }) => { saved.bytes = estimateFeaturesBytes(features); }).catch(() => {});
       promise.catch(() => { if (record.boxQuery?.promise === promise) record.boxQuery = null; });
     }
     const { features, truncated } = await record.boxQuery.promise;
@@ -3369,6 +3679,12 @@ export class MaplibreEngine {
    */
   async captureImage({ format = "jpg", quality = 82, width = 1200, height = null, aspect = null } = {}) {
     if (!this.map) return null;
+    if (this.contextLost) throw new Error("The map lost its graphics memory. Wait for it to be redrawn, then try again.");
+    const release = this.holdFullResolution(width);
+    try { return await this.#captureFrame({ format, quality, width, height, aspect }); } finally { release(); }
+  }
+
+  async #captureFrame({ format, quality, width, height, aspect }) {
     await Promise.race([
       this.map.loaded() ? Promise.resolve() : new Promise((resolve) => this.map.once("idle", resolve)),
       new Promise((resolve) => setTimeout(resolve, 8000)),
@@ -3394,6 +3710,8 @@ export class MaplibreEngine {
     }
     context.drawImage(canvas, Math.round((canvas.width - cropWidth) / 2), Math.round((canvas.height - cropHeight) / 2), cropWidth, cropHeight, 0, 0, outputWidth, outputHeight);
     const dataUrl = output.toDataURL(format === "png" ? "image/png" : "image/jpeg", Math.max(0, Math.min(1, quality / 100)));
+    // Phones count canvases against the page until they are collected; an empty one costs nothing.
+    output.width = output.height = 0;
     return { dataUrl, width: outputWidth, height: outputHeight };
   }
 }

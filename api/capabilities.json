@@ -285,6 +285,10 @@
     "working": {
       "stability": "experimental",
       "description": "cancel() aborts the active temporary-layer extraction. layers.extract({input: layerId or selection snapshot, output: {kind: \"temporary\", title}}) creates an independent local snapshot, limited to 20,000 features and 32 MiB encoded GeoJSON. Persist its bytes with a GeoJSON download or .gisx package."
+    },
+    "memory": {
+      "stability": "experimental",
+      "description": "status() estimates what the map holds against this device's budget: level (healthy, elevated, high), usedBytes, budgetBytes, rows by layer, and the limits in force. trim() frees caches that can be rebuilt and never removes a layer. setMode(\"auto\" | \"saver\" | \"balanced\" | \"full\") changes how much is loaded from then on, on this device only. On phones a large layer may show fewer features than on a computer; its LayerInfo then has truncated: true, and featureCount counts only the features held."
     }
   },
   "errorCodes": {

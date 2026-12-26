@@ -2,26 +2,28 @@
 // and archive contents stay in the browser and are never fetched as URLs.
 const MAX_FILE = 100 * 1024 * 1024;
 const MAX_EXPANDED = 250 * 1024 * 1024;
-function archiveEntries(zip) {
+function archiveEntries(zip, maxExpanded) {
   const entries = Object.values(zip.files).filter((entry) => !entry.dir);
   let total = 0;
   for (const entry of entries) {
     const size = entry._data?.uncompressedSize;
     if (!Number.isFinite(size) || size < 0) throw new Error('The archive does not report a safe uncompressed size.');
     total += size;
-    if (total > MAX_EXPANDED || entries.length > 2000) throw new Error('The archive is too large to unpack safely in the browser.');
+    if (total > maxExpanded || entries.length > 2000) throw new Error('The archive is too large to unpack safely in the browser.');
   }
   return entries;
 }
-export async function parseLocalVectorFile(file, { zipLibrary = globalThis.JSZip, loadKml = () => import('https://cdn.jsdelivr.net/npm/@tmcw/togeojson@7.1.2/+esm'), loadShp = () => import('https://cdn.jsdelivr.net/npm/shpjs@6.2.0/+esm') } = {}) {
+/** `maxBytes` is this device's import limit; never more than the browser import limit. */
+export async function parseLocalVectorFile(file, { maxBytes = MAX_FILE, zipLibrary = globalThis.JSZip, loadKml = () => import('https://cdn.jsdelivr.net/npm/@tmcw/togeojson@7.1.2/+esm'), loadShp = () => import('https://cdn.jsdelivr.net/npm/shpjs@6.2.0/+esm') } = {}) {
   const extension = String(file?.name || '').split('.').pop().toLowerCase();
   if (file.size > MAX_FILE) throw new Error('File exceeds the 100 MB browser import limit. Use a smaller dataset.');
+  if (file.size > maxBytes) throw new Error(`This file is ${Math.ceil(file.size / 1048576)} MB, more than the ${Math.round(maxBytes / 1048576)} MB this device can open safely. Use a smaller file or a computer, or allow more under Tools → Memory & performance.`);
   if (extension === 'json' || extension === 'geojson') return { extension, collections: [{ key: null, data: JSON.parse(await file.text()) }], warnings: [] };
   if (!['kml', 'kmz', 'zip'].includes(extension)) throw new Error('Unsupported file. Use GeoJSON, JSON, KML, KMZ, or a zipped shapefile.');
   let entries = []; let zip;
   if (extension === 'zip' || extension === 'kmz') {
     if (!zipLibrary) throw new Error('The ZIP library did not load.');
-    try { zip = await zipLibrary.loadAsync(file); entries = archiveEntries(zip); } catch (error) { throw new Error(`Cannot open archive: ${error.message}`, { cause: error }); }
+    try { zip = await zipLibrary.loadAsync(file); entries = archiveEntries(zip, Math.min(MAX_EXPANDED, maxBytes * 2.5)); } catch (error) { throw new Error(`Cannot open archive: ${error.message}`, { cause: error }); }
   }
   if (extension === 'zip') {
     const names = new Set(entries.map((entry) => entry.name.toLowerCase()));

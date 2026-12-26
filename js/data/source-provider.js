@@ -1,4 +1,4 @@
-import { RESPONSE_TOO_LARGE, describeArcGIS, parseQueryUrl, queryGeometry, requestArcGIS } from "../engines/maplibre/arcgis-service.js?v=0.101.0-data";
+import { RESPONSE_TOO_LARGE, describeArcGIS, parseQueryUrl, queryGeometry, requestArcGIS } from "../engines/maplibre/arcgis-service.js?v=0.104.0-memory";
 import { graphicToGeoJSONFeature } from "../export/export-core.js?v=0.18.2";
 import { intersectsBox } from "./box-intersects.js?v=0.101.0-data";
 
@@ -7,7 +7,7 @@ const MiB = 1024 * 1024;
  * Pages grow or shrink with the data: `pageRows` is the most asked for at once,
  * `outlineRows` the first page of lines or polygons, whose size is not known yet, and
  * `pageTarget` the size aimed for, far enough under `pageBytes` that few pages are refused.
- * `readAhead` pages of a service are requested at once.
+ * `readAhead` pages of a service are requested at once, fewer on a device short of memory.
  * `fileBytes` bounds a GeoJSON file and `shapefileBytes` a Shapefile, both written in pieces;
  * `outputBytes` a result that is read back whole to be drawn; `conversionBytes` the data of a
  * KML or KMZ, converted in one piece by the export worker.
@@ -67,7 +67,7 @@ export function captureSource(mapController, { uid, scope = "filtered", objectId
  * polygons, whose copy is simplified, ask the service only for their full outlines.
  */
 export async function openSource(mapController, snapshot, { signal, request = requestArcGIS, describe = describeArcGIS, held = false } = {}) {
-  const transport = { signal, auth: mapController.authController };
+  const transport = { signal, auth: mapController.authController, background: true };
   signal?.throwIfAborted();
   let copy = snapshot.url && held ? await mapController.heldFeatures?.(snapshot.uid) : null;
   // A copy the service filtered can only answer for that same filter.
@@ -189,7 +189,7 @@ export async function openSource(mapController, snapshot, { signal, request = re
     try {
       while (seen.size < goal) {
         signal?.throwIfAborted();
-        const ahead = remote ? DATA_LIMITS.readAhead : 1;
+        const ahead = remote ? Math.min(DATA_LIMITS.readAhead, mapController.resources?.limits.backgroundRequests ?? Infinity) : 1;
         for (let index = 0; index < ahead; index += 1) {
           if (!queue[index]) {
             if (next >= goal) break;

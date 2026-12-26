@@ -3,6 +3,7 @@ import { lasCrs, parseLas, readLasHeader, readLasPoints } from "../../pointcloud
 import { parseXyz, pointColors } from "../../pointcloud-color.js?v=0.1.0";
 import { localFrame, projectionFor, unitFactor } from "../../geo-frame.js?v=0.102.2-umd-loader";
 import { loadUmdLibrary } from "../../umd-loader.js?v=0.102.2-umd-loader";
+import { megabytes, readBuffer } from "../../data/bounded-read.js?v=0.104.0-memory";
 
 const LAZ_PERF = "https://cdn.jsdelivr.net/npm/laz-perf@0.0.6/lib/web/";
 let lazPerfLoading = null;
@@ -35,11 +36,14 @@ async function decodeLaz(buffer, header, options) {
   }
 }
 
-async function readSource({ url, file }) {
+/** The whole file is held while it is read, so a file larger than `maxBytes` is refused before it is. */
+async function readSource({ url, file, maxBytes = Infinity }) {
+  const tooLarge = `This point cloud is larger than the ${megabytes(maxBytes)} this device can open safely. Use a thinned copy or a computer, or allow more under Tools → Memory & performance.`;
+  if (file?.size > maxBytes) throw new Error(tooLarge);
   if (file) return { name: file.name, buffer: await file.arrayBuffer() };
   const response = await fetch(url);
   if (!response.ok) throw new Error(`The point cloud could not be downloaded (HTTP ${response.status}).`);
-  return { name: url, buffer: await response.arrayBuffer() };
+  return { name: url, buffer: await readBuffer(response, { maxBytes, tooLarge }) };
 }
 
 /** Parsed points in their file CRS: { count, total, step, positions, intensity, classification, rgb, crs }. */
@@ -65,14 +69,16 @@ export async function buildPointCloud(THREE, source, options) {
   const zFactor = cloud.crs?.verticalUnits ? unitFactor(cloud.crs.verticalUnits) : projection.unitFactor;
   // Keep only the requested classes before any work per point.
   const wanted = options.classes && cloud.classification ? new Set(options.classes) : null;
-  const keep = [];
+  const kept = new Uint32Array(cloud.count);
+  let keepCount = 0;
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (let i = 0; i < cloud.count; i++) {
     if (wanted && !wanted.has(cloud.classification[i])) continue;
-    keep.push(i);
+    kept[keepCount++] = i;
     const x = cloud.positions[i * 3], y = cloud.positions[i * 3 + 1];
     if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
   }
+  const keep = kept.subarray(0, keepCount);
   if (!keep.length) throw new Error("No points match the requested classes.");
   const center = projection.forward((minX + maxX) / 2, (minY + maxY) / 2);
   const frame = localFrame(center);

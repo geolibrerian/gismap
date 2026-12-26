@@ -339,6 +339,8 @@ function clipRenderer({ clip, controller, mapController, width, height, attribut
   let sceneSeconds = 0;
   // Restored afterwards: the Cinematic master clock goes back to driving the effects.
   const previousClock = setEffectClock(() => 10 + sceneSeconds);
+  // Phones draw the map below their own resolution to save memory; a movie wider than that gets it all.
+  const releaseResolution = mapController.holdFullResolution?.(width);
   // The timeline chart, unless the Clip turns it off, with the running count of the lead track.
   const chartData = clip.composition?.chart === false ? null : controller.timelineChart?.() || null;
   const chartAt = () => {
@@ -361,7 +363,7 @@ function clipRenderer({ clip, controller, mapController, width, height, attribut
     const frame = await readFrame();
     drawClipComposition(context, frame, { width, height, title: clip.title, caption: state.caption, attribution: clip.composition?.attribution !== false, attributionText, legend: clip.composition?.legend === false ? [] : legend, effectNote, chart: chartAt() });
   };
-  return { canvas, renderAt, release: () => setEffectClock(previousClock) };
+  return { canvas, renderAt, release: () => { releaseResolution?.(); setEffectClock(previousClock); } };
 }
 
 export async function exportCinematicVideo({ clip, controller, mapController, format, width = 1280, height = 720, fps = 30, attributionText = "", legend = [], effectNote = "", signal, onProgress = () => {} } = {}) {

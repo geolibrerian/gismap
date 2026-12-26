@@ -5,11 +5,12 @@
 // out, for custom tools and the in-page API's escape hatches.
 import { madeWithForPage, madeWithHtml } from "../../made-with.js?v=0.65.8-made-with";
 import { tourChapterPoint, tourMarkerDataUrl } from "../tour-markers.js?v=0.65.9-tourpins";
-import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.54.0-vector1";
+import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.104.0-memory";
 import { arcgisMetadata } from "../../source-inspector.js?v=0.71.0-subsurface";
 import { MARKER_SYMBOLS, chooseStyleField, compileRenderer, markerSymbolName, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.103.4-markers";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
-import { ENGINE_CAPABILITIES, unsupported } from "../engine-interface.js?v=0.101.0-data";
+import { DEFAULT_LIMITS } from "../../data/memory-profile.js?v=0.104.0-memory";
+import { ENGINE_CAPABILITIES, unsupported } from "../engine-interface.js?v=0.104.0-memory";
 import { loadArcGISRuntime } from "./arcgis-loader.js?v=0.38.0";
 import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0.53.0-gallery1";
 import { normalizeSpatialChart } from "../../spatial-chart.js?v=0.71.0-subsurface";
@@ -17,7 +18,7 @@ import { spatialChartArcgis } from "../../spatial-chart-arcgis.js?v=0.71.0-subsu
 import { readPointColumns } from "../../point-columns.js?v=0.103.2-point-columns";
 import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, subsurfaceArcgis } from "../../subsurface.js?v=0.103.4-markers";
 import { legendForLayer } from "../maplibre/legend.js?v=0.103.4-markers";
-import { queryGeometry } from "../maplibre/arcgis-service.js?v=0.101.0-data";
+import { queryGeometry } from "../maplibre/arcgis-service.js?v=0.104.0-memory";
 import { workingMetadata } from "../../data/working-metadata.js?v=0.101.0-data";
 
 // GISMap Online's own symbols are stored as "/assets/…" so projects move between hosts;
@@ -157,9 +158,12 @@ export class ArcGISEngine {
   #geometries = new WeakMap();
   #graphics = new WeakMap();
 
-  constructor(events, authController = null) {
+  constructor(events, authController = null, { resources = null } = {}) {
     this.id = "arcgis";
     this.events = events;
+    // The memory manager's budgets (js/data/resource-manager.js), read when needed: they change with the memory mode.
+    this.resources = resources;
+    this.recoveredAt = -Infinity;
     this.authController = authController;
     this.map = null;
     this.view = null;
@@ -289,7 +293,7 @@ export class ArcGISEngine {
       map: this.map,
       ...this.defaultViewpoint,
       viewingMode: "global",
-      qualityProfile: "high",
+      qualityProfile: this.limits.sceneQuality,
       popupEnabled: false,
       ui: { components: [] },
       highlightOptions: this.#highlightOptions(),
@@ -328,6 +332,8 @@ export class ArcGISEngine {
       const point = this.view.toMap(event);
       if (point) this.events.publish("view:pointer-move", { longitude: point.longitude, latitude: point.latitude, zoom: this.view.zoom });
     });
+    this.limitsSubscription = this.events.subscribe?.("memory:limits", () => { if (this.view) this.view.qualityProfile = this.limits.sceneQuality; });
+    this.view.watch("fatalError", (error) => this.#graphicsFailed(error));
     this.view.on("layerview-create-error", ({ layer, error }) => {
       // A basemap replaced while it was still drawing reports an error for layers
       // that are no longer on the map; only layers still shown are real failures.
@@ -342,7 +348,38 @@ export class ArcGISEngine {
     this.events.publish("map:ready", { engine: "arcgis", zoom: this.view.zoom });
   }
 
+  get limits() { return this.resources?.limits ?? DEFAULT_LIMITS; }
+
+  /** The SDK stops drawing when it loses its graphics context; ask it to start again, but not over and over. */
+  #graphicsFailed(error) {
+    if (!error) {
+      if (this.graphicsLost) this.events.publish("map:context-restored", {});
+      this.graphicsLost = false;
+      return;
+    }
+    this.graphicsLost = true;
+    const again = Date.now() - this.recoveredAt < 30_000;
+    this.events.publish("map:context-lost", { waiting: !again });
+    if (again) return;
+    this.recoveredAt = Date.now();
+    this.view?.tryFatalErrorRecovery?.();
+  }
+
+  /** What this map holds, for the memory manager, from the SDK's own accounting. */
+  memoryUsage() {
+    const info = this.view?.performanceInfo;
+    if (!info) return [];
+    const sizes = new Map((info.layerPerformanceInfos || []).map((item) => [item.layer?.uid, item]));
+    const rows = this.getLayers().map((layer) => {
+      const { memory = 0, displayedNumberOfFeatures: shown } = sizes.get(layer.uid) || {};
+      return { id: layer.uid, label: layer.title, kind: "layer", bytes: memory, detail: Number.isFinite(shown) ? `${shown.toLocaleString()} features drawn` : "", layer: { uid: layer.uid, visible: layer.visible, local: Boolean(this.getLayerConfig(layer)?.local) } };
+    });
+    rows.push({ id: "basemap", label: "Basemap and terrain", kind: "map", bytes: (info.terrainMemory || 0) + (info.edgesMemory || 0) });
+    return rows;
+  }
+
   destroy() {
+    this.limitsSubscription?.remove?.();
     if (this.locationWatchId != null) navigator.geolocation?.clearWatch?.(this.locationWatchId);
     this.locationWatchId = null;
     this.clearFeatureHighlight();
@@ -703,7 +740,7 @@ export class ArcGISEngine {
   }
 
   async addLocalFile(file, projectPath = null, options = {}) {
-    const parsed = await parseLocalVectorFile(file);
+    const parsed = await parseLocalVectorFile(file, { maxBytes: this.limits.importBytes });
     const parts = options.collectionKey != null ? parsed.collections.filter((part) => part.key === options.collectionKey) : parsed.collections;
     if (!parts.length) throw new Error("The requested shapefile was not found in the archive.");
     let first;

@@ -5,6 +5,7 @@
 // provider (the ArcGIS AuthController): its token goes on each request, and a
 // "token required" answer asks it to sign in once and retries.
 import { geometryToGeoJSON } from "../../export/export-core.js?v=0.18.2";
+import { readJson } from "../../data/bounded-read.js?v=0.104.0-memory";
 
 /** Esri field types in the names the app uses (the ArcGIS SDK's). */
 const FIELD_TYPES = {
@@ -63,6 +64,13 @@ export function setArcGISAuth(provider) {
   authProvider = provider || null;
 }
 
+let gate = null;
+
+/** Shares request slots between bulk downloads (js/data/request-gate.js). null: no limit across layers. */
+export function setRequestGate(next) {
+  gate = next || null;
+}
+
 /**
  * Whether an answer asks for a sign-in: "token required" (499), "invalid or
  * expired token" (498), HTTP 401, or a 403 to a request that carried no token.
@@ -75,7 +83,13 @@ function needsSignIn(status, error, hadToken = false) {
   return code === 403 || /token required|not authorized/i.test(String(error?.message || ""));
 }
 
-async function send(url, params, token, fetchImpl, { signal, maxResponseBytes, onBytes } = {}) {
+/** `background` requests wait for a slot; a sign-in prompt between two attempts holds none. */
+function send(url, params, token, fetchImpl, options = {}) {
+  const attempt = () => sendNow(url, params, token, fetchImpl, options);
+  return options.background && gate ? gate.run(attempt, options.signal) : attempt();
+}
+
+async function sendNow(url, params, token, fetchImpl, { signal, maxResponseBytes, onBytes } = {}) {
   signal?.throwIfAborted();
   const target = new URL(url);
   for (const [key, value] of Object.entries({ f: "json", ...params })) if (value !== undefined && value !== null) target.searchParams.set(key, value);
@@ -86,36 +100,22 @@ async function send(url, params, token, fetchImpl, { signal, maxResponseBytes, o
     ? await fetchImpl(`${target.origin}${target.pathname}`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: target.searchParams.toString(), signal })
     : await fetchImpl(target.href, { signal });
   let json = null;
-  if (response.ok && maxResponseBytes && response.body?.getReader) {
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let text = "", bytes = 0;
-    try {
-      while (true) {
-        signal?.throwIfAborted();
-        const { done, value } = await reader.read();
-        if (done) break;
-        bytes += value.byteLength;
-        // The code lets a reader ask again for fewer features at a time.
-        if (bytes > maxResponseBytes) throw Object.assign(new Error("A service page exceeds the memory budget. Narrow the filter or area."), { code: RESPONSE_TOO_LARGE });
-        text += decoder.decode(value, { stream: true });
-      }
-      json = JSON.parse(text + decoder.decode());
-      onBytes?.(bytes);
-    } finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
-  } else if (response.ok) json = await response.json();
+  if (response.ok) json = maxResponseBytes ? await readJson(response, { maxBytes: maxResponseBytes, signal, onBytes, tooLarge: "A service page exceeds the memory budget. Narrow the filter or area." }).catch((error) => {
+    // The code lets a reader ask again for fewer features at a time.
+    throw error.limit === "response-size" ? Object.assign(new Error(error.message), { code: RESPONSE_TOO_LARGE }) : error;
+  }) : await response.json();
   signal?.throwIfAborted();
   return { status: response.status, ok: response.ok, json };
 }
 
-export async function requestArcGIS(url, params = {}, { fetchImpl = globalThis.fetch, auth = authProvider, signal, maxResponseBytes, onBytes } = {}) {
+export async function requestArcGIS(url, params = {}, { fetchImpl = globalThis.fetch, auth = authProvider, signal, maxResponseBytes, onBytes, background = false } = {}) {
   signal?.throwIfAborted();
   let token = auth ? await auth.tokenFor(url).catch(() => null) : null;
-  let answer = await send(url, params, token, fetchImpl, { signal, maxResponseBytes, onBytes });
+  let answer = await send(url, params, token, fetchImpl, { signal, maxResponseBytes, onBytes, background });
   if (auth && needsSignIn(answer.status, answer.json?.error, Boolean(token))) {
     signal?.throwIfAborted();
     token = await auth.challenge(url, token);
-    if (token) answer = await send(url, params, token, fetchImpl, { signal, maxResponseBytes, onBytes });
+    if (token) answer = await send(url, params, token, fetchImpl, { signal, maxResponseBytes, onBytes, background });
   }
   if (!answer.ok) throw new Error(`The service answered HTTP ${answer.status}.`);
   const { json } = answer;
@@ -254,8 +254,10 @@ function esriToGeoJSON(json) {
  * MAX_FEATURES: { features, truncated }. `where` filters on the service, and
  * `query` adds other query parameters, such as a geometry to search within.
  * `onFetched(count)` reports each page as it arrives, before pages are put in order.
+ * With `collect: false` the pages go only to `onPage` and `features` stays empty, so a layer
+ * is not held twice. `onPage` may return false to stop: the answer is then truncated and `stopped`.
  */
-export async function fetchFeatures(layer, { where = null, query = {}, maxFeatures = MAX_FEATURES, onProgress = () => {}, onPage = () => {}, onFetched = () => {}, simplify = null, concurrency = 3, outFields = "*", ...options } = {}) {
+export async function fetchFeatures(layer, { where = null, query = {}, maxFeatures = MAX_FEATURES, onProgress = () => {}, onPage = () => {}, onFetched = () => {}, simplify = null, concurrency = 3, outFields = "*", collect = true, ...options } = {}) {
   // Full-detail polygons can be megabytes per page, so pages stay small; with
   // `simplify` ({ maxAllowableOffset, geometryPrecision } in degrees) the service
   // sends outlines generalized to that tolerance, a fraction of the size, and pages can be full.
@@ -280,6 +282,14 @@ export async function fetchFeatures(layer, { where = null, query = {}, maxFeatur
     return { features: esriToGeoJSON(json), exceeded: Boolean(json.exceededTransferLimit) };
   };
   const features = [];
+  let kept = 0;
+  const keep = (batch) => {
+    kept += batch.length;
+    if (collect) for (const feature of batch) features.push(feature);
+    const more = onPage(batch) !== false;
+    onProgress(kept);
+    return more;
+  };
   if (layer.paginated) {
     const requestPage = (offset) => page({ resultOffset: String(offset), resultRecordCount: String(Math.min(pageSize, maxFeatures - offset)), ...(layer.objectIdField ? { orderByFields: layer.objectIdField } : {}) })
       .then((result) => { onFetched(result.features.length); return result; });
@@ -292,9 +302,7 @@ export async function fetchFeatures(layer, { where = null, query = {}, maxFeatur
       for (const result of pending) {
         if (result.status === "rejected") throw result.reason;
         const { features: batch, exceeded } = result.status === "fulfilled" ? result.value : result;
-        features.push(...batch);
-        onPage(batch);
-        onProgress(features.length);
+        if (!keep(batch)) return { features, truncated: true, stopped: true };
         const requested = Math.min(pageSize, maxFeatures - offset);
         offset += requested;
         if (!batch.length || (!exceeded && batch.length < requested)) return { features, truncated: false };
@@ -316,9 +324,7 @@ export async function fetchFeatures(layer, { where = null, query = {}, maxFeatur
     options.signal?.throwIfAborted();
     const { features: batch } = await page({ objectIds: ids.slice(start, Math.min(start + pageSize, maxFeatures)).join(",") });
     onFetched(batch.length);
-    features.push(...batch);
-    onPage(batch);
-    onProgress(features.length);
+    if (!keep(batch)) return { features, truncated: true, stopped: true };
   }
   return { features, truncated: ids.length > maxFeatures };
 }

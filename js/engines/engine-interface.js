@@ -98,7 +98,7 @@ export const MAP_CONTROLLER_METHODS = Object.freeze([
   "draw", "hasDrawings", "clearDrawings", "getDrawGraphicsForExport", "getDrawingsStyle", "setDrawingsStyle", "setTaskPin", "setTourMarkers", "setActiveTourMarker", "clearTourMarkers", "toggleWidget", "widgetOpen",
   "setBasemapTheme", "getBasemapOptions", "getGroundOptions", "setBuildings3d",
   "getAttributionText", "getLegendData", "setLayerEffect", "getLayerEffect", "suspendLayerEffect", "setLayerView3d", "getLayerView3d",
-  "setAnalysisPreview",
+  "setAnalysisPreview", "memoryUsage", "trimMemory", "holdFullResolution",
 ]);
 
 /** Capability used when an optional delegated method is absent. */
@@ -134,11 +134,15 @@ export const METHOD_CAPABILITIES = Object.freeze({
  *   tour-marker:click    { index }
  *   widget:toggled       { name, open }
  *   app:error            { message }
+ *   map:context-lost     { waiting }  (the browser took the graphics context; waiting: false when it did not come back)
+ *   map:context-restored {}
+ *   memory:usage         {}  (what the engine holds changed without a layer changing)
  */
 export const ENGINE_EVENTS = Object.freeze([
   "map:ready", "map:click", "view:pointer-move", "view:scale-change", "view:stationary",
   "layer:added", "layer:removed", "layer:changed", "layers:reset",
   "map:basemap-changed", "map:ground-changed", "map:underground-changed", "draw:complete", "tour-marker:click", "widget:toggled", "app:error",
+  "map:context-lost", "map:context-restored", "memory:usage",
 ]);
 
 /**

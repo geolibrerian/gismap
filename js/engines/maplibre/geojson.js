@@ -15,9 +15,9 @@ const GEOMETRY_TYPES = {
  * geometry), each with a numeric id. With `objectIdField` (features from an
  * ArcGIS service) the id is that field's value, so IDs match the service;
  * otherwise features are numbered and the number is kept in __OBJECTID, as
- * the ArcGIS GeoJSON layer numbers them.
+ * the ArcGIS GeoJSON layer numbers them, from `firstIndex` when they come in pages.
  */
-export function normalizeFeatures(json, { objectIdField = null } = {}) {
+export function normalizeFeatures(json, { objectIdField = null, firstIndex = 0 } = {}) {
   if (!json || typeof json !== "object") throw new Error("The file is not GeoJSON.");
   const list = json.type === "FeatureCollection" ? json.features || []
     : json.type === "Feature" ? [json]
@@ -28,7 +28,7 @@ export function normalizeFeatures(json, { objectIdField = null } = {}) {
   return list.filter((feature) => feature && typeof feature === "object").map((feature, index) => {
     const own = objectIdField ? Number(feature.properties?.[objectIdField] ?? feature.id) : NaN;
     if (Number.isFinite(own)) return { type: "Feature", id: own, geometry: feature.geometry ?? null, properties: { ...(feature.properties || {}), [objectIdField]: own } };
-    const id = index + 1;
+    const id = firstIndex + index + 1;
     return { type: "Feature", id, geometry: feature.geometry ?? null, properties: { ...(feature.properties || {}), [OBJECT_ID_FIELD]: id } };
   });
 }
