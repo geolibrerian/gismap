@@ -75,6 +75,8 @@ export function createLayersApi({ mapController, loadLayer, state = null, events
       maxScale: scale.serviceMaxScale,
       ignoreServiceScaleRange: scale.ignored,
       featureCount: counts.get(layer.uid) ?? null,
+      // The layer has more features than are held here, and featureCount counts only those held.
+      truncated: layer.truncated === true,
       dataLastEditDate: meta?.dataLastEditDate ?? null,
       sentinels: meta?.sentinels ?? [],
       error: errors.get(layer.uid) || (status === "failed" ? toGisMapError(layer.loadError?.message || "The layer failed to load.", "LAYER_LOAD_FAILED").toJSON() : null),

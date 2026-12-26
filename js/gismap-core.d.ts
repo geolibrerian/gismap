@@ -247,6 +247,8 @@ export type LayerInfo = {
   maxScale: number;
   ignoreServiceScaleRange: boolean;
   featureCount: number | null;
+  /** The layer has more features than this device holds; featureCount then counts only those held. */
+  truncated: boolean;
   dataLastEditDate: string | null;
   sentinels: Sentinel[];
   error: { code: ErrorCode; message: string; hint: string } | null;
@@ -527,6 +529,13 @@ export type InPageApi = {
   sources: typeof sources;
   smartImages: typeof smartImages & Record<string, unknown>;
   capabilities(): typeof capabilities;
+  /** What the map holds and this device's budgets. Every size is an estimate in bytes. */
+  memory: {
+    status(): { level: "healthy" | "elevated" | "high"; usedBytes: number; budgetBytes: number; used: number; mode: "auto" | "saver" | "balanced" | "full"; tier: "minimal" | "low" | "medium" | "high"; device: "phone" | "tablet" | "computer" | "unknown"; rows: Array<{ owner: string; id: string; label: string; kind: string; bytes: number; detail: string; layer?: { uid: string; visible: boolean; local: boolean } }>; limits: Record<string, unknown>; [key: string]: unknown };
+    /** Frees caches and copies that can be rebuilt. Layers and styles stay. */
+    trim(): { freed: string[]; before: number; after: number };
+    setMode(mode: "auto" | "saver" | "balanced" | "full"): string;
+  };
   GisMapError: typeof GisMapError;
   getProject(): Record<string, unknown>;
   application: {

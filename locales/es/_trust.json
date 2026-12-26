@@ -981,6 +981,10 @@
     "tools.runJavascriptTool": {
       "status": "checked",
       "src": "591ea14f45f9"
+    },
+    "tools.memoryPerformance": {
+      "status": "checked",
+      "src": "40bba7952e2b"
     }
   }
 }

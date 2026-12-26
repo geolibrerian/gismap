@@ -1,8 +1,8 @@
 // Stable application-facing map facade. It owns engine selection and the
 // higher-level workflows that can be expressed with provider-neutral
 // primitives. Renderer adapters stay focused on drawing and interaction.
-import { createEngine, getEngineDefinition, listEngines } from "./engines/engine-registry.js?v=0.103.5-marker-keys";
-import { MAP_CONTROLLER_METHODS, METHOD_CAPABILITIES, unsupported } from "./engines/engine-interface.js?v=0.101.0-data";
+import { createEngine, getEngineDefinition, listEngines } from "./engines/engine-registry.js?v=0.104.0-memory";
+import { MAP_CONTROLLER_METHODS, METHOD_CAPABILITIES, unsupported } from "./engines/engine-interface.js?v=0.104.0-memory";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { TextBoxLayer } from "./text-boxes.js?v=0.65.0-paths";
 import { LayerLabeler, normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
@@ -42,6 +42,10 @@ const FALLBACKS = Object.freeze({
   clearTourMarkers: nothing,
   // A temporary hexagon preview while a map link loads; engines without one show none.
   setAnalysisPreview: nothing,
+  // Memory (js/data/resource-manager.js): an engine that reports nothing is simply not counted.
+  memoryUsage: () => [],
+  trimMemory: () => [],
+  holdFullResolution: () => nothing,
   hasDrawings: () => false,
   clearDrawings: nothing,
   getDrawGraphicsForExport: () => [],
@@ -62,8 +66,9 @@ const FALLBACKS = Object.freeze({
 });
 
 export class MapController {
-  constructor(events, authController = null, { engineId = "arcgis", engineFactory = createEngine } = {}) {
+  constructor(events, authController = null, { engineId = "arcgis", engineFactory = createEngine, resources = null } = {}) {
     this.events = events;
+    this.resources = resources;
     this.authController = authController;
     this.engineId = engineId;
     this.engineFactory = engineFactory;
@@ -98,7 +103,7 @@ export class MapController {
 
   async prepare() {
     if (!this.engine) {
-      this.engine = await this.engineFactory(this.engineId, { events: this.events, authController: this.authController });
+      this.engine = await this.engineFactory(this.engineId, { events: this.events, authController: this.authController, resources: this.resources });
       if (this.defaultBasemapId) this.engine.setDefaultBasemap?.(this.defaultBasemapId);
       if (this.initialBasemapId) this.engine.setInitialBasemap?.(this.initialBasemapId);
     }
@@ -148,7 +153,7 @@ export class MapController {
     this.engine = null;
     this.engineId = target;
     try {
-      const engine = await this.engineFactory(target, { events: this.events, authController: this.authController });
+      const engine = await this.engineFactory(target, { events: this.events, authController: this.authController, resources: this.resources });
       this.engine = engine;
       await engine.initialize(container);
       if (this.defaultBasemapId) engine.setDefaultBasemap?.(this.defaultBasemapId);
@@ -182,7 +187,7 @@ export class MapController {
       this.engine = null;
       this.engineId = oldEngineId;
       try {
-        const engine = await this.engineFactory(oldEngineId, { events: this.events, authController: this.authController });
+        const engine = await this.engineFactory(oldEngineId, { events: this.events, authController: this.authController, resources: this.resources });
         this.engine = engine;
         await engine.initialize(container);
         if (basemap) await Promise.resolve(engine.setBasemap?.(basemap)).catch(() => {});

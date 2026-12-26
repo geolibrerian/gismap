@@ -10,7 +10,7 @@ export async function loadSharedLayer(mapController, config) {
       title: layers.length === 1 ? config.title : layer.name,
       serviceType: "feature",
     })));
-    await Promise.all(added.map((layer) => mapController.loadLayer(layer)));
+    await Promise.all(added.map((layer) => mapController.loadLayer(layer, { allowTruncated: "device" })));
     if (config.renderer && added.length !== 1) throw new Error("A shared renderer cannot be applied to multiple service layers.");
     if (config.renderer) mapController.restoreRenderer(added[0], config.renderer);
     if (config.spatialChart && added.length !== 1) throw new Error("A shared 3D spatial chart cannot be applied to multiple service layers.");
@@ -21,7 +21,8 @@ export async function loadSharedLayer(mapController, config) {
     return added;
   }
   const added = await mapController.addService(config);
-  await mapController.loadLayer(added);
+  // A phone may hold part of a layer that a computer shared whole: the map still opens, and says so.
+  await mapController.loadLayer(added, { allowTruncated: "device" });
   if (config.renderer) {
     mapController.restoreRenderer(added, config.renderer);
     if (!mapController.getLayerConfig(added)?.renderer) throw new Error("The requested layer style could not be restored.");

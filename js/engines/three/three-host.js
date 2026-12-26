@@ -45,6 +45,8 @@ export class ThreeHost {
       renderingMode: "3d",
       onAdd: (map, gl) => {
         this.#camera = new THREE.Camera();
+        // After a lost graphics context the layer is added again without having been removed.
+        this.#renderer?.dispose();
         this.#renderer = new THREE.WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: true });
         this.#renderer.autoClear = false;
       },
@@ -78,7 +80,7 @@ export class ThreeHost {
     const item = this.#items.get(uid);
     if (!item) return;
     item.dispose?.();
-    item.scene.traverse?.((object) => { object.geometry?.dispose?.(); [object.material].flat().forEach((material) => material?.dispose?.()); });
+    disposeScene(item.scene);
     this.#items.delete(uid);
     this.map.triggerRepaint();
   }
@@ -97,6 +99,25 @@ export class ThreeHost {
       }));
     }
     this.map.triggerRepaint();
+  }
+
+  /** Estimated bytes of an item: its arrays and pictures, held here and again by the graphics card. */
+  bytes(uid) {
+    const seen = new Set();
+    let bytes = 0;
+    const add = (key, size) => { if (key && !seen.has(key)) { seen.add(key); bytes += size || 0; } };
+    this.#items.get(uid)?.scene?.traverse?.((object) => {
+      for (const attribute of [...Object.values(object.geometry?.attributes || {}), object.geometry?.index]) { const array = attribute?.array ?? attribute?.data?.array; add(array, 2 * (array?.byteLength || 0)); }
+      for (const texture of texturesOf(object)) add(texture, (texture.image?.width || 0) * (texture.image?.height || 0) * 8);
+    });
+    return bytes;
+  }
+
+  /** Frees the graphics copies of items that are hidden; three.js makes them again when one is drawn. */
+  releaseHidden() {
+    const hidden = [...this.#items.values()].filter((item) => !item.visible);
+    hidden.forEach((item) => disposeScene(item.scene));
+    return hidden.length;
   }
 
   get size() { return this.#items.size; }
@@ -178,6 +199,19 @@ export class ThreeHost {
     frames.render += ((now - started) - frames.render) * weight;
     frames.samples += 1;
   }
+}
+
+function texturesOf(object) {
+  return [object.material].flat().filter(Boolean).flatMap((material) => Object.values(material).filter((value) => value?.isTexture));
+}
+
+/** Frees what the graphics card holds for a scene. Disposing a material does not free its pictures. */
+function disposeScene(scene) {
+  scene?.traverse?.((object) => {
+    texturesOf(object).forEach((texture) => texture.dispose?.());
+    object.geometry?.dispose?.();
+    [object.material].flat().forEach((material) => material?.dispose?.());
+  });
 }
 
 /** The view's [west, south, east, north] grown by half its size each way (glow, terrain, pitch), or null when it can't be judged. */

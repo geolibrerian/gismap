@@ -8,6 +8,12 @@ function sqlLiteral(value) { return `'${String(value).replaceAll("'", "''")}'`; 
 export class DuckDBBrowserClient {
   constructor() { this.db = null; this.connection = null; this.worker = null; this.loadedRelations = new Set(); this.registeredFiles = new Set(); this.relationFiles = new Map(); this.parquetSources = new Map(); this.initializing = null; }
 
+  /** What this device should hold: { duckdbImportBytes, duckdbMemory } (js/data/memory-profile.js). */
+  limits = null;
+  #fileBytes = new Map();
+  /** Bytes of imported files held in the database's memory. */
+  get importedBytes() { let sum = 0; for (const name of this.registeredFiles) sum += this.#fileBytes.get(name) || 0; return sum; }
+
   async initialize() {
     if (this.connection) return this;
     if (this.initializing) return this.initializing;
@@ -25,6 +31,7 @@ export class DuckDBBrowserClient {
       await this.db.instantiate(bundle.mainModule, bundle.pthreadWorker);
       await this.db.open({ path: ":memory:", query: { castBigIntToDouble: true, castDecimalToDouble: true, castTimestampToDate: true } });
       this.connection = await this.db.connect();
+      if (this.limits?.duckdbMemory) await this.connection.query(`SET memory_limit=${sqlLiteral(this.limits.duckdbMemory)}`);
       return this;
     } catch (error) {
       await this.close();
@@ -39,6 +46,7 @@ export class DuckDBBrowserClient {
     const readers = { csv: "read_csv_auto", json: "read_json_auto", geojson: "read_json_auto", parquet: "read_parquet", geoparquet: "read_parquet" };
     if (!readers[extension]) throw new Error("Choose a CSV, JSON, GeoJSON, Parquet, or GeoParquet file.");
     if (file.size > 200 * 1024 * 1024) throw new Error("This file exceeds the 200 MB browser import limit. Use a smaller file or a remote tile service.");
+    if (file.size > (this.limits?.duckdbImportBytes ?? Infinity)) throw new Error(`This file is larger than the ${Math.round(this.limits.duckdbImportBytes / 1048576)} MB this device can query safely. Use a smaller file or a computer, or allow more under Tools → Memory & performance.`);
     await this.initialize();
     const filename = `gismap-${crypto.randomUUID()}.${extension}`;
     await this.db.registerFileBuffer(filename, new Uint8Array(await file.arrayBuffer()));
@@ -47,6 +55,7 @@ export class DuckDBBrowserClient {
       const previous = this.relationFiles.get(name);
       if (previous) { await this.db.dropFile?.(previous); this.registeredFiles.delete(previous); }
       this.registeredFiles.add(filename);
+      this.#fileBytes.set(filename, file.size);
       this.relationFiles.set(name, filename);
       if (["parquet", "geoparquet"].includes(extension)) this.parquetSources.set(name, filename); else this.parquetSources.delete(name);
       this.loadedRelations.add(name);

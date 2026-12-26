@@ -17,6 +17,19 @@ export function loadDeck() {
 // Above this many shapes each stands on the ground at its middle only.
 const FINE_GROUND_LIMIT = 4000;
 
+/**
+ * deck.gl keeps its device, its record of the drawing state and its own versions of the drawing
+ * methods on the context object. That object outlives a lost context, so without this the next
+ * overlay would take up the old device and its dead shader programs, and draw nothing.
+ */
+function forgetContext(canvas) {
+  const gl = canvas?.getContext?.("webgl2");
+  if (!gl) return;
+  for (const name of Object.getOwnPropertyNames(gl)) {
+    if (name === "luma" || name === "lumaState" || (typeof gl[name] === "function" && name in Object.getPrototypeOf(gl))) delete gl[name];
+  }
+}
+
 /** Draws built 3D views (js/view3d.js) and keeps them standing on the terrain. */
 export class DeckHost {
   #views = new Map();
@@ -26,8 +39,9 @@ export class DeckHost {
     Object.assign(this, { map, deck });
     this.overlay = new deck.MapLibreOverlay({ interleaved: true, layers: [] });
     map.addControl(this.overlay);
-    map.on("moveend", () => this.#settle());
-    map.on("terrain", () => this.#settle());
+    this.settle = () => this.#settle();
+    map.on("moveend", this.settle);
+    map.on("terrain", this.settle);
   }
 
   get size() { return this.#views.size; }
@@ -50,6 +64,21 @@ export class DeckHost {
   remove(uid) { if (this.#views.delete(uid)) this.#draw(); }
 
   clear() { this.#timers.forEach(clearTimeout); this.#views.clear(); this.#draw(); }
+
+  /** Takes the overlay off the map after its graphics context was lost, so a new host can start clean. */
+  destroy() {
+    this.#timers.forEach(clearTimeout);
+    this.#views.clear();
+    this.map.off?.("moveend", this.settle);
+    this.map.off?.("terrain", this.settle);
+    try { this.map.removeControl?.(this.overlay); } catch (error) { console.warn("The 3D view did not close cleanly.", error); }
+    forgetContext(this.map.getCanvas?.());
+  }
+
+  /** Estimated bytes of a view: its items, and the shapes drawn from them. */
+  bytes(uid) {
+    return (this.#views.get(uid)?.built.items || []).reduce((sum, item) => sum + 400 + (item.ring?.length || 0) * 160, 0);
+  }
 
   /** The item under a screen point: { uid, item }, or null. */
   pick(x, y) {

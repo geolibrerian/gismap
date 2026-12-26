@@ -1,7 +1,7 @@
 // Lazy engine discovery. The application asks for an engine by stable id and
 // does not import a renderer implementation directly. Keeping loaders here
 // lets a future MapLibre engine ship without downloading the ArcGIS runtime.
-import { ENGINE_CAPABILITIES, ENGINE_METHODS } from "./engine-interface.js?v=0.101.0-data";
+import { ENGINE_CAPABILITIES, ENGINE_METHODS } from "./engine-interface.js?v=0.104.0-memory";
 import { GisMapError } from "../gismap-errors.js?v=0.54.0-print";
 
 const definitions = new Map();
@@ -19,9 +19,9 @@ registerEngine({
   id: "arcgis",
   label: "ArcGIS",
   capabilities: ENGINE_CAPABILITIES.filter((name) => !["view-2d", "three-3d", "deck-3d", "basemap-themes", "buildings-3d"].includes(name)),
-  load: async ({ events, authController }) => {
-    const { ArcGISEngine } = await import("./arcgis/arcgis-engine.js?v=0.103.5-marker-keys");
-    return new ArcGISEngine(events, authController);
+  load: async ({ events, authController, resources }) => {
+    const { ArcGISEngine } = await import("./arcgis/arcgis-engine.js?v=0.104.0-memory");
+    return new ArcGISEngine(events, authController, { resources });
   },
 });
 
@@ -30,9 +30,9 @@ registerEngine({
   label: "MapLibre",
   // Kept in step with MAPLIBRE_CAPABILITIES in maplibre-engine.js (a test checks).
   capabilities: ["view-2d", "view-3d", "spatial-chart-3d", "three-3d", "deck-3d", "basemaps", "basemap-themes", "ground", "layers-arcgis", "layers-files", "query", "feature-filter", "renderer-spec", "renderer-native", "identify", "highlight", "capture", "geocode", "buildings-3d", "subsurface", "draw", "measurement", "legend", "tour-markers", "native"],
-  load: async ({ events, authController }) => {
-    const { MaplibreEngine } = await import("./maplibre/maplibre-engine.js?v=0.103.5-marker-keys");
-    return new MaplibreEngine(events, authController);
+  load: async ({ events, authController, resources }) => {
+    const { MaplibreEngine } = await import("./maplibre/maplibre-engine.js?v=0.104.0-memory");
+    return new MaplibreEngine(events, authController, { resources });
   },
 });
 
