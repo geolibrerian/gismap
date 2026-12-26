@@ -13,6 +13,7 @@ const show=(t,i=0)=>SHOWCASE_MAPS.find(m=>m.title===t).links[i][0].slice(1);
 const file=async p=>strip(await readFile(new URL(`../${p}`,import.meta.url),'utf8'));
 const L=[
 ['historical-quakes-briefing','Briefing','Historical Quakes','Finished slides with moving map views and a seismic pulse, built on a stable earthquake archive.','?briefingExample=historical-quakes'],
+['oakland-christmas-trees','Seasonal','Oakland’s trees, dressed for Christmas','Every standing tree in Oakland’s public inventory as a Christmas tree with blinking lights, opening over Lake Merritt.',show("Oakland's trees, dressed for Christmas")],
 ['ballparks-by-state','Briefing','Major League ballparks by state','Slides for eight states over population density, with each ballpark colored by league.',await file('examples/ai/mlb-ballparks-by-state/link.txt')],
 ['classic-ballparks-tour','Guided tour','Eight classic ballparks','A tour that flies from Fenway Park to seven more ballparks, with a caption at each stop.',(await file('examples/tours/classic-ballparks/link.txt')).replace('?tourOnly=1','')],
 ['wildfires-by-state-charts','Map with charts','U.S. wildfire incidents by state','Current incidents colored by state, with linked charts of incidents and acres burned.',await spec(WILDFIRE_CHART_SPEC)],
