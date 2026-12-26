@@ -6,6 +6,7 @@ import { mapSpecFromShareParameters, validateMapSpec } from "../js/map-spec.js";
 import { parseShareParameters } from "../js/share.js";
 import { FIRE_SOURCE, FIRE_STRATA, FIRE_STRATA_LINK } from "../scripts/fire-refinement.mjs";
 import { GEOLOGY_AGES, GEOLOGY_SOURCE, GEOLOGY_STRATA, GEOLOGY_STRATA_LINK } from "../scripts/geology-strata.mjs";
+import { OAKLAND_CHRISTMAS, OAKLAND_CHRISTMAS_LINK } from "../scripts/oakland-christmas.mjs";
 import { normalizeSpatialChart } from "../js/spatial-chart.js";
 
 test("catalog entries have stable, complete discovery metadata", () => {
@@ -117,4 +118,14 @@ test("example charts bind to example layers when a link also supplies other laye
   assert.equal(spec.charts[0].layer, 1);
   shared.charts[0].measure.field = "changed";
   assert.equal(POPULAR_SERVICES.find((item) => item.slug === "air-quality-pm25").charts[0].measure.field, "value");
+});
+
+test("the Oakland Christmas trees card opens its spec: every tree, in two layers under the load limit", () => {
+  const { valid, issues, spec } = validateMapSpec(OAKLAND_CHRISTMAS);
+  assert.ok(valid);
+  assert.deepEqual(issues, []);
+  assert.deepEqual(spec.layers.map((layer) => layer.renderer.marker), ["christmastree", "christmastree"]);
+  assert.deepEqual(spec.layers.map((layer) => layer.where), ["Species___common <> 'Stump' AND DBH >= 12", "Species___common <> 'Stump' AND DBH < 12"], "the split leaves no tree out");
+  const examples = readFileSync(new URL("../examples/index.html", import.meta.url), "utf8");
+  assert.ok(examples.includes(`href="${OAKLAND_CHRISTMAS_LINK.replace("https://gismap.online/", "../").replaceAll("&", "&amp;")}"`), "the Examples card opens the same spec");
 });

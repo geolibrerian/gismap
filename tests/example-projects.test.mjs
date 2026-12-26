@@ -34,7 +34,7 @@ test("packed links still match the examples they come from", async () => {
   };
   for (const [id, source] of Object.entries(specs)) assert.deepEqual((await open(example(id).link)).spec, validateMapSpec(source).spec, id);
   const showcased = SHOWCASE_MAPS.flatMap((map) => map.links.map(([href]) => href));
-  for (const id of ["california-animated-fires-1960s", "ventura-population-hexagons"]) assert.ok(showcased.includes(`/${example(id).link}`), id);
+  for (const id of ["oakland-christmas-trees", "california-animated-fires-1960s", "ventura-population-hexagons"]) assert.ok(showcased.includes(`/${example(id).link}`), id);
   assert.equal(new URL(await read("examples/ai/mlb-ballparks-by-state/link.txt")).hash, example("ballparks-by-state").link);
   const tour = (await read("examples/tours/classic-ballparks/link.txt")).trim().split("#tour=")[1];
   assert.equal(example("classic-ballparks-tour").link, `#tour=${tour}`);
