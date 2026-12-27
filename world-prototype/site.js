@@ -1,28 +1,16 @@
-// One small site from a streamed point cloud (COPC or EPT), at full density, in metres around its centre.
-import { childKeys, isEptUrl, nodeBox, openCopc, openEpt, ROOT_KEY } from "../js/pointcloud-octree.js?v=0.108.0-captures";
-import { cloudProjection } from "../js/pointcloud-read.js?v=0.108.0-captures";
+// The ground points of one small site from a streamed survey, in metres around its centre.
+import { childKeys, nodeBox, ROOT_KEY } from "../js/pointcloud-octree.js?v=0.108.0-captures";
 import { decodeNode } from "../js/engines/three/point-workers.js?v=0.108.0-captures";
 import { fromMercator, mercator, mercatorScale } from "../js/geo-frame.js?v=0.108.0-captures";
 import { isHeldOut } from "./field.js";
 
-const GROUND = 2, NOISE = new Set([7, 18]);
-const MAX_POINTS = 6_000_000;
-
-/** A streamed cloud and what is needed to place it. */
-export async function openSurvey({ url, crs }) {
-  const source = isEptUrl(url) ? await openEpt(url) : await openCopc({ url });
-  if (!source) throw new Error("World needs a streamed point cloud: a COPC file (.copc.laz) or an EPT dataset (ept.json).");
-  const { projection, zFactor, label } = await cloudProjection(source.crs, crs);
-  const [x0, y0, , x1, y1] = source.extent;
-  const corners = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => projection.forward(x, y));
-  const lons = corners.map(([lon]) => lon), lats = corners.map(([, lat]) => lat);
-  return { source, projection, zFactor, label, bounds: [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)] };
-}
+const GROUND = 2, MAX_POINTS = 5_000_000;
 
 /**
- * Every point within `half` metres of `center` [lon, lat], east and north:
- * { center, ground: { points, colors }, held, others: { count, positions, colors, classes }, total }.
- * `held` are the ground points put aside for checking; nothing is built from them.
+ * The ground points within `half` metres of `center` [lon, lat], east and north:
+ * { center, half, unit, ground: { points, colors }, held, total, hasColor, whole }.
+ * `held` are the points put aside for checking; nothing is built from them. `whole` is false when
+ * the survey is so dense that its finest points were left out.
  */
 export async function loadSite({ source, projection, zFactor }, { center, half, workers = 4, signal, onProgress = () => {} }) {
   const [mx, my] = mercator(...center), unit = mercatorScale(center[1]);
@@ -45,9 +33,19 @@ export async function loadSite({ source, projection, zFactor }, { center, half, 
     open.push(...childKeys(key));
   }
   if (!wanted.length) throw new Error("The survey has no points at this place.");
-  if (wanted.reduce((sum, { node }) => sum + node.count, 0) > MAX_POINTS * 4) throw new Error("There are too many points here for the prototype. Choose a smaller site.");
+  // Each level of a survey holds points the coarser ones do not. All levels are read, coarse to
+  // fine, until the next would hold too much; a level is never read in part.
+  const depth = (key) => Number(key.split("-", 1)[0]), levels = [];
+  for (const { key, node } of wanted) {
+    const box = nodeBox(source, key), part = Math.max(0, Math.min(box[3], east) - Math.max(box[0], west)) * Math.max(0, Math.min(box[4], north) - Math.max(box[1], south)) / Math.max(1e-9, (box[3] - box[0]) * (box[4] - box[1]));
+    levels[depth(key)] = (levels[depth(key)] || 0) + node.count * part;
+  }
+  let deepest = 0, sum = 0;
+  for (let level = 0; level < levels.length; level++) { sum += levels[level] || 0; if (sum > MAX_POINTS && level) break; deepest = level; }
+  const whole = deepest === levels.length - 1;
+  wanted.splice(0, wanted.length, ...wanted.filter(({ key }) => depth(key) <= deepest).sort((a, b) => depth(a.key) - depth(b.key)));
 
-  const ground = { points: [], colors: [] }, held = [], other = { positions: [], colors: [], classes: [] };
+  const ground = { points: [], colors: [] }, held = [];
   let done = 0, total = 0, rgbMax = 0, next = 0;
   const take = async () => {
     while (next < wanted.length) {
@@ -59,14 +57,12 @@ export async function loadSite({ source, projection, zFactor }, { center, half, 
         const x = east0 + chunk.positions[i * 3], y = north0 + chunk.positions[i * 3 + 1], z = chunk.positions[i * 3 + 2];
         if (Math.abs(x) >= half || Math.abs(y) >= half) continue;
         const code = chunk.colors[i * 4 + 3];
-        if (NOISE.has(code)) continue;
         total++;
+        if (code !== GROUND) continue;
         const [r, g, b] = [chunk.colors[i * 4] / 255, chunk.colors[i * 4 + 1] / 255, chunk.colors[i * 4 + 2] / 255];
-        if (code !== GROUND) { other.positions.push(x, y, z); other.colors.push(r, g, b); other.classes.push(code); }
-        else if (isHeldOut(x, y, z)) held.push(x, y, z);
+        if (isHeldOut(x, y, z)) held.push(x, y, z);
         else { ground.points.push(x, y, z); ground.colors.push(r, g, b); }
       }
-      if (total > MAX_POINTS) throw new Error("There are too many points here for the prototype. Choose a smaller site.");
       onProgress(++done / wanted.length);
     }
   };
@@ -74,10 +70,9 @@ export async function loadSite({ source, projection, zFactor }, { center, half, 
   const rest = wanted.length; next = 0;
   if (rest) { const all = wanted.splice(1); await take(); wanted.push(...all); }
   await Promise.all(Array.from({ length: workers }, take));
-  if (ground.points.length < 3000) throw new Error("There are too few points classed as ground here to build a surface.");
+  if (ground.points.length < 3000) throw new Error("Too few points here are classed as ground to build a surface from. The terrain model stays in place.");
   return {
-    center, half, unit, total, hasColor: rgbMax > 0,
+    center, half, unit, total, whole, hasColor: rgbMax > 0,
     ground: { points: Float64Array.from(ground.points), colors: Float32Array.from(ground.colors) }, held: Float64Array.from(held),
-    others: { count: other.classes.length, positions: Float32Array.from(other.positions), colors: Float32Array.from(other.colors), classes: Uint8Array.from(other.classes) },
   };
 }

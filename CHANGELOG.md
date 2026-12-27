@@ -22,7 +22,12 @@ All notable changes to GIS Map Online are documented here. This project follows
   - Fixed: chart titles were in capitals, which turned µg into MG.
   - Fixed: on the ArcGIS engine, some charts on feature services failed with "Unable to perform query", and charts of large services used only the first page of records.
   - Fixed: on the MapLibre engine, a map that opened together with its legend could be cut off at the side.
-- **World prototype in the Map engine menu.** World draws the ground of one small site, 300 m across, from its survey and says how close it is to the measurements. Choosing it opens a new tab at the same place, and your map stays as it is. It needs WebGPU and a streamed point cloud (COPC or EPT) with a web address; a map without one opens World's example.
+- **World prototype: the whole Earth in 3D, with LiDAR.** Choose it in the **Map engine** menu. It opens in a new tab at the same place, with your map's point clouds, GeoJSON and feature layers, and your map stays as it is. It needs WebGPU.
+  - Terrain, aerial pictures, buildings, place names with peak heights, and sun, shadows and haze for any day and hour. Walk through a street, circle a place, measure in 3D, save a picture or film a turn.
+  - LiDAR streams from about 3,300 USGS and NOAA surveys. One of the newest at a place loads by itself. Color points by photo, height, height above ground, class, intensity or return, and hide classes.
+  - Paste a rockyweb.usgs.gov address to open the streaming copy of that survey. Web pages cannot read rockyweb itself, and about one project folder in five has no copy: for those, download a LAZ file and drop it on the page. COPC and EPT addresses and local LAZ, LAS and GeoJSON files open too.
+  - Raise areas and points by any number in your data.
+  - Guessed building heights are hatched, and so is estimated ground. **Survey ground** builds the bare ground of a small site and says how close it is to points kept aside.
 - **What's new** shows the new skins: a story, two of them each day under **Try a new look**, and an entry in **Just released**.
 - The names in the **Map engine** menu no longer have dashes: **ArcGIS 3D scenes** and **MapLibre open 3D maps**.
 - **Fixed: tutorials.** The orange outline no longer draws over open menus and lists.

@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { WORLD, bindEnginePickers, engineOptionsMarkup, worldAddress } from "../js/engine-picker.js";
 import fs from "node:fs";
+import { distanceForZoom } from "../world-prototype/camera.js";
+import { readWorldLink } from "../world-prototype/link.js";
 import { getEngineDefinition } from "../js/engines/engine-registry.js";
 import { ENGINE_METHODS } from "../js/engines/engine-interface.js";
 import { MapController } from "../js/map-controller.js";
@@ -78,14 +80,22 @@ test("World is offered in the menu but is never an engine that can be saved", as
   assert.deepEqual(selects.map(({ value }) => value), ["maplibre", "maplibre"], "the menu goes back to the engine in use");
 });
 
-test("World opens at the map's point cloud, and otherwise at its example", async () => {
+test("World opens at the map's own place, whatever is on the map", async () => {
   const base = "https://example.com/app/world-prototype/";
   const share = async () => ({ url: "https://example.com/app/#map=zabc" });
   const never = async () => { throw new Error("no link is needed"); };
-  const cloud = { type: "pointcloud", url: "https://example.com/a.copc.laz" };
-  assert.equal(await worldAddress([{ type: "feature", url: "https://example.com/0" }, cloud], { base, share }), `${base}?fallback=example#map=zabc`);
-  assert.equal(await worldAddress([], { base, share: never }), `${base}?fallback=example`);
-  assert.equal(await worldAddress([{ ...cloud, url: null, local: true }], { base, share: never }), `${base}?fallback=example`, "a local file cannot travel in a link");
-  assert.equal(await worldAddress([], { base, share: never, opening: "#map=zstillLoading" }), `${base}?fallback=example#map=zstillLoading`);
-  assert.equal(await worldAddress([], { base, share: never, opening: "#tour=abc" }), `${base}?fallback=example`);
+  const layers = [{ url: "https://example.com/a.geojson" }], view = { center: [-122.4036, 37.7936], zoom: 15, heading: 20, tilt: 40 };
+  assert.equal(await worldAddress({ base, layers, view, share }), `${base}#map=zabc`);
+  // A map without web layers cannot be shared, so only its place goes along.
+  for (const none of [[], [{ local: true, url: "blob:x" }], [{ title: "drawn here" }]]) {
+    const hash = new URL(await worldAddress({ base, layers: none, view, height: 930, share: never })).hash, at = readWorldLink(hash).view;
+    assert.deepEqual([at.lon, at.lat, at.heading, at.tilt], [-122.4036, 37.7936, 20, 40]);
+    assert.ok(Math.abs(at.distance - distanceForZoom(15, 930, 37.7936)) < 5, `${at.distance}`);
+  }
+  let why = "";
+  assert.match(await worldAddress({ base, layers, view, share: async () => { throw new Error("credential"); }, onLeftOut: (error) => { why = error.message; } }), /#at=37\.793600,-122\.403600,/);
+  assert.equal(why, "credential");
+  assert.equal(await worldAddress({ base, view: { center: null }, share: never }), base);
+  assert.equal(await worldAddress({ base, share: never, opening: "#map=zstillLoading" }), `${base}#map=zstillLoading`);
+  assert.equal(await worldAddress({ base, layers, view, share, opening: "#tour=abc" }), `${base}#map=zabc`);
 });
