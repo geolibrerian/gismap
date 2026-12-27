@@ -40,7 +40,8 @@
     "undergroundTitle": "Atenúa el suelo para ver tuberías, túneles, pozos y rocas dibujados debajo (Estilo › Bajo tierra)",
     "groundShowing": "Suelo visible",
     "groundShowingLabel": "Cuánto suelo se ve en la vista subterránea",
-    "basemapGallery": "Galería de mapas base"
+    "basemapGallery": "Galería de mapas base",
+    "mapEngineTitle": "MapLibre dibuja terreno 3D abierto, mapas base, GeoJSON y servicios ArcGIS. Los servicios KML y algunos widgets necesitan el motor ArcGIS."
   },
   "modes": {
     "interfaceSkin": "Apariencia de la interfaz…",
@@ -101,5 +102,10 @@
     "flowMap": "Mapa de flujos",
     "customTools": "Herramientas personalizadas",
     "runJavascriptTool": "Ejecutar herramienta de JavaScript…"
+  },
+  "phone": {
+    "open": "Abrir un archivo o una foto",
+    "guides": "Guías",
+    "more": "Más"
   }
 }

@@ -129,11 +129,11 @@ export class MobileWorkflowRouter {
     this.root.innerHTML = `<header class="mobile-workflow__header"><div><span class="mobile-workflow__brand">GISMap Online</span><h1>${escapeHtml(this.#title())}</h1></div><button type="button" data-workflow-close aria-label="Return to map">×</button></header><div class="mobile-workflow__body">${renderer()}</div>`;
   }
 
-  #title() { return ({ tasks: "Field tasks", more: "Modes" })[this.route] || "Modes"; }
+  #title() { return ({ tasks: "Field tasks" })[this.route] || "More"; }
 
-  #skinPicker() {
+  #skinPicker(open = this.skinsOpen) {
     const active = normalizeSkin(this.projectManager.current.presentation?.skin);
-    return `<section class="mobile-skin-section"><h2>Look &amp; feel</h2><p class="mobile-workflow__subtitle">One skin styles the whole app — map, sheets, and menus. It never changes your data colors.</p><div class="skin-picker">${INTERFACE_SKINS.map(({ id, label, description }) => `<button type="button" class="skin-card skin-card--${id}${id === active ? " is-selected" : ""}" data-mobile-skin="${id}" aria-pressed="${id === active}"><span class="skin-mini"><i></i><b></b><em></em></span><strong>${escapeHtml(label)}</strong><small>${escapeHtml(description)}</small></button>`).join("")}</div></section>`;
+    return `<details class="mobile-fold mobile-skin-section"${open ? " open" : ""}><summary>Look &amp; feel<small>${escapeHtml(INTERFACE_SKINS.find(({ id }) => id === active)?.label || "")}</small></summary><div class="skin-picker">${INTERFACE_SKINS.map(({ id, label }) => `<button type="button" class="skin-card skin-card--${id}${id === active ? " is-selected" : ""}" data-mobile-skin="${id}" aria-pressed="${id === active}"><span class="skin-mini"><i></i><b></b><em></em></span><strong>${escapeHtml(label)}</strong></button>`).join("")}</div></details>`;
   }
 
   #updates() {
@@ -235,7 +235,8 @@ export class MobileWorkflowRouter {
   }
 
   #more() {
-    return `<p class="mobile-workflow__subtitle">The mobile app keeps the map and its shareable workflows focused and easy to reach.</p><div class="workflow-grid"><button data-route="briefing"><strong>Briefing</strong><span>Selected features and context · share by QR</span></button><button data-route="tours"><strong>Tours</strong><span>Guided places and chapters · share by QR</span></button><button data-route="tasks"><strong>Field tasks</strong><span>Assignments and drafts · share by QR</span></button><button data-open-field-notes><strong>Field notes</strong><span>Observations at a place or feature · share by QR</span></button><a class="workflow-grid__field" href="${appUrl("field/")}"><strong>Field Mode</strong><span>Offline notes, tasks &amp; sharing</span></a><button data-route="map"><strong>Map tools</strong><span>Places, bookmarks, draw, layers, and intelligence</span></button><button data-open-image class="workflow-grid__photo"><strong>Open from a photo</strong><span>A Smart map image or a picture of a GISMap Online QR code</span></button></div>${this.#skinPicker()}<section class="account-workflows"><span>With an account · coming soon</span><p>Updates, Compare, Watchlist, custom dashboards, and their desktop authoring tools.</p></section>`;
+    // Briefing, Tours, Map and Field Mode are in the bar right below this screen, so they are not repeated here.
+    return `<div class="workflow-grid workflow-grid--rows"><button data-route="tasks"><strong>Field tasks</strong><span>Assignments and drafts · share by QR</span></button><button data-open-field-notes><strong>Field notes</strong><span>Observations at a place or feature</span></button><button data-open-image class="workflow-grid__photo"><strong>Open from a photo</strong><span>A Smart map image or a QR code</span></button></div>${this.#skinPicker()}<details class="mobile-fold"><summary>With an account<small>Coming soon</small></summary><p>Updates, Compare, Watchlist, custom dashboards, and their desktop authoring tools.</p></details>`;
   }
 
   async #click(event) {
@@ -248,7 +249,10 @@ export class MobileWorkflowRouter {
     if (button.dataset.mobileSkin) {
       const skin = applyInterfaceSkin(button.dataset.mobileSkin, { colors: this.projectManager.current.presentation?.skinColors?.[button.dataset.mobileSkin] });
       this.projectManager.patchPresentation({ skin });
+      // Stay on the skins, to try another.
+      this.skinsOpen = true;
       this.render();
+      this.skinsOpen = false;
       return;
     }
     if (button.dataset.feedScope) { this.store.setScope(button.dataset.feedScope); return; }

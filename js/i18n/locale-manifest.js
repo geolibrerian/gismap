@@ -3,13 +3,13 @@
 export const LOCALE_MANIFEST = Object.freeze({
   files: Object.freeze({
     "en/common.json": "fe196c03b5a2d8bfe640f759e5ad8efb49ee5fa819bb9dc6ff5c50090736cecd",
-    "en/menu.json": "ae56fe373459d6e89f7b11151aeddec405bf93b27d0836f829aa9d32bd083727",
-    "en/settings.json": "c268c7f22c9403f46e2a4f5f5b7783d000255df32fadaf653a882cf49fcab0a9",
+    "en/menu.json": "d535dce8efd096e2f288d449857c81fa2a3de0ef1419d09e2f60bc6696905f83",
+    "en/settings.json": "d9cf6794f12ba6741e36825a85097abe8c74860ead8cc2f8b9795f83b30426e4",
     "en/workspace.json": "9551968c46102ad544cd0e108f89d4e74d32f08163ce9c6cf440c94f84dde2dc",
-    "es/_trust.json": "f1903126dccf393a5c6694a2acfd620763545f15fd28f6103e746a454befe230",
+    "es/_trust.json": "cc016713e605c20af8d81053775223b680e0b49424f4e424037c1d5973553239",
     "es/common.json": "f6ee3fad1d4e68aa8ce54f14ab908cd0f8f74bc402f1230a94825a3a30cadecb",
-    "es/menu.json": "87d9b55c5f37108be819790591296888efcd2e478075f6b71cfbc188a3a1e434",
-    "es/settings.json": "d0b38a69a6d6b6606938cdbda45bca47bf49b5f1048d9ed302f7f9f80739ad6d",
+    "es/menu.json": "1ac267cd524a824134c650ebe8f1aae7e0633b6e1158d536c3116c7d5f390e58",
+    "es/settings.json": "fc673b7c0c4513da8e9fa63890e94559ac324f5ca9d8528ed861684ef346ad89",
     "es/workspace.json": "9bc0a3be3713c583bcb802bf03c1f9b94e2c0642e9751d91dc0164cf8d7235c8"
   }),
 });

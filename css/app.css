@@ -529,9 +529,6 @@ body.mobile-workflow-open .field-task-banner { left:auto; right:calc(min(440px,1
 .workflow-grid :is(button,a) { display:grid; gap:4px; min-height:72px; padding:13px 15px; border:var(--ui-border-width,1px) solid var(--line); border-radius:var(--ui-radius); color:var(--ink); background:var(--surface); text-align:left; text-decoration:none; }
 .workflow-grid strong { font:700 18px/1.15 var(--ui-heading); }
 .workflow-grid span { color:var(--muted); font-size:13px; }
-.account-workflows { margin-top:18px; padding:16px; border:1px dashed var(--line); border-radius:var(--ui-radius); color:var(--muted); background:var(--surface-2); }
-.account-workflows span { color:var(--ink); font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
-.account-workflows p { margin:7px 0 0; line-height:1.45; }
 .account-required { display:block; margin-top:3px; color:var(--muted); font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
 .workflow-share { display:grid; justify-items:center; gap:12px; text-align:center; }
 .workflow-share canvas { width:min(280px,100%); height:auto; padding:8px; border:1px solid var(--line); border-radius:12px; background:white; }
@@ -595,7 +592,6 @@ body.mobile-workflow-open .field-task-banner { left:auto; right:calc(min(440px,1
 .menu__field[hidden] { display: none; }
 .menu__toggle { display: flex; align-items: center; gap: 8px; padding: 7px 8px; color: var(--ink); font-size: 12px; cursor: pointer; }
 .menu__toggle[hidden] { display: none; }
-.menu__hint { color: var(--muted); font-size: 11px; font-weight: 500; line-height: 1.35; letter-spacing: 0; text-transform: none; }
 .menu__field select { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 .presentation-picker { display: grid; gap: 14px; }
 .skin-customize { display:grid; gap:10px; margin:0; padding:14px; border:1px solid var(--line); border-radius:var(--ui-radius-small); }
@@ -1489,6 +1485,14 @@ body.si-preview-embed .si-embed-rail { display:grid; }
 .action-menu :is(button, a) { display: flex; align-items: center; box-sizing: border-box; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 6px; color: var(--ink); background: transparent; font: 500 13px/1.3 var(--ui-font); text-align: left; text-decoration: none; cursor: pointer; }
 .action-menu hr { margin: 6px 4px; border: 0; border-top: 1px solid var(--line); }
 .action-menu :is(button, a)[hidden] { display: none; }
+/* A long list stands in two columns on a phone, to fit without scrolling. */
+@media (max-width: 640px), (max-width: 880px) and (orientation: portrait) {
+  .action-menu:popover-open:has(> :nth-child(8)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(340px, calc(100vw - 16px)); }
+  .action-menu:has(> :nth-child(8)) > :is(button, a) { min-height: 44px; }
+  /* The last item, set apart by a line elsewhere, has the right-hand column to itself. */
+  .action-menu:has(> :nth-child(8)) > hr { display: none; }
+  .action-menu:has(> :nth-child(8)) > hr + button { grid-column: 2; }
+}
 .action-menu :is(button, a):not(:disabled):hover { background: var(--surface-2); }
 @media (pointer: coarse) { .atlas-chapter > div > button[data-atlas-rename] { min-width: 48px; min-height: 48px; font-size: 14px; } .action-menu__trigger { width: 48px; height: 48px; } .action-menu :is(button, a) { min-height: 48px; font-size: 16px; } }
 .atlas-settings { display: grid; gap: 14px; }
@@ -1713,17 +1717,11 @@ dialog::backdrop { background: rgb(12 28 23 / 48%); backdrop-filter: blur(3px); 
 .display-choice input { margin-top: 3px; accent-color: var(--green-2); }
 .display-choice span { display: grid; gap: 2px; }
 .display-choice small { color: var(--muted); }
-.display-basemap { margin-top: 18px; }
 .display-checkbox { display: flex; align-items: center; gap: 8px; margin-top: 11px; font-size: 12px; cursor: pointer; }
 .display-checkbox input { accent-color: var(--green-2); }
-.display-settings-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .feedback-settings { display: grid; gap: 9px; margin: 18px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 8px; }
 .feedback-settings legend { padding: 0 6px; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
 .feedback-settings .display-checkbox { margin-top: 0; }
-.highlight-color { display: flex; align-items: center; gap: 9px; font-size: 12px; }
-.highlight-color input { width: 38px; height: 28px; padding: 2px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); }
-.highlight-color output { color: var(--muted); font-family: ui-monospace, monospace; font-size: 10px; }
-@media (max-width: 720px) { .display-settings-grid { grid-template-columns: 1fr; } }
 .field { display: grid; gap: 6px; margin-bottom: 14px; }
 .field[hidden] { display: none; }
 .workspace-tool .field[hidden], .workspace-tool [data-extrusion-options][hidden] { display: none !important; }
@@ -2382,18 +2380,26 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
   .mobile-menu-drawer__header { display:flex; align-items:center; justify-content:space-between; min-height:48px; padding:8px 14px; border-bottom:1px solid var(--glass-line); }
   .mobile-menu-drawer__header strong { font:600 20px/1.1 var(--ui-heading); }
   .mobile-menu-drawer__header button { width:36px; height:36px; padding:0; border:1px solid var(--line); border-radius:50%; color:var(--ink); background:var(--surface); cursor:pointer; font-size:24px; line-height:1; }
-  .mobile-menu-drawer .menu-bar { display:grid; grid-template-columns:1fr; align-content:start; min-height:0; padding:6px 10px 18px; overflow-y:auto; overscroll-behavior:contain; border:0; -webkit-overflow-scrolling:touch; }
+  .mobile-menu-drawer .menu-bar { display:grid; grid-template-columns:1fr; align-content:start; min-height:0; overflow-y:auto; overscroll-behavior:contain; border:0; -webkit-overflow-scrolling:touch; }
   #mobile-menu-drawer :is(.menu-bar, .menu__content) { background:none; }
+  #mobile-menu-drawer .menu-bar { padding:0 10px 10px; }
   .mobile-menu-drawer .menu { border-bottom: 1px solid var(--glass-line); }
   .mobile-menu-drawer .menu:last-child { border-bottom: 0; }
-  .mobile-menu-drawer .menu__trigger { justify-content:space-between; min-height:54px; padding:14px 10px; font-size:16px; }
-  .mobile-menu-drawer .menu-bar__discover { justify-content:space-between; min-height:54px; padding:14px 10px; border-bottom:1px solid var(--line); font-size:16px; }
+  /* By id, so a skin's own menu lettering does not shrink these rows. */
+  #mobile-menu-drawer :is(.menu__trigger, .menu-bar__discover) { align-items:center; justify-content:space-between; min-height:46px; padding:0 10px; border-right:0; font-size:16px; line-height:1.2; letter-spacing:normal; text-align:left; text-transform:none; }
+  #mobile-menu-drawer .menu-bar__discover { border-bottom:1px solid var(--glass-line); }
+  #mobile-menu-drawer .menu.is-open > .menu__trigger { background:color-mix(in srgb, var(--ink) 7%, transparent); }
+  /* Items that open a section, and what is in it, stepped in under its name. */
+  .menu-fold > summary { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:44px; padding:0 6px 0 10px; font-size:16px; font-weight:600; cursor:pointer; list-style:none; }
+  .menu-fold[open] { padding-bottom:6px; }
+  .menu-fold[open] > summary { color:var(--green-2); }
+  .menu-fold > button { display:block; width:calc(100% - 14px); margin-left:14px; border-left:2px solid var(--glass-line); border-radius:0; }
   .mobile-menu-drawer .menu__content {
     position: static;
     width: 100%;
     max-height: none;
     overflow: visible;
-    padding: 2px 4px 12px;
+    padding: 0 4px 6px;
     border: 0;
     border-radius: 0;
     box-shadow: none;
@@ -2406,7 +2412,6 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
   :root[data-skin="clean-light"] .mobile-menu-drawer .menu.is-open > .menu__trigger,
   :root[data-skin="clean-light"] .mobile-menu-drawer .menu__content :is(button,.menu__link):hover,
   :root[data-skin="clean-light"] .mobile-menu-drawer .menu__content button.is-active { color:var(--green); background:var(--surface-2); }
-  .mobile-menu-drawer .mobile-workflows-menu .menu__content :is(button,.menu__link) { font-weight:700; }
   .app-shell,
   body.sidebar-collapsed .app-shell { grid-template-columns: 1fr; }
   .map-workspace { position:absolute; inset:var(--mobile-brand-height) 0 0; height:auto; }
@@ -2616,6 +2621,8 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
   #insights-overlay #insights-content > .insight-tabs { position: static; margin: 0; padding: 6px 0 0; background: none; }
   .insight-tabs button { min-height: 36px; padding: 5px 10px; font-size: 13px; }
   #insights-content .insight-note-actions { padding: 2px 0 6px; }
+  /* Map Notes are written on a computer; a phone takes Field Notes. */
+  #insights-content [data-feature-map-note] { display: none; }
   .insight-panel > header { padding: 6px 4px; }
   .insight-panel > header:not(:has(label)) { display: none; }
   .insight-panel > header > span { display: none; }
@@ -2734,8 +2741,23 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 .atlas-empty { margin:0; color:var(--muted); font-size:14px; line-height:1.45; }
-.mobile-skin-section { margin-top:20px; }
-.mobile-skin-section h2 { margin:0 0 4px; font:700 18px/1.2 var(--ui-heading); }
+/* The phone's More screen: short rows, and sections that open on a tap. */
+.workflow-grid--rows { gap:8px; }
+.workflow-grid--rows :is(button,a) { gap:2px; min-height:56px; padding:9px 14px; }
+.workflow-grid--rows strong { font-size:16px; }
+.mobile-fold { margin-top:8px; border:var(--ui-border-width,1px) solid var(--line); border-radius:var(--ui-radius); color:var(--ink); background:var(--surface); }
+.mobile-fold > summary { display:flex; align-items:center; gap:10px; min-height:48px; padding:0 14px; font:700 16px/1.15 var(--ui-font); cursor:pointer; list-style:none; }
+.mobile-fold > summary small { margin-left:auto; color:var(--muted); font:500 13px/1.2 var(--ui-font); }
+.mobile-fold > summary::-webkit-details-marker, .menu-fold > summary::-webkit-details-marker { display:none; }
+.mobile-fold > p { margin:0; padding:0 14px 14px; color:var(--muted); font-size:14px; line-height:1.4; }
+.mobile-skin-section > .skin-picker { grid-template-columns:repeat(3,minmax(0,1fr)); padding:0 10px 10px; }
+.mobile-skin-section .skin-card { align-content:start; min-width:0; padding:6px; }
+.mobile-skin-section .skin-card .skin-mini { height:26px; }
+.mobile-skin-section .skin-card strong { min-width:0; overflow-wrap:anywhere; font-size:12px; line-height:1.2; }
+/* One arrow for everything that folds on a phone. */
+.mobile-fold > summary::after, .menu-fold > summary::after, .mobile-menu-drawer .menu__trigger::after { content:""; flex:none; width:7px; height:7px; margin:-4px 4px 0 0; border:solid currentColor; border-width:0 1.8px 1.8px 0; transform:rotate(45deg); transition:transform .15s; }
+:is(.mobile-fold, .menu-fold)[open] > summary::after, .mobile-menu-drawer .menu.is-open > .menu__trigger::after { margin-top:4px; transform:rotate(225deg); }
+@media (prefers-reduced-motion: reduce) { :is(.mobile-fold, .menu-fold) > summary::after, .mobile-menu-drawer .menu__trigger::after { transition:none; } }
 
 /* Style options: ranked styles suggested from a field's values. */
 .style-options { margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--ui-radius-small, 6px); background: var(--surface-2); }

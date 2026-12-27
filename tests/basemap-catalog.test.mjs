@@ -70,8 +70,8 @@ test("menus: Modes, map tools in Tools, settings in Project, an engine choice an
   assert.match(menu("Map"), /<button(?: data-i18n="[^"]+")? type="button" data-widget="basemapGallery">Basemap gallery<\/button>/);
   assert.match(css, /\.menu \{ position: static; \}/, "dropdowns hang from the menu bar");
   assert.match(css, /\.menu__content \{[^}]*left: 8px; right: 8px;/);
-  // The phone menu is the desktop menu copied, with its modes renamed for small screens.
-  assert.match(ui, /desktopMenu\.cloneNode\(true\)[\s\S]*?textContent = "Modes"/);
+  // The phone menu is the desktop menu copied, then folded into sections.
+  assert.match(ui, /desktopMenu\.cloneNode\(true\)[\s\S]*?foldPhoneMenu\(mobileMenu\)/);
   assert.match(ui, /#syncMapMenu\(\)/);
 });
 

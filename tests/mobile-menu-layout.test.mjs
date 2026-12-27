@@ -40,10 +40,9 @@ test("the open mode is tinted, and stays marked after a choice in the phone menu
 test("phones reach Field notes, their location and the map tools menu", () => {
   const router = fs.readFileSync(new URL("../js/mobile-workflow-router.js", import.meta.url), "utf8");
   const fieldwork = fs.readFileSync(new URL("../css/fieldwork.css", import.meta.url), "utf8");
-  // Field notes is on the More screen, and the phone menu drops desktop Map notes.
+  // Field notes is on the More screen. (tests/phone-menu.test.mjs checks that Map Notes is not on phones.)
   assert.match(router, /<button data-open-field-notes><strong>Field notes<\/strong>/);
   assert.match(router, /if \(button\.matches\("\[data-open-field-notes\]"\)\) \{ this\.navigate\("map"\); return this\.openFieldNotes\?\.\(\); \}/);
-  assert.match(ui, /mobileMenu\.querySelectorAll\('\[data-action="mode-data-map-notes"\]'\)\.forEach\(\(item\) => item\.remove\(\)\);/);
   // Opening notes from the menu leaves a full-screen workflow (Field tasks) instead of hiding under it.
   assert.match(ui, /case "mode-map-notes":\s*this\.#leaveMobileWorkflowScreen\(\);\s*openMapNotesPanel\(this\);/);
   // Field tasks can use the device's location.
