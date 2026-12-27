@@ -801,6 +801,82 @@ body.briefing-map-select #viewDiv { cursor: crosshair; }
 :where(.button--secondary, .button--quiet) { border: 1px solid var(--border-subtle); color: var(--text-primary); background: var(--surface-panel); }
 
 /* The serif is for titles people write: maps, tours, briefings and dashboards. The app's own headings use the interface font. */
-:root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) :is(#dialog-title, .dialog__content strong, .panel summary span, .utility-panel h2, .workspace-tool h3, .layer-source h3, .chart-data-starter h3, .insights-overlay h2, .map-note-workspace-head h3, .field-notes-panel .mobile-empty h2, .mobile-menu-drawer__header strong, .mobile-skin-section h2, .sql-panel__heading strong, .table-dialog h2, .dash-top__name, .dash-side__content h3) { font-family: var(--ui-font); }
+:root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) :is(#dialog-title, .presentation-empty h2, .dialog__content strong, .panel summary span, .utility-panel h2, .workspace-tool h3, .layer-source h3, .chart-data-starter h3, .insights-overlay h2, .map-note-workspace-head h3, .field-notes-panel .mobile-empty h2, .mobile-menu-drawer__header strong, .mobile-skin-section h2, .sql-panel__heading strong, .table-dialog h2, .dash-top__name, .dash-side__content h3, .mobile-workflow :is(h1, h2, h3, strong)) { font-family: var(--ui-font); }
 :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) :is(.panel summary span, .utility-panel h2, .workspace-tool h3, .layer-source h3, .insights-overlay h2, .table-dialog h2) { font-size: var(--type-title); font-weight: 700; line-height: var(--type-title-line); }
 body.fieldwork-desktop #app .sidebar__scroll > .panel > summary span { font-size: var(--type-title); }
+
+/* Phones: text you can read and controls a thumb can hit. */
+@media (max-width: 640px), (max-width: 880px) and (orientation: portrait) {
+  /* The mode's side stripe marks a desktop panel; on a sheet it is a stray line. Sheets dock at the bottom only. */
+  #app[data-presentation] .sidebar { border-right: 0; }
+  #app[data-presentation] .sidebar__scroll > .panel { border-left: 0; }
+  .presentation-dock-button { display: none; }
+  /* Rest on whatever is below: the action bar when it shows, otherwise the bottom navigation. */
+  #app:is([data-presentation="briefing"], [data-presentation="atlas"]) .sidebar { bottom: var(--mobile-sheet-bottom); }
+  .mode-dashboard--briefing .presentation-compact-header { padding-right: 0; }
+  #app .panel .section-heading { margin-top: 0; }
+
+  #app .layer-card__head { grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; }
+  #app .layer-card__head input[type="checkbox"] { width: 24px; height: 24px; margin: 0; }
+  #app :is(.layer-card__head strong, .layer-card__title) { font-size: var(--type-body); line-height: var(--type-body-line); }
+  #app .layer-card__title { min-height: 32px; }
+  #app :is(.layer-card__head small, .layer-scale-note) { font-size: var(--type-meta); }
+  #app .opacity-row { grid-template-columns: auto 1fr 44px; font-size: var(--type-meta); letter-spacing: normal; text-transform: none; }
+  #app .opacity-row input { min-height: 32px; }
+  #app .layer-card__actions { gap: 8px; }
+  #app .layer-card__actions button { min-height: 44px; font-size: 14px; }
+  #app .draw-tools button { min-height: 44px; }
+  #app .panel .text-button { min-width: 44px; min-height: 44px; font-size: 14px; }
+
+  .compact-dataset { gap: 6px; font-size: var(--type-meta); }
+  .compact-dataset select { min-height: 44px; padding: 8px 12px; border-radius: var(--ui-radius-small); font-size: 16px; }
+  .mode-dashboard .eyebrow { font-size: var(--type-meta); font-weight: 400; letter-spacing: normal; text-transform: none; color: var(--text-muted); }
+  #app-dialog .chart-gallery-card strong { white-space: normal; }
+
+  #app :is(.mobile-panel-nav :is(button,a), .mobile-map-tool-strip button) small { font-size: 12px; }
+  /* The button stays slim in the header; the area that takes the tap is full height. */
+  .map-nav__toggle::after { content: ""; position: absolute; inset: -10px -4px; }
+
+  /* The table or a sheet, whichever was opened last. The other waits underneath. */
+  body.table-open.table-front .utility-panel,
+  body.table-open.utility-panel-open:not(.table-front) .table-dialog,
+  body.table-open:not(.sidebar-collapsed) .table-dialog { visibility: hidden; pointer-events: none; }
+  body.table-open[data-table-position="dock-top"] .table-dialog { height: min(var(--table-dock-height, 420px), 100dvh - var(--mobile-brand-height) - var(--mobile-sheet-bottom) - 48px); }
+  .table-dialog .dialog__header .eyebrow { display: none; }
+  .table-dialog .dialog__header h2 { margin-left: 0; }
+  .table-summary { font-size: var(--type-meta); }
+  .table-search :is(input, button) { min-height: 44px; padding: 8px 12px; font-size: 16px; }
+  .table-search button, .table-selection button, .table-footer button { font-size: 14px; }
+  .table-selection button { min-height: 40px; padding: 8px 12px; }
+  .table-selection [data-selection-count], .table-scroll table, .table-footer { font-size: var(--type-meta); }
+  .table-scroll :is(th, td) { padding: 8px 10px; }
+  .table-footer button { min-height: 40px; padding: 8px 14px; }
+
+  /* The sheet's header already names the tool and its layer. */
+  .utility-panel .workspace-tool > .eyebrow:first-child, .utility-panel .workspace-tool > .eyebrow:first-child + h3 { display: none; }
+  .mobile-workflow__brand { display: none; }
+  .presentation-empty > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .presentation-empty > div > button { min-width: 0; min-height: 48px; margin: 0; padding: 8px 10px; font-size: 15px; line-height: 1.2; white-space: normal; }
+  .cartography-lab .link-button { min-height: 40px; font-size: 14px; }
+  body.utility-panel-open .utility-panel { border-radius: 16px 16px 0 0; }
+  .utility-tab .utility-tab__close { width: 40px; font-size: 18px; }
+
+  /* The column scrolls when it is short of room; its buttons never squash. */
+  .map-nav > *, .map-nav button { flex-shrink: 0; }
+  body.utility-panel-open .map-nav { max-height: max(48px, calc(100dvh - var(--mobile-utility-height, min(50dvh, 620px)) - var(--mobile-sheet-bottom) - 56px)); }
+  .map-nav button, .map-camera-menu > summary { min-height: 44px; min-width: 44px; }
+
+  .mobile-menu-drawer .menu__label { padding-top: 16px; font-size: var(--type-meta); letter-spacing: normal; text-transform: none; }
+  .mobile-menu-drawer .menu__content :is(button, .menu__link) { min-height: 44px; font-size: 16px; }
+  .mobile-menu-drawer__header button { width: 44px; height: 44px; }
+
+  /* Messages sit above the bottom bar while a full screen is open, so they never cover its title or close button. */
+  body:is(.mobile-menu-open, .mobile-workflow-open) .toast-region { top: auto; bottom: calc(76px + env(safe-area-inset-bottom)); }
+
+  /* A focused drag handle shows it on the grip. A ring around the full-width button is cut to a line across the sheet. */
+  #app :is(.mobile-sheet-resize, .mobile-drawer-handle):focus-visible, #app-dialog .mobile-sheet-resize:focus-visible { outline: none; }
+  :is(.mobile-sheet-resize, .mobile-drawer-handle):focus-visible span { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+}
+@media (max-width: 350px) { #app .mobile-map-tool-strip button small { font-size: 11px; letter-spacing: -.02em; } }
+/* The title takes focus when a dialog opens, so it is read out first. It is not a control, so it shows no ring. */
+#app-dialog #dialog-title:focus { outline: none; }

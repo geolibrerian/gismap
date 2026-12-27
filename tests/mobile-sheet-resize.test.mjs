@@ -40,5 +40,5 @@ test("compact sheets share handles, reserve navigation, and suppress desktop doc
   assert.match(html, /id="mobile-utility-resize"/);
   assert.match(css, /#dialog-dock, #utility-open-modal \{ display:none !important;/);
   assert.match(css, /--mobile-sheet-bottom:calc\(124px \+ env\(safe-area-inset-bottom\)\)/);
-  assert.match(ui, /if \(this\.mobileMedia\.matches\) this\.dialog\.show\(\)/);
+  assert.match(ui, /if \(this\.mobileMedia\.matches\) \{\s+this\.dialog\.show\(\)/);
 });
