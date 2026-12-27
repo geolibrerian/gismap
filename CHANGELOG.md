@@ -10,6 +10,14 @@ All notable changes to GIS Map Online are documented here. This project follows
   - The row of tabs above the left panel is gone, because the rail already does its job. Choose the open item on the rail again to close the panel and give the map the space.
   - Layer cards keep **Zoom**, **Table** and **Style** in view. Filter, labels, charts, 3D, refresh, **Remove layer** and the rest are in the card's **⋯** menu. **Create from filter** is now called **Save filtered layer**.
   - In **Tours**, click the tour's name to change it. A new tour has one button, **Add chapter**; once it has chapters, **Present** comes first. Chapters can be moved up and down. **Tour settings** and **Share & export** are in the **⋯** menu beside the name.
+- **Phone screens you can read and tap.**
+  - Fixed: in **Interface Skin**, small colored boxes stayed in place while the list scrolled under them.
+  - Fixed: opening a sheet could draw an orange line across its top, and **Briefing** had an orange stripe down its side.
+  - Fixed: the attribute table opened behind the **Style** sheet. Now whichever you opened last is in front, and the other comes back when you close it.
+  - Fixed: map controls were squashed when a sheet was open, and messages covered the menu's title and close button.
+  - The empty band at the top of the **Places**, **Bookmarks**, **Draw**, **Layers** and **Intel** sheets is gone. It is also gone from the left panel on computers.
+  - Fixed: with no layer loaded, **Briefing** squeezed six buttons into one row and cut off their names. They now sit in the sheet with room for the whole name.
+  - Text and buttons are larger in layer cards, the attribute table, menus, bookmarks and briefings. Sheets no longer repeat their title.
 - **Clearer dialogs.** **Add data** now shows its two choices as separate cards, **Paste a link** and **Open a file from this device**, each with its own button.
   - Dialogs share three text sizes: one for the title, one for text and controls, and one for notes. The line above a dialog's title is plain text rather than tiny capitals, and buttons in a dialog are all the same size.
   - Notes and fields no longer sit against the control below them, and dropdowns in **Animate a layer** keep one height.

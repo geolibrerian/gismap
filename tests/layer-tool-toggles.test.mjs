@@ -11,7 +11,7 @@ test('layer cards toggle open tools and expose source provenance instead of a du
 
   assert.match(table, /subscribe\("table:toggle", \(\{ uid \}\) => this\.toggle\(uid\)\)/);
   assert.match(table, /toggle\(uid\) \{[\s\S]*this\.dialog\.open && this\.state\.rootUid === uid[\s\S]*#cancelAndReset\(\)/);
-  assert.match(ui, /case "table": this\.events\.publish\("table:toggle", \{ uid \}\)/);
+  assert.match(ui, /case "table":[\s\S]{0,500}this\.events\.publish\("table:toggle", \{ uid \}\)/);
   assert.match(ui, /utilityQueryLayerUid/);
   assert.match(ui, /utilityDialogLayerTool/);
   assert.match(ui, /case "source":[\s\S]*#openLayerSource\(uid\)/);

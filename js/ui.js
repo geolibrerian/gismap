@@ -24,7 +24,7 @@ import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsur
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.105.0-select";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.102.2-umd-loader";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.106.2-dialogs";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.106.3-phone";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
@@ -47,7 +47,7 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.106.2-dialogs";
+import { BriefingSlides } from "./briefing-slides.js?v=0.106.3-phone";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.102.2-umd-loader";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -1344,6 +1344,7 @@ export class UIController {
       this.exportController.exportLayer({ uid, scope: "selected" }).catch((error) => this.error(error.message));
     });
     this.events.subscribe("table:open", () => {
+      this.#showTableInFront();
       this.#clearInsightIsolation();
       this.mapController.clearFeatureHighlight();
       this.#setInsightsOpen(false);
@@ -1497,6 +1498,7 @@ export class UIController {
   }
 
   #syncUtilityPanel(preferredTab = null) {
+    if (preferredTab) document.body.classList.remove("table-front");
     const tabs = [
       ...(this.briefingInspectorOpen ? [{ id: "briefing", label: "Slide workspace" }] : []),
       ...(this.utilityWorkspaceOpen || this.chartWorkspaceOpen ? [{ id: "workspace", label: "Workspace" }] : []),
@@ -1996,7 +1998,18 @@ export class UIController {
     }
   }
 
+  /**
+   * A phone has room for the table or a sheet, not both. The one opened last shows;
+   * the other stays open underneath and comes back when this one closes.
+   */
+  #showTableInFront() {
+    if (!this.mobileMedia.matches) return;
+    this.#setSidebarCollapsed(true);
+    document.body.classList.add("table-front");
+  }
+
   #setSidebarCollapsed(collapsed) {
+    if (!collapsed) document.body.classList.remove("table-front");
     const mobile = this.mobileMedia.matches;
     document.body.classList.toggle("sidebar-collapsed", collapsed);
     if (collapsed) document.body.classList.remove("mobile-drawer-expanded");
@@ -4715,14 +4728,12 @@ export class UIController {
       // The Slides tab puts its own main action (Preview) in the bar.
       sources = [...dashboard.querySelectorAll(".briefing-slides-host [data-mobile-bar]")];
     } else if (available && template === "briefing") {
-      sources = dashboard.querySelector(".presentation-empty")
-        ? [...dashboard.querySelectorAll(".presentation-empty [data-presentation-setup]")]
-        : [document.querySelector("[data-mobile-briefing-context]")].filter(Boolean);
+      // With no layer yet, the sheet has room for its own buttons and their full names, so the bar stays away.
+      sources = dashboard.querySelector(".presentation-empty") ? [] : [document.querySelector("[data-mobile-briefing-context]")].filter(Boolean);
     }
     const open = sources.length > 0;
     body.toggle("mobile-action-bar-open", open);
-    const short = { "Connect a service": "Connect", "Add a file": "Add file", "Find a dataset": "Find data", "Guide to creating a briefing": "Briefing guide", "Open an example": "Example" };
-    const label = (button) => button.dataset.barLabel || short[button.textContent.trim()] || button.textContent.trim();
+    const label = (button) => button.dataset.barLabel || button.textContent.trim();
     const signature = `${template}|${sources.map((button) => `${label(button)}:${button.disabled}:${button.getAttribute("aria-expanded")}`).join(",")}`;
     bar.hidden = !open;
     if (signature === this.mobileActionSignature) return;
@@ -9941,7 +9952,13 @@ export class UIController {
         }
         case "working-filter": openWorkingDialog(this, { uid, scope: "filtered" }); break;
         case "working-save": saveWorkingFile(this.mapController, uid); break;
-        case "table": this.events.publish("table:toggle", { uid }); break;
+        case "table":
+          if (this.mobileMedia.matches && document.body.classList.contains("table-open") && !document.body.classList.contains("table-front")) {
+            // The table is open under a sheet: bring it back instead of closing it unseen.
+            this.events.publish("table:open", { uid });
+          } else this.events.publish("table:toggle", { uid });
+          if (document.body.classList.contains("table-open")) this.#showTableInFront();
+          break;
         case "query-duckdb": {
           if (this.utilityQueryOpen && this.utilityQueryLayerUid === uid) {
             if (this.activeUtilityTab === "query") this.#closeUtilityTab("query");
@@ -11408,6 +11425,7 @@ export class UIController {
     document.querySelector("#dialog-eyebrow").textContent = eyebrow;
     document.querySelector("#dialog-title").textContent = title;
     document.querySelector("#dialog-content").innerHTML = content;
+    document.querySelector("#dialog-content").scrollTop = 0;
     const footer = document.querySelector("#dialog-actions");
     footer.innerHTML = "";
     actions.forEach((action) => {
@@ -11420,8 +11438,11 @@ export class UIController {
       footer.append(button);
     });
     if (!this.dialog.open) {
-      if (this.mobileMedia.matches) this.dialog.show();
-      else this.dialog.showModal();
+      if (this.mobileMedia.matches) {
+        this.dialog.show();
+        // The drag handle comes first in the sheet, so the browser would focus it; start on the title.
+        document.querySelector("#dialog-title").focus({ preventScroll: true });
+      } else this.dialog.showModal();
     } else if (remainsDocked) this.#syncUtilityPanel("dialog");
   }
 
