@@ -1,4 +1,4 @@
-import { fromProviderResponse, toProviderRequest } from "./map-assistant.js?v=0.110.0-skins";
+import { fromProviderResponse, toProviderRequest } from "./map-assistant.js?v=0.113.0-geopackage";
 
 const CONFIG_KEY = "gismap-online:ai-config:v2";
 const LEGACY_CONFIG_KEY = "gismap-online:ai-config:v1";

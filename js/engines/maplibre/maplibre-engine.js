@@ -15,7 +15,7 @@
 import { createConsoleBridge } from "./console-overlay.js?v=0.67.0-si-console";
 import { tourChapterPoint, tourMarkerDataUrl } from "../tour-markers.js?v=0.65.9-tourpins";
 import { madeWithForPage, madeWithHtml } from "../../made-with.js?v=0.65.8-made-with";
-import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.104.0-memory";
+import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.113.0-geopackage";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
 import { compactMedia } from "../../viewport.js?v=0.18.2";
 import { unsupported } from "../engine-interface.js?v=0.108.0-captures";
@@ -2193,19 +2193,19 @@ export class MaplibreEngine {
       const scene3d = scene3dType !== "pointcloud" && !options.scene3d?.anchor && !options.scene3d?.crs ? { ...options.scene3d, anchor: [center.lng, center.lat, 0] } : options.scene3d;
       return this.#addScene3d({ scene3d }, scene3dType, { file, projectPath });
     }
-    const parsed = await parseLocalVectorFile(file, { maxBytes: this.limits.importBytes });
+    const parsed = await parseLocalVectorFile(file, { maxBytes: this.limits.importBytes, collectionKey: options.collectionKey });
     // A basemap may still be swapping in when an address runs analysis or adds a file.
     await this.#whenStyleReady(3000);
     const parts = options.collectionKey != null ? parsed.collections.filter((part) => part.key === options.collectionKey) : parsed.collections;
-    if (!parts.length) throw new Error("The requested shapefile was not found in the archive.");
+    if (!parts.length) throw new Error("The requested layer was not found in the file.");
     let first;
     for (const part of parts) {
       const features = normalizeFeatures(part.data);
       const title = part.key ? `${file.name} — ${part.key}` : file.name;
-      const added = this.#addRecord({ title, features, fields: inferFields(features), geometryType: geometryTypeOf(features), asset: file, config: { sourceType: parsed.extension === "zip" ? "shapefile" : parsed.extension, fileName: file.name, projectPath: projectPath || `data/${file.name}`, collectionKey: part.key, workingDataset: workingMetadata(part.data.gismapWorking), local: true } });
+      const added = this.#addRecord({ title, features, fields: inferFields(features), geometryType: geometryTypeOf(features), asset: file, config: { sourceType: { zip: "shapefile", gpkg: "geopackage" }[parsed.extension] || parsed.extension, fileName: file.name, projectPath: projectPath || `data/${file.name}`, collectionKey: part.key, workingDataset: workingMetadata(part.data.gismapWorking), local: true } });
       first ||= added;
     }
-    if (parsed.warnings.length) this.events.publish("app:error", { message: `${file.name}: ${parsed.warnings.join(" ")}` });
+    if (parsed.warnings.length) this.events.publish("app:error", { message: `${file.name}: ${parsed.warnings.join(" ")}`, notice: true });
     return first;
   }
 

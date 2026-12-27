@@ -26,7 +26,7 @@ export const ENGINE_CAPABILITIES = Object.freeze([
   "ground", // setGround(id): terrain elevation
   "layers-arcgis", // ArcGIS REST feature, map image and imagery services
   "layers-ogc", // WMS and WFS
-  "layers-files", // GeoJSON, KML/KMZ and zipped shapefiles
+  "layers-files", // GeoJSON, KML/KMZ, GeoPackage and zipped shapefiles
   "query", // queryFeatures / queryFeatureCount / queryObjectIds
   "spatial-query", // the above with a geometry and spatial relationship
   "feature-filter", // setFeatureFilter: draw only some features without refetching

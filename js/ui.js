@@ -17,16 +17,16 @@ import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
-import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.110.0-skins";
-import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.110.0-skins";
-import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.110.0-skins";
-import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.110.2-examples";
+import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.113.0-geopackage";
+import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.113.0-geopackage";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.113.0-geopackage";
+import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.113.0-geopackage";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.110.2-examples";
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.110.2-examples";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.110.2-examples";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.112.0-world-look";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.113.0-geopackage";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.110.0-skins";
@@ -49,7 +49,7 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.112.0-world-look";
+import { BriefingSlides } from "./briefing-slides.js?v=0.113.0-geopackage";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.108.0-captures";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -4118,7 +4118,7 @@ export class UIController {
           <button type="button" data-chart-data-start="popular"><strong>Popular data services</strong><small>Browse curated public GIS data.</small></button>
           <button type="button" data-chart-data-start="arcgis"><strong>ArcGIS REST service</strong><small>Connect a feature service or layer URL.</small></button>
           <button type="button" data-chart-data-start="geo-url"><strong>Geo URL</strong><small>Open a GeoJSON or GeoParquet URL.</small></button>
-          <button type="button" data-chart-data-start="local"><strong>Local data file</strong><small>Add GeoJSON, KML, Shapefile, or GeoParquet.</small></button>
+          <button type="button" data-chart-data-start="local"><strong>Local data file</strong><small>Add GeoJSON, KML, Shapefile, GeoPackage, or GeoParquet.</small></button>
           <button type="button" data-chart-data-start="example"><strong>Example dataset</strong><small>Load an offline-ready sample and open the builder.</small></button>
         </div>
       </section>`,
@@ -5083,7 +5083,7 @@ export class UIController {
 
   /** Data › Add data from a link: detect the link's type, then use the loader GISMap has for it. */
   async #openLinkLoader(prefill = "") {
-    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.108.0-captures");
+    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.113.0-geopackage");
     const fillAndRun = (url) => {
       const field = this.dialog.querySelector("[data-connection-url]");
       if (!field) return;
@@ -9659,7 +9659,7 @@ export class UIController {
   /** Dropped files: projects, packages and pictures open as projects; local geodata is added as layers. */
   async #importDroppedFiles(files) {
     const projectName = /\.(?:png|jpe?g|webp|gif|heic|heif|gis|gisx|gisbrief|gisclip|gmo|gmop|gisatlas|gmoatlas|gismap)$/i;
-    const dataName = /\.(?:csv|tsv|tab|txt|xlsx|xlsm|ods|xls|geojson|kml|kmz|parquet|geoparquet|las|laz|xyz|glb|gltf|obj|ply|spz|sog|splat|ksplat)$/i;
+    const dataName = /\.(?:csv|tsv|tab|txt|xlsx|xlsm|ods|xls|geojson|kml|kmz|gpkg|parquet|geoparquet|las|laz|xyz|glb|gltf|obj|ply|spz|sog|splat|ksplat)$/i;
     const data = [];
     let project = null;
     for (const file of files) {
@@ -9672,7 +9672,7 @@ export class UIController {
       }
     }
     if (!project && !data.length) {
-      this.error("Drop GIS data (GeoJSON, CSV, KML, shapefile ZIP, GeoParquet…), a GISMap Online project or package, a Smart Image, or a picture of a GISMap Online QR code.");
+      this.error("Drop GIS data (GeoJSON, CSV, KML, GeoPackage, shapefile ZIP, GeoParquet…), a GISMap Online project or package, a Smart Image, or a picture of a GISMap Online QR code.");
       return;
     }
     if (project) await this.importProjectFile(project);
@@ -10014,7 +10014,7 @@ export class UIController {
         const dataDate = edited ? new Date(edited).toLocaleDateString(undefined, { year: "numeric", month: "short" }) : "";
         const more = actionMenuMarkup(`More for ${layer.title || "this layer"}`, `${layer.queryable && this.mapController.getCapabilities().includes("deck-3d") ? '<button data-layer-action="view3d" title="Show this layer as 3D columns, hexagons, squares or arcs">3D view</button>' : ""}<button data-layer-action="filter" title="Show only matching features on the map">Filter map</button>${layer.queryable || config.sourceType === "geoparquet" ? '<button data-layer-action="query-duckdb" title="Query, join or run spatial analysis on a copy of this layer">Query data</button>' : ''}${layer.queryable ? '<button data-layer-action="chart" title="Chart this layer in a panel linked to the map">Chart</button>' : ""}${layer.queryable ? '<button data-layer-action="flow" title="Make a flow graphic from this layer’s origin and destination fields">Flow graphic</button>' : ""}${layer.queryable && /point/i.test(layer.geometryType || "") ? '<button data-layer-action="hexbin" title="Summarise these points in hexagons: counts, density or a field\'s statistics">Hexagon map</button>' : ""}${layer.queryable && /polygon/i.test(layer.geometryType || "") && numericLayerFields(layer).length ? '<button data-layer-action="random-points" title="Place random points inside each polygon from a numeric field, such as one per 100 people">Random points</button>' : ""}${layer.queryable ? '<button data-layer-action="labels" title="Label features from their fields, a template or fixed text">Labels</button>' : ""}${layer.queryable ? '<button data-layer-action="working-filter" title="Save the features the filter shows as a new layer">Save filtered layer</button>' : ""}<button data-layer-action="source" title="Inspect this data source and open its publisher page">Source</button><button data-layer-action="refresh">Refresh</button><button data-layer-action="advanced-style" title="3D, animation, below ground, filter and saved styles">Advanced style</button><hr /><button data-layer-action="remove">Remove layer</button>`, { className: "layer-card__more" });
         return `<article class="layer-card" data-layer-uid="${escapeHtml(layer.uid)}">
-          <div class="layer-card__head"><label class="layer-toggle"><input type="checkbox" data-layer-visible ${layer.visible ? "checked" : ""} /><span></span></label><div><button type="button" class="layer-card__title" data-layer-action="style" title="Style ${escapeHtml(layer.title)}">${escapeHtml(layer.title)}</button><small>${escapeHtml(config.sourceType === "geoparquet" ? "GeoParquet" : config.sourceType === "splat" ? "Photographic capture" : config.sourceType)}${config.workingDataset ? ` · Temporary · ${config.workingDataset.complete === false ? "Incomplete" : "Complete"}` : ""}${config.definitionExpression ? " · Filtered" : ""}${config.refreshInterval ? ` · ${config.refreshInterval}m refresh` : ""}${dataDate ? ` · <span title="When the publisher last edited the data">Data ${escapeHtml(dataDate)}</span>` : ""}</small>${config.sourceType === "splat" && layer.scene3dInfo ? `<small class="layer-card__placement">${escapeHtml(describePlacement(layer.scene3dInfo.match))}</small>` : ""}</div>${more}</div>
+          <div class="layer-card__head"><label class="layer-toggle"><input type="checkbox" data-layer-visible ${layer.visible ? "checked" : ""} /><span></span></label><div><button type="button" class="layer-card__title" data-layer-action="style" title="Style ${escapeHtml(layer.title)}">${escapeHtml(layer.title)}</button><small>${escapeHtml(config.sourceType === "geoparquet" ? "GeoParquet" : config.sourceType === "geopackage" ? "GeoPackage" : config.sourceType === "splat" ? "Photographic capture" : config.sourceType)}${config.workingDataset ? ` · Temporary · ${config.workingDataset.complete === false ? "Incomplete" : "Complete"}` : ""}${config.definitionExpression ? " · Filtered" : ""}${config.refreshInterval ? ` · ${config.refreshInterval}m refresh` : ""}${dataDate ? ` · <span title="When the publisher last edited the data">Data ${escapeHtml(dataDate)}</span>` : ""}</small>${config.sourceType === "splat" && layer.scene3dInfo ? `<small class="layer-card__placement">${escapeHtml(describePlacement(layer.scene3dInfo.match))}</small>` : ""}</div>${more}</div>
           <div class="layer-scale-note" data-layer-scale-note ${scaleMessage ? "" : "hidden"}><span data-scale-text>${escapeHtml(scaleMessage || "")}</span><button type="button" data-layer-action="ignore-scale" title="Draw this layer at every zoom level">Show anyway</button></div>
           <label class="opacity-row"><span>Opacity</span><input data-layer-opacity type="range" min="0" max="1" step="0.05" value="${layer.opacity}" /><output>${Math.round(layer.opacity * 100)}%</output></label>
           <div class="layer-card__actions layer-card__primary"><button data-layer-action="zoom">Zoom</button>${this.mapController.getQueryableLayer(layer.uid)?.queryable ? '<button data-layer-action="table">Table</button>' : ""}<button data-layer-action="style">Style</button>${config.workingDataset ? '<button data-layer-action="working-save">Save GeoJSON</button>' : ""}</div>
@@ -10159,6 +10159,7 @@ export class UIController {
     } catch { /* Local files and non-web source references deliberately have no external link. */ }
     const sourceType = config.sourceType === "geoparquet"
       ? "GeoParquet file"
+      : config.sourceType === "geopackage" ? "GeoPackage file"
       : metadata.kind === "arcgis-layer" ? "ArcGIS feature layer"
         : metadata.kind === "arcgis-service" ? "ArcGIS map service"
           : metadata.kind === "geojson" ? "GeoJSON"

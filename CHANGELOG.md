@@ -6,6 +6,10 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Open GeoPackage files.** Drag a `.gpkg` file onto the map, or choose **Add data → Choose a file** in the Layers panel. Each vector layer in it becomes a map layer, on both map engines.
+  - Files in other coordinate systems are converted for you. A message says when a layer uses an older system that may be drawn out of place, and when something in the file was left out.
+  - The file is read in your browser and is not uploaded. For less common coordinate systems, only the system's code is looked up online.
+  - Project packages (`.gisx`) carry GeoPackage files, like other local files.
 - **37 new interface skins, for places and for map subjects.** 25 are from around the world: four for each continent and one for Antarctica, each with colors from a landscape, a material or a craft, and a thin patterned band under the header. Every skin has a light and a dark version, matches the Skin basemap in MapLibre, and gives PDF reports its colors.
   - Africa: Erg, Rift Valley, Indigo Market, Fynbos. Asia: Celadon, Monsoon, Tilework, Terrace View. Europe: Aegean, Fjord, Heathland, Alpenglow. North America: Redrock, Boreal, Tallgrass, Cenote. Oceania: Outback, Barrier Reef, Tussock, Atoll. South America: Altiplano, Canopy, Patagonia, Calçada. Antarctica: Ice Shelf.
   - 12 are for what a map is about: Arboretum (trees), Field Guide (wildlife), Watershed (rivers and water), Soundings (sea depth), Granite (elevation), Core Sample (geology), Seismograph (earthquakes), Fire Lookout (wildfire), Isobar (weather), Almanac (farms and crops), Timetable (transport) and Tally (population).
