@@ -26,7 +26,7 @@ const pdf = readFileSync(new URL("../js/pdf-document.js", import.meta.url), "utf
 assert.match(ui, /data-atlas-title/);
 assert.match(ui, /Tour name/);
 assert.match(ui, /data-atlas-settings/);
-assert.match(ui, /Add a chapter/);
+assert.match(ui, />Add chapter</);
 assert.match(ui, /Share & export/);
 assert.match(ui, /Download \.gisatlas/);
 assert.match(ui, /#renderTourShareCard\(regularUrl, title\)/);

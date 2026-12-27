@@ -6,6 +6,15 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **A simpler start, and less to look past.** GISMap Online now opens straight on the map. An empty **Layers** panel offers two ways in: **Add data**, one field for any link plus **Choose a file**, and **Try an example**. The welcome panel no longer opens by itself; open it from the left rail, **Tools → Open welcome panel**, or `?welcome=1`.
+  - The row of tabs above the left panel is gone, because the rail already does its job. Choose the open item on the rail again to close the panel and give the map the space.
+  - Layer cards keep **Zoom**, **Table** and **Style** in view. Filter, labels, charts, 3D, refresh, **Remove layer** and the rest are in the card's **⋯** menu. **Create from filter** is now called **Save filtered layer**.
+  - In **Tours**, click the tour's name to change it. A new tour has one button, **Add chapter**; once it has chapters, **Present** comes first. Chapters can be moved up and down. **Tour settings** and **Share & export** are in the **⋯** menu beside the name.
+- Fixed: after renaming a tour, the first click on another button in its panel was sometimes lost.
+- Fixed: in the **Steeler** skin, main buttons no longer show white text on cream. Tour buttons are easier to read in the dark version of every skin.
+- Fixed: map links, examples and dashboards with a layer of more than 50,000 features, such as the **Historical Quakes** and **NDFD Wind Gusts** examples, no longer open with "Some of this map could not be shown". The layer was on the map all along. A plain notice now says how many features are shown. Layers that really fail are still reported, and a briefing link still needs its whole layer.
+  - The **Historical Quakes** example opens over Japan, close enough for its publisher's zoom limit to show the earthquakes.
+  - For scripts and agents: `layers.add` now adds such a layer with `truncated: true` instead of rejecting it.
 - **Select by location in very large services.** Tools → Spatial Analysis → **Select by location** now works on service layers with hundreds of thousands of features, however little of them the map shows. The service narrows its features to the area around your overlay, and your browser checks each one exactly, a page at a time. The panel shows how many have been checked and found. Up to 100,000 features near the overlay can be checked, and up to 20,000 kept. The result records where it came from, without sign-in details.
   - An overlay that crosses the 180° line, such as the US states with Alaska, reaches a pole, or has more than about 65,000 vertices cannot be searched this way. Layers of up to 20,000 features still give the full answer with it; for a larger one, the panel says what to change.
   - **Cancel** in Spatial Analysis stops a running analysis while it reads its layers. For scripts: `signal` in `analysis.run`, and `candidateCount` on the result. Calls without an `output`, and shared maps, still get the earlier whole-layer result when the area cannot be searched.

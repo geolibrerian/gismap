@@ -26,20 +26,20 @@ const wfsTypeName = (url) => { try { const params = new URL(url).searchParams; r
 
 /**
  * Open the dialog. `loaders` are the app's existing paths:
- * { addService(config), addGeoParquet(url, title), addCsv(url, name),
+ * { chooseFile(), addService(config), addGeoParquet(url, title), addCsv(url, name),
  *   browseArcGisDirectory(url), openOgcApi(url), openPmtiles(url), afterAdd(layer) }.
  */
 export function openLinkLoader(ui, loaders, { prefill = "", fetchImpl = globalThis.fetch } = {}) {
   ui.openDialog({
-    eyebrow: "Remote data",
-    title: "Add data from a link",
+    eyebrow: "Data",
+    title: "Add data",
     content: `<div class="link-loader" data-link-loader>
       <label class="field" for="link-loader-url"><span>Paste a link to a service, feed or file</span>
         <input id="link-loader-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…/FeatureServer, …?SERVICE=WMS, …/data.geojson, a Google Sheet">
       </label>
       <p class="form-note" data-link-notes hidden></p>
       <div class="link-loader__card" data-link-card aria-live="polite">
-        <p class="form-note">GISMap recognises ArcGIS services and directories, WMS, WFS, OGC API Features, GeoJSON, GeoParquet, vector tiles, PMTiles, CSV files and Google Sheets. Local files are under Data › Add local file.</p>
+        <p class="form-note">GISMap recognises ArcGIS services and directories, WMS, WFS, OGC API Features, GeoJSON, GeoParquet, vector tiles, PMTiles, CSV files and Google Sheets.</p>
       </div>
       <div class="field-grid" data-link-settings hidden>
         <label class="field" for="link-loader-type"><span>Open as</span><select id="link-loader-type"><option value="">Choose a type…</option>${linkTypeOptions().map(({ type, label }) => `<option value="${type}">${escapeHtml(label)}</option>`).join("")}</select></label>
@@ -49,6 +49,7 @@ export function openLinkLoader(ui, loaders, { prefill = "", fetchImpl = globalTh
         <label class="field" for="link-loader-refresh" data-link-setting="refresh" hidden><span>Refresh every <small>minutes; 0 for never</small></span><input id="link-loader-refresh" type="number" min="0" step="0.5" value="0"></label>
       </div>
       <p class="form-note" data-link-status role="status"></p>
+      <div class="link-loader__file"><span>Or open a file from this device</span><button type="button" class="button--secondary" data-link-file>Choose a file</button></div>
     </div>`,
     actions: [
       { label: "Cancel", handler: () => ui.dialog.close() },
@@ -58,6 +59,8 @@ export function openLinkLoader(ui, loaders, { prefill = "", fetchImpl = globalTh
   const root = ui.dialog.querySelector("[data-link-loader]");
   const $ = (selector) => root.querySelector(selector);
   const input = $("#link-loader-url");
+  // The file picker opens from this same click, which browsers require.
+  $("[data-link-file]").addEventListener("click", () => { ui.dialog.close(); loaders.chooseFile(); });
   const typeSelect = $("#link-loader-type");
   const titleInput = $("#link-loader-title");
   const button = ui.dialog.querySelector("#dialog-actions .button--primary");

@@ -35,7 +35,6 @@
     "headline": "Start with a map, not a manual.",
     "intro": "Create interactive maps and map briefings in your browser. Open public ArcGIS services, GeoJSON or local files, style your data, and share a public map link—no GISMap Online account or installation required.",
     "learn": "Learn GISMap Online",
-    "start": "Start mapping",
-    "suppress": "Don’t show this welcome automatically"
+    "start": "Start mapping"
   }
 }

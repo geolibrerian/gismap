@@ -147,6 +147,8 @@ export function createLayersApi({ mapController, loadLayer, state = null, events
     let added;
     try {
       added = await loadLayer({
+        // A layer too big to hold whole is added with `truncated: true`.
+        allowPartial: true,
         url: clean,
         serviceType: type,
         title: options.title,

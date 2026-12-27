@@ -1,6 +1,6 @@
 import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.105.0-select";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
-import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.100.1-welcome-button";
+import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.106.0-simplify";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { renderNotesHub } from "./notes-hub.js?v=0.55.0-fieldwork1";
 import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
@@ -10,10 +10,11 @@ import { noteFeatureReference } from './map-note-feature.js?v=0.71.0-subsurface'
 import { openMapNotesPanel } from "./map-notes-panel.js?v=0.82.0-geopdf";
 import { refreshNoteRelationships } from "./note-relationships-ui.js?v=0.1.0";
 import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
-import { POPULAR_SERVICES } from "./catalog.js?v=0.71.0-subsurface";
+import { POPULAR_SERVICES } from "./catalog.js?v=0.106.0-partial";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
+import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.0-simplify";
 import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.100.0-delete-projects";
 import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.100.0-delete-projects";
 import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.105.0-select";
@@ -23,7 +24,7 @@ import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsur
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.105.0-select";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.102.2-umd-loader";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.105.0-select";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.106.0-simplify";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
@@ -46,7 +47,7 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.105.0-select";
+import { BriefingSlides } from "./briefing-slides.js?v=0.106.0-simplify";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.102.2-umd-loader";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -62,7 +63,7 @@ import { initializeStudioTabs } from "./studio-tabs.js?v=0.55.0-fieldwork1";
 import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.103.4-markers";
 import { extrusionRoute, fitPointColumns, readPointColumns } from "./point-columns.js?v=0.103.2-point-columns";
 import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=8";
-import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.103.1-quakes-tutorial";
+import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.106.0-simplify";
 import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.102.2-umd-loader";
 import { CinematicModeController } from "./cinematic/mode.js?v=0.102.2-umd-loader";
 import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.102.2-umd-loader";
@@ -90,14 +91,13 @@ import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } 
 import { normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
 import { defaultRun } from "./text-boxes.js?v=0.65.0-paths";
-import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.104.0-memory";
+import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.106.0-simplify";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 const DISPLAY_SETTINGS_KEY = "gismap-online:display:v1";
 const DEFAULT_BRAND = Object.freeze({ name: BRAND.name, logo: `./${BRAND.logo}` });
 // With more saved projects than this, Delete projects can select several at once.
 const BULK_DELETE_THRESHOLD = 10;
-const WELCOME_PREFERENCE_KEY = "gismap.welcome.v1";
 const DOCKABLE_PANELS = { places: "Places", bookmarks: "Bookmarks", draw: "Draw", intelligence: "Intelligence", layers: "Layers", observations: "Notes & Tasks" };
 const RECENT_PLACES_KEY = "gismap-online:recent-places:v1";
 const RECENT_PLACES_LIMIT = 6;
@@ -190,7 +190,6 @@ export class UIController {
     this.utilityModalPane = null;
     this.utilityDialogOpen = false;
     this.utilityQueryOpen = false;
-    this.expandedLayerCards = new Set();
     this.suppressNextDialogClose = false;
     this.presentationSearchTimer = null;
     this.atlasPlaybackToken = 0;
@@ -277,7 +276,6 @@ export class UIController {
     this.mobileAtlasSettingsOpen = false;
     this.presentationState = { template: "standard", records: [], visibleRecords: [], selectedIds: new Set(), layerUid: null, search: "", searchField: "*", searchOperator: "contains", chartField: null, scope: "all", rangeMin: null, rangeMax: null, sortField: null, sortDirection: "asc", page: 1, pageSize: 25, binCount: 12 };
     this.briefingRequest = requestGuard();
-    this.keepWelcomeForSharedExample = new URLSearchParams(location.search).has("example");
     this.systemThemeMedia = matchMedia("(prefers-color-scheme: dark)");
     // Every skin renders light or dark: the house skin follows Appearance; other skins keep their own choice.
     setSkinThemeResolver((skin) => {
@@ -588,13 +586,8 @@ export class UIController {
 
   #bindStaticActions() {
     window.addEventListener("beforeunload", event => { if (this.captureDataMapNoteDraft?.() || this.dataMapNoteDraftDirty) { event.preventDefault(); event.returnValue = ""; } });
-    document.querySelector("#welcome-close").addEventListener("click", () => this.#dismissWelcome({ persist: true }));
-    document.querySelector("[data-welcome-start]")?.addEventListener("click", () => {
-      this.#dismissWelcome({ persist: Boolean(document.querySelector("#welcome-suppress")?.checked) });
-    });
-    document.querySelector("#welcome-suppress")?.addEventListener("change", (event) => {
-      this.#saveWelcomePreference({ dismissed: event.currentTarget.checked });
-    });
+    document.querySelector("#welcome-close").addEventListener("click", () => this.#dismissWelcome());
+    document.querySelector("[data-welcome-start]")?.addEventListener("click", () => this.#dismissWelcome());
     document.querySelectorAll("[data-welcome-workflow]").forEach((button) => button.addEventListener("click", () => {
       this.#dismissWelcome();
       this.openMobileWorkflow(button.dataset.welcomeWorkflow);
@@ -1389,7 +1382,7 @@ export class UIController {
     this.events.subscribe("auth:status-changed", ({ connection, status }) => {
       if (connection && status?.signedIn) this.toast(`Connected to ${connection.name}${status.userId ? ` as ${status.userId}` : ""}.`);
     });
-    this.events.subscribe("app:error", ({ message }) => this.error(message));
+    this.events.subscribe("app:error", ({ message, notice }) => (notice ? this.toast(message, { duration: 7000 }) : this.error(message)));
     this.events.subscribe("project:credentials-removed", ({ message }) => this.toast(message));
     this.events.subscribe("widget:toggled", ({ name, open }) => {
       document.querySelectorAll(`[data-widget="${name}"]`).forEach((button) => button.classList.toggle("is-active", open));
@@ -1575,51 +1568,23 @@ export class UIController {
     }
   }
 
-  #welcomeIsSharedLaunch() {
-    const params = new URLSearchParams(location.search);
-    if (["example", "layer", "url", "briefing", "briefingExample", "workflow", "application"].some((key) => params.has(key))) return true;
-    return /(?:^#|&)(?:map|briefing|dashboard|tour|fieldTask|fieldNote|at)=/.test(location.hash);
-  }
-
   #welcomeIsExplicitlyRequested() {
     return new URLSearchParams(location.search).get("welcome") === "1";
   }
 
-  #readWelcomePreference() {
-    try {
-      const stored = JSON.parse(localStorage.getItem(WELCOME_PREFERENCE_KEY) || "null");
-      return stored?.version === 1 ? stored : { version: 1, dismissed: false };
-    } catch { return { version: 1, dismissed: false }; }
-  }
-
-  #saveWelcomePreference({ dismissed }) {
-    const preference = { version: 1, dismissed: Boolean(dismissed) };
-    try { localStorage.setItem(WELCOME_PREFERENCE_KEY, JSON.stringify(preference)); } catch { /* Private browsing keeps the current page behavior. */ }
-    const input = document.querySelector("#welcome-suppress");
-    if (input) input.checked = preference.dismissed;
-  }
-
+  /** Every visit opens on the map. The welcome panel waits in the workspace rail, or opens for ?welcome=1. */
   #configureWelcomeStartup() {
     const panel = document.querySelector("#welcome-panel");
     if (!panel) return;
-    const preference = this.#readWelcomePreference();
-    const explicitlyRequested = this.#welcomeIsExplicitlyRequested();
-    const launchSuppressed = !explicitlyRequested && this.#welcomeIsSharedLaunch();
-    panel.dataset.dismissed = preference.dismissed ? "true" : "false";
-    panel.dataset.launchSuppressed = launchSuppressed ? "true" : "false";
-    if (explicitlyRequested) panel.dataset.reopened = "true";
-    panel.hidden = !explicitlyRequested && (preference.dismissed || launchSuppressed);
-    const input = document.querySelector("#welcome-suppress");
-    if (input) input.checked = preference.dismissed;
+    if (this.#welcomeIsExplicitlyRequested()) panel.dataset.reopened = "true";
+    panel.hidden = panel.dataset.reopened !== "true";
   }
 
-  #dismissWelcome({ persist = false } = {}) {
+  #dismissWelcome() {
     const welcomePanel = document.querySelector("#welcome-panel");
     const wasVisible = !welcomePanel.hidden;
-    welcomePanel.dataset.dismissed = "true";
     delete welcomePanel.dataset.reopened;
     welcomePanel.hidden = true;
-    if (persist) this.#saveWelcomePreference({ dismissed: true });
     if (wasVisible) {
       this.events.publish("welcome:visibility-changed");
       this.events.publish("context:workspace-changed");
@@ -2064,7 +2029,6 @@ export class UIController {
 
   async #handleAction(action) {
     if (this.dataMapNotesOpen && action?.startsWith("mode-") && action !== "mode-data-map-notes" && this.captureDataMapNoteDraft?.() && !globalThis.confirm(this.dataMapNoteDraftStored ? "Change mode? Your unsaved Map Note is kept only in this browser tab session, not in the project." : "Change mode? Session storage is unavailable and your unsaved Map Note may be lost.")) return;
-    this.keepWelcomeForSharedExample = false;
     try {
       switch (action) {
         case "welcome-toggle":
@@ -4746,7 +4710,7 @@ export class UIController {
     if (this.mobileMedia.matches && body.contains("mobile-workflow-open") && !body.contains("mobile-menu-open") && workflowRoot && !workflowRoot.hidden) {
       sources = [...workflowRoot.querySelectorAll("[data-mobile-bar]")].filter((button) => !button.hidden);
     } else if (available && template === "atlas") {
-      sources = [...dashboard.querySelectorAll(".atlas-actions :is([data-atlas-mode],[data-atlas-capture],[data-atlas-share])")].filter((button) => !button.hidden);
+      sources = ["mode", "capture", "share"].map((name) => dashboard.querySelector(`[data-atlas-${name}]`)).filter((button) => button && !button.hidden);
     } else if (available && template === "briefing" && dashboard.querySelector(".mode-dashboard--briefing.is-slides")) {
       // The Slides tab puts its own main action (Preview) in the bar.
       sources = [...dashboard.querySelectorAll(".briefing-slides-host [data-mobile-bar]")];
@@ -4765,7 +4729,7 @@ export class UIController {
     this.mobileActionSignature = signature;
     this.mobileActionSources = sources;
     bar.innerHTML = sources.map((button, index) => {
-      const primary = button.dataset.mobileBar === "primary" || button.matches("[data-atlas-mode],[data-atlas-capture],[data-mobile-briefing-context]") || (template === "briefing" && index === 0 && !button.hasAttribute("data-mobile-bar"));
+      const primary = button.dataset.mobileBar === "primary" || button.matches(".atlas-actions .button--primary,[data-mobile-briefing-context]") || (template === "briefing" && index === 0 && !button.hasAttribute("data-mobile-bar"));
       const expanded = button.getAttribute("aria-expanded");
       return `<button type="button" data-action-proxy="${index}" class="${primary ? "is-primary" : ""}"${button.disabled ? " disabled" : ""}${expanded ? ` aria-expanded="${expanded}"` : ""}>${escapeHtml(label(button))}</button>`;
     }).join("");
@@ -5008,7 +4972,7 @@ export class UIController {
 
   /** Data › Add data from a link: detect the link's type, then use the loader GISMap has for it. */
   async #openLinkLoader(prefill = "") {
-    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.87.0-draw");
+    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.106.0-simplify");
     const fillAndRun = (url) => {
       const field = this.dialog.querySelector("[data-connection-url]");
       if (!field) return;
@@ -5017,6 +4981,7 @@ export class UIController {
       this.dialog.querySelector("[data-connection-test]")?.click();
     };
     openLinkLoader(this, {
+      chooseFile: () => this.#handleAction("data-file"),
       addService: (config) => this.#addServiceOrBrowse(config),
       afterAdd: (layer) => this.mapController.goToLayerOnInitialLoad(layer).catch(() => {}),
       addGeoParquet: async (url, title) => {
@@ -6109,73 +6074,7 @@ export class UIController {
     const selected = this.presentationState.selected;
     const selectedDetails = selected ? Object.entries(selected.attributes || {}).filter(([, value]) => value != null && value !== "").slice(0, 12) : [];
     if (template === "atlas") {
-      const chapters = presentation.chapters || [];
-      const playing = Boolean(this.presentationState.atlasPlaying);
-      const playbackMode = presentation.playbackMode === "manual" ? "manual" : "auto";
-      const skinOptions = INTERFACE_SKINS.map(({ id, label }) => [id, label]);
-      root.innerHTML = `<section class="mode-dashboard mode-dashboard--atlas"><header><span class="eyebrow">Tour · ${this.presentationState.atlasPresent ? "present" : "edit"} mode</span><h2>${escapeHtml(presentation.title || "Guided places")}</h2><p>Turn saved map views into a guided tour.</p></header><label class="atlas-skin-control"><span>Look &amp; feel</span><select data-atlas-skin>${skinOptions.map(([value,label]) => `<option value="${value}"${presentation.skin === value ? " selected" : ""}>${label}</option>`).join("")}</select></label><div class="atlas-present-action"><button type="button" data-atlas-mode>${this.presentationState.atlasPresent ? "Edit chapters" : "Present tour"}</button></div><label class="atlas-playback-mode"><span>Playback</span><select data-atlas-playback><option value="auto"${playbackMode === "auto" ? " selected" : ""}>Auto · use linger time</option><option value="manual"${playbackMode === "manual" ? " selected" : ""}>Manual · use Back and Next</option></select></label><div class="atlas-actions"><button type="button" data-atlas-capture ${this.presentationState.atlasPresent ? "hidden" : ""}>Add another chapter</button><button type="button" data-atlas-share>Share tour</button><button type="button" data-atlas-export>Export tour</button></div><div class="mode-records">${chapters.map((chapter, index) => `<article class="atlas-chapter"><button type="button" data-atlas-go="${index}"><span>${index + 1}</span><strong>${escapeHtml(chapter.title || `Chapter ${index + 1}`)}</strong><small>${escapeHtml(chapter.reverseAddress || chapter.body || "Saved map view")}${chapter.basemapId ? ` · ${escapeHtml(this.#basemapLabel(chapter.basemapId))}` : ""}${playbackMode === "auto" && chapter.lingerSeconds ? ` · ${chapter.lingerSeconds}s` : ""}</small></button>${this.presentationState.atlasPresent ? "" : `<div><button type="button" data-atlas-rename="${index}">Edit</button><button type="button" data-atlas-delete="${index}">Delete</button></div>`}</article>`).join("") || `<p class="atlas-empty">Move to your first place, then add a chapter.</p>`}</div></section>`;
-      if (!this.presentationState.atlasPresent) {
-        const titleControl = document.createElement("label");
-        titleControl.className = "atlas-title-control";
-        titleControl.innerHTML = `<span>Tour name <small>Tap to edit</small></span><input data-atlas-title aria-label="Editable tour name" type="text" maxlength="80" value="${escapeHtml(presentation.title || "")}" placeholder="Name this tour" autocomplete="off">`;
-        root.querySelector(".mode-dashboard--atlas > header")?.after(titleControl);
-      }
-      const atlasActions = root.querySelector(".atlas-actions");
-      const modeButton = root.querySelector("[data-atlas-mode]");
-      const captureButton = root.querySelector("[data-atlas-capture]");
-      const shareButton = root.querySelector("[data-atlas-share]");
-      shareButton?.classList.toggle("is-ready", chapters.length > 0);
-      if (atlasActions && modeButton) {
-        const compactAtlas = this.mobileMedia.matches;
-        modeButton.textContent = this.presentationState.atlasPresent ? (compactAtlas ? "Edit" : "Edit tour") : (compactAtlas ? "Present" : "Present tour");
-        atlasActions.prepend(modeButton);
-        const settingsButton = document.createElement("button");
-        settingsButton.type = "button";
-        settingsButton.dataset.atlasSettings = "";
-        settingsButton.textContent = "Tour settings";
-        modeButton.after(settingsButton);
-      }
-      if (captureButton) captureButton.textContent = this.mobileMedia.matches ? "Add" : "Add a chapter";
-      if (shareButton) shareButton.textContent = this.mobileMedia.matches ? "Share" : "Share & export";
-      root.querySelector("[data-atlas-export]")?.remove();
-      root.querySelector(".atlas-present-action")?.remove();
-      root.querySelector(".atlas-skin-control")?.remove();
-      root.querySelector(".atlas-playback-mode")?.remove();
-      this.#addPresentationDockControl(root);
-      root.querySelector("[data-atlas-mode]")?.addEventListener("click", async () => {
-        if (this.mobileAtlasSettingsOpen) {
-          this.presentationState.atlasPresent = true;
-          this.#closeUtilityTab("presentation");
-          return;
-        }
-        this.#stopAtlasStory();
-        this.presentationState.atlasPresent = !this.presentationState.atlasPresent;
-        this.#renderPresentationDashboard(presentation);
-        if (this.presentationState.atlasPresent && chapters.length) await this.#goToAtlasChapter(chapters[0], 0, chapters);
-        else this.#hideAtlasChapterOverlay();
-      });
-      root.querySelector("[data-atlas-capture]")?.addEventListener("click", () => this.#captureAtlasChapter());
-      root.querySelector("[data-atlas-export]")?.addEventListener("click", () => this.projectManager.exportAtlas());
-      root.querySelector("[data-atlas-share]")?.addEventListener("click", () => this.#shareAtlasDialog());
-      root.querySelector("[data-atlas-settings]")?.addEventListener("click", () => this.#atlasSettingsDialog());
-      root.querySelector("[data-atlas-title]")?.addEventListener("change", (event) => {
-        const title = event.target.value.trim().slice(0, 80);
-        const updated = this.projectManager.setPresentation({ ...this.projectManager.current.presentation, title });
-        this.#renderPresentationDashboard(updated);
-        this.#syncUtilityPanel("presentation");
-      });
-      root.querySelector("[data-atlas-skin]")?.addEventListener("change", (event) => {
-        const updated = this.projectManager.setPresentation({ ...this.projectManager.current.presentation, skin: event.target.value });
-        this.#renderPresentationDashboard(updated);
-      });
-      root.querySelector("[data-atlas-playback]")?.addEventListener("change", (event) => {
-        this.#stopAtlasStory();
-        this.projectManager.setPresentation({ ...this.projectManager.current.presentation, playbackMode: event.target.value });
-        this.#renderPresentationDashboard(this.projectManager.current.presentation);
-      });
-      root.querySelectorAll("[data-atlas-go]").forEach((button) => button.addEventListener("click", () => { const index = Number(button.dataset.atlasGo); this.#goToAtlasChapter(chapters[index], index, chapters); }));
-      root.querySelectorAll("[data-atlas-delete]").forEach((button) => button.addEventListener("click", () => this.#saveAtlasChapters(chapters.filter((_, index) => index !== Number(button.dataset.atlasDelete)))));
-      root.querySelectorAll("[data-atlas-rename]").forEach((button) => button.addEventListener("click", () => this.#editAtlasChapter(chapters, Number(button.dataset.atlasRename))));
+      this.#renderAtlasWorkspace(root, presentation);
       return;
     }
     if (template === "cinematic") {
@@ -6884,6 +6783,75 @@ export class UIController {
     return fields.filter(predicate).map((field) => `<option value="${escapeHtml(field.name)}"${field.name === selected ? " selected" : ""}>${escapeHtml(field.alias || field.name)}</option>`).join("");
   }
 
+
+  /**
+   * The Tour editor: one title, edited in place, and one main action. An empty
+   * tour asks for its first chapter; once there is one, Present takes over.
+   */
+  #renderAtlasWorkspace(root, presentation) {
+    const chapters = presentation.chapters || [];
+    const presenting = Boolean(this.presentationState.atlasPresent);
+    const showLinger = presentation.playbackMode !== "manual";
+    const current = this.presentationState.atlasChapterIndex;
+    const menu = actionMenuMarkup("Tour options", `<button type="button" data-atlas-settings>Tour settings</button><button type="button" data-atlas-share data-bar-label="Share" ${chapters.length ? "" : "hidden"}>Share &amp; export</button><a href="./guides/tours/" target="_blank" rel="noopener">Tour tutorial</a>`);
+    const title = presenting
+      ? `<h2>${escapeHtml(presentation.title || "Guided places")}</h2>`
+      : `<input data-atlas-title aria-label="Tour name" type="text" maxlength="80" value="${escapeHtml(presentation.title || "")}" placeholder="Name this tour" autocomplete="off">`;
+    const modeButton = `<button type="button" class="button--primary" data-atlas-mode data-bar-label="${presenting ? "Edit" : "Present"}">${presenting ? "Edit tour" : "Present"}</button>`;
+    const addButton = `<button type="button" class="${chapters.length ? "button--secondary" : "button--primary"}" data-atlas-capture>Add chapter</button>`;
+    const actions = presenting ? modeButton : chapters.length ? `${modeButton}${addButton}` : addButton;
+    const row = (chapter, index) => {
+      const name = chapter.title || `Chapter ${index + 1}`;
+      const detail = [chapter.reverseAddress || chapter.body || "Saved map view", showLinger && chapter.lingerSeconds ? `${chapter.lingerSeconds}s` : ""].filter(Boolean).join(" · ");
+      const more = actionMenuMarkup(`More for ${name}`, `<button type="button" data-atlas-move="-1" data-index="${index}" ${index ? "" : "disabled"}>Move up</button><button type="button" data-atlas-move="1" data-index="${index}" ${index < chapters.length - 1 ? "" : "disabled"}>Move down</button><button type="button" data-atlas-delete="${index}">Delete chapter</button>`);
+      return `<article class="atlas-chapter"><button type="button" data-atlas-go="${index}"${current === index ? ' aria-current="step"' : ""}><span>${index + 1}</span><strong>${escapeHtml(name)}</strong><small title="${escapeHtml(detail)}">${escapeHtml(detail)}</small></button>${presenting ? "" : `<div><button type="button" data-atlas-rename="${index}" aria-label="Edit ${escapeHtml(name)}">Edit</button>${more}</div>`}</article>`;
+    };
+    root.innerHTML = `<section class="mode-dashboard mode-dashboard--atlas"><header><span class="eyebrow">Tour</span></header><div class="atlas-title-control">${title}${menu}</div>${chapters.length ? "" : '<p class="atlas-empty">Frame the first stop.</p>'}<div class="atlas-actions">${actions}</div>${chapters.length ? `<div class="mode-records">${chapters.map(row).join("")}</div>` : ""}</section>`;
+    this.#addPresentationDockControl(root);
+    bindActionMenus(root);
+    root.querySelector("[data-atlas-mode]")?.addEventListener("click", async () => {
+      if (this.mobileAtlasSettingsOpen) {
+        this.presentationState.atlasPresent = true;
+        this.#closeUtilityTab("presentation");
+        return;
+      }
+      this.#stopAtlasStory();
+      this.presentationState.atlasPresent = !this.presentationState.atlasPresent;
+      this.#renderPresentationDashboard(this.projectManager.current.presentation);
+      if (this.presentationState.atlasPresent && chapters.length) await this.#goToAtlasChapter(chapters[0], 0, chapters);
+      else this.#hideAtlasChapterOverlay();
+    });
+    root.querySelector("[data-atlas-capture]")?.addEventListener("click", async (event) => {
+      // Naming the place can take a moment; a second click would save the view twice.
+      const button = event.currentTarget;
+      button.disabled = true;
+      try { await this.#captureAtlasChapter(); } finally { button.disabled = false; }
+    });
+    root.querySelector("[data-atlas-share]").addEventListener("click", () => this.#shareAtlasDialog());
+    root.querySelector("[data-atlas-settings]").addEventListener("click", () => this.#atlasSettingsDialog());
+    const titleInput = root.querySelector("[data-atlas-title]");
+    titleInput?.addEventListener("keydown", (event) => { if (event.key === "Enter") titleInput.blur(); });
+    // Only the name changed, so the panel is not redrawn: leaving the title by
+    // clicking a button would replace that button mid-click and lose the click.
+    titleInput?.addEventListener("change", () => {
+      this.projectManager.patchPresentation({ title: titleInput.value.trim().slice(0, 80) });
+      this.#syncUtilityPanel("presentation");
+    });
+    // Read the saved chapters when a button is used, so an edit made since this was drawn is kept.
+    const saved = () => this.projectManager.current.presentation?.chapters || [];
+    root.querySelectorAll("[data-atlas-go]").forEach((button) => button.addEventListener("click", () => { const index = Number(button.dataset.atlasGo); this.#goToAtlasChapter(chapters[index], index, chapters); }));
+    root.querySelectorAll("[data-atlas-delete]").forEach((button) => button.addEventListener("click", () => this.#saveAtlasChapters(saved().filter((_, index) => index !== Number(button.dataset.atlasDelete)))));
+    root.querySelectorAll("[data-atlas-rename]").forEach((button) => button.addEventListener("click", () => this.#editAtlasChapter(chapters, Number(button.dataset.atlasRename))));
+    root.querySelectorAll("[data-atlas-move]").forEach((button) => button.addEventListener("click", () => {
+      const from = Number(button.dataset.index);
+      const to = from + Number(button.dataset.atlasMove);
+      // The two stops trade places; the open one keeps its highlight and its card.
+      if (current === from) this.presentationState.atlasChapterIndex = to;
+      else if (current === to) this.presentationState.atlasChapterIndex = from;
+      this.#saveAtlasChapters(moveItem(saved(), from, to));
+      root.querySelector(`[data-atlas-rename="${to}"]`)?.focus();
+    }));
+  }
 
   #renderExplorerWorkspace(root, presentation, layer, fields) {
     const state = this.presentationState;
@@ -7755,11 +7723,11 @@ export class UIController {
       return `<label class="atlas-layer-choice"><input type="checkbox" data-atlas-layer-key="${escapeHtml(key)}"${checked ? " checked" : ""} /><span>${escapeHtml(layer.title || "Untitled layer")}</span></label>`;
     }).join("") || `<p class="form-note">This project has no operational layers. The basemap and camera will still be saved.</p>`;
     this.openDialog({
-      eyebrow: "Atlas chapter",
+      eyebrow: "Tour",
       title: "Edit chapter",
       presentationSheet: true,
       content: `<section class="atlas-geocoder"><label class="field"><span>Zoom to a place or address</span><div class="atlas-geocoder__search"><input id="atlas-place-query" type="search" placeholder="Address, place, or longitude, latitude" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="atlas-place-results" aria-expanded="false" /><button id="atlas-place-search" type="button">Find</button></div></label><div id="atlas-place-results" class="atlas-place-results" role="listbox" aria-label="Place suggestions" hidden></div><div class="atlas-reverse-place"><span>Center of view</span><output id="atlas-reverse-address" data-address="${escapeHtml(chapter.reverseAddress || "")}">${escapeHtml(chapter.reverseAddress || "Finding address…")}</output><button id="atlas-use-current-view" type="button">Use current map view</button></div></section><label class="field"><span>Title</span><input id="atlas-editor-title" value="${escapeHtml(chapter.title || "")}" /></label><details class="atlas-chapter-advanced"${this.mobileMedia.matches ? "" : " open"}><summary>More chapter options</summary><div class="atlas-chapter-advanced__content"><label class="field"><span>Description <small>Shown in the lower-right card during the tour</small></span><textarea id="atlas-chapter-body" rows="4">${escapeHtml(chapter.body || "")}</textarea></label><label class="field"><span>Image URL <small>Optional public http(s) image</small></span><input id="atlas-chapter-media" type="url" inputmode="url" placeholder="https://example.com/photo.jpg" value="${escapeHtml(chapter.mediaUrl || "")}" /></label><fieldset class="atlas-camera-fields"><legend>Exact camera</legend><label>Longitude<input id="atlas-camera-longitude" type="number" step="0.000001" value="${escapeHtml(geographicPosition.longitude ?? "")}" /></label><label>Latitude<input id="atlas-camera-latitude" type="number" step="0.000001" value="${escapeHtml(geographicPosition.latitude ?? "")}" /></label><label>Altitude (m)<input id="atlas-camera-altitude" type="number" step="0.1" value="${escapeHtml(geographicPosition.altitude ?? "")}" /></label><label>Heading / angle<input id="atlas-camera-heading" type="number" min="0" max="360" step="0.1" value="${escapeHtml(this.atlasEditingViewState.camera?.heading ?? this.atlasEditingViewState.heading ?? 0)}" /></label><label>Tilt<input id="atlas-camera-tilt" type="number" min="0" max="179" step="0.1" value="${escapeHtml(this.atlasEditingViewState.camera?.tilt ?? this.atlasEditingViewState.tilt ?? 0)}" /></label></fieldset><div class="field-grid"><label class="field"><span>Basemap</span><select id="atlas-chapter-basemap">${basemapOptions}</select></label><label class="field"><span>Linger (seconds) <small>Auto playback only</small></span><input id="atlas-chapter-linger" type="number" min="1" max="120" step="1" value="${Number(chapter.lingerSeconds) || 4}" /></label><label class="field"><span>Camera transition</span><select id="atlas-chapter-transition"><option value="smooth"${chapter.transitionMode !== "instant" ? " selected" : ""}>Smooth camera move</option><option value="instant"${chapter.transitionMode === "instant" ? " selected" : ""}>Cut instantly</option></select></label></div><fieldset class="atlas-layer-fields"><legend>Layers in this chapter</legend>${layerChoices}</fieldset></div></details>`,
-      actions: [{ label: "Save", primary: true, handler: () => {
+      actions: [{ label: "Save chapter", primary: true, handler: () => {
         const mediaUrl = this.dialog.querySelector("#atlas-chapter-media").value.trim();
         if (mediaUrl && !/^https?:\/\//i.test(mediaUrl)) return this.error("Use a full http or https image URL.");
         const lingerSeconds = Math.min(120, Math.max(1, Number(this.dialog.querySelector("#atlas-chapter-linger").value) || 4));
@@ -8685,7 +8653,7 @@ export class UIController {
       this.presentationState = { template: "standard", records: [], visibleRecords: [], selected: null, selectedIds: new Set(), layerUid: null, search: "", category: "" };
       this.#hideAtlasChapterOverlay();
       this.#syncPresentationMobileControls(presentation);
-      if (welcomePanel) welcomePanel.hidden = welcomePanel.dataset.dismissed === "true" && welcomePanel.dataset.reopened !== "true";
+      if (welcomePanel) welcomePanel.hidden = welcomePanel.dataset.reopened !== "true";
       return;
     }
     // Choosing a workflow means the visitor has engaged; the introduction stays dismissed.
@@ -9369,7 +9337,8 @@ export class UIController {
     const added = [];
     for (const config of shared.layers) {
       try {
-        added.push((await loadLayer(config))[0] || null);
+        // A briefing counts on every feature; a map or dashboard shows what fits and says so.
+        added.push((await loadLayer({ ...config, allowPartial: shared.kind !== "briefing" }))[0] || null);
       } catch (error) {
         if (shared.kind === "dashboard") {
           // The rest of the dashboard still works; widgets for this layer say it is missing.
@@ -9900,18 +9869,10 @@ export class UIController {
       document.querySelector("#utility-source-content")?.replaceChildren();
       this.#syncUtilityPanel();
     }
-    const welcomePanel = document.querySelector("#welcome-panel");
-    // On a phone the map is the point once data is loaded; keep the intro only on desktop shared-example landings.
-    if (welcomePanel.dataset.reopened !== "true") {
-      if (layers.length && (!this.keepWelcomeForSharedExample || this.mobileMedia.matches)) this.#dismissWelcome();
-    }
-    const applicationPreset = this.applicationRuntime?.snapshot?.().preset || "standard";
-    const launchSuppressed = welcomePanel.dataset.launchSuppressed === "true";
-    welcomePanel.hidden = welcomePanel.dataset.reopened !== "true" && (welcomePanel.dataset.dismissed === "true" || launchSuppressed || applicationPreset !== "standard");
     const exportable = new Set(this.exportController.listExportableLayers().map((layer) => layer.uid));
     const layerCount = document.querySelector("#layer-count");
-    layerCount.dataset.i18nOptions = JSON.stringify({ count: layers.length });
-    layerCount.textContent = `${layers.length} loaded`;
+    layerCount.textContent = `(${layers.length})`;
+    layerCount.hidden = !layers.length;
     const container = document.querySelector("#layers-list");
     const exampleGuide = this.activeExampleGuide;
     const guide = exampleGuide ? `<section class="example-guide" aria-label="Example tutorial"><div><span class="eyebrow">Example loaded</span><strong>${escapeHtml(exampleGuide.title || "Explore this map")}</strong><p>${escapeHtml(exampleGuide.summary || "See how the data, map symbols, and controls fit together.")}</p></div><button type="button" data-example-guide>Start tutorial</button><button type="button" class="example-guide__close" data-example-guide-close aria-label="Close the tutorial card" title="Close">×</button></section>` : "";
@@ -9922,21 +9883,22 @@ export class UIController {
         // How current the source is, from the service's own edit dates.
         const edited = this.mapController.layerMetadata?.(layer)?.dataLastEditDate;
         const dataDate = edited ? new Date(edited).toLocaleDateString(undefined, { year: "numeric", month: "short" }) : "";
+        const more = actionMenuMarkup(`More for ${layer.title || "this layer"}`, `${layer.queryable && this.mapController.getCapabilities().includes("deck-3d") ? '<button data-layer-action="view3d" title="Show this layer as 3D columns, hexagons, squares or arcs">3D view</button>' : ""}<button data-layer-action="filter" title="Show only matching features on the map">Filter map</button>${layer.queryable || config.sourceType === "geoparquet" ? '<button data-layer-action="query-duckdb" title="Query, join or run spatial analysis on a copy of this layer">Query data</button>' : ''}${layer.queryable ? '<button data-layer-action="chart" title="Chart this layer in a panel linked to the map">Chart</button>' : ""}${layer.queryable ? '<button data-layer-action="flow" title="Make a flow graphic from this layer’s origin and destination fields">Flow graphic</button>' : ""}${layer.queryable && /point/i.test(layer.geometryType || "") ? '<button data-layer-action="hexbin" title="Summarise these points in hexagons: counts, density or a field\'s statistics">Hexagon map</button>' : ""}${layer.queryable && /polygon/i.test(layer.geometryType || "") && numericLayerFields(layer).length ? '<button data-layer-action="random-points" title="Place random points inside each polygon from a numeric field, such as one per 100 people">Random points</button>' : ""}${layer.queryable ? '<button data-layer-action="labels" title="Label features from their fields, a template or fixed text">Labels</button>' : ""}${layer.queryable ? '<button data-layer-action="working-filter" title="Save the features the filter shows as a new layer">Save filtered layer</button>' : ""}<button data-layer-action="source" title="Inspect this data source and open its publisher page">Source</button><button data-layer-action="refresh">Refresh</button><button data-layer-action="advanced-style" title="3D, animation, below ground, filter and saved styles">Advanced style</button><hr /><button data-layer-action="remove">Remove layer</button>`, { className: "layer-card__more" });
         return `<article class="layer-card" data-layer-uid="${escapeHtml(layer.uid)}">
-          <div class="layer-card__head"><label class="layer-toggle"><input type="checkbox" data-layer-visible ${layer.visible ? "checked" : ""} /><span></span></label><div><button type="button" class="layer-card__title" data-layer-action="style" title="Style ${escapeHtml(layer.title)}">${escapeHtml(layer.title)}</button><small>${escapeHtml(config.sourceType === "geoparquet" ? "GeoParquet" : config.sourceType)}${config.workingDataset ? ` · Temporary · ${config.workingDataset.complete === false ? "Incomplete" : "Complete"}` : ""}${config.definitionExpression ? " · Filtered" : ""}${config.refreshInterval ? ` · ${config.refreshInterval}m refresh` : ""}${dataDate ? ` · <span title="When the publisher last edited the data">Data ${escapeHtml(dataDate)}</span>` : ""}</small></div><button data-layer-action="remove" title="Remove layer">×</button></div>
+          <div class="layer-card__head"><label class="layer-toggle"><input type="checkbox" data-layer-visible ${layer.visible ? "checked" : ""} /><span></span></label><div><button type="button" class="layer-card__title" data-layer-action="style" title="Style ${escapeHtml(layer.title)}">${escapeHtml(layer.title)}</button><small>${escapeHtml(config.sourceType === "geoparquet" ? "GeoParquet" : config.sourceType)}${config.workingDataset ? ` · Temporary · ${config.workingDataset.complete === false ? "Incomplete" : "Complete"}` : ""}${config.definitionExpression ? " · Filtered" : ""}${config.refreshInterval ? ` · ${config.refreshInterval}m refresh` : ""}${dataDate ? ` · <span title="When the publisher last edited the data">Data ${escapeHtml(dataDate)}</span>` : ""}</small></div>${more}</div>
           <div class="layer-scale-note" data-layer-scale-note ${scaleMessage ? "" : "hidden"}><span data-scale-text>${escapeHtml(scaleMessage || "")}</span><button type="button" data-layer-action="ignore-scale" title="Draw this layer at every zoom level">Show anyway</button></div>
           <label class="opacity-row"><span>Opacity</span><input data-layer-opacity type="range" min="0" max="1" step="0.05" value="${layer.opacity}" /><output>${Math.round(layer.opacity * 100)}%</output></label>
-          <div class="layer-card__actions layer-card__primary"><button data-layer-action="zoom">Zoom</button>${this.mapController.getQueryableLayer(layer.uid)?.queryable ? '<button data-layer-action="table">Table</button>' : ""}<button data-layer-action="style">Style</button>${layer.queryable ? '<button data-layer-action="working-filter">Create from filter</button>' : ""}${config.workingDataset ? '<button data-layer-action="working-save">Save GeoJSON</button>' : ""}</div>
-          <details class="layer-card__more" ${this.expandedLayerCards.has(layer.uid) ? "open" : ""}><summary>More layer tools</summary><div class="layer-card__actions">${layer.queryable && this.mapController.getCapabilities().includes("deck-3d") ? '<button data-layer-action="view3d" title="Show this layer as 3D columns, hexagons, squares or arcs">3D view</button>' : ""}<button data-layer-action="filter" title="Show only matching features on the map">Filter map</button>${layer.queryable || config.sourceType === "geoparquet" ? '<button data-layer-action="query-duckdb" title="Query, join or run spatial analysis on a copy of this layer">Query data</button>' : ''}${layer.queryable ? '<button data-layer-action="chart" title="Chart this layer in a panel linked to the map">Chart</button>' : ""}${layer.queryable ? '<button data-layer-action="flow" title="Make a flow graphic from this layer’s origin and destination fields">Flow graphic</button>' : ""}${layer.queryable && /point/i.test(layer.geometryType || "") ? '<button data-layer-action="hexbin" title="Summarise these points in hexagons: counts, density or a field\'s statistics">Hexagon map</button>' : ""}${layer.queryable && /polygon/i.test(layer.geometryType || "") && numericLayerFields(layer).length ? '<button data-layer-action="random-points" title="Place random points inside each polygon from a numeric field, such as one per 100 people">Random points</button>' : ""}${layer.queryable ? '<button data-layer-action="labels" title="Label features from their fields, a template or fixed text">Labels</button>' : ""}<button data-layer-action="source" title="Inspect this data source and open its publisher page">Source</button><button data-layer-action="refresh">Refresh</button><button data-layer-action="advanced-style" title="3D, animation, below ground, filter and saved styles">Advanced style</button></div></details>
+          <div class="layer-card__actions layer-card__primary"><button data-layer-action="zoom">Zoom</button>${this.mapController.getQueryableLayer(layer.uid)?.queryable ? '<button data-layer-action="table">Table</button>' : ""}<button data-layer-action="style">Style</button>${config.workingDataset ? '<button data-layer-action="working-save">Save GeoJSON</button>' : ""}</div>
         </article>`;
       }).join("")}`
-      : '<div class="empty-state empty-state--layers"><p data-i18n="workspace:layers.empty">No layers yet. Add data to start.</p><div class="empty-state__actions"><button type="button" data-empty-action="data-arcgis" data-i18n="workspace:layers.addArcgis">ArcGIS service</button><button type="button" data-empty-action="data-geojson" data-i18n="workspace:layers.addGeoUrl">Geo URL</button><button type="button" data-empty-action="data-file" data-i18n="workspace:layers.addFile">Local file</button><button type="button" data-empty-action="data-popular" data-i18n="workspace:layers.tryExample">Try an example</button></div></div>';
+      : '<div class="empty-state empty-state--layers"><p data-i18n="workspace:layers.empty">No layers yet. Add data to start.</p><div class="empty-state__actions"><button type="button" class="button--primary" data-empty-action="data-link" data-i18n="workspace:layers.addData">Add data</button><button type="button" class="button--secondary" data-empty-action="data-popular" data-i18n="workspace:layers.tryExample">Try an example</button></div></div>';
     container.querySelector("[data-example-guide]")?.addEventListener("click", () => this.#startExampleWalkthrough());
     container.querySelector("[data-example-guide-close]")?.addEventListener("click", () => {
       this.activeExampleGuide = null;
       this.#renderLayers();
     });
     container.querySelectorAll(".layer-card").forEach((card) => this.#bindLayerCard(card));
+    bindActionMenus(container);
   }
 
   #layerScaleMessage(layer) {
@@ -9956,7 +9918,6 @@ export class UIController {
 
   #bindLayerCard(card) {
     const uid = card.dataset.layerUid;
-    card.querySelector(".layer-card__more")?.addEventListener("toggle", (event) => { if (event.currentTarget.open) this.expandedLayerCards.add(uid); else this.expandedLayerCards.delete(uid); });
     card.querySelector("[data-layer-visible]").addEventListener("change", (event) => this.mapController.setVisibility(uid, event.target.checked));
     card.querySelector("[data-layer-opacity]").addEventListener("input", (event) => {
       this.mapController.setOpacity(uid, event.target.value);
@@ -11464,12 +11425,12 @@ export class UIController {
     } else if (remainsDocked) this.#syncUtilityPanel("dialog");
   }
 
-  toast(message) {
+  toast(message, { duration = 4500 } = {}) {
     const toast = document.createElement("div");
     toast.className = "toast";
     toast.textContent = message;
     document.querySelector("#toast-region").append(toast);
-    setTimeout(() => toast.remove(), 4500);
+    setTimeout(() => toast.remove(), duration);
   }
 
   error(message) {

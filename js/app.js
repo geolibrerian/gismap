@@ -1,11 +1,11 @@
 import { SelectionStore } from "./data/selection-store.js?v=0.105.0-select";
 import { WorkingStore } from "./data/working-store.js?v=0.105.0-select";
-import { buildManifest, createPublicStateApi } from "./application-manifest.js?v=0.105.0-select";
-import { createActionsApi } from "./application-actions.js?v=0.105.0-select";
+import { buildManifest, createPublicStateApi } from "./application-manifest.js?v=0.106.0-partial";
+import { createActionsApi } from "./application-actions.js?v=0.106.0-partial";
 import { events } from "./events.js?v=0.18.2";
 import { AuthController } from "./engines/arcgis/arcgis-auth.js?v=0.98.10-readout-position";
-import { MapController } from "./map-controller.js?v=0.105.0-select";
-import { listEngines } from "./engines/engine-registry.js?v=0.105.0-select";
+import { MapController } from "./map-controller.js?v=0.106.0-partial";
+import { listEngines } from "./engines/engine-registry.js?v=0.106.0-partial";
 import { chooseEngine } from "./engine-preference.js?v=0.52.5";
 import { BASEMAP_IDS } from "./basemap-catalog.js?v=0.53.0-gallery1";
 import { ProjectManager } from "./project.js?v=0.103.4-markers";
@@ -13,24 +13,24 @@ import { IdentifyController } from "./identify.js?v=0.55.0-intel-zoom";
 import { AttributeTableController } from "./attribute-table.js?v=0.105.0-select";
 import { AIController } from "./ai.js?v=0.95.5-ai-menu";
 import { ToolManager } from "./tool-manager.js?v=0.37.0";
-import { UIController } from "./ui.js?v=0.105.0-select";
+import { UIController } from "./ui.js?v=0.106.0-simplify";
 import { ExportController } from "./export/export-controller.js?v=0.105.0-select";
 import { SHARE_BASEMAPS, parseShareParameters } from "./share.js?v=0.71.0-subsurface";
 import { readShareLocation } from "./map-share.js?v=0.102.2-umd-loader";
 import { decodeEmbeddedTour } from "./tour-share.js?v=0.55.0-readable1";
 import { decodeFieldTask, featureLayerUrl, readFieldTaskHash, readFocus } from "./field-task-share.js?v=0.71.0-subsurface";
 import { readFieldNoteHash } from "./field-note-link.js?v=0.71.0-subsurface";
-import { POPULAR_SERVICES } from "./catalog.js?v=0.71.0-subsurface";
+import { POPULAR_SERVICES } from "./catalog.js?v=0.106.0-partial";
 import { ApplicationRuntime } from "./application-runtime.js?v=0.104.0-memory";
 import { PanelManager } from "./panel-manager.js?v=0.18.2";
 import { MobilePanelManager } from "./mobile-panel-manager.js?v=0.18.2";
 import { MobileWorkflowRouter } from "./mobile-workflow-router.js?v=0.82.0-geopdf";
-import { createClientApi } from "./briefing-api.js?v=0.105.0-select";
+import { createClientApi } from "./briefing-api.js?v=0.106.0-simplify";
 import { createPrintApi, hasWebgl, registerPrintTools, webglIssue } from "./print-api.js?v=0.104.0-memory";
 import { MAP_TEMPLATES } from "./map-templates.js?v=0.103.7-christmas";
 import { readProjectFromPng } from "./smart-image.js?v=0.82.0-geopdf";
 import { registerAuthoringTools } from "./agent-authoring-tools.js?v=0.53.0";
-import { createCameraApi, createLayersApi } from "./layers-api.js?v=0.104.0-memory";
+import { createCameraApi, createLayersApi } from "./layers-api.js?v=0.106.0-partial";
 import { registerLayerTools } from "./layer-tools.js?v=0.29.0";
 import { createSpatialAnalysisApi } from "./spatial-analysis.js?v=0.105.0-select";
 import { createMapSpecApi } from "./map-spec-api.js?v=0.105.0-select";
@@ -41,12 +41,12 @@ import { ResourceManager } from "./data/resource-manager.js?v=0.104.0-memory";
 import { watchMemory } from "./memory-panel.js?v=0.105.0-select";
 import { setRequestGate } from "./engines/maplibre/arcgis-service.js?v=0.105.0-select";
 import { LOCATION_REPORT_SECTIONS, locationReportPrompt, normalizeLocationReport } from "./location-report.js?v=0.82.0-geopdf";
-import { MAP_TUTORIALS } from "./workspace-walkthrough.js?v=0.103.1-quakes-tutorial";
+import { MAP_TUTORIALS } from "./workspace-walkthrough.js?v=0.106.0-simplify";
 import { GisMapError, ERROR_CODES } from "./gismap-errors.js?v=0.54.0-print";
 import { createAeoMeasurement } from "./aeo-measurement.js?v=0.1.0";
-import { startInterfaceLanguage } from "./i18n/index.js?v=0.104.0-memory";
+import { startInterfaceLanguage } from "./i18n/index.js?v=0.106.0-simplify";
 
-import { loadSharedLayer } from "./shared-layer-loader.js?v=0.104.0-memory";
+import { loadSharedLayer } from "./shared-layer-loader.js?v=0.106.0-partial";
 import { probeArcGisDirectory } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { allowedParents, validConsoleMessage } from "./si-console-embed.js?v=0.67.0-si-console";
 import { SiConnection, siEndpoints } from "./si-connection.js?v=0.72.0-si-maps";
@@ -571,7 +571,7 @@ async function start() {
         for (const url of new Set(shared.task.features.map((feature) => feature.layerUrl).filter(Boolean))) {
           if (loaded.has(url)) continue;
           try {
-            await loadSharedLayer(mapController, { url, serviceType: "arcgis-auto", renderer: shared.task.layerStyles?.[url] || null });
+            await loadSharedLayer(mapController, { url, allowPartial: true, serviceType: "arcgis-auto", renderer: shared.task.layerStyles?.[url] || null });
           } catch (error) {
             events.publish("app:error", { message: `A field task layer failed to load: ${error.message}` });
           }

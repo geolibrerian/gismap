@@ -99,8 +99,8 @@
     <link rel="preconnect" href="https://js.arcgis.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="./css/app.css?v=0.104.0-memory" />
-    <link rel="stylesheet" href="./css/fieldwork.css?v=0.103.4-markers" />
+    <link rel="stylesheet" href="./css/app.css?v=0.106.0-simplify" />
+    <link rel="stylesheet" href="./css/fieldwork.css?v=0.106.0-simplify" />
     <link rel="stylesheet" href="./css/si-maps.css?v=0.72.0-si-maps" />
     <!-- three.js for point clouds, models and 3D animation; loaded only when a 3D layer is added. -->
     <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/" } }</script>
@@ -260,6 +260,7 @@
               <hr />
               <span data-i18n="menu:tools.mapTools" class="menu__label">Map tools</span>
               <button data-i18n="menu:tools.walkthrough" data-action="tools-walkthrough">Walk through tools and menus</button>
+              <button data-i18n="workspace:rail.welcome" data-action="welcome-toggle">Open welcome panel</button>
               <button data-i18n="menu:tools.createAnAnimationGuide" data-action="guide-cinematic">Create an animation (guide)</button>
               <button data-i18n="menu:tools.memoryPerformance" data-action="tools-memory">Memory &amp; performance</button>
               <button data-i18n="menu:tools.legend" data-requires-capability="legend" data-widget="legend">Legend</button>
@@ -353,10 +354,10 @@
           </details>
 
           <details id="layers-panel" class="panel layers-panel" open>
-            <summary><span data-i18n="workspace:rail.layers">Layers</span><small id="layer-count" data-i18n="workspace:layers.count" data-i18n-options='{"count":0}'>0 loaded</small></summary>
+            <summary><span data-i18n="workspace:rail.layers">Layers</span><small id="layer-count" hidden>(0)</small></summary>
             <div class="panel__body">
               <div id="layers-list" class="layers-list">
-                <div class="empty-state empty-state--layers"><p data-i18n="workspace:layers.empty">No layers yet. Add data to start.</p><div class="empty-state__actions"><button type="button" data-empty-action="data-arcgis" data-i18n="workspace:layers.addArcgis">ArcGIS service</button><button type="button" data-empty-action="data-geojson" data-i18n="workspace:layers.addGeoUrl">Geo URL</button><button type="button" data-empty-action="data-file" data-i18n="workspace:layers.addFile">Local file</button><button type="button" data-empty-action="data-popular" data-i18n="workspace:layers.tryExample">Try an example</button></div></div>
+                <div class="empty-state empty-state--layers"><p data-i18n="workspace:layers.empty">No layers yet. Add data to start.</p><div class="empty-state__actions"><button type="button" class="button--primary" data-empty-action="data-link" data-i18n="workspace:layers.addData">Add data</button><button type="button" class="button--secondary" data-empty-action="data-popular" data-i18n="workspace:layers.tryExample">Try an example</button></div></div>
               </div>
             </div>
           </details>
@@ -399,7 +400,6 @@
             <a href="./discover/ai/" target="_blank" rel="noopener" data-i18n="welcome.ai">Create with AI</a>
             <a href="./discover/about/" target="_blank" rel="noopener" data-i18n="welcome.about">About GISMap Online</a>
           </div>
-          <label class="welcome-panel__preference"><input id="welcome-suppress" type="checkbox" /> <span data-i18n="welcome.suppress">Don’t show this welcome automatically</span></label>
         </section>
         <aside id="atlas-chapter-overlay" class="atlas-chapter-overlay" hidden aria-live="polite">
           <div class="atlas-chapter-overlay__copy">
@@ -600,6 +600,6 @@
     </section>
     <noscript>GISMap Online is a geospatial application and needs JavaScript. Without it, a map can still be described as a link: see <a href="./llms.txt">/llms.txt</a> and the <a href="./guides/ai-agents/">guide for AI agents</a>.</noscript>
 <script src="./installation-config.js"></script>
-<script type="module" src="./js/app.js?v=0.105.0-select"></script>
+<script type="module" src="./js/app.js?v=0.106.0-simplify"></script>
   </body>
 </html>

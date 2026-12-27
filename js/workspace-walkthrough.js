@@ -5,10 +5,10 @@ export const WALKTHROUGH_STEPS = [
   { title: 'Find a place', desktop: '.studio-header__search', mobile: '[data-mobile-panel="places-panel"]', description: 'Use Places to search for a location and move the map there.' },
   { title: 'Workspaces', desktop: '.workspace-rail', mobile: '.mobile-panel-nav', description: 'Switch between the map, briefing, tours and other workflows. Your map stays available as you work.' },
   { title: 'Layers and data', desktop: '#layers-panel', mobile: '[data-mobile-panel="layers-panel"]', description: 'Layers holds your data. Add services, Geo URLs, local files or examples, then manage visibility, styling and the attribute table.' },
-  { title: 'Notes, tasks and drawing', desktop: '.workspace-tabs', mobile: '.mobile-map-tool-strip', description: 'Use Notes & Tasks for observations and field work, and Draw for map annotations. On smaller screens these tools are in the map toolbar and menu.' },
+  { title: 'Notes, tasks and drawing', desktop: '.workspace-rail [data-workspace="notes"]', mobile: '.mobile-map-tool-strip', description: 'Use Notes & Tasks for observations and field work, and Draw for map annotations. On smaller screens these tools are in the map toolbar and menu.' },
   { title: 'Map controls', desktop: '#map-navigation-toggle', mobile: '#map-navigation-toggle', description: 'Use the map controls to zoom, reset north, switch to 3D and access camera tools. The chevron expands or hides the controls.' },
   { title: 'Project and sharing', desktop: '.studio-header__project', mobile: '#mobile-menu-toggle', description: 'Open Project to manage project details and save or export your work. Share provides the available map-sharing options.' },
-  { title: 'Make something', desktop: '.workspace-rail__welcome, #welcome-panel', mobile: '#mobile-menu-toggle', description: 'Open Welcome from the workspace toolbar to start a briefing, tour or dashboard. You can revisit this walkthrough from the Tools menu.' },
+  { title: 'Make something', desktop: '.workspace-rail__welcome, #welcome-panel', mobile: '#mobile-menu-toggle', description: 'Open Welcome from the workspace toolbar or the Tools menu to start a briefing, tour or dashboard. You can revisit this walkthrough from the Tools menu.' },
 ];
 
 // Examples are living public datasets, so the first guide concentrates on
@@ -51,7 +51,7 @@ export const MAP_TUTORIALS = Object.freeze({
       { title: "Sum the dots into hexagons", desktop: layerCard(1), mobile: LAYERS_PANEL, description: "Hexagon binning added up the people the dots represent in each H3 cell at resolution 8, about 0.74 km² a cell. Every cell is the same size, so cells compare fairly, and each sum is the people in that cell to within the rounding of the dots." },
       { id: "legend", title: "Read the legend", desktop: "#utility-legend-content", mobile: LAYERS_PANEL, description: "Colour shows people per cell, in classes taken from the data. The same number sets each cell’s height, so the tallest, darkest cells are the most crowded square kilometre or so." },
       { title: "Explore in 3D", desktop: "#viewDiv", mobile: "#viewDiv", description: "Tilt and turn the map with the 3D and compass controls, or drag with the right mouse button. Select a hexagon to see its h3_id, point_count, represents_sum (people) and density_km2." },
-      { title: "Make your own", desktop: `${layerCard(3)} .layer-card__more`, mobile: LAYERS_PANEL, description: "On any polygon layer with a count, More layer tools > Random points makes the dots. On the dots, More layer tools > Hexagon map makes the hexagons. Both run in your browser, and the results stay on this device." },
+      { title: "Make your own", desktop: `${layerCard(3)} .layer-card__more`, mobile: LAYERS_PANEL, description: "On any polygon layer with a count, ⋯ > Random points makes the dots. On the dots, ⋯ > Hexagon map makes the hexagons. Both run in your browser, and the results stay on this device." },
     ],
   },
 });

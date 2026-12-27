@@ -1645,7 +1645,7 @@ export class MaplibreEngine {
     record.handle = layerHandle(record);
     this.#renderLegend();
     this.events.publish("layer:added", { layer: record.handle, config: this.getLayerConfig(record) });
-    if (record.truncated) this.events.publish("app:error", { message: this.#partialMessage(record) });
+    if (record.truncated) this.events.publish("app:error", { message: this.#partialMessage(record), notice: true });
     return record.handle;
   }
 
@@ -1750,7 +1750,7 @@ export class MaplibreEngine {
       this.#hold(record, loaded);
       record.geometryType ||= geometryTypeOf(loaded.features);
       redraw();
-      if (loaded.truncated) this.events.publish("app:error", { message: this.#partialMessage(record) });
+      if (loaded.truncated) this.events.publish("app:error", { message: this.#partialMessage(record), notice: true });
       this.events.publish("layer:changed", { uid: record.uid });
       this.#sharpen();
     }).catch((error) => {
@@ -2023,7 +2023,7 @@ export class MaplibreEngine {
       if (signal.aborted || !this.#records.has(record.uid)) return;
       this.#hold(record, loaded);
       record.loadFailed = null;
-      if (loaded.truncated) this.events.publish("app:error", { message: this.#partialMessage(record) });
+      if (loaded.truncated) this.events.publish("app:error", { message: this.#partialMessage(record), notice: true });
     } else if (record.url) {
       const response = await fetch(record.url);
       if (!response.ok) return;
@@ -2243,7 +2243,7 @@ export class MaplibreEngine {
         this.#hold(record, loaded);
         record.filterCommitted = { where: value, configWhere: persist ? value : record.config.definitionExpression };
         this.#refresh(record, { data: true });
-        if (loaded.truncated) this.events.publish("app:error", { message: this.#partialMessage(record, "matching features") });
+        if (loaded.truncated) this.events.publish("app:error", { message: this.#partialMessage(record, "matching features"), notice: true });
         this.events.publish("layer:changed", { uid: record.uid });
       }).catch((error) => {
         if (record.filterRequest !== request || !this.#records.has(record.uid)) return;

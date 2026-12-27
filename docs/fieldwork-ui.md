@@ -6,15 +6,18 @@ This branch implements the Fieldwork brand guide as an update to the existing GI
 
 - A 56 px desktop header contains the existing menus, live place search, project name, appearance switch and sharing. Cmd/Ctrl+K focuses search.
 - A 52 px rail opens Explore, Layers, Notes & Tasks, Draw, Briefings, Tours and the assistant. Layers is the initial workspace. Selection and dock width persist locally.
-- The left dock starts at 372 px including the rail. Drag its edge, or focus the separator and use Left/Right/Home/End, to resize it. Collapsing leaves the rail available.
+- The left dock starts at 356 px including the rail. Drag its edge, or focus the separator and use Left/Right/Home/End, to resize it. Choosing the open workspace on the rail again collapses it; so does the button in the footer. The rail stays available.
+- A first visit opens straight on the map. Welcome opens from the rail, Tools → Open welcome panel, or `?welcome=1`.
 - Existing mobile routing and bottom sheets remain in use. The live search and menu nodes return to their mobile hosts when the viewport changes; forms and map canvases are not duplicated.
 - Zoom, north reset and 2D/3D remain visible. Camera increments, locate, home and basemaps live in a disclosure. Escape closes the camera menu.
 
 ## Workflows
 
-- **Add layer:** choose a local file, ArcGIS service, Geo URL or the data catalog.
+- **Add data:** an empty Layers panel offers Add data (one field for any link, or a file) and Try an example. The Data menu keeps every source.
+- **Layer card:** visibility, name, Zoom, Table and Style stay visible; everything else is in the ⋯ menu (`js/action-menu.js`).
+- **Tour:** the title is edited in place. An empty tour has one primary action, Add chapter; with chapters, Present is primary. Settings and sharing are in the ⋯ menu.
 - **Map Notes:** target and note first; optional metadata and map context use disclosures. Draft/session warnings and validation remain available. The existing right-panel separator handles resizing.
-- **Style:** one panel with two tabs. Style holds the flat look (what varies, colours, symbols, sizes and classes). Advanced holds everything else: 3D, animated effect with suggested animations, below ground, filter, saved styles and sharing. Both keep unsaved input while you switch. Live preview draws changes as you make them; Advanced style under More layer tools opens the panel on its second tab.
+- **Style:** one panel with two tabs. Style holds the flat look (what varies, colours, symbols, sizes and classes). Advanced holds everything else: 3D, animated effect with suggested animations, below ground, filter, saved styles and sharing. Both keep unsaved input while you switch. Live preview draws changes as you make them; Advanced style in the layer’s ⋯ menu opens the panel on its second tab.
 - **ArcGIS service:** URL and optional title first; type, refresh and compatibility help under Advanced settings. Connection errors stay outside the disclosure.
 - **DuckDB:** Local file, Remote URL and Advanced tabs. Import/load starts the existing runtime on demand. SQL, runtime controls and technical help remain in Advanced. Local data is still cleared on reload.
 - Briefing and tour empty-state copy is shorter; their existing authoring workflows remain intact.

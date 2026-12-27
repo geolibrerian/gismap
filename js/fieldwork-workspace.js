@@ -46,21 +46,19 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
   rail.dataset.i18nAriaLabel = 'workspace:rail.label';
   // [id, translation key, English]; tests/i18n-locales.test.mjs matches each pair to locales/en.
   const railItems = [['explore', 'workspace:rail.explore', 'Explore'], ['layers', 'workspace:rail.layers', 'Layers'], ['notes', 'workspace:rail.notes', 'Notes & tasks'], ['draw', 'workspace:rail.draw', 'Draw'], ['briefs', 'workspace:rail.briefs', 'Briefings'], ['tours', 'workspace:rail.tours', 'Tours'], ['cinematic', 'workspace:rail.cinematic', 'Cinematic mode'], ['print', 'workspace:rail.print', 'Print Editor'], ['ai', 'workspace:rail.ai', 'Ask GISMap Online']];
-  rail.innerHTML = railItems.map(([id, key, label]) => `<button type="button" data-workspace="${id}" aria-label="${label}" title="${label}" data-i18n-aria-label="${key}" data-i18n-title="${key}" aria-pressed="false">${workspaceIcon(id)}<span data-i18n="${key}">${label}</span></button>`).join('') + `<button type="button" class="workspace-rail__welcome" aria-label="Open welcome panel" title="Open welcome panel" data-i18n-aria-label="workspace:rail.welcome" data-i18n-title="workspace:rail.welcome" aria-controls="welcome-panel" aria-expanded="false" hidden>${workspaceIcon('welcome')}<span data-i18n="workspace:rail.welcomeShort">Welcome · open anytime</span></button><button type="button" class="workspace-rail__settings" aria-label="Display settings" title="Display settings" data-i18n-aria-label="settings:display.title" data-i18n-title="settings:display.title">${workspaceIcon('settings')}<span data-i18n="workspace:rail.settings">Settings</span></button>`;
-  const tabs = document.createElement('nav');
-  tabs.className = 'workspace-tabs';
-  tabs.setAttribute('aria-label', 'Workspace panels');
-  tabs.dataset.i18nAriaLabel = 'workspace:tabs.label';
-  tabs.innerHTML = '<button type="button" data-workspace="layers" data-i18n="workspace:rail.layers">Layers</button><button type="button" data-workspace="notes" data-i18n="workspace:rail.notes">Notes & tasks</button><button type="button" data-workspace="explore" data-i18n="workspace:rail.explore">Explore</button><button type="button" class="workspace-collapse" aria-label="Collapse workspace" title="Collapse workspace" data-i18n-aria-label="workspace:tabs.collapse" data-i18n-title="workspace:tabs.collapse">‹</button>';
-  sidebar.prepend(tabs);
+  rail.innerHTML = railItems.map(([id, key, label]) => `<button type="button" data-workspace="${id}" aria-label="${label}" title="${label}" data-i18n-aria-label="${key}" data-i18n-title="${key}" aria-pressed="false">${workspaceIcon(id)}<span data-i18n="${key}">${label}</span></button>`).join('') + `<button type="button" class="workspace-rail__welcome" aria-label="Open welcome panel" title="Open welcome panel" data-i18n-aria-label="workspace:rail.welcome" data-i18n-title="workspace:rail.welcome" aria-controls="welcome-panel" aria-expanded="false">${workspaceIcon('welcome')}<span data-i18n="workspace:rail.welcomeShort">Welcome · open anytime</span></button><button type="button" class="workspace-rail__settings" aria-label="Display settings" title="Display settings" data-i18n-aria-label="settings:display.title" data-i18n-title="settings:display.title">${workspaceIcon('settings')}<span data-i18n="workspace:rail.settings">Settings</span></button>`;
+  // Every workspace can be put away from the same place; the rail brings it back.
+  const collapse = document.createElement('button');
+  collapse.type = 'button'; collapse.className = 'workspace-collapse'; collapse.title = 'Collapse workspace';
+  collapse.setAttribute('aria-label', 'Collapse workspace');
+  collapse.dataset.i18nAriaLabel = collapse.dataset.i18nTitle = 'workspace:tabs.collapse';
+  collapse.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14 6-6 6 6 6"/></svg>';
+  collapse.addEventListener('click', () => { showSidebar(false); rail.querySelector('[data-workspace][aria-pressed="true"]')?.focus(); });
+  sidebar.querySelector('.sidebar__footer').append(collapse);
   const resizer = document.createElement('div');
   resizer.className = 'workspace-resizer';
   resizer.tabIndex = 0; resizer.setAttribute('role', 'separator'); resizer.setAttribute('aria-label', 'Resize workspace'); resizer.dataset.i18nAriaLabel = 'workspace:tabs.resize'; resizer.setAttribute('aria-orientation', 'vertical');
   sidebar.append(resizer);
-  const layerActions = document.createElement('div');
-  layerActions.className = 'workspace-layer-actions';
-  layerActions.innerHTML = '<span data-i18n="workspace:layers.mine">Your map layers</span>';
-  document.querySelector('#layers-panel > .panel__body').prepend(layerActions);
   const basemaps = document.createElement('section');
   basemaps.className = 'workspace-basemaps';
   basemaps.innerHTML = '<label class="field"><span data-i18n="workspace:layers.basemap">Basemap</span><select aria-label="Basemap" data-i18n-aria-label="workspace:layers.basemap"></select></label>';
@@ -77,24 +75,23 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
   header.querySelector('.studio-theme').addEventListener('click', theme);
   rail.querySelector('.workspace-rail__settings').addEventListener('click', () => action('tools-display'));
   const welcomeButton = rail.querySelector('.workspace-rail__welcome');
+  let welcomeWasOpen = false;
   let welcomeIntroduced = false;
   let welcomeCueTimer;
   const syncWelcome = () => {
-    const panel = document.querySelector('#welcome-panel');
-    const dismissed = panel?.dataset.dismissed === 'true';
-    // Shared links start with the panel hidden and never announce a dismissal, so the button must already be there.
-    welcomeButton.hidden = !dismissed && panel?.dataset.launchSuppressed !== 'true';
-    welcomeButton.setAttribute('aria-expanded', String(Boolean(panel && !panel.hidden)));
-    if (dismissed && !welcomeIntroduced) {
+    const open = document.querySelector('#welcome-panel')?.hidden === false;
+    welcomeButton.setAttribute('aria-expanded', String(open));
+    // The first time the panel is put away, show where it went.
+    if (welcomeWasOpen && !open && !welcomeIntroduced) {
       welcomeIntroduced = true;
       welcomeButton.classList.add('is-introduced');
       clearTimeout(welcomeCueTimer);
       welcomeCueTimer = setTimeout(() => welcomeButton.classList.remove('is-introduced'), 5000);
     }
+    welcomeWasOpen = open;
   };
   welcomeButton.addEventListener('click', () => { welcomeButton.classList.remove('is-introduced'); action('welcome-toggle'); });
   ui.events.subscribe('welcome:visibility-changed', syncWelcome);
-  tabs.querySelector('.workspace-collapse').addEventListener('click', () => showSidebar(false));
   document.body.append(header, rail);
   let storage = null;
   try { storage = globalThis.localStorage; } catch { /* Session-only layout. */ }
@@ -132,6 +129,8 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
     if (id === 'ai') { action('tools-assistant'); return; }
     if (id === 'print') { action('export-pdf-editor'); return; }
     if (id === 'briefs' || id === 'tours') {
+      showSidebar(true);
+      if (id === currentWorkspace()) return;
       document.querySelector(`.desktop-workflows-menu [data-mobile-workflow="${id === 'briefs' ? 'briefing' : 'tours'}"]`)?.click();
       return;
     }
@@ -151,7 +150,25 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
     syncPanels();
     if (id === 'explore') document.querySelector('#place-query')?.focus();
   };
-  [rail,tabs].forEach(nav => nav.querySelectorAll('[data-workspace]').forEach(button => button.addEventListener('click', () => select(button.dataset.workspace))));
+  const sidebarShown = () => !document.body.classList.contains('sidebar-collapsed');
+  const currentWorkspace = () => {
+    const mode = app.dataset.presentation;
+    return !mode || mode === 'standard' ? selected : { briefing: 'briefs', atlas: 'tours', cinematic: 'cinematic' }[mode] || '';
+  };
+  rail.querySelectorAll('[data-workspace]').forEach(button => button.addEventListener('click', () => {
+    // The open workspace's own button puts it away. The welcome panel covers it, so that goes first.
+    const welcomeOpen = document.querySelector('#welcome-panel')?.hidden === false;
+    if (button.dataset.workspace === currentWorkspace() && sidebarShown() && !welcomeOpen) showSidebar(false);
+    else select(button.dataset.workspace);
+  }));
+  const syncRail = () => rail.querySelectorAll('[data-workspace]').forEach(button => {
+    const current = button.dataset.workspace === currentWorkspace();
+    button.setAttribute('aria-pressed', String(current));
+    if (current) button.setAttribute('aria-expanded', String(sidebarShown()));
+    else button.removeAttribute('aria-expanded');
+  });
+  let shown = sidebarShown();
+  new MutationObserver(() => { if (shown !== sidebarShown()) { shown = sidebarShown(); syncRail(); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   function syncPanels() {
     const active = document.body.classList.contains('fieldwork-desktop');
     if (active) document.body.dataset.navigationLayout = 'studio';
@@ -177,14 +194,13 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
     });
     layoutControls.querySelector('[data-layout-restore]').disabled = !layout.previous;
     ui.events.publish('context:workspace-changed', { workspace: selected, pinnedPanels: layout.pinned });
-    const currentWorkspace = standard ? selected : app.dataset.presentation === 'briefing' ? 'briefs' : app.dataset.presentation === 'atlas' ? 'tours' : app.dataset.presentation === 'cinematic' ? 'cinematic' : '';
-    [rail,tabs].forEach(nav => nav.querySelectorAll('[data-workspace]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.workspace === currentWorkspace))));
+    syncRail();
   }
   const sync = () => {
     // Classic mode keeps the pre-Fieldwork desktop layout: sidebar brand, menu bar and search.
     const active = !ui.mobileMedia.matches && app.dataset.applicationLayout !== 'globe' && !classic();
     document.body.classList.toggle('fieldwork-desktop', active);
-    header.hidden = rail.hidden = tabs.hidden = resizer.hidden = !active;
+    header.hidden = rail.hidden = collapse.hidden = resizer.hidden = !active;
     if (active) {
       header.prepend(brand, menu);
       header.querySelector('.studio-header__search').append(search);
@@ -210,14 +226,18 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
     button.setAttribute('aria-pressed', String(dark));
   };
   new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme','data-skin'] });
-  const setWidth = value => {
+  const setWidth = (value, keep = true) => {
     const width = Math.max(320, Math.min(480, window.innerWidth * .4, value));
     document.body.style.setProperty('--workspace-width', `${width}px`);
     resizer.setAttribute('aria-valuenow', String(Math.round(width)));
     resizer.setAttribute('aria-valuemin','320'); resizer.setAttribute('aria-valuemax',String(Math.min(480, Math.floor(window.innerWidth * .4))));
-    save('gismap:workspace-width', String(width)); ui.mapController.resize();
+    if (keep) save('gismap:workspace-width', String(width));
+    ui.mapController.resize();
   };
-  setWidth(Number(read('gismap:workspace-width', '372')) || 372);
+  // A 52 px rail and a 304 px panel leave the map 60% of a 1024 × 768 window.
+  // Earlier versions stored their 372 px default on every visit, so that value was not a choice.
+  const savedWidth = Number(read('gismap:workspace-width', '356'));
+  setWidth(savedWidth && savedWidth !== 372 ? savedWidth : 356, false);
   resizer.addEventListener('pointerdown', event => { resizer.setPointerCapture(event.pointerId); });
   resizer.addEventListener('pointermove', event => { if (resizer.hasPointerCapture(event.pointerId)) setWidth(event.clientX); });
   resizer.addEventListener('pointerup', event => { if (resizer.hasPointerCapture(event.pointerId)) resizer.releasePointerCapture(event.pointerId); });

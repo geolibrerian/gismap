@@ -25,8 +25,8 @@ assert.match(html, /id="welcome-close"[^>]*aria-label="Dismiss introduction"/);
 assert.doesNotMatch(ui, /welcomePanel\.hidden\s*=\s*Boolean\(layers\.length\)/);
 assert.match(ui, /button\.closest\("#welcome-panel"\)/);
 assert.match(ui, /if \(open\) this\.#dismissWelcome\(\)/);
-assert.match(ui, /keepWelcomeForSharedExample/);
-assert.match(ui, /if \(layers\.length && \(!this\.keepWelcomeForSharedExample \|\| this\.mobileMedia\.matches\)\) this\.#dismissWelcome\(\)/);
+// The introduction ships closed: a first visit opens on the map.
+assert.match(html, /<section id="welcome-panel"[^>]*\shidden/);
 // The welcome panel is never remembered as dismissed (other session state, such as reopening the basemap gallery, may use sessionStorage).
 assert.doesNotMatch(ui, /WELCOME_DISMISSED_KEY|sessionStorage[^\n]*welcome/i);
 assert.match(ui, /data-ai-selection/);

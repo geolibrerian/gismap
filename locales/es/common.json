@@ -35,7 +35,6 @@
     "headline": "Empieza con un mapa, no con un manual.",
     "intro": "Crea mapas interactivos e informes cartográficos en tu navegador. Abre servicios públicos de ArcGIS, archivos GeoJSON o locales, aplica estilos a tus datos y comparte un enlace público al mapa, sin cuenta de GISMap Online ni instalación.",
     "learn": "Aprende a usar GISMap Online",
-    "start": "Empezar a mapear",
-    "suppress": "No mostrar esta bienvenida automáticamente"
+    "start": "Empezar a mapear"
   }
 }

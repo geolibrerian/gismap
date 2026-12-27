@@ -58,7 +58,7 @@ button { transition: background-color 140ms ease, border-color 140ms ease, color
 button:disabled { cursor: not-allowed; opacity: .5; }
 .icon-button { width: 40px; height: 40px; border-radius: 8px; }
 :is(.studio-header, .workspace-rail, .map-nav) svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.studio-header[hidden], .workspace-rail[hidden], .workspace-tabs[hidden], .workspace-resizer[hidden] { display: none; }
+.studio-header[hidden], .workspace-rail[hidden], .workspace-resizer[hidden] { display: none; }
 .studio-header { position: fixed; z-index: 45; inset: 0 0 auto; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 16px 0 10px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); background: var(--surface-panel); }
 .studio-header .brand { flex: 0 0 184px; height: 56px; padding: 4px 8px; gap: 8px; border: 0; background: transparent; box-shadow: none; }
 .studio-header .brand__mark { width: 40px; height: 40px; }
@@ -92,14 +92,12 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .workspace-rail .workspace-rail__welcome.is-introduced { color:var(--selected-ink); background:var(--selected-fill); box-shadow:0 0 0 2px var(--action-primary); }
 .workspace-rail .workspace-rail__welcome.is-introduced span { display:block; }
 .workspace-rail .workspace-rail__settings { margin-top: auto; }
-.workspace-tabs { display: flex; align-items: center; flex: 0 0 auto; gap: 12px; padding: 0 16px; height: 48px; border-bottom: 1px solid var(--border-subtle); }
-.workspace-tabs button { align-self: stretch; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 11px; font-weight: 500; white-space: nowrap; }
-.workspace-tabs button[aria-pressed="true"] { color: var(--text-primary); border-bottom-color: var(--action-primary); }
-.workspace-tabs .workspace-collapse { margin-left: auto; min-width: 32px; font-size: 24px; }
+.workspace-collapse { display: grid; place-items: center; flex: none; width: 36px; height: 36px; margin: 0 -8px 0 auto; padding: 0; border: 0; border-radius: 8px; color: var(--text-muted); background: transparent; cursor: pointer; }
+.workspace-collapse[hidden] { display: none; }
+.workspace-collapse svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.workspace-collapse:hover { color: var(--text-primary); background: var(--surface-raised); }
 .workspace-resizer { position: absolute; z-index: 10; top: 0; right: -4px; bottom: 0; width: 8px; cursor: col-resize; touch-action: none; }
 .workspace-resizer:hover, .workspace-resizer:focus-visible { background: color-mix(in srgb, var(--action-primary) 20%, transparent); }
-.workspace-layer-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 16px; }
-.workspace-layer-actions > span { color: var(--text-muted); font-size: 11px; }
 .workspace-basemaps { margin-top: 20px; padding-top: 0; }
 .workspace-basemaps .field { margin: 0; }
 .workspace-basemaps p { margin: 8px 0 0; }
@@ -117,7 +115,7 @@ body.fieldwork-desktop .workspace-pin[aria-pressed="true"] .workspace-pin__head 
 @media (min-width: 881px), (min-width: 641px) and (orientation: landscape) {
   /* The space the header takes, for what docks below it (the attribute table in css/app.css). Unset where there is no header. */
   body.fieldwork-desktop { --studio-header-height: 56px; padding-top: var(--studio-header-height); }
-  body.fieldwork-desktop #app.app-shell { --sidebar: var(--workspace-width, 372px); grid-template-columns: var(--sidebar) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  body.fieldwork-desktop #app.app-shell { --sidebar: var(--workspace-width, 356px); grid-template-columns: var(--sidebar) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
   body.fieldwork-desktop.utility-panel-open #app.app-shell { grid-template-columns: var(--sidebar) minmax(260px, 1fr) min(var(--utility-panel-width, 360px), 38vw); }
   body.fieldwork-desktop.application-right-open #app.app-shell { grid-template-columns: var(--sidebar) minmax(260px, 1fr) var(--application-right-width, 380px); }
   body.fieldwork-desktop.sidebar-collapsed #app.app-shell { grid-template-columns: 52px minmax(0, 1fr); }
@@ -125,7 +123,7 @@ body.fieldwork-desktop .workspace-pin[aria-pressed="true"] .workspace-pin__head 
   body.fieldwork-desktop.sidebar-collapsed.application-right-open #app.app-shell { grid-template-columns: 52px minmax(260px, 1fr) var(--application-right-width, 380px); }
   body.fieldwork-desktop #app .sidebar { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; width: var(--sidebar); height: 100%; padding-left: 52px; overflow: visible; border-radius: 0; border-right: 1px solid var(--border-subtle); box-shadow: none; background: var(--surface-app); }
   body.fieldwork-desktop #app .sidebar__scroll { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0; }
-  body.fieldwork-desktop #app .sidebar__footer { height: 36px; flex: 0 0 auto; padding: 8px 16px; font-size: 9px; background: var(--surface-panel); }
+  body.fieldwork-desktop #app .sidebar__footer { align-items: center; height: 44px; flex: 0 0 auto; padding: 4px 16px; font-size: 9px; background: var(--surface-panel); }
   body.fieldwork-desktop #app .map-workspace { grid-column: 2; grid-row: 1; min-width: 0; min-height: 0; height: 100%; }
   body.fieldwork-desktop #app .utility-panel { grid-column: 3; grid-row: 1; border-radius: 0; box-shadow: none; }
   body.fieldwork-desktop #app .sidebar__scroll > .panel.workspace-hidden { display: none !important; }
@@ -147,8 +145,6 @@ body.fieldwork-desktop .workspace-pin[aria-pressed="true"] .workspace-pin__head 
   body.fieldwork-desktop .layer-card__head small { font-size: 10px; line-height: 1.6; }
   body.fieldwork-desktop .layer-card__actions { gap: 6px; }
   body.fieldwork-desktop .layer-card__actions button { min-height: 32px; border-radius: 6px; font-size: 11px; background: var(--surface-panel); }
-  body.fieldwork-desktop .layer-card__more { margin-top: 8px; border: 0; }
-  body.fieldwork-desktop .layer-card__more summary { padding: 8px 0; font: 500 11px var(--ui-font); }
   body.fieldwork-desktop .notes-hub__project { display: none; }
   body.fieldwork-desktop .notes-hub__tabs { gap: 4px; }
   body.fieldwork-desktop .notes-hub__tabs button { padding: 8px; font-size: 10px; }
@@ -165,7 +161,7 @@ body.fieldwork-desktop .workspace-pin[aria-pressed="true"] .workspace-pin__head 
   body.fieldwork-desktop.sidebar-collapsed.dialog-panel-open #app.app-shell { grid-template-columns: 52px minmax(260px, 1fr) var(--dialog-panel-width, 460px); }
   body.fieldwork-desktop .app-dialog--docked { top: 56px; height: calc(100dvh - 56px); }
   body.fieldwork-desktop[data-navigation-layout="top"] .sidebar .panel > .panel__body { position: static; }
-  body.fieldwork-desktop[data-navigation-layout="top"] #layers-panel .layer-card__more { display: block; }
+  body.fieldwork-desktop[data-navigation-layout="top"] #layers-panel .layer-card__more { display: grid; }
   body.fieldwork-desktop[data-navigation-layout="top"] .sidebar > .sidebar__footer { display: flex; }
   body.fieldwork-desktop[data-navigation-layout="top"] .sidebar > .sidebar__scroll { display: block; }
   body.fieldwork-desktop[data-navigation-layout="top"] .sidebar .panel { display: block; }
@@ -265,7 +261,7 @@ body.fieldwork-desktop:is(.shared-embed,.shared-tour-only) #app .map-workspace {
 body.fieldwork-desktop.briefing-presenting #app .map-workspace { grid-column: 1 / -1; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; }
 body.briefing-presenting #app #viewDiv { inset: 0; }
 @media (max-width: 640px), (max-width: 880px) and (orientation: portrait) {
-  .workspace-layer-actions, .workspace-basemaps { margin-top: 12px; }
+  .workspace-basemaps { margin-top: 12px; }
   .map-nav-shell { right: 8px; top: 8px; }
   body.mobile-map-tools-open .map-nav { display: flex; }
   /* The tool column scrolls on short phones, which clipped this panel to nothing: pin it to the screen beside the column. */
@@ -309,7 +305,6 @@ body.fieldwork-desktop .panel > summary .panel-dock { opacity: 0; }
 body.fieldwork-desktop .panel > summary:is(:hover,:focus-within) .panel-dock { opacity: 1; }
 body.fieldwork-desktop .panel > summary .panel-close { margin-left: auto; }
 body.fieldwork-desktop .panel > summary { padding-right: 40px !important; }
-body.fieldwork-desktop .layer-card__more summary::after { display: none; }
 @media (max-width: 1050px) {
   .studio-header .brand { flex-basis: 148px; }
   .studio-share { display: none; }
@@ -405,8 +400,8 @@ body.fieldwork-desktop .layer-card__more summary::after { display: none; }
    puts white text on pale pine. Covers the legacy white-on-green controls. */
 :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) :is(
   .button--primary, .studio-share, .welcome-panel__actions button:first-child, .dialog__actions .button--primary,
-  .workspace-tool__actions button, .feature-service-actions button, .atlas-present-action button,
-  .atlas-actions button:first-child, .atlas-actions [data-atlas-capture], .presentation-empty button,
+  .workspace-tool__actions button, .feature-service-actions button,
+  .presentation-empty button,
   .connection-card__actions button:first-child, .inline-primary, .server-directory-input button,
   .assistant__actions .button--primary, .assistant__setup button, .map-notes-panel button.button--primary,
   .notes-hub__actions button.button--primary, .search-row button, .ai-question button, .map-button
@@ -454,17 +449,13 @@ body.fieldwork-desktop .layer-card__more summary::after { display: none; }
 :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .studio-header__project { font-size: 12px; }
 :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .studio-theme:hover { color: var(--text-primary); background: var(--hover-fill); }
 
-/* Rail and workspace tabs. */
+/* Rail. */
 :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .workspace-rail button { transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
 :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .workspace-rail button:hover { background: var(--hover-fill); }
 :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .workspace-rail button[aria-pressed="true"] { color: var(--selected-ink); background: var(--selected-fill); }
-:root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .workspace-tabs button { font-size: 12px; transition: color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard); }
-:root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .workspace-tabs button:hover { color: var(--text-primary); }
-:root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .workspace-tabs .workspace-collapse { display: grid; place-items: center; width: 32px; height: 32px; align-self: center; border: 0; border-radius: var(--radius-input); font-size: 20px; }
-:root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .workspace-tabs .workspace-collapse:hover { background: var(--hover-fill); }
 
 /* Metadata never drops below 11px. */
-:root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) :is(.panel > summary small, .layer-card__head small, .workspace-layer-actions > span, .notes-hub__tabs button, .cartography-lab__actions [data-style-status], .map-note-mode .form-note) { font-size: var(--meta-font-size); }
+:root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) :is(.panel > summary small, .layer-card__head small, .notes-hub__tabs button, .cartography-lab__actions [data-style-status], .map-note-mode .form-note) { font-size: var(--meta-font-size); }
 :root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) .panel > summary small { color: var(--text-muted); letter-spacing: .04em; }
 body.fieldwork-desktop #app .sidebar__footer { font-size: var(--meta-font-size); letter-spacing: .04em; color: var(--text-muted); }
 body.fieldwork-desktop .layer-card__head strong { font-size: var(--control-font-size); }
@@ -567,6 +558,15 @@ body.fieldwork-desktop .panel > summary > .workspace-pin:not([aria-pressed="true
 body.fieldwork-desktop .sidebar__scroll > .panel > summary > .panel-dock { display: none; }
 body.fieldwork-desktop .panel > summary > .panel-dock { order: 2; }
 body.fieldwork-desktop .panel > summary > .panel-close { order: 3; margin-left: 0; }
+/* A panel that is its whole workspace is put away from the rail or the footer; Close stays where panels share a workspace. */
+body.fieldwork-desktop :is([data-workspace="layers"] #layers-panel, [data-workspace="notes"] #observations-panel, [data-workspace="draw"] #draw-panel) > summary > .panel-close { display: none; }
+body.fieldwork-desktop :is([data-workspace="layers"] #layers-panel, [data-workspace="notes"] #observations-panel, [data-workspace="draw"] #draw-panel) > summary { padding-right: 16px !important; }
+/* The count reads as part of the name: Layers (3). */
+body.fieldwork-desktop #app #layers-panel > summary > #layer-count { font: inherit; font-size: 15px; letter-spacing: 0; }
+/* The header names the project; below 1151px it has no room, so the footer does. */
+@media (min-width: 1151px) {
+  body.fieldwork-desktop .sidebar__footer #project-name { display: none; }
+}
 
 /* ------------------------------------------------------------------
    Skin appearances: every skin has a light and a dark rendering.

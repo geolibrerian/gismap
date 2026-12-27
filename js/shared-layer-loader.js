@@ -1,5 +1,9 @@
 // Restores a shared layer only after its data and configuration are ready.
-export async function loadSharedLayer(mapController, config) {
+// `allowPartial`: a layer with more features than the map holds still opens, with those it
+// has and a notice. Without it (briefings, which count on every feature) that is a failure,
+// unless only this device's memory cut the layer short.
+export async function loadSharedLayer(mapController, { allowPartial = false, ...config }) {
+  const allowTruncated = allowPartial ? true : "device";
   const rootUrl = config.url.replace(/\/+$/, "");
   if (/\/FeatureServer$/i.test(new URL(rootUrl).pathname)) {
     const layers = await mapController.discoverFeatureServiceLayers(rootUrl);
@@ -10,7 +14,7 @@ export async function loadSharedLayer(mapController, config) {
       title: layers.length === 1 ? config.title : layer.name,
       serviceType: "feature",
     })));
-    await Promise.all(added.map((layer) => mapController.loadLayer(layer, { allowTruncated: "device" })));
+    await Promise.all(added.map((layer) => mapController.loadLayer(layer, { allowTruncated })));
     if (config.renderer && added.length !== 1) throw new Error("A shared renderer cannot be applied to multiple service layers.");
     if (config.renderer) mapController.restoreRenderer(added[0], config.renderer);
     if (config.spatialChart && added.length !== 1) throw new Error("A shared 3D spatial chart cannot be applied to multiple service layers.");
@@ -22,7 +26,7 @@ export async function loadSharedLayer(mapController, config) {
   }
   const added = await mapController.addService(config);
   // A phone may hold part of a layer that a computer shared whole: the map still opens, and says so.
-  await mapController.loadLayer(added, { allowTruncated: "device" });
+  await mapController.loadLayer(added, { allowTruncated });
   if (config.renderer) {
     mapController.restoreRenderer(added, config.renderer);
     if (!mapController.getLayerConfig(added)?.renderer) throw new Error("The requested layer style could not be restored.");

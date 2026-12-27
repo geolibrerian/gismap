@@ -151,7 +151,7 @@ test("mobile Atlas authoring uses a content-sized bottom workspace above its con
   const ui = await readFile(new URL("../js/ui.js", import.meta.url), "utf8");
   const css = await readFile(new URL("../css/app.css", import.meta.url), "utf8");
   assert.match(ui, /presentationSheet:\s*true/);
-  assert.match(ui, /compactAtlas \? "Present" : "Present tour"/);
+  assert.match(ui, /\["mode", "capture", "share"\]\.map\(\(name\) => dashboard\.querySelector\(`\[data-atlas-\$\{name\}\]`\)\)/, "the action bar holds Present, Add chapter and Share");
   assert.match(css, /body\.mobile-presentation-panel-open \.utility-panel[\s\S]*?height:60dvh/);
   assert.match(css, /\.app-dialog--presentation-sheet[\s\S]*?height:60dvh/);
   assert.match(css, /\.app-dialog--presentation-sheet \.dialog__shell \{ grid-template-rows:minmax\(0,1fr\) auto/);
