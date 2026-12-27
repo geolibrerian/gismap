@@ -8,7 +8,7 @@ import { fieldRecordFileStem, fieldRecordPdf } from "../js/field-record-report.j
 import { createSitePack, normalizeSitePack, sitePackEstimate } from "../js/field-site-pack.js";
 import { createOfflineAnalysis, formatOfflineDistance, TURF_VERSION } from "../js/turf-offline.js";
 import { rememberedMap, wayBack } from "../js/return-map.js";
-import { createFieldMap, fieldMapPoints } from "./field-map.js";
+import { createFieldMap, fieldMapPoints, mainMapSetup } from "./field-map.js";
 
 const $ = (selector) => document.querySelector(selector);
 const store = new FieldRecordStore();
@@ -206,8 +206,9 @@ function renderMapBar() {
   toggle.disabled = !open && offline;
   $("[data-map-gps]").hidden = currentView !== "collect";
   $("[data-map-hint]").textContent = !open
-    ? offline ? "The map needs a connection. Notes still save on this device." : "Place notes on a map. Map tiles come from OpenFreeMap."
-    : currentView === "collect" ? draftCoordinates() ? "The red pin is this note’s location." : "Tap the map to place this note."
+    ? offline ? "The map needs a connection. Notes still save on this device." : `Place notes on a map. Map tiles come from ${mainMapSetup({ kept: rememberedMap() }).providers}.`
+    : !fieldMap ? "Loading the map…"
+    : currentView === "collect" ? draftCoordinates() ? "The yellow marker is this note’s location." : "Tap the map to place this note."
       : currentView === "tasks" ? located ? "Tap a marker to find its task." : "None of your tasks has a location."
         : located ? "Tap a marker to find its note." : "None of your notes has a location yet.";
 }
@@ -219,11 +220,13 @@ function showMap() {
   renderMapBar();
   if (fieldMap) { fieldMap.resize(); return Promise.resolve(fieldMap); }
   fieldMapLoading = createFieldMap({
-    container: $("[data-map-canvas]"), draft: draftCoordinates(), view: rememberedMap()?.project.view, points: fieldMapPoints(records, tasks), onPick: pickOnMap, onOpen: openFromMap,
+    container: $("[data-map-canvas]"), setup: mainMapSetup({ kept: rememberedMap() }), draft: draftCoordinates(), points: fieldMapPoints(records, tasks), onPick: pickOnMap, onOpen: openFromMap,
   }).then((map) => {
     fieldMap = map;
-    // Both may have changed while the map was loading.
+    // These may have changed while the map was loading.
     map.setPoints(fieldMapPoints(records, tasks)); map.setDraft(draftCoordinates());
+    map.setLarge($("[data-map-frame]").classList.contains("is-large"));
+    renderMapBar();
     return map;
   }).catch((error) => { hideMap(); toast(error.message || "The map could not load."); return null; }).finally(() => { fieldMapLoading = null; });
   return fieldMapLoading;
@@ -274,7 +277,7 @@ async function showOnMap(id) {
   if (!fieldMap && navigator.onLine === false) { toast("The map needs a connection."); return; }
   const map = await showMap();
   if (!map) return;
-  map.goTo(coordinates);
+  map.showPlace(coordinates);
   $("[data-field-map]").scrollIntoView({ block: "start" });
 }
 
@@ -780,6 +783,7 @@ function wire() {
   }));
   $("[data-map-toggle]").addEventListener("click", () => { if ($("[data-map-frame]").hidden) showMap(); else hideMap(); });
   $("[data-map-size]").addEventListener("click", () => setMapSize($("[data-map-size]").getAttribute("aria-pressed") !== "true"));
+  document.querySelectorAll("[data-map-zoom]").forEach((button) => button.addEventListener("click", () => fieldMap?.zoom(button.dataset.mapZoom)));
   document.querySelectorAll("[data-back-to-map]").forEach((link) => link.addEventListener("click", backToMap));
   window.addEventListener("pagehide", keepDraft);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") keepDraft(); });

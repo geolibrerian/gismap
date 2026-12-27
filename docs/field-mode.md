@@ -19,8 +19,12 @@ kept the page itself. A note being written is kept in the tab in the same way.
 **Show map** opens an optional map above the note form and the Notes and Tasks lists
 (`field/field-map.js`). It shows saved notes and tasks that have a point, and a tap
 places the note being written; it never replaces a GPS fix, typed coordinates or a
-task's place. The map library and OpenFreeMap tiles are requested only after someone
-opens the map; that choice is remembered on the device. The map needs a connection,
+task's place. It is the app's own map: the same engine (MapLibre or ArcGIS) and basemap
+as the map the person came from, or the ones saved in this browser when Field Mode is
+opened directly. It goes through the engine interface, so do not call a map library
+from Field Mode. The service worker keeps the engine files it has fetched, so bump its
+`CACHE` name when an engine change matters here. It does not show the main map's data layers. The engine and its tiles
+are requested only after someone opens the map; that choice is remembered on the device. The map needs a connection,
 and everything else works without it.
 
 The local-only release stores records, imported tasks, and attachment blobs in IndexedDB.

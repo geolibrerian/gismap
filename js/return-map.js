@@ -9,10 +9,10 @@ const tabStorage = () => { try { return globalThis.sessionStorage ?? null; } cat
 const withoutHash = (url) => { try { const page = new URL(url); page.hash = ""; return page.href; } catch { return ""; } };
 const isFieldMode = (url) => withoutHash(url).split("?")[0] === FIELD_MODE_URL;
 
-/** Keeps the map for the way back. False when the tab cannot hold it (storage is blocked or full). */
-export function rememberMap(project, { href = globalThis.location?.href, storage = tabStorage() } = {}) {
+/** Keeps the map for the way back, with the colors its "skin" basemap is drawn in (`theme`). False when the tab cannot hold it (storage is blocked or full). */
+export function rememberMap(project, { theme = null, href = globalThis.location?.href, storage = tabStorage() } = {}) {
   try {
-    storage.setItem(KEY, JSON.stringify({ href, project }));
+    storage.setItem(KEY, JSON.stringify({ href, project, theme }));
     return true;
   } catch {
     forgetMap({ storage });
@@ -24,7 +24,7 @@ export function forgetMap({ storage = tabStorage() } = {}) {
   try { storage?.removeItem(KEY); } catch { /* Nothing was kept. */ }
 }
 
-/** The map this tab left for Field Mode, without using it up: { href, project }, or null. */
+/** The map this tab left for Field Mode, without using it up: { href, project, theme }, or null. */
 export function rememberedMap({ storage = tabStorage() } = {}) {
   try {
     const kept = JSON.parse(storage.getItem(KEY));

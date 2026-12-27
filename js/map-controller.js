@@ -223,6 +223,9 @@ export class MapController {
     this.engine?.setDefaultBasemap?.(this.defaultBasemapId);
   }
 
+  /** The skin colors the "skin" basemap is drawn in, or null. */
+  getBasemapTheme() { return this.engine?.basemapTheme ?? null; }
+
   setMapNoteMarkers(points = []) { this.engine?.setMapNoteMarkers?.(points); }
 
   getDefaultBasemapId() {

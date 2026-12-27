@@ -43,8 +43,10 @@ All notable changes to GIS Map Online are documented here. This project follows
 - **Field Mode has a way back, and a map.**
   - A **‹ Map** button at the top takes you back to the map you left, with its layers and view. Before, opening Field Mode closed the map, and layers you had added were gone when you returned. Layers from files on your device still have to be opened again if the browser has let go of the page.
   - A note you are still writing is kept while you look at the main map.
-  - **Show map** puts a map above your notes and tasks. Tap it to place the note you are writing, or use your location. Tap a marker to find its note or task, or choose **Show on map** on one. It opens on the area you were looking at. The map is optional, loads only when you ask for it, and needs a connection.
+  - **Show map** puts a map above your notes and tasks. Tap it to place the note you are writing, or use your location. Tap a marker to find its note or task, or choose **Show on map** on one. It uses the engine, basemap and area of the map you came from, without its layers. The map is optional, loads only when you ask for it, and needs a connection.
   - Fixed: after being opened only once online, Field Mode could not start without a connection, because some files it needs were missing from its offline copy. If you already use Field Mode, open it twice while online to get this version.
+  - Fixed: the map in Field Mode was always a plain OpenFreeMap one, whatever engine and basemap the main map used. Opened directly, Field Mode now uses the ones saved in your browser.
+  - The **‹ Map** button is smaller.
   - Fixed: **Record voice** reported an error although it had started recording.
 - The [AI GIS page](https://gismap.online/ai-gis/) now says that GISMap Online has a hosted MCP server, in English and Spanish. It used to answer "No" when asked whether an agent can call a hosted API. The agent skill's API notes are corrected too.
 - Fixed: in the **Steeler** skin on phones, the selected button in the bottom bars was white on white.

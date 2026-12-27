@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
-import { fieldMapPoints, openingView, pointBounds } from "../field/field-map.js";
+import { fieldMapPoints, mainMapSetup, openingView, pointAt } from "../field/field-map.js";
 import { FIELD_MODE_URL, rememberMap, rememberedMap, takeReturnMap, wayBack } from "../js/return-map.js";
 
 const FIELD = new URL("../field/", import.meta.url);
@@ -35,6 +35,42 @@ test("Field Mode has a way back to the map and offers a map of its own", async (
   assert.match(html, /OpenFreeMap/);
   // The map library is fetched only when the map is opened.
   assert.doesNotMatch(js, /maplibre/i);
+});
+
+test("The field map is drawn by the app's own engines, never by a map library of its own", async () => {
+  const source = await readFile(new URL("field-map.js", FIELD), "utf8");
+  assert.match(source, /import\("\.\.\/js\/engines\/engine-registry\.js/);
+  assert.doesNotMatch(source, /maplibregl|\$arcgis|openfreemap\.org|new \w*\.?(?:Map|SceneView|MapView)\(/);
+  // The same module address as the app's, so an engine update reaches both.
+  const address = (text) => text.match(/engine-registry\.js\?v=[^"]+/)[0];
+  assert.equal(address(source), address(await readFile(new URL("../js/app.js", FIELD), "utf8")));
+});
+
+test("The field map uses the engine and basemap of the map the person came from", () => {
+  const storage = memory();
+  assert.deepEqual(mainMapSetup({ storage }), { engine: "maplibre", basemap: "topo-3d", ground: null, theme: null, view: null, providers: "OpenFreeMap and Mapterhorn" });
+
+  // Opened directly: the choices saved in this browser.
+  storage.setItem("gismap-online:map-engine:v1", "arcgis");
+  storage.setItem("gismap-online:display:v1", JSON.stringify({ defaultBasemap: "satellite", appearance: "system", darkBasemapEnabled: true }));
+  assert.deepEqual(mainMapSetup({ storage, prefersDark: false }), { engine: "arcgis", basemap: "satellite", ground: null, theme: null, view: null, providers: "Esri" });
+  assert.equal(mainMapSetup({ storage, prefersDark: true }).basemap, "navigation-dark-3d");
+
+  // From a map: that map wins over saved choices.
+  const view = { center: [1, 2], zoom: 5 };
+  const kept = { project: { engine: "maplibre", basemap: "skin", ground: "flat", view }, theme: { dark: true } };
+  assert.deepEqual(mainMapSetup({ kept, storage }), { engine: "maplibre", basemap: "skin", ground: "flat", theme: { dark: true }, view, providers: "OpenFreeMap and Mapterhorn" });
+  assert.equal(mainMapSetup({ kept: { project: { engine: "gone", basemap: "gone" } }, storage: null }).engine, "maplibre");
+});
+
+test("A tap finds the nearest marker within a finger's reach, on this side of the globe", () => {
+  const points = fieldMapPoints([[0, 0], [10, 0], [180, 0]].map((coordinates, index) => ({ id: `n${index}`, geometry: { type: "Point", coordinates }, properties: {} })));
+  const toScreen = ([longitude]) => ({ x: longitude === 180 ? 100 : 100 + longitude, y: 50 });
+  const tap = (x, longitude) => pointAt({ x, y: 50, mapPoint: { longitude, latitude: 0 } }, points, toScreen)?.properties.id ?? null;
+  assert.equal(tap(101, 1), "n0");
+  assert.equal(tap(108, 8), "n1");
+  assert.equal(tap(140, 40), null);
+  assert.equal(tap(100, 179), "n2");
 });
 
 test("The map left for Field Mode comes back once, and only on the way back", () => {
@@ -81,11 +117,10 @@ test("The field map shows notes and tasks that have a place, and opens where the
     [{ id: "t1", title: "Check gate", longitude: -121, latitude: 37 }, { id: "t2", title: "Anywhere" }],
   );
   assert.deepEqual(points.features.map(({ properties }) => [properties.kind, properties.id]), [["note", "n1"], ["task", "t1"]]);
-  assert.deepEqual(pointBounds(points), [-122, 37, -121, 38]);
 
   const view = { center: [10, 50], zoom: 9 };
-  assert.deepEqual(openingView({ draft: [1, 2], view, points }), { center: [1, 2], zoom: 15 });
-  assert.deepEqual(openingView({ view, points }), { center: [10, 50], zoom: 8 });
-  assert.deepEqual(openingView({ points }).bounds, [-122, 37, -121, 38]);
-  assert.deepEqual(openingView(), { center: [-98.5, 39.5], zoom: 2.5 });
+  assert.deepEqual(openingView({ draft: [1, 2], view, points }), { center: [1, 2], zoom: 16 });
+  assert.deepEqual(openingView({ view, points }), { center: [10, 50], zoom: 9 });
+  assert.deepEqual(openingView({ points }).places, [{ longitude: -122, latitude: 38 }, { longitude: -121, latitude: 37 }]);
+  assert.deepEqual(openingView(), { center: [-98.5, 39.5], zoom: 3.5 });
 });
