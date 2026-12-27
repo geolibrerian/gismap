@@ -74,7 +74,7 @@ export function createLayersApi({ mapController, loadLayer, state = null, events
       minScale: scale.serviceMinScale,
       maxScale: scale.serviceMaxScale,
       ignoreServiceScaleRange: scale.ignored,
-      featureCount: counts.get(layer.uid) ?? null,
+      featureCount: layer.dataLoading ? null : counts.get(layer.uid) ?? null,
       // The layer has more features than are held here, and featureCount counts only those held.
       truncated: layer.truncated === true,
       dataLastEditDate: meta?.dataLastEditDate ?? null,
@@ -82,15 +82,19 @@ export function createLayersApi({ mapController, loadLayer, state = null, events
       error: errors.get(layer.uid) || (status === "failed" ? toGisMapError(layer.loadError?.message || "The layer failed to load.", "LAYER_LOAD_FAILED").toJSON() : null),
     };
   };
-  // The filter each count was made with, so a filter changed anywhere (the filter dialog, say) is recounted.
-  const countedWhere = new Map();
+  // The filter and the features each count was made with, so a layer is counted again when its
+  // filter changes anywhere (the filter dialog, say) and when its features arrive or are refreshed.
+  const countedFor = new Map();
+  const countKey = (layer) => `${layer.dataRevision || 0}|${layer.where || ""}`;
   const countFeatures = async (layer) => {
     if (!layer.countable) return;
-    const where = layer.where || null;
-    countedWhere.set(layer.uid, where);
+    const key = countKey(layer);
+    countedFor.set(layer.uid, key);
+    // Nothing to count yet; the layer:changed that ends the load comes back here.
+    if (layer.dataLoading) return;
     try {
-      const count = await mapController.queryFeatureCount(layer.uid, { where: where || "1=1" });
-      if (countedWhere.get(layer.uid) === where) counts.set(layer.uid, count);
+      const count = await mapController.queryFeatureCount(layer.uid, { where: layer.where || "1=1" });
+      if (countedFor.get(layer.uid) === key) counts.set(layer.uid, count);
     } catch { /* Counts are optional. */ }
   };
 
@@ -123,10 +127,10 @@ export function createLayersApi({ mapController, loadLayer, state = null, events
 
   // Layers added any way (dialog, link, project) get a feature count in the background.
   events?.subscribe?.("layer:added", ({ layer }) => { if (layer) void countFeatures(layer); });
-  events?.subscribe?.("layer:removed", ({ uid }) => { metadata.delete(uid); counts.delete(uid); errors.delete(uid); countedWhere.delete(uid); });
+  events?.subscribe?.("layer:removed", ({ uid }) => { metadata.delete(uid); counts.delete(uid); errors.delete(uid); countedFor.delete(uid); });
   events?.subscribe?.("layer:changed", ({ uid } = {}) => {
     const layer = uid && mapController.getLayer(uid);
-    if (layer && countedWhere.has(uid) && (layer.where || null) !== countedWhere.get(uid)) { counts.delete(uid); void countFeatures(layer); }
+    if (layer && countedFor.has(uid) && countKey(layer) !== countedFor.get(uid)) { counts.delete(uid); void countFeatures(layer); }
   });
 
   function validateLayerInput(url, options) {

@@ -220,6 +220,40 @@ test("a map link opens a layer over the feature limit with the features it holds
   }, { answer });
 });
 
+test("layers.list() counts features once they have arrived, and again when they change", async () => {
+  const ROOT = LAYER.replace(/\/0$/, "");
+  let total = 2000;
+  const answer = (url) => (url.pathname.endsWith("/FeatureServer") ? { layers: [{ id: 0, name: "Oaks", type: "Feature Layer" }, { id: 1, name: "Elms", type: "Feature Layer" }] } : service(total)(url));
+  await withEngine({ previewFeatures: 3000 }, async ({ engine, events }) => {
+    const layers = createLayersApi({ mapController: engine, events, loadLayer: (config) => loadSharedLayer(engine, config) });
+    const counts = () => layers.list().map((layer) => layer.featureCount);
+    const settled = async () => { for (const layer of engine.getLayers()) await engine.loadLayer(layer.uid, { allowTruncated: true }); await new Promise((resolve) => setTimeout(resolve, 0)); };
+
+    // Every layer of a service, not only the first.
+    await layers.add(ROOT, { type: "feature", zoomTo: false });
+    await settled();
+    assert.deepEqual(counts(), [2000, 2000]);
+    for (const layer of layers.list()) layers.remove(layer.id);
+
+    // Added from the app rather than through layers.add: unknown while it loads, never 0.
+    const { uid } = await engine.addService({ url: LAYER, title: "Trees" });
+    assert.deepEqual(counts(), [null]);
+    await settled();
+    assert.deepEqual(counts(), [2000]);
+
+    // Refreshed after the publisher added more than the map holds.
+    total = 8000;
+    await engine.refreshLayer(uid);
+    await settled();
+    assert.deepEqual(counts(), [3000]);
+
+    // A filter on a layer held in part is answered by the service.
+    assert.equal((await layers.update(uid, { where: "OBJECTID < 1501" })).featureCount, null, "not a count of the features the filter replaces");
+    await settled();
+    assert.deepEqual(counts(), [1500]);
+  }, { answer });
+});
+
 test("layers share one memory budget, and a filtered layer that runs out asks its service instead", async () => {
   const big = { text: 1000 };
   await withEngine({ featureBytes: 6 * MIB }, async ({ engine, requests }) => {
