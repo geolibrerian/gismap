@@ -12,7 +12,7 @@ const fileFor = (loc) => `${new URL(loc).pathname.slice(1)}index.html`;
 
 // Deliberately outside the sitemap.
 const EXCLUDED = new Set([
-  "world-prototype/index.html", // A local prototype, kept off the site by .assetsignore.
+  "world-prototype/index.html", // A prototype, opened from the Map engine menu and kept out of search.
   "dragons/index.html", // A hidden page.
   "discover/examples/index.html", // Moved to /examples/: redirects there.
 ]);

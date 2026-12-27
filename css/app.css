@@ -71,7 +71,7 @@
 .context-workspace__diagnostics summary { cursor:pointer; }
 .context-workspace__diagnostics pre { max-height:200px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font-size:10px; }
 .context-workspace__walkthrough { margin-top:10px; padding:2px 0; border:0; color:var(--green-2); background:transparent; font-size:11px; text-align:left; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
-.workspace-walkthrough__highlight { position:fixed; z-index:1000; border:3px solid var(--amber, #bd772a); border-radius:10px; box-shadow:0 0 0 3px rgb(255 255 255 / 80%); pointer-events:none; }
+.workspace-walkthrough__highlight { position:fixed; border:3px solid var(--amber, #bd772a); border-radius:10px; box-shadow:0 0 0 3px rgb(255 255 255 / 80%); pointer-events:none; }
 .workspace-walkthrough__highlight[hidden] { display:none; }
 .workspace-walkthrough__card { position:fixed; z-index:1001; right:24px; bottom:24px; width:min(360px, calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:20px; border:1px solid var(--line); border-radius:12px; color:var(--ink); background:var(--surface); box-shadow:0 8px 32px rgb(0 0 0 / 22%); }
 .workspace-walkthrough__card--top { top:24px; bottom:auto; }
@@ -614,6 +614,9 @@ body.mobile-workflow-open .field-task-banner { left:auto; right:calc(min(440px,1
 .maplibre-measurement output { display:block; margin:8px 0; font-weight:700; }
 #utility-legend-content:not([hidden]):has(.maplibre-legend__layer, .maplibre-legend__note) { display:grid; align-content:start; gap:8px; padding:12px; font-family:var(--ui-font); }
 #utility-legend-content > .maplibre-legend__note { padding:6px 4px; }
+/* The ArcGIS legend ships light only; let it take the skin's surface and ink. */
+#utility-legend-content.esri-legend, #utility-legend-content .esri-legend, #utility-legend-content .esri-legend__message, #utility-legend-content .esri-legend__service { color:var(--ink); background:transparent; border-color:var(--line); }
+#utility-legend-content.esri-widget .esri-widget__heading { color:var(--ink); }
 .maplibre-legend__layer { display:grid; gap:8px; padding:10px 12px 12px; border:1px solid var(--line); border-radius:var(--ui-radius); background:var(--surface); cursor:default; transition:border-color .15s, box-shadow .15s; }
 .maplibre-legend__layer:hover { border-color:color-mix(in srgb, var(--green) 35%, var(--line)); box-shadow:0 2px 10px rgb(17 39 33 / 6%); }
 .maplibre-legend__head { display:flex; align-items:center; gap:9px; min-height:24px; }
@@ -1000,7 +1003,8 @@ body.mobile-workflow-open .field-task-banner { left:auto; right:calc(min(440px,1
 .application-panel[data-panel-type="charts"] .application-panel__body { overflow-x:hidden; }
 .application-dock--left .application-panel[data-panel-type="charts"] { height:var(--chart-panel-height,300px); min-height:160px; max-height:calc(100% - 12px); }
 .application-panel[data-panel-type="charts"] .chart-dashboard { display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; gap:6px; height:100%; min-height:0; padding:8px 10px 9px; }
-.application-panel[data-panel-type="charts"] .chart-dashboard .eyebrow { overflow:hidden; min-width:0; color:var(--muted); font:700 9px/1.2 var(--ui-font); letter-spacing:.08em; text-overflow:ellipsis; text-transform:uppercase; white-space:nowrap; }
+/* The layer's own title, as written: capitals would turn "µg" into "MG". */
+.application-panel[data-panel-type="charts"] .chart-dashboard .eyebrow { overflow:hidden; min-width:0; color:var(--muted); font:600 11px/1.3 var(--ui-font); letter-spacing:normal; text-overflow:ellipsis; text-transform:none; white-space:nowrap; }
 .chart-panel-settings { display:grid; gap:14px; }
 .chart-panel-settings .form-note { margin:0; }
 .chart-dashboard__head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 10px; min-width:0; }

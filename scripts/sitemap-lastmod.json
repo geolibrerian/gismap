@@ -1,6 +1,6 @@
 {
   "/": {
-    "hash": "d00fd93cdb7c7203",
+    "hash": "7f1ccf7fd5673325",
     "lastmod": "2026-12-27"
   },
   "/discover/": {
@@ -52,8 +52,8 @@
     "lastmod": "2026-12-21"
   },
   "/examples/": {
-    "hash": "0fbd8c6eb94777fd",
-    "lastmod": "2026-12-26"
+    "hash": "f887d6de0b591f5b",
+    "lastmod": "2026-12-27"
   },
   "/examples/data-connections/local-postgis/": {
     "hash": "6481f0b8b8f017f3",
@@ -132,8 +132,8 @@
     "lastmod": "2026-12-21"
   },
   "/examples/air-quality-pm25/": {
-    "hash": "ee16ad59c35bba28",
-    "lastmod": "2026-12-21"
+    "hash": "acdfa915740a39b3",
+    "lastmod": "2026-12-27"
   },
   "/examples/california-fire-perimeters/": {
     "hash": "d10f5a8c20be5b29",
@@ -148,8 +148,8 @@
     "lastmod": "2026-12-21"
   },
   "/examples/usgs-earthquakes/": {
-    "hash": "46fcd74be4be4815",
-    "lastmod": "2026-12-21"
+    "hash": "5d6df0d3393be3e9",
+    "lastmod": "2026-12-27"
   },
   "/online-gis/": {
     "hash": "6df121bc28388186",
@@ -484,15 +484,15 @@
     "lastmod": "2026-12-21"
   },
   "/llms.txt": {
-    "hash": "f1eae32f83fcc8f8",
+    "hash": "a3bf88bf42b2404f",
     "lastmod": "2026-12-27"
   },
   "/llms-full.txt": {
-    "hash": "39ad60144e11c846",
+    "hash": "8c683aae051f8681",
     "lastmod": "2026-12-27"
   },
   "/api/catalog.json": {
-    "hash": "a8574e593ac4a509",
-    "lastmod": "2026-11-30"
+    "hash": "5866225babab29a0",
+    "lastmod": "2026-12-27"
   }
 }

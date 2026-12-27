@@ -24,13 +24,13 @@ import { mountBasemapGallery } from "./basemap-gallery.js?v=0.53.0-gallery1";
 import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0.53.0-gallery1";
 import { applyBasemapTheme, withBuildings3d } from "./basemap-theme.js?v=0.52.0";
 import { compileWhere } from "./where.js?v=0.40.0-timeline";
-import { arcgisMetadata } from "../../source-inspector.js?v=0.108.0-captures";
+import { arcgisMetadata } from "../../source-inspector.js?v=0.110.2-examples";
 import { OpenGeocoder } from "./geocoder.js?v=0.47.0";
 import { MARKER_SYMBOLS, chooseStyleField, compileRenderer, markerSymbolName, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.103.4-markers";
 import { rendererToPaint } from "./arcgis-renderer.js?v=0.103.4-markers";
 import { legendForLayer } from "./legend.js?v=0.103.4-markers";
 import { markerFrames, movingMarkerImage } from "./moving-marker.js?v=0.103.4-markers";
-import { inspectExternalTiles } from "./external-tiles.js?v=0.108.0-captures";
+import { inspectExternalTiles } from "./external-tiles.js?v=0.110.2-examples";
 import { hostCredit, joinCredits, legendSwatch, plainAttribution } from "../map-credits.js?v=0.103.5-marker-keys";
 import { effectData } from "../../cinematic/effect-data.js?v=0.2.0";
 import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_TYPES, effectSettings, effectFields, effectName, interiorShown, sizeLabel, effectRanges, resolveQuality, suggestEffect } from "../../cinematic/cinematic-effects.js?v=0.108.0-captures";
@@ -592,7 +592,7 @@ export class MaplibreEngine {
     // A track switched from a native effect (Rise, Reveal, Strata) leaves no layers behind.
     this.#removeNativeEffect(id);
     this.three ??= new ThreeHost({ map: this.map, THREE, notify: (message) => this.events.publish("app:error", { message }) });
-    const [{ buildCinematicEffect }, { effectColor }] = await Promise.all([import("../../cinematic/effects-three.js?v=0.108.0-captures"), import("../../cinematic/cinematic-effects.js?v=0.108.0-captures")]);
+    const [{ buildCinematicEffect }, { effectColor }] = await Promise.all([import("../../cinematic/effects-three.js?v=0.110.2-examples"), import("../../cinematic/cinematic-effects.js?v=0.108.0-captures")]);
     if (!this.#cinematicEffectIsCurrent(id, revision)) return false;
     // Decoration is simplified to half a screen pixel at the current zoom; the map draws the exact outline.
     const simplify = Number.isFinite(effect.simplify) ? effect.simplify : 0.5 * 360 / (512 * 2 ** (this.map?.getZoom?.() ?? 0));
@@ -694,7 +694,7 @@ export class MaplibreEngine {
    */
   async #drawNativeEffect(id, name, effect, revision) {
     const [{ effectColor, nativeEffectData, valueField, riseAmount, revealAmount }, { effectSeconds, effectClockRunning }, { trackTime, normalizeTiming }] = await Promise.all([
-      import("../../cinematic/cinematic-effects.js?v=0.108.0-captures"), import("../../cinematic/effects-three.js?v=0.108.0-captures"), import("../../cinematic/clock.js?v=0.1.0"),
+      import("../../cinematic/cinematic-effects.js?v=0.108.0-captures"), import("../../cinematic/effects-three.js?v=0.110.2-examples"), import("../../cinematic/clock.js?v=0.1.0"),
     ]);
     if (!this.#cinematicEffectIsCurrent(id, revision)) return false;
     this.#effectClockRunning = effectClockRunning;
@@ -756,7 +756,7 @@ export class MaplibreEngine {
    */
   async #drawGrowEffect(id, effect, revision) {
     const [{ effectColor, nativeEffectData, valueField, growAmount, growHeight }, { effectSeconds, effectClockRunning }, { trackTime, normalizeTiming }] = await Promise.all([
-      import("../../cinematic/cinematic-effects.js?v=0.108.0-captures"), import("../../cinematic/effects-three.js?v=0.108.0-captures"), import("../../cinematic/clock.js?v=0.1.0"),
+      import("../../cinematic/cinematic-effects.js?v=0.108.0-captures"), import("../../cinematic/effects-three.js?v=0.110.2-examples"), import("../../cinematic/clock.js?v=0.1.0"),
     ]);
     if (!this.#cinematicEffectIsCurrent(id, revision) || !this.map) return false;
     this.#effectClockRunning = effectClockRunning;
@@ -813,7 +813,7 @@ export class MaplibreEngine {
    */
   async #drawStrataEffect(id, effect, revision) {
     const [{ effectColor, strataData, strataLanding }, { effectSeconds, effectClockRunning }] = await Promise.all([
-      import("../../cinematic/cinematic-effects.js?v=0.108.0-captures"), import("../../cinematic/effects-three.js?v=0.108.0-captures"),
+      import("../../cinematic/cinematic-effects.js?v=0.108.0-captures"), import("../../cinematic/effects-three.js?v=0.110.2-examples"),
     ]);
     if (!this.#cinematicEffectIsCurrent(id, revision) || !this.map) return false;
     this.#effectClockRunning = effectClockRunning;
@@ -3726,6 +3726,9 @@ export class MaplibreEngine {
 
   async #fit(bounds, { animate = true, padding = 40, maxZoom, heading, tilt, duration, motion = "pan" } = {}) {
     if (!this.map || !bounds) return;
+    // A panel that has just opened leaves less room than the map last measured.
+    const room = this.map.getContainer?.(), drawn = this.map.getCanvas?.();
+    if (room && drawn && (room.clientWidth !== drawn.clientWidth || room.clientHeight !== drawn.clientHeight)) this.map.resize?.();
     const [west, south, east, north] = bounds;
     const options = { padding: typeof padding === "number" ? padding : { top: 0, right: 0, bottom: 0, left: 0, ...padding }, animate: animate !== false, ...(Number.isFinite(maxZoom) ? { maxZoom: toEngineZoom(maxZoom) } : {}), ...(Number.isFinite(heading) ? { bearing: heading } : {}), ...(Number.isFinite(tilt) ? { pitch: tilt } : {}) };
     if (animate === false) {

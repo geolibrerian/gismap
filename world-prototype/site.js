@@ -1,8 +1,8 @@
 // One small site from a streamed point cloud (COPC or EPT), at full density, in metres around its centre.
-import { childKeys, isEptUrl, nodeBox, openCopc, openEpt, ROOT_KEY } from "../js/pointcloud-octree.js?v=0.104.0-pointstream";
-import { cloudProjection } from "../js/pointcloud-read.js?v=0.104.0-pointstream";
-import { decodeNode } from "../js/engines/three/point-workers.js?v=0.104.0-pointstream";
-import { fromMercator, mercator, mercatorScale } from "../js/geo-frame.js?v=0.104.0-pointstream";
+import { childKeys, isEptUrl, nodeBox, openCopc, openEpt, ROOT_KEY } from "../js/pointcloud-octree.js?v=0.108.0-captures";
+import { cloudProjection } from "../js/pointcloud-read.js?v=0.108.0-captures";
+import { decodeNode } from "../js/engines/three/point-workers.js?v=0.108.0-captures";
+import { fromMercator, mercator, mercatorScale } from "../js/geo-frame.js?v=0.108.0-captures";
 import { isHeldOut } from "./field.js";
 
 const GROUND = 2, NOISE = new Set([7, 18]);

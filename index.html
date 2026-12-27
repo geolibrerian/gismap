@@ -99,8 +99,8 @@
     <link rel="preconnect" href="https://js.arcgis.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="./css/app.css?v=0.110.0-skins" />
-    <link rel="stylesheet" href="./css/fieldwork.css?v=0.109.1-phone" />
+    <link rel="stylesheet" href="./css/app.css?v=0.110.2-examples" />
+    <link rel="stylesheet" href="./css/fieldwork.css?v=0.110.1-world" />
     <link rel="stylesheet" href="./css/place-data-skins.css?v=0.110.0-skins" />
     <link rel="stylesheet" href="./css/si-maps.css?v=0.72.0-si-maps" />
     <!-- three.js for point clouds, models and 3D animation; loaded only when a 3D layer is added. -->
@@ -189,7 +189,7 @@
           <div class="menu">
             <button class="menu__trigger" aria-expanded="false" data-i18n="nav.map">Map</button>
             <div class="menu__content" role="menu">
-              <label class="menu__field" title="MapLibre draws open 3D terrain, basemaps, GeoJSON and ArcGIS services. KML services and some widgets need the ArcGIS engine." data-i18n-title="menu:map.mapEngineTitle"><span data-i18n="menu:map.mapEngine">Map engine</span><select data-engine-picker title="MapLibre draws open 3D terrain, basemaps, GeoJSON and ArcGIS services. KML services and some widgets need the ArcGIS engine." data-i18n-title="menu:map.mapEngineTitle"><option value="maplibre">MapLibre — open 3D map</option><option value="arcgis">ArcGIS — 3D globe</option></select></label>
+              <label class="menu__field" title="MapLibre draws open 3D terrain, basemaps, GeoJSON and ArcGIS services. KML services and some widgets need the ArcGIS engine." data-i18n-title="menu:map.mapEngineTitle"><span data-i18n="menu:map.mapEngine">Map engine</span><select data-engine-picker title="MapLibre draws open 3D terrain, basemaps, GeoJSON and ArcGIS services. KML services and some widgets need the ArcGIS engine." data-i18n-title="menu:map.mapEngineTitle"><option value="arcgis">ArcGIS 3D scenes</option><option value="maplibre" selected>MapLibre open 3D maps</option><option value="world">World prototype ↗</option></select></label>
               <label class="menu__field"><span data-i18n="menu:map.basemap">Basemap</span><select data-basemap-picker></select></label>
               <label class="menu__field" data-requires-capability="ground"><span data-i18n="menu:map.terrainSurface">Terrain surface</span><select data-ground-picker><option value="world-elevation">World elevation</option><option value="world-topobathymetry">Elevation + bathymetry</option><option value="flat">Flat ground</option></select></label>
               <label class="menu__toggle" data-requires-capability="buildings-3d"><input type="checkbox" data-buildings-toggle checked /><span data-i18n="menu:map.3dBuildings">3D buildings</span></label>
@@ -601,6 +601,6 @@
     </section>
     <noscript>GISMap Online is a geospatial application and needs JavaScript. Without it, a map can still be described as a link: see <a href="./llms.txt">/llms.txt</a> and the <a href="./guides/ai-agents/">guide for AI agents</a>.</noscript>
 <script src="./installation-config.js"></script>
-<script type="module" src="./js/app.js?v=0.110.0-skins"></script>
+<script type="module" src="./js/app.js?v=0.110.2-examples"></script>
   </body>
 </html>

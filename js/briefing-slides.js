@@ -35,13 +35,13 @@ import { isDateField, previewDateTimeline } from "./briefing-timeline-dates.js?v
 import { generateFilterSeries, seriesWhere } from "./briefing-data-series.js?v=0.108.0-captures";
 import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.108.0-captures";
 import { previewFilterSeries, formatSeriesTitle } from "./briefing-series-preview.js?v=0.108.0-captures";
-import { briefingLayerRef } from "./briefing-api.js?v=0.110.0-skins";
+import { briefingLayerRef } from "./briefing-api.js?v=0.110.2-examples";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { BriefingPlayer, slideHasMap } from "./briefing-player.js?v=0.108.0-captures";
 import { expandTimelinePdfSlides } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { briefingFileStem, briefingPdf, markdownToText } from "./briefing-pdf.js?v=0.110.0-skins";
 import { featureId } from "./presentation-query.js?v=0.30.0";
-import { startWorkspaceWalkthrough } from "./workspace-walkthrough.js?v=0.106.0-simplify";
+import { startWorkspaceWalkthrough } from "./workspace-walkthrough.js?v=0.110.1-world";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const templateLabel = (id) => SLIDE_TEMPLATES.find((template) => template.id === id)?.label || "Slide";

@@ -206,6 +206,33 @@ function aggregateValue(records, field, aggregation) {
   return null;
 }
 
+/**
+ * Bin edges at round numbers (steps of 1, 2 or 5 times a power of ten), at most
+ * 20 bins, so the labels read as "4–4.5" and classes at round values line up.
+ * Never finer than `gap`, the smallest step between values, which would only
+ * leave empty bins between tenths. When a bin is one such step wide, the highest
+ * value gets a bin of its own rather than sharing the one below.
+ */
+export function histogramEdges(min, max, gap = 0) {
+  if (!(max > min)) return { edges: [min, min + 1], width: 1 };
+  const rough = (max - min) / 20, power = 10 ** Math.floor(Math.log10(rough));
+  const width = [1, 2, 5, 10, 20, 50, 100].map((step) => step * power).find((step) => step >= gap * (1 - 1e-6) && Math.floor(max / step + 1e-9) - Math.floor(min / step + 1e-9) < 20) || 100 * power;
+  const first = Math.floor(min / width + 1e-9), own = gap > 0 && width <= gap * (1 + 1e-6);
+  const last = Math.max(first + 1, own ? Math.floor(max / width + 1e-9) + 1 : Math.ceil(max / width - 1e-9));
+  return { edges: Array.from({ length: last - first + 1 }, (_, index) => Number(((first + index) * width).toPrecision(12))), width };
+}
+
+/**
+ * Where a box plot's whiskers end: the furthest values within 1.5 times the
+ * box's height of it (Tukey's rule), so one stray reading does not flatten
+ * every box. `outside` counts the values beyond them.
+ */
+export function boxWhiskers(values, q1, q3) {
+  const reach = 1.5 * (q3 - q1);
+  const within = values.filter((value) => value >= q1 - reach && value <= q3 + reach);
+  return { low: Math.min(q1, within[0] ?? q1), high: Math.max(q3, within.at(-1) ?? q3), outside: values.length - within.length };
+}
+
 export function aggregateChart(records = [], spec = {}) {
   const chart = createChartSpec(spec);
   const quality = { status: "complete", processedRecords: records.length, excludedNullMeasures: 0, excludedInvalidDimensions: 0, warning: null };
@@ -221,10 +248,19 @@ export function aggregateChart(records = [], spec = {}) {
     const values = records.map((record) => ({ value: numeric(record.attributes?.[measure]), record })).filter((item) => item.value != null);
     quality.excludedNullMeasures = records.length - values.length;
     if (!values.length) return { chart, rows: [], quality, selection: () => [] };
-    const min = Math.min(...values.map((item) => item.value)); const max = Math.max(...values.map((item) => item.value)); const bins = 10;
-    const width = (max - min || 1) / bins;
-    const rows = Array.from({ length: bins }, (_, index) => ({ min: min + index * width, max: index === bins - 1 ? max : min + (index + 1) * width, value: 0, records: [] }));
-    values.forEach((item) => { const index = max === min ? 0 : Math.min(bins - 1, Math.floor((item.value - min) / width)); rows[index].value += 1; rows[index].records.push(item.record); });
+    const min = Math.min(...values.map((item) => item.value)); const max = Math.max(...values.map((item) => item.value));
+    const distinct = unique(values.map((item) => item.value)).sort((a, b) => a - b);
+    const gap = distinct.reduce((least, value, index) => (index ? Math.min(least, value - distinct[index - 1]) : least), Infinity);
+    const { edges, width } = histogramEdges(min, max, Number.isFinite(gap) ? gap : 0);
+    const bins = edges.length - 1;
+    const rows = Array.from({ length: bins }, (_, index) => ({ min: edges[index], max: edges[index + 1], value: 0, records: [], ...(index === bins - 1 ? { last: true } : {}) }));
+    values.forEach((item) => {
+      let index = Math.max(0, Math.min(bins - 1, Math.floor((item.value - edges[0]) / width)));
+      // Dividing by 0.1 or 0.2 can land a value on the wrong side of an edge.
+      if (item.value < edges[index] && index) index -= 1;
+      else if (index < bins - 1 && item.value >= edges[index + 1]) index += 1;
+      rows[index].value += 1; rows[index].records.push(item.record);
+    });
     return { chart, rows, quality, selection: (row) => row.records };
   }
   if (chart.type === "kpi") {
@@ -251,7 +287,9 @@ export function aggregateChart(records = [], spec = {}) {
   const rows = [...groups.entries()].map(([key, group]) => {
     if (chart.type === "boxplot") {
       const values = group.map((record) => numeric(record.attributes?.[measure])).filter((value) => value != null).sort((a, b) => a - b);
-      return { label: key, value: values.length ? [values[0], percentile(values, .25), percentile(values, .5), percentile(values, .75), values.at(-1)] : null, records: group };
+      if (!values.length) return { label: key, value: null, records: group };
+      const [q1, median, q3] = [.25, .5, .75].map((fraction) => percentile(values, fraction));
+      return { label: key, value: [values[0], q1, median, q3, values.at(-1)], whiskers: boxWhiskers(values, q1, q3), count: values.length, records: group };
     }
     return { label: key, value: aggregateValue(group, measure, chart.measure.aggregation), records: group };
   }).filter((row) => row.value != null);
@@ -260,17 +298,36 @@ export function aggregateChart(records = [], spec = {}) {
   return { chart, rows, quality, selection: (row) => row.records };
 }
 
+/** The category field a layer's map style is drawn by, when the layer has it: a chart grouped another way still takes its colours. */
+function mapColorField(layer, mapController) {
+  const symbology = chartSymbology(layer.renderer || mapController.getLayerConfig?.(layer.uid)?.renderer);
+  return symbology.kind === "categories" && (layer.fields || []).some((field) => field.name === symbology.field) ? symbology.field : null;
+}
+
+/** The most records a chart reads before it says the source limited it. */
+const CHART_MAX_RECORDS = 50000;
+
 export async function queryChart(mapController, layer, spec) {
   const chart = createChartSpec(spec);
   if (!layer?.queryable) throw new Error("Choose a queryable feature layer.");
   const loaded = await mapController.loadLayer(layer.uid, { allowTruncated: false });
-  const fields = [chart.dimension?.field, chart.measure?.field, chart.encoding?.sizeField, ...(chart.encoding?.mapFields || []), loaded.objectIdField].filter(Boolean);
+  const fields = [chart.dimension?.field, chart.measure?.field, chart.encoding?.sizeField, ...(chart.encoding?.mapFields || []), mapColorField(loaded, mapController), loaded.objectIdField].filter(Boolean);
   // With the filtered scope, the engine combines this chart-only clause with
   // the layer definition expression. "All source records" is the explicit
   // opt-out from the layer filter, but still honors the chart's own filter.
   const params = { where: chart.source.scope === "all" ? chart.source.where || "1=1" : chart.source.where || undefined, outFields: [...new Set(fields)], returnGeometry: chart.interaction.mapHighlight === true };
   if (chart.source.scope === "viewport") params.geometry = "view";
-  const response = await mapController.queryFeatures(loaded.uid, params, { layerDefaults: chart.source.scope !== "all" });
+  const options = { layerDefaults: chart.source.scope !== "all" };
+  // A service answers a page at a time: a chart of the first page alone would rank the wrong groups.
+  const paged = loaded.paginated && loaded.objectIdField ? { orderByFields: [loaded.objectIdField] } : null;
+  const first = await mapController.queryFeatures(loaded.uid, { ...params, ...paged }, options);
+  const response = { features: [...first.features], exceededTransferLimit: first.exceededTransferLimit };
+  while (paged && response.exceededTransferLimit && first.features.length && response.features.length < CHART_MAX_RECORDS) {
+    const next = await mapController.queryFeatures(loaded.uid, { ...params, ...paged, start: response.features.length, num: first.features.length }, options);
+    if (!next.features.length) break;
+    response.features.push(...next.features);
+    response.exceededTransferLimit = next.exceededTransferLimit;
+  }
   const result = aggregateChart(response.features, chart);
   if (response.exceededTransferLimit) result.quality = { ...result.quality, status: "partial", warning: "The source limited this query. Refine its filter before using this chart." };
   return { ...result, layer: loaded, features: response.features };
@@ -421,10 +478,18 @@ export function chartColors(result, rows = displayChartRows(result), { renderer 
     const colors = rows.map((row, index) => row.other ? (symbology.defaultColor || OTHER_COLOR) : symbology.categories.get(String(row.records?.[0]?.attributes?.[dimension] ?? row.label)) || symbology.categories.get(String(row.label)) || symbology.defaultColor || base[index % base.length]);
     return { colors, source: "map", note: `Colours match the map's ${dimension} categories.` };
   }
+  // Grouped another way, a mark whose records all fall in one map category is drawn in its colour.
+  if (symbology.kind === "categories" && dimension && !multiple) {
+    const colors = rows.map((row) => {
+      const values = new Set((row.records || []).map((record) => record.attributes?.[symbology.field]));
+      return row.other || values.size !== 1 ? null : symbology.categories.get(String([...values][0])) || null;
+    });
+    if (rows.length && rows.every((row, index) => row.other || colors[index])) return { colors: colors.map((color) => color || OTHER_COLOR), source: "map", note: `Colours match the map's ${symbology.field} categories.` };
+  }
   if (symbology.kind === "classes") {
     const ramp = symbology.classes.map((item) => item.color);
     // A histogram of the styled field, or an average of it, sits inside the map's own classes.
-    const sameScale = symbology.field === chart.measure?.field && (chart.type === "histogram" || ["avg", "min", "max"].includes(chart.measure?.aggregation));
+    const sameScale = symbology.field === chart.measure?.field && (["histogram", "boxplot"].includes(chart.type) || ["avg", "min", "max"].includes(chart.measure?.aggregation));
     const colors = rows.map((row) => {
       if (row.other) return OTHER_COLOR;
       if (sameScale && !symbology.continuous) return classColor(symbology.classes, chart.type === "histogram" ? (Number(row.min) + Number(row.max)) / 2 : rowScalar(row)) || ramp.at(-1);
@@ -526,7 +591,7 @@ export function chartOption(result, { palette = THEME_PALETTE, rows = displayCha
       series: [{ type: "pie", center: ["35%", "50%"], radius: ["52%", "76%"], padAngle: futuristic ? 2 : 1, itemStyle: { borderRadius: futuristic ? 2 : 4, borderColor: futuristic ? "transparent" : surface, borderWidth: futuristic ? 0 : 2 }, label: { show: false }, emphasis: { scale: true, scaleSize: 6, itemStyle: emphasis.itemStyle }, data: rows.map((row, index) => ({ name: row.label, value: rowScalar(row), itemStyle: { color: marks[index], ...(futuristic ? { shadowBlur: 16, shadowColor: chartColorAlpha(marks[index], .6) } : {}) } })) }],
     };
   }
-  if (chart.type === "boxplot") return { ...common, grid: { left: 12, right: 18, top: 22, bottom: 12, containLabel: true }, xAxis: { ...categoryAxis, type: "category", data: rows.map((row) => row.label), axisLabel: { ...categoryAxis.axisLabel, rotate: rows.length > 7 ? 35 : 0, width: 90, overflow: "truncate" } }, yAxis: valueAxis, series: [{ type: "boxplot", itemStyle: { color: chartColorAlpha(marks[0], .25), borderColor: marks[0], borderWidth: 1.5 }, data: rows.map((row) => row.value) }] };
+  if (chart.type === "boxplot") return { ...common, grid: { left: 12, right: 18, top: 22, bottom: 12, containLabel: true }, xAxis: { ...categoryAxis, type: "category", data: rows.map((row) => row.count ? `${row.label} · ${row.count.toLocaleString()}` : row.label), axisLabel: { ...categoryAxis.axisLabel, interval: 0, rotate: rows.length > 7 ? 35 : 0, width: 110, overflow: "truncate" } }, yAxis: valueAxis, tooltip: { ...common.tooltip, formatter: (items) => boxTooltip(rows[(Array.isArray(items) ? items[0] : items)?.dataIndex]) }, series: [{ type: "boxplot", boxWidth: [8, 46], emphasis, data: rows.map((row, index) => ({ value: row.whiskers ? [row.whiskers.low, row.value[1], row.value[2], row.value[3], row.whiskers.high] : row.value, itemStyle: { color: chartColorAlpha(marks[index], futuristic ? .28 : .38), borderColor: marks[index], borderWidth: 1.75, ...(futuristic ? { shadowBlur: 12, shadowColor: chartColorAlpha(marks[index], .5) } : {}) } })) }] };
   const categories = rows.map((row) => chart.type === "histogram" ? `${row.min.toLocaleString(undefined, { maximumFractionDigits: 2 })}–${row.max.toLocaleString(undefined, { maximumFractionDigits: 2 })}` : row.label);
   const barData = (horizontal) => rows.map((row, index) => ({ value: row.value, itemStyle: { ...fill(marks[index], horizontal), ...(row.other ? { opacity: .7 } : {}) } }));
   if (chart.type === "bar") {
@@ -554,6 +619,13 @@ export function chartOption(result, { palette = THEME_PALETTE, rows = displayCha
       areaStyle: chart.type === "area" || futuristic ? { color: { type: "linear", x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: chartColorAlpha(color, chart.type === "area" ? .45 : .22) }, { offset: 1, color: chartColorAlpha(color, 0) }] } } : undefined,
     }],
   };
+}
+
+function boxTooltip(row) {
+  if (!row) return "";
+  const [low, q1, median, q3, high] = row.value.map(compact);
+  const lines = [["Median", median], ["Middle half", `${q1}–${q3}`], ["Lowest to highest", `${low}–${high}`], ...(row.count ? [["Values", row.count.toLocaleString()]] : []), ...(row.whiskers?.outside ? [["Beyond the whiskers", row.whiskers.outside.toLocaleString()]] : [])];
+  return `<strong>${escape(row.label)}</strong>${lines.map(([name, value]) => `<div style="display:flex;justify-content:space-between;gap:18px"><span>${name}</span><b>${escape(value)}</b></div>`).join("")}`;
 }
 
 /** ECharts from a pinned CDN build, loaded once. */
@@ -612,7 +684,7 @@ export function chartFilterForRow(result, row) {
     const field = chart.measure?.field;
     const min = Number(row.min); const max = Number(row.max);
     if (!field || !Number.isFinite(min) || !Number.isFinite(max)) return null;
-    return { kind: "range", field, min, max, label: `${min.toLocaleString()}–${max.toLocaleString()}`, where: `${sqlIdentifier(field)} >= ${min} AND ${sqlIdentifier(field)} <= ${max}` };
+    return { kind: "range", field, min, max, label: `${min.toLocaleString()}–${max.toLocaleString()}`, where: `${sqlIdentifier(field)} >= ${min} AND ${sqlIdentifier(field)} ${row.last ? "<=" : "<"} ${max}` };
   }
   if (["scatter", "bubble", "scatter3d"].includes(chart.type)) {
     const idField = result.layer?.objectIdField;

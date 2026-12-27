@@ -6,15 +6,21 @@
 // `from` / `until` (YYYY-MM-DD, both days included) shows only between them.
 // Datasets and examples are named by id, so their words stay in js/catalog.js
 // and js/example-projects.js.
-import { POPULAR_SERVICES } from "./catalog.js?v=0.106.0-partial";
+import { POPULAR_SERVICES } from "./catalog.js?v=0.110.2-examples";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
 import { INTERFACE_SKINS, normalizeSkin } from "./skin-catalog.js?v=0.110.0-skins";
 import { appUrl } from "./app-root.js";
 import { BRAND, brandName } from "./brand.js";
-import { STORY_ART } from "./side-panel-news-art.js?v=0.107.0-news";
+import { STORY_ART } from "./side-panel-news-art.js?v=0.110.1-world";
 
 /** Large cards, one at a time. `go` is what the button does: { example }, { action } or { href }. */
 export const STORIES = Object.freeze([
+  {
+    id: "new-skins", art: "skins", kicker: "New skins", until: "2027-01-31",
+    title: "A look for every map",
+    text: "37 new skins, drawn from places like fjords and dunes, and from subjects like trees and earthquakes. The list suggests ones that suit your map.",
+    label: "Choose a skin", go: { action: "map-presentation" },
+  },
   {
     id: "christmas-trees", art: "trees", kicker: "Seasonal map", until: "2027-01-06",
     title: "Oakland’s trees, all lit up",
@@ -58,6 +64,7 @@ export const DATA_PICKS = Object.freeze([
 
 /** Release news, newest first. `date` is the day the change was released. */
 export const UPDATES = Object.freeze([
+  { date: "2026-12-27", title: "37 new skins", text: "For seven continents and twelve map subjects.", go: { action: "map-presentation" } },
   { date: "2026-12-26", title: "Field Mode has a map", text: "See your notes and tasks where they belong.", go: { href: "field/" } },
   { date: "2026-12-26", title: "See what uses memory", text: "Free up space without losing a layer.", go: { action: "tools-memory" } },
   { date: "2026-12-24", title: "PDF maps that know where they are", text: "Open them in place in QGIS, ArcGIS or Avenza.", go: { action: "export-pdf-editor" } },
@@ -77,7 +84,8 @@ export function newsFor(now = new Date()) {
   const current = STORIES.filter(({ from = "", until = "9999-12-31" }) => from <= today && today <= until);
   // A story with an end date leads while it lasts; the others take turns.
   const stories = [...current.filter(({ until }) => until), ...rotate(current.filter(({ until }) => !until), day)];
-  const others = INTERFACE_SKINS.filter(({ id }) => id !== FEATURED_SKIN && id !== INTERFACE_SKINS[0].id);
+  // The place and subject skins take turns: a different two each day.
+  const others = INTERFACE_SKINS.filter(({ region }) => region);
   return {
     stories,
     // The house skin is always there, so the way back is as close as the way in.

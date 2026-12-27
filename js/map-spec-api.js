@@ -2,7 +2,7 @@
 // through the `layers` and `camera` APIs, and exports the current map as one.
 // Issues (from the schema, and from loading: a misspelled field, a service that
 // will not load) are collected so describe() and the issues panel can show them.
-import { MAP_SPEC_VERSION, chartSpecFromMapChart, createMapSpecLink, decodeMapSpec, encodeMapSpec, mapChartFromChartSpec, prepareMapVerification, validateMapSpec } from "./map-spec.js?v=0.110.0-skins";
+import { MAP_SPEC_VERSION, chartSpecFromMapChart, createMapSpecLink, decodeMapSpec, encodeMapSpec, mapChartFromChartSpec, prepareMapVerification, validateMapSpec } from "./map-spec.js?v=0.110.2-examples";
 import { GisMapError, toGisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { basemapEntry, basemapLabel, basemapOnEngine } from "./basemap-catalog.js?v=0.53.0-gallery1";
 import { previewChain, resultLabel, stepLabel } from "./load-progress.js?v=0.105.0-select";
@@ -160,12 +160,13 @@ export function createMapSpecApi({ layers, camera, mapController, analysis = nul
           issues.push({ level: "warning", code: problem.code, path: `charts[${index}]`, message: `${chart.title || chart.type}: ${problem.message} The chart was not added.`, hint: problem.hint });
         }
       }
+      // The legend takes room beside the map, so it opens before the view is fitted too.
+      if (spec.legend) await within(Promise.resolve(host.showLegend?.()).catch(() => null), 4);
       if (spec.camera?.center) {
         await within(camera.set(spec.camera, { animate: false }).catch(() => null), 8);
       } else if (spec.camera?.fit !== "none" && loaded.length) {
         await within(layers.zoomTo(null, { animate: false }).catch(() => null), 8);
       }
-      if (spec.legend) host.showLegend?.();
       if (spec.briefing) {
         try { await host.loadBriefing?.(spec.briefing); } catch (error) {
           const problem = toGisMapError(error, "INVALID_SPEC");

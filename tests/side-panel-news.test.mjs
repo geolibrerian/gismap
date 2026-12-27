@@ -5,6 +5,7 @@ import { DATA_PICKS, STORIES, UPDATES, newsAvailable, newsFor, opensFromLink } f
 import { STORY_ART } from "../js/side-panel-news-art.js";
 import { POPULAR_SERVICES } from "../js/catalog.js";
 import { EXAMPLE_PROJECTS } from "../js/example-projects.js";
+import { INTERFACE_SKINS } from "../js/skin-catalog.js";
 import { MARKER_SYMBOLS } from "../js/renderer-spec.js";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -29,9 +30,16 @@ test("each story has its drawing, and the drawings use the app's own marker pict
   for (const [, name] of STORY_ART.vehicles().matchAll(/symbols\/(\w+)\.svg/g)) assert.ok(MARKER_SYMBOLS[name].motion, `${name} moves, as the story says`);
 });
 
+test("the new skins story counts them right", () => {
+  const added = INTERFACE_SKINS.filter(({ region }) => region).length;
+  assert.ok(STORIES.find(({ id }) => id === "new-skins").text.startsWith(`${added} new skins`));
+  assert.ok(UPDATES.some(({ title }) => title === `${added} new skins`));
+  for (const [, id] of STORY_ART.skins().matchAll(/skin-card--([\w-]+)/g)) assert.ok(INTERFACE_SKINS.some((skin) => skin.id === id), id);
+});
+
 test("a dated story leads while it lasts, then drops out", () => {
   const during = newsFor(new Date(2027, 0, 6, 23, 59)).stories;
-  assert.equal(during[0].id, "christmas-trees");
+  assert.deepEqual(during.slice(0, 2).map(({ id }) => id), ["new-skins", "christmas-trees"]);
   assert.equal(during.length, STORIES.length);
   assert.ok(!newsFor(new Date(2027, 0, 7)).stories.some(({ id }) => id === "christmas-trees"));
 });
@@ -44,6 +52,7 @@ test("the choice changes from day to day, always offers the house skin, and neve
     const { skins, data } = newsFor(new Date(2027, 1, day));
     assert.equal(new Set(skins.map(({ id }) => id)).size, 4);
     assert.equal(skins.at(-1).id, "gismap");
+    assert.ok(skins.slice(1, 3).every(({ region }) => region), "two of the place and subject skins each day");
     assert.ok(data.length === 3 && data.every(({ service }) => service));
   }
   assert.deepEqual(newsFor(new Date(2026, 0, 1)).updates, []);

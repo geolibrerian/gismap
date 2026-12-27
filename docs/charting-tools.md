@@ -66,6 +66,12 @@ scatter, bubble, box plot, donut, and KPI charts. It does not turn a chart
 click into a permanent layer filter: selection and filtering remain separate
 operations.
 
+Histogram bins use round steps (1, 2 or 5 times a power of ten), at most 20 of
+them and never finer than the data. Box plot whiskers reach the furthest value
+within 1.5 times the interquartile range; each row keeps the true minimum and
+maximum, which the tooltip shows. A chart reads every page the service answers
+with, up to 50,000 records, and says so when there are more.
+
 ## Colours, categories and looks
 
 `chart.style` holds presentation choices that never change the aggregate:

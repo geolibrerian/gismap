@@ -5,5 +5,3 @@
 .*
 !.well-known
 wrangler.json
-# The World prototype is for trying out locally; remove this line to publish it.
-world-prototype

@@ -6,9 +6,11 @@ import { normalizeCinematicSpec } from "../js/cinematic/state.js";
 
 test("point fire uses a compact upright flame marker", async () => {
   const source = await readFile(new URL("../js/cinematic/effects-three.js", import.meta.url), "utf8");
-  assert.match(source, /float y = gl_PointCoord\.y;/);
-  assert.match(source, /float size = uHeight \* \(0\.42 \+ aMagnitude \* 0\.34\)/);
-  assert.match(source, /float outerWidth = 0\.035 \+ 0\.29/);
+  // A quad whose height runs up the screen: a point sprite's y runs down it, which drew the flame on its head.
+  assert.match(source, /new THREE\.Mesh\(quadGeometry, material\(THREE, uniforms, INCIDENT_VERTEX, "fireFlame"/);
+  const flame = source.slice(source.indexOf("fireFlame: "), source.indexOf("fireFlame: ") + 2500);
+  assert.match(flame, /vFlame/);
+  assert.doesNotMatch(flame.split("`")[1], /gl_PointCoord/);
 });
 
 test("effect parts keep only valid observed coordinates, tagged fresh, within budget", () => {

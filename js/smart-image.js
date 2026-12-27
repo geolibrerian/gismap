@@ -1,4 +1,4 @@
-import { sanitizeSharedResourceUrl } from "./share.js?v=0.108.0-captures";
+import { sanitizeSharedResourceUrl } from "./share.js?v=0.110.2-examples";
 import { brandedMapCanvas, printPalette } from "./pdf-document.js?v=0.110.0-skins";
 
 export const SMART_IMAGE_FORMAT = "gismap-smart-image";

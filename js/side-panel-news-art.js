@@ -82,4 +82,18 @@ function course() {
     <path class="pole" d="M300 42V8"/><path class="flag" d="M301 8l26 8-26 9Z"/>`);
 }
 
-export const STORY_ART = Object.freeze({ trees, vehicles, columns, ai, course });
+/** Four small app windows, each in a new skin's own colors with a drawing of what it is about. */
+function skins() {
+  const drawings = {
+    erg: '<path class="second" d="M44 60C70 34 92 34 112 50s34 14 52 2V70H44Z"/><path class="accent" d="M44 70V58c24-6 40 10 62 6s36-14 58-6v12Z"/><circle class="accent" cx="138" cy="27" r="8"/>',
+    fjord: '<path class="second" d="m44 58 26-34 18 22 16-20 24 30 14-14 22 18V70H44Z"/><path class="paper" d="m70 24-9 12 9-3 7 3Zm34 2-7 9 7-2 8 3Z"/><path class="accent" d="M94 62h22l-5 8H99Z"/>',
+    arboretum: '<path class="second" d="M58 48h4v22h-4zm42-4h4v26h-4zm43 6h4v20h-4z"/><circle class="accent" cx="60" cy="40" r="13"/><circle class="accent" cx="102" cy="34" r="16"/><circle class="accent" cx="145" cy="42" r="12"/>',
+    soundings: '<path class="wave" d="M44 34c20-10 40 10 60 0s40-10 60 0M44 48c20-10 40 10 60 0s40-10 60 0"/><path class="wave wave--deep" d="M44 62c20-10 40 10 60 0s40-10 60 0"/>',
+  };
+  const window = ([id, drawing], index) => `<g class="skin-window skin-card--${id}" transform="translate(${9 + (index % 2) * 175} ${7 + Math.floor(index / 2) * 79})">
+    <rect class="paper" width="167" height="74" rx="6"/><svg width="167" height="74"><rect class="surface" x="44" y="15" width="119" height="55"/>${drawing}</svg>
+    <rect class="accent" x="6" y="5" width="22" height="5" rx="2.5"/><path class="lines" d="M7 23h29M7 32h22M7 41h26"/><rect class="accent" x="7" y="56" width="29" height="10" rx="3"/><rect class="edge" x=".5" y=".5" width="166" height="73" rx="6"/></g>`;
+  return frame(`<rect class="land" width="${WIDTH}" height="${HEIGHT}"/>${Object.entries(drawings).map(window).join("")}`);
+}
+
+export const STORY_ART = Object.freeze({ skins, trees, vehicles, columns, ai, course });

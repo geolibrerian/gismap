@@ -3,7 +3,7 @@ import { normalizeTemporalFeatures, observedFeaturesAt, parsePlaybackValue, temp
 import { exportCinematicSpec, importCinematicSpec } from "./state.js?v=0.108.0-captures";
 import { CINEMATIC_EFFECTS, NATIVE_EFFECTS, effectSettings, effectFields, effectRanges, resolveEffect, resolveQuality } from "./cinematic-effects.js?v=0.108.0-captures";
 import { PROVENANCE_STATUSES, createEffectsClock, normalizeTiming } from "./clock.js?v=0.1.0";
-import { setEffectClock } from "./effects-three.js?v=0.108.0-captures";
+import { setEffectClock } from "./effects-three.js?v=0.110.2-examples";
 import { timelineChart } from "./timeline-chart.js?v=0.79.0-quakes";
 
 // In a build-up, outlines older than the newest few are "settled": drawn as a

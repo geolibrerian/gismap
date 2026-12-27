@@ -6,7 +6,7 @@
 import { madeWithForPage, madeWithHtml } from "../../made-with.js?v=0.65.8-made-with";
 import { tourChapterPoint, tourMarkerDataUrl } from "../tour-markers.js?v=0.65.9-tourpins";
 import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.104.0-memory";
-import { arcgisMetadata } from "../../source-inspector.js?v=0.108.0-captures";
+import { arcgisMetadata } from "../../source-inspector.js?v=0.110.2-examples";
 import { MARKER_SYMBOLS, chooseStyleField, compileRenderer, markerSymbolName, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.103.4-markers";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
 import { DEFAULT_LIMITS } from "../../data/memory-profile.js?v=0.104.0-memory";
@@ -2420,7 +2420,8 @@ export class ArcGISEngine {
   #query(layer, params = {}, layerDefaults = true) {
     const query = layerDefaults ? layer.createQuery?.() ?? {} : {};
     const { geometry, outSpatialReference, ...rest } = params;
-    Object.assign(query, rest);
+    // An unset option keeps the layer's default: a null "where" is refused by the service.
+    for (const [key, value] of Object.entries(rest)) if (value != null) query[key] = value;
     if (geometry === "view") query.geometry = this.view?.extent;
     else if (geometry) query.geometry = this.#sdkGeometry(geometry) ?? geometry;
     if (outSpatialReference === "view") {

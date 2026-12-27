@@ -56,4 +56,5 @@ test("a map link gives its first point cloud, coordinate system and camera", asy
   }
   assert.equal(siteFromLink({ ...spec, camera: { fit: "layers" } }).center, null);
   assert.throws(() => siteFromLink({ layers: [spec.layers[0]] }), /no point cloud layer/);
+  assert.equal(siteFromLink({ layers: [{ url: "https://example.com/plain.laz", type: "pointcloud" }, spec.layers[1]] }).url, "https://example.com/a.copc.laz", "one that streams comes first");
 });

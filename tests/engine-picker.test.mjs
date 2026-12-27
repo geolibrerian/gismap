@@ -2,7 +2,9 @@
 // switch is refused.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bindEnginePickers } from "../js/engine-picker.js";
+import { WORLD, bindEnginePickers, engineOptionsMarkup, worldAddress } from "../js/engine-picker.js";
+import fs from "node:fs";
+import { getEngineDefinition } from "../js/engines/engine-registry.js";
 import { ENGINE_METHODS } from "../js/engines/engine-interface.js";
 import { MapController } from "../js/map-controller.js";
 
@@ -55,4 +57,35 @@ test("an engine switch that goes through shows the new engine in every menu", as
   assert.deepEqual(selects.map(({ value }) => value), ["arcgis", "arcgis"]);
   await pick(selects[1], "arcgis");
   assert.deepEqual(asked, ["arcgis"], "picking the engine in use does nothing");
+});
+
+test("World is offered in the menu but is never an engine that can be saved", async () => {
+  const map = await mapWith([]);
+  const names = (html) => [...html.matchAll(/<option value="(\w+)"[^>]*>([^<]+)</g)].map(([, id, name]) => [id, name]);
+  assert.deepEqual(names(engineOptionsMarkup(map, { world: true })), [["arcgis", "ArcGIS 3D scenes"], ["maplibre", "MapLibre open 3D maps"], ["world", "World prototype ↗"]]);
+  assert.ok(!engineOptionsMarkup(map).includes("World"), "Display settings lists real engines only");
+  assert.equal(getEngineDefinition(WORLD), null);
+  // The page shows the same names before the app starts.
+  const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.deepEqual(names(html.match(/<select data-engine-picker.*?<\/select>/)[0]), names(engineOptionsMarkup(map, { world: true })));
+
+  const { root, selects, pick } = page(2, "maplibre");
+  let opened = 0;
+  bindEnginePickers(map, async (engine) => { if (engine === WORLD) opened += 1; }, root);
+  await pick(selects[0], WORLD);
+  assert.equal(opened, 1);
+  assert.equal(map.getEngineId(), "maplibre");
+  assert.deepEqual(selects.map(({ value }) => value), ["maplibre", "maplibre"], "the menu goes back to the engine in use");
+});
+
+test("World opens at the map's point cloud, and otherwise at its example", async () => {
+  const base = "https://example.com/app/world-prototype/";
+  const share = async () => ({ url: "https://example.com/app/#map=zabc" });
+  const never = async () => { throw new Error("no link is needed"); };
+  const cloud = { type: "pointcloud", url: "https://example.com/a.copc.laz" };
+  assert.equal(await worldAddress([{ type: "feature", url: "https://example.com/0" }, cloud], { base, share }), `${base}?fallback=example#map=zabc`);
+  assert.equal(await worldAddress([], { base, share: never }), `${base}?fallback=example`);
+  assert.equal(await worldAddress([{ ...cloud, url: null, local: true }], { base, share: never }), `${base}?fallback=example`, "a local file cannot travel in a link");
+  assert.equal(await worldAddress([], { base, share: never, opening: "#map=zstillLoading" }), `${base}?fallback=example#map=zstillLoading`);
+  assert.equal(await worldAddress([], { base, share: never, opening: "#tour=abc" }), `${base}?fallback=example`);
 });
