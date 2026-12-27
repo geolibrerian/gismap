@@ -56,7 +56,7 @@ export function openLinkLoader(ui, loaders, { prefill = "", fetchImpl = globalTh
       <p class="link-loader__or"><span>or</span></p>
       <section class="link-loader__choice link-loader__choice--file" aria-labelledby="link-loader-file-title">
         <header><h3 id="link-loader-file-title">Open a file from this device</h3>
-          <p class="form-note">GeoJSON, KML, zipped shapefile, CSV, Excel, GeoParquet, a point cloud, a 3D model or a photographic capture.</p></header>
+          <p class="form-note">GeoJSON, KML, zipped shapefile, GeoPackage, CSV, Excel, GeoParquet, a point cloud, a 3D model or a photographic capture.</p></header>
         <button type="button" class="button--secondary link-loader__go" data-link-file>Choose a file</button>
       </section>
     </div>`,

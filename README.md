@@ -227,6 +227,7 @@ versions are independent and need not match the application version.
 - `js/gismap-core.js` — pure client-side API for briefing documents, filters, statistics, source inspection, and share encoding
 - `js/briefing-api.js` — binds the pure API to the active GISMap Online project and camera as `globalThis.gisMapOnline.briefing`
 - `js/smart-image.js` — renders portable map PNGs and safely embeds or restores versioned GISMap Online project manifests
+- `js/geopackage.js` — reads the vector layers of a local GeoPackage with SQLite (sql.js, loaded when needed)
 - `js/duckdb-client.js` — optional, lazily loaded DuckDB-Wasm execution for browser feature records and HTTPS analytical sources
 - `js/catalog.js` — public data services plus categories, stable slugs, source
   metadata, reuse guidance, tags, and featured-example controls
@@ -259,6 +260,7 @@ versions are independent and need not match the application version.
 - AI controls appear in Intelligence only while a provider is fully configured. Intelligence can also be opened as a persistent right-panel tab alongside map tools such as the Basemap Gallery. The assistant uses map evidence and detailed reverse-geocoder context first, and may supplement it with clearly labeled general model knowledge. Map Insight selections are sent as bounded, in-memory feature JSON alongside the clicked location and are never saved in projects or browser storage. AI responses remain visible while exploring the map until another query starts or the user clears them. It does not have live web research unless a future research provider is explicitly configured. Online API tokens are never persisted or included in exports.
 - Browser access to local Ollama is connection-tested before enabling AI. On macOS, allow only this site's origin with `launchctl setenv OLLAMA_ORIGINS "https://gismap.online"`, fully quit Ollama, and reopen it.
 - Local KML/KMZ is converted to GeoJSON in the browser; uncommon KML extensions may not be preserved.
+- Local GeoPackage (`.gpkg`) files add one layer per feature table, converted to longitude and latitude; see [local vector files](docs/local-vector-import.md).
 - A zipped shapefile must include its `.shp`, `.shx`, and `.dbf` components.
 - Local project saves cannot reopen local files after a browser restart. Export a project package to bundle them.
 - Public service URLs and provider usage terms should be reviewed before production deployment.

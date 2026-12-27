@@ -39,7 +39,7 @@
   <url><loc>https://gismap.online/examples/historical-quakes/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/examples/usgs-earthquakes/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://gismap.online/online-gis/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://gismap.online/interactive-map-maker/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://gismap.online/interactive-map-maker/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://gismap.online/animated-map-maker/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/ai-map-generator/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/share-embed-gis-map/</loc><lastmod>2026-12-21</lastmod></url>
@@ -47,8 +47,8 @@
   <url><loc>https://gismap.online/arcgis-feature-service-viewer/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/ai-arcgis-map-generator/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://gismap.online/arcgis-map-service-viewer/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://gismap.online/geojson-viewer/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://gismap.online/3d-gis-viewer/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://gismap.online/geojson-viewer/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://gismap.online/3d-gis-viewer/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://gismap.online/guides/interactive-map/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://gismap.online/guides/briefings/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/guides/tours/</loc><lastmod>2026-12-27</lastmod></url>
@@ -76,12 +76,12 @@
   <url><loc>https://gismap.online/guides/course/level-6/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/guides/course/level-7/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/es/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://gismap.online/es/creador-de-mapas-interactivos/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://gismap.online/es/creador-de-mapas-interactivos/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://gismap.online/es/sig-en-linea/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://gismap.online/es/visor-geojson/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://gismap.online/es/visor-geojson/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://gismap.online/es/visor-featureserver-arcgis/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/es/visor-servicios-arcgis-rest/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://gismap.online/es/visor-sig-3d/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://gismap.online/es/visor-sig-3d/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://gismap.online/es/creador-de-mapas-animados/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/es/visor-lidar-en-linea/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/es/generador-de-mapas-con-ia/</loc><lastmod>2026-12-21</lastmod></url>

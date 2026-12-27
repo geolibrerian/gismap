@@ -35,7 +35,7 @@ export const APP_GUIDE = Object.freeze([
   { path: "Tools → Run JavaScript tool…", keywords: "custom tool javascript plugin script", text: "Loads your own JavaScript tool into the app." },
   { path: "Project → About", keywords: "about version build home gismap online", text: "Shows this installation's version and the GISMap Online home version." },
   // Data menu
-  { path: "Data → Add local spatial file", keywords: "file upload kml kmz shapefile shp geojson local", text: "Adds a file from this computer." },
+  { path: "Data → Add local spatial file", keywords: "file upload kml kmz shapefile shp geopackage gpkg geojson local", text: "Adds a file from this computer." },
   { path: "Data → Add local spatial file or spreadsheet", keywords: "csv tsv excel xlsx ods spreadsheet latitude longitude x y", text: "Adds a spreadsheet as points. Coordinate columns are recognized by name, or you choose them." },
   { path: "Data → Add data from a link…", keywords: "url link paste address detect automatic arcgis featureserver mapserver wms wfs ogc api geojson geoparquet parquet pmtiles vector tiles tilejson google sheet csv service feed", text: "Paste a link to a service, feed or file. GISMap works out whether it is ArcGIS, WMS, WFS, OGC API, GeoJSON, GeoParquet, vector tiles, PMTiles, a CSV or a Google Sheet, explains why, and uses the matching loader. Open as overrides the guess." },
   { path: "Data → Add Google Sheet", keywords: "google sheets spreadsheet public", text: "Reads a sheet that anyone with the link can view, once, as a local layer." },

@@ -46,7 +46,7 @@ export const ES_UI = Object.freeze({
 
 export const ES_PAGES = [
   {
-    slug: "interactive-map-maker", path: "/es/creador-de-mapas-interactivos/", source: "d833c73d9aa5", trust: "checked",
+    slug: "interactive-map-maker", path: "/es/creador-de-mapas-interactivos/", source: "cc622378ded0", trust: "checked",
     title: "Creador de mapas interactivos gratis",
     description: "Crea un mapa web interactivo gratis en tu navegador: añade datos, dale estilo, dibuja, míralo en un globo 3D y compártelo con un enlace. Sin cuenta ni código.",
     eyebrow: "Creador de mapas web gratuito",
@@ -72,7 +72,7 @@ export const ES_PAGES = [
       ["¿De verdad es gratis?", "Sí. GISMap Online es de uso gratuito y de código abierto bajo la licencia Apache 2.0. Algunas fuentes que añadas, un proveedor de IA opcional o el producto independiente GISMap SI pueden tener sus propios términos o costos."],
       ["¿Puedo crear un mapa sin registrarme?", "Sí. Crear y compartir mapas de datos públicos no necesita una cuenta ni una clave de API de GISMap Online. Un servicio protegido sigue necesitando el permiso de quien lo publica."],
       ["¿Tengo que programar?", "No. El mapa se crea en la aplicación. Los desarrolladores y los agentes de IA también pueden escribir directamente un enlace o una especificación de mapa."],
-      ["¿Puedo poner mis propios datos en el mapa?", "Sí. Abre un archivo compatible de tu dispositivo; se lee en tu navegador y no se sube a GISMap Online. Un enlace para compartir no puede llevar el contenido de un archivo local, así que exporta los datos o guarda un paquete de proyecto para entregarlos."],
+      ["¿Puedo poner mis propios datos en el mapa?", "Sí. Abre un archivo de tu dispositivo, como GeoJSON, KML, un GeoPackage, un Shapefile comprimido o una hoja de cálculo; se lee en tu navegador y no se sube a GISMap Online. Un enlace para compartir no puede llevar el contenido de un archivo local, así que exporta los datos o guarda un paquete de proyecto para entregarlos."],
       ["¿Puedo crear un mapa a partir de una hoja de cálculo?", "Sí. Abre un archivo CSV, TSV, Excel (.xlsx) u OpenDocument (.ods), o pega un enlace de Google Sheets compartido para que cualquiera con el enlace pueda verlo. Las filas con columnas de longitud y latitud en grados decimales se convierten en puntos; las columnas se detectan por su nombre o las eliges tú. Las direcciones no se geocodifican y un enlace para compartir no puede llevar las filas, así que exporta el resultado o guarda un paquete de proyecto para entregarlo."],
       ["¿Puedo dibujar en el mapa?", "Sí. El panel Dibujar dibuja puntos, líneas y polígonos. Los dibujos se pueden descargar como GeoJSON, KML, KMZ o Shapefile comprimido."],
       ["¿Hace mapas 3D?", "Sí. El ajuste Map engine cambia la misma vista a un globo 3D de ArcGIS con relieve, inclinación y rotación. Las capas y estilos 3D disponibles dependen del motor y de la fuente."],
@@ -109,7 +109,7 @@ export const ES_PAGES = [
     related: [["/arcgis-feature-service-viewer/", "Abre un FeatureServer público"], ["/geojson-viewer/", "Abre un archivo o URL GeoJSON"], ["/examples/", "Ver ejemplos de datos públicos"]],
   },
   {
-    slug: "geojson-viewer", path: "/es/visor-geojson/", source: "def44e5061ef", trust: "checked",
+    slug: "geojson-viewer", path: "/es/visor-geojson/", source: "ce202bda4493", trust: "checked",
     title: "Visor GeoJSON en línea",
     description: "Abre GeoJSON local o remoto en el navegador, inspecciona sus propiedades, dale estilo y explóralo en 3D. Gratis y sin subir tus archivos.",
     eyebrow: "Guía de datos abiertos",
@@ -131,6 +131,7 @@ export const ES_PAGES = [
     ],
     alternative: "Usa una herramienta de preparación de datos cuando necesites reparar geometría no válida, reproyectar coordenadas no admitidas o limpiar campos incoherentes. Los archivos muy grandes pueden necesitar un filtro o un formato en teselas antes de ser prácticos en el navegador.",
     faqs: [
+      ["¿Puedo abrir un GeoPackage o un Shapefile?", "Sí. Abre un archivo .gpkg o un Shapefile comprimido de tu dispositivo de la misma manera. Cada capa vectorial del archivo se convierte en una capa del mapa, en longitud y latitud. Estos formatos se abren como archivos locales, no desde una URL."],
       ["¿Se sube mi GeoJSON local?", "Abrir un archivo local no lo sube a una base de datos de la aplicación GISMap Online. Los mapas base y los servicios remotos siguen haciendo solicitudes de red. Si usas un proveedor de IA configurado, tu pregunta y el contexto relevante del mapa pueden enviarse a ese proveedor."],
       ["¿Un enlace del mapa incluirá mi archivo local?", "No. Un enlace puede apuntar a datos públicos, pero no lleva el contenido de un archivo local. Un paquete .gisx es la opción para transferir conjuntos de datos locales con un proyecto; revisa su contenido antes de compartirlo."],
       ["¿Quienes lo reciben verán las mismas entidades mañana?", "Una fuente pública puede cambiar. Anota la fuente y la hora de la observación, y exporta una copia adecuada si necesitas un resultado histórico reproducible y quien publica los datos lo permite."],
@@ -182,7 +183,7 @@ export const ES_PAGES = [
     ],
   },
   {
-    slug: "3d-gis-viewer", path: "/es/visor-sig-3d/", source: "e01efd3ec4a6", trust: "checked",
+    slug: "3d-gis-viewer", path: "/es/visor-sig-3d/", source: "e85ffb5ca665", trust: "checked",
     title: "Visor SIG 3D en el navegador",
     description: "Explora servicios SIG públicos, relieve, imágenes y datos vectoriales en una escena 3D interactiva en el navegador, sin instalar un SIG de escritorio.",
     eyebrow: "Guía de SIG 3D",
@@ -193,7 +194,7 @@ export const ES_PAGES = [
     sections: [
       ["Navega por la escena", "Acerca, gira e inclina con los controles del mapa o con gestos del puntero. El control de inicio vuelve a una vista amplia, y la acción Zoom de una capa encuadra su extensión disponible."],
       ["Mapas base y relieve", "El estilo del mapa base y la elevación del terreno son elecciones independientes. Las imágenes aportan contexto visual y la elevación hace legible la topografía. Algunos mapas base cartográficos planos siguen siendo útiles en la misma escena 3D."],
-      ["Añade datos de trabajo", "Abre servicios ArcGIS REST, GeoJSON, KML/KMZ, Shapefiles comprimidos, WMS o fuentes WFS compatibles. Las capas vectoriales se colocan sobre el terreno de la escena por defecto para que sigan visibles sobre el relieve."],
+      ["Añade datos de trabajo", "Abre servicios ArcGIS REST, GeoJSON, KML/KMZ, archivos GeoPackage, Shapefiles comprimidos, WMS o fuentes WFS compatibles. Las capas vectoriales se colocan sobre el terreno de la escena por defecto para que sigan visibles sobre el relieve."],
     ],
     fit: "Para explicar visualmente datos geográficos con relieve, vistas inclinadas o capas 3D compatibles. Empieza por la pregunta geográfica: el relieve da contexto, la extrusión representa un valor numérico, y las nubes de puntos o los modelos muestran otros tipos de detalle de la fuente.",
     steps: [

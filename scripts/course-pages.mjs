@@ -169,12 +169,13 @@ ${table(["Format", "Extension", "Tip"], [
   ["Spreadsheets and text tables", "<code>.csv</code>, <code>.tsv</code>, <code>.txt</code>, <code>.xlsx</code>, <code>.xls</code>, <code>.xlsm</code>, <code>.ods</code>", "Needs columns of longitude and latitude in decimal degrees. If the app cannot tell which columns they are, it asks you."],
   ["KML and KMZ (Google Earth)", "<code>.kml</code>, <code>.kmz</code>", ""],
   ["Shapefile", "<code>.zip</code>", "A shapefile is several files with the same name. Zip the <code>.shp</code>, <code>.shx</code>, <code>.dbf</code> and <code>.prj</code> together and open the zip."],
+  ["GeoPackage", "<code>.gpkg</code>", "The usual format of QGIS. One file can hold several layers, and each one is added to the map. Tables and pictures inside the file are left out."],
   ["GeoParquet", "<code>.parquet</code>, <code>.geoparquet</code>", "For large datasets."],
   ["LiDAR point clouds", "<code>.las</code>, <code>.laz</code>, <code>.xyz</code>", "3D scans of the ground and buildings."],
   ["3D models", "<code>.glb</code>, <code>.gltf</code>, <code>.obj</code>, <code>.ply</code>", ""],
   ["Photographic captures (Gaussian splats)", "<code>.spz</code>, <code>.sog</code>, <code>.splat</code>, <code>.ksplat</code>, <code>.ply</code>", "They start in the middle of the map. Open <strong>Style</strong> to line them up by clicking matching spots, or to place, turn and size them by hand."],
 ])}
-<p>To add a file, choose <strong>Local file</strong> in the Layers panel (or <strong>Data → Add local spatial file or spreadsheet</strong>), or drag the file onto the map.</p>
+<p>To add a file, choose <strong>Add data → Choose a file</strong> in the Layers panel (or <strong>Data → Add local spatial file or spreadsheet</strong>), or drag the file onto the map.</p>
 ${checkYourself([
   ["What is the difference between a layer and a feature?", "A layer is a whole set of data, like all the earthquakes. A feature is one thing in that layer, like one earthquake."],
   ["GISMap Online is “client side”. Where does the map-making happen?", "In your own browser, on your own device. The GISMap Online server only sends the app; your files are not uploaded and there is no account."],
