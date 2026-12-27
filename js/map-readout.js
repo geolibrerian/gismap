@@ -1,8 +1,11 @@
+import { compactMedia } from "./viewport.js?v=0.18.2";
+
 // Where the map's coordinate and zoom readout ("-121.63416, 35.97858 · zoom 8.2")
 // sits. It defaults to the lower left so it stays off the "Made with" credit in
 // the lower right. The map's attribution can still run under it (MapLibre's line
 // widens and wraps on narrow maps; ArcGIS draws a full-width strip), so the readout
-// measures what lies below it and lifts itself clear, in either corner.
+// measures what lies below it and lifts itself clear, in either corner. When Map
+// Insight reaches down beside it, the readout moves over instead of being covered.
 export const READOUT_POSITIONS = ["lower-left", "lower-right", "hidden"];
 export const DEFAULT_READOUT_POSITION = "lower-left";
 
@@ -20,6 +23,8 @@ const APP_OVERLAYS = [
 ].join(",");
 // The readout's text changes as the pointer moves; plan for its widest form.
 const READOUT_WIDTH = 280;
+// On a phone it is set smaller, and this leaves it room beside the credits' "i" with Map Insight open.
+const PHONE_READOUT_WIDTH = 185;
 const GAP = 6;
 // offsetParent is null for fixed bars, so ask whether the element draws any box.
 const shown = (element) => element.getClientRects().length > 0;
@@ -31,17 +36,34 @@ export const normalizeReadoutPosition = (value) =>
 /**
  * How far (px) the readout must rise so it sits `gap` above every control that
  * shares its columns. `readout` is its box without any lift; boxes are
- * {left, right, top, bottom} in the same coordinates.
+ * {left, right, top, bottom} in the same coordinates. Rising over one control can
+ * bring it up against the next (the attribution above the phone bars), so it checks
+ * again until nothing is in the way.
  */
 export function readoutLift(readout, controls, { gap = GAP } = {}) {
+  const columns = controls.filter((box) => box && box.right > box.left && box.bottom > box.top && box.right > readout.left && box.left < readout.right);
   let lift = 0;
-  for (const box of controls) {
-    if (!box || box.right <= box.left || box.bottom <= box.top) continue;
-    if (box.right <= readout.left || box.left >= readout.right) continue;
-    if (box.bottom <= readout.top - gap) continue;
-    lift = Math.max(lift, readout.bottom - (box.top - gap));
+  for (let before = -1; lift > before;) {
+    before = lift;
+    for (const box of columns) if (box.bottom > readout.top - before - gap) lift = Math.max(lift, readout.bottom - (box.top - gap));
   }
   return Math.max(0, Math.ceil(lift));
+}
+
+/**
+ * How far (px) the readout must move right to clear a panel that covers its place,
+ * and the width it then has: { shift, room }. `readout` is its box without any shift,
+ * `map` the area it lives in. A panel that leaves less than `least` px of map (opened
+ * to full width, say) covers the readout: there is nowhere useful to put it.
+ */
+export function readoutShift(readout, panel, map, { gap = GAP, least = 96 } = {}) {
+  const stay = { shift: 0, room: null };
+  if (!panel || panel.right <= panel.left || panel.bottom <= panel.top) return stay;
+  if (panel.right <= readout.left || panel.left >= readout.right) return stay;
+  if (panel.bottom <= readout.top || panel.top >= readout.bottom) return stay;
+  const left = panel.right + gap;
+  const room = Math.floor(map.right - gap - left);
+  return room < least ? stay : { shift: Math.max(0, Math.ceil(left - readout.left)), room };
 }
 
 let watched = null;
@@ -55,14 +77,26 @@ export function scheduleReadoutClearance() {
 function updateClearance() {
   const { readout, root } = watched;
   const body = readout.ownerDocument.body;
-  const setLift = (px) => { if (body.style.getPropertyValue("--readout-lift") !== `${px}px`) body.style.setProperty("--readout-lift", `${px}px`); };
+  const set = (name, value) => { if (body.style.getPropertyValue(name) !== value) body.style.setProperty(name, value); };
+  const setLift = (px) => set("--readout-lift", `${px}px`);
   if (body.dataset.readoutPosition === "hidden" || !shown(readout)) { setLift(0); return; }
-  const lifted = parseFloat(getComputedStyle(readout).marginBottom) || 0;
+  const style = getComputedStyle(readout);
+  const lifted = parseFloat(style.marginBottom) || 0;
   const rect = readout.getBoundingClientRect();
   const right = body.dataset.readoutPosition === "lower-right";
+  // Its place in the corner, before any move.
+  const home = rect.left - (parseFloat(style.marginLeft) || 0);
+  const panel = readout.ownerDocument.querySelector("#insights-overlay");
+  if (panel && !watched.observed.has(panel)) { watched.observed.add(panel); watched.sizes.observe(panel); }
+  const beside = right ? { shift: 0, room: null }
+    : readoutShift({ left: home, right: home + rect.width, top: rect.top, bottom: rect.bottom }, panel && shown(panel) ? panel.getBoundingClientRect() : null, root.getBoundingClientRect());
+  set("--readout-shift", `${beside.shift}px`);
+  set("--readout-room", beside.room === null ? "none" : `${beside.room}px`);
+  const left = home + beside.shift;
+  const widest = compactMedia().matches ? Math.max(PHONE_READOUT_WIDTH, rect.width) : READOUT_WIDTH;
   const box = {
-    left: right ? rect.right - READOUT_WIDTH : rect.left,
-    right: right ? rect.right : rect.left + READOUT_WIDTH,
+    left: right ? rect.right - widest : left,
+    right: right ? rect.right : left + Math.min(widest, beside.room ?? widest),
     top: rect.top + lifted,
     bottom: rect.bottom + lifted,
   };

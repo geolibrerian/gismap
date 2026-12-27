@@ -176,7 +176,7 @@ test("mobile map tools open in a content-sized, resizable sheet capped at sixty 
 
 test("Clean Light keeps the full-screen mobile menu legible", async () => {
   const css = await readFile(new URL("../css/app.css", import.meta.url), "utf8");
-  assert.match(css, /data-skin="clean-light"\] \.mobile-menu-drawer \{ color:var\(--ink\); background:var\(--surface\); \}/);
+  assert.match(css, /data-skin="clean-light"\] :is\(\.mobile-menu-drawer, \.mobile-menu-drawer__header\) \{ color:var\(--ink\); \}/);
   assert.match(css, /data-skin="clean-light"\] \.mobile-menu-drawer \.menu__trigger/);
 });
 

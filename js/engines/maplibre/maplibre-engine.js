@@ -17,6 +17,7 @@ import { tourChapterPoint, tourMarkerDataUrl } from "../tour-markers.js?v=0.65.9
 import { madeWithForPage, madeWithHtml } from "../../made-with.js?v=0.65.8-made-with";
 import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.104.0-memory";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
+import { compactMedia } from "../../viewport.js?v=0.18.2";
 import { unsupported } from "../engine-interface.js?v=0.108.0-captures";
 import { openBasemapFor, withUsgsImagery } from "./basemaps.js?v=0.53.0-gallery1";
 import { mountBasemapGallery } from "./basemap-gallery.js?v=0.53.0-gallery1";
@@ -84,6 +85,8 @@ const SCALE_AT_ZOOM_0 = 591657527.591555;
 // GISMap Online green, until a skin's theme gives the data its accent colour.
 const DEFAULT_COLOR = "#1b7f6a";
 const MAX_PITCH = 85;
+// How long the map credits stay open on a phone before they fold away.
+const CREDITS_OPEN_MS = 5000;
 const UNDERGROUND_VEIL = "gismap-underground-veil";
 const HIGHLIGHT_SOURCE = "gismap-highlight";
 const DRAW_SOURCE = "gismap-drawings";
@@ -275,6 +278,9 @@ export class MaplibreEngine {
     await this.#applyGround();
     this.#bindEvents();
     this.events.publish("map:ready", { engine: this.id, zoom: this.#gisZoom() });
+    // The credits open in full. A phone has no room to keep them so: like MapLibre does when the map is
+    // dragged, they fold into their "i" button, which opens them again.
+    if (compactMedia().matches) setTimeout(() => this.map?.getContainer?.()?.querySelector?.(".maplibregl-ctrl-attrib.maplibregl-compact-show")?.classList.remove("maplibregl-compact-show"), CREDITS_OPEN_MS);
   }
 
   #bindEvents() {
