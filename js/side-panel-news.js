@@ -8,7 +8,7 @@
 // and js/example-projects.js.
 import { POPULAR_SERVICES } from "./catalog.js?v=0.106.0-partial";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
-import { INTERFACE_SKINS, normalizeSkin } from "./skin-catalog.js?v=0.83.0-infographics";
+import { INTERFACE_SKINS, normalizeSkin } from "./skin-catalog.js?v=0.110.0-skins";
 import { appUrl } from "./app-root.js";
 import { BRAND, brandName } from "./brand.js";
 import { STORY_ART } from "./side-panel-news-art.js?v=0.107.0-news";

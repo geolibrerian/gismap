@@ -1,4 +1,4 @@
-import { geoExtent } from "./pdf-document.js?v=0.83.0-infographics";
+import { geoExtent } from "./pdf-document.js?v=0.110.0-skins";
 
 // Below this width the earth's curve is under about 1.5% of the map, and hills near the
 // edges would move the corners more than the curve does.

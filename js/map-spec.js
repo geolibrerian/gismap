@@ -6,7 +6,7 @@
 // Older app links (`#map=z…` holding the compact share payload) still open; they
 // decode to map-v1 too. Pure functions only, so headless callers can build links.
 import { decodePayload, encodePayload } from "./link-codec.js?v=0.21.0";
-import { MAP_SPEC_JSON_LIMIT, QR_SAFE_LENGTH, readShare } from "./map-share.js?v=0.108.0-captures";
+import { MAP_SPEC_JSON_LIMIT, QR_SAFE_LENGTH, readShare } from "./map-share.js?v=0.110.0-skins";
 import { SHARE_BASEMAPS, SHARE_LAYER_TYPES, SHARE_LIMITS, sanitizeSharedResourceUrl } from "./share.js?v=0.108.0-captures";
 import { validateRendererSpec } from "./renderer-spec.js?v=0.103.4-markers";
 import { normalizeBriefing, validateBriefing } from "./briefing-document.js?v=0.108.0-captures";
@@ -14,14 +14,14 @@ import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "./scene3d.js?v=
 import { normalizeSubsurface, normalizeUnderground } from "./subsurface.js?v=0.103.4-markers";
 import { CINEMATIC_EFFECT_TYPES, normalizeLayerEffect } from "./cinematic/cinematic-effects.js?v=0.108.0-captures";
 import { VIEW3D_TYPES, normalizeView3d } from "./view3d.js?v=0.1.0";
-import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.83.0-infographics";
+import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.110.0-skins";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { AGGREGATIONS, CHART_TYPES, normalizeChartStyle } from "./charting-tools.js?v=0.103.4-markers";
 
 export const MAP_SPEC_VERSION = 1;
 export const MAP_SPEC_SCHEMA = "https://gismap.online/schemas/map-v1.schema.json";
 import { SPATIAL_OPERATION_IDS, SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.105.0-select";
-import { normalizeLocationReport } from "./location-report.js?v=0.82.0-geopdf";
+import { normalizeLocationReport } from "./location-report.js?v=0.110.0-skins";
 
 export { MAP_SPEC_JSON_LIMIT };
 

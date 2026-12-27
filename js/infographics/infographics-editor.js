@@ -17,7 +17,7 @@ import { BOUNDARY_CREDIT, flowMapGeo, loadGeoModules } from "./infographics-geo.
 import { loadD3 } from "./d3-loader.js?v=0.102.2-umd-loader";
 import { VIEW_LABELS } from "./flow-views.js";
 import { flowReportFileStem, flowReportPdf } from "./flow-map-pdf.js";
-import { dataUrlBytes, loadBrandLogo, printPalette } from "../pdf-document.js?v=0.83.0-infographics";
+import { dataUrlBytes, loadBrandLogo, printPalette } from "../pdf-document.js?v=0.110.0-skins";
 
 const PAGE_SIZE = 12;
 const fieldLabel = (field) => field.alias && field.alias !== field.name ? `${field.alias} (${field.name})` : field.name;

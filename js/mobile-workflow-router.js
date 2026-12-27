@@ -1,10 +1,10 @@
 import { googleMapsLink } from "./google-maps-link.js?v=0.52.9";
 import { MobileFeedStore } from "./mobile-feed-store.js?v=0.18.7";
 import { compactMedia } from "./viewport.js?v=0.18.2";
-import { INTERFACE_SKINS, applyInterfaceSkin, normalizeSkin } from "./skin-catalog.js?v=0.83.0-infographics";
+import { INTERFACE_SKINS, applyInterfaceSkin, followSkinSuggestions, normalizeSkin, skinGalleryMarkup } from "./skin-catalog.js?v=0.110.0-skins";
 import { FIELD_TASK_LIMITS, addressDetails, createFieldTaskUrl, featureLayerUrl, taskSteps } from "./field-task-share.js?v=0.108.0-captures";
 import { appUrl } from "./app-root.js?v=0.65.0-paths";
-import { fieldTaskCsv, fieldTaskFileStem, fieldTaskPdf, fieldTaskPoints, photoDataUrl } from "./field-task-report.js?v=0.108.0-captures";
+import { fieldTaskCsv, fieldTaskFileStem, fieldTaskPdf, fieldTaskPoints, photoDataUrl } from "./field-task-report.js?v=0.110.0-skins";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const STATUS_LABELS = { draft: "Draft", sent: "Sent", assigned: "To complete", "in-progress": "In progress", completed: "Completed", returned: "Report received", shared: "Shared" };
@@ -38,6 +38,7 @@ export class MobileWorkflowRouter {
     this.root?.addEventListener("submit", (event) => this.#submit(event));
     this.events.subscribe?.("project:loaded", () => { if (this.#rootOpen()) this.render(); });
     this.events.subscribe?.("mobile:workflow-changed", () => { if (this.#rootOpen()) this.render(); });
+    if (this.root) followSkinSuggestions({ events: this.events, find: () => (this.#rootOpen() ? this.root.querySelector(".mobile-skin-section") : null), options: () => this.#skinGallery() });
     this.events.subscribe?.("mobile:workflow-route", ({ route }) => {
       if (!route) return;
       this.route = route;
@@ -131,9 +132,21 @@ export class MobileWorkflowRouter {
 
   #title() { return ({ tasks: "Field tasks" })[this.route] || "More"; }
 
+  #cameraNow() {
+    try { return this.mapController.getCamera(); } catch { return null; }
+  }
+
+  #skinGallery() {
+    const active = normalizeSkin(this.projectManager.current.presentation?.skin);
+    return {
+      selected: active, camera: this.#cameraNow(), layers: this.mapController.getLayers(),
+      card: ({ id, label }) => `<button type="button" class="skin-card skin-card--${id}${id === active ? " is-selected" : ""}" data-skin-id="${id}" data-mobile-skin="${id}" aria-pressed="${id === active}"><span class="skin-mini"><i></i><b></b><em></em></span><strong>${escapeHtml(label)}</strong></button>`,
+    };
+  }
+
   #skinPicker(open = this.skinsOpen) {
     const active = normalizeSkin(this.projectManager.current.presentation?.skin);
-    return `<details class="mobile-fold mobile-skin-section"${open ? " open" : ""}><summary>Look &amp; feel<small>${escapeHtml(INTERFACE_SKINS.find(({ id }) => id === active)?.label || "")}</small></summary><div class="skin-picker">${INTERFACE_SKINS.map(({ id, label }) => `<button type="button" class="skin-card skin-card--${id}${id === active ? " is-selected" : ""}" data-mobile-skin="${id}" aria-pressed="${id === active}"><span class="skin-mini"><i></i><b></b><em></em></span><strong>${escapeHtml(label)}</strong></button>`).join("")}</div></details>`;
+    return `<details class="mobile-fold mobile-skin-section"${open ? " open" : ""}><summary>Look &amp; feel<small>${escapeHtml(INTERFACE_SKINS.find(({ id }) => id === active)?.label || "")}</small></summary>${skinGalleryMarkup(this.#skinGallery())}</details>`;
   }
 
   #updates() {
@@ -250,9 +263,12 @@ export class MobileWorkflowRouter {
       const skin = applyInterfaceSkin(button.dataset.mobileSkin, { colors: this.projectManager.current.presentation?.skinColors?.[button.dataset.mobileSkin] });
       this.projectManager.patchPresentation({ skin });
       // Stay on the skins, to try another.
+      const scroll = this.root.querySelector(".mobile-workflow__body")?.scrollTop || 0;
       this.skinsOpen = true;
       this.render();
       this.skinsOpen = false;
+      const body = this.root.querySelector(".mobile-workflow__body");
+      if (body) body.scrollTop = scroll;
       return;
     }
     if (button.dataset.feedScope) { this.store.setScope(button.dataset.feedScope); return; }

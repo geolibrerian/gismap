@@ -3,11 +3,11 @@ import { isDateField } from "./briefing-timeline-dates.js?v=0.108.0-captures";
 import { generateTimeline } from "./briefing-timeline.js?v=0.108.0-captures";
 import { extentToBounds, generateGridAtlas } from "./briefing-grid-atlas.js?v=0.108.0-captures";
 import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.108.0-captures";
-import core, { normalizeBriefing, updateSlide, validateBriefingDocument } from "./gismap-core.js?v=0.108.0-captures";
-import { createShareLink } from "./map-share.js?v=0.108.0-captures";
+import core, { normalizeBriefing, updateSlide, validateBriefingDocument } from "./gismap-core.js?v=0.110.0-skins";
+import { createShareLink } from "./map-share.js?v=0.110.0-skins";
 import { GisMapError, layerLoadError, toGisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { featureLayerUrl } from "./field-task-share.js?v=0.108.0-captures";
-import { brandedQrFile, printPalette } from "./pdf-document.js?v=0.83.0-infographics";
+import { brandedQrFile, printPalette } from "./pdf-document.js?v=0.110.0-skins";
 
 const clone = (value) => structuredClone(value);
 const trimUrl = (value) => String(value || "").replace(/\/+$/, "").toLowerCase();

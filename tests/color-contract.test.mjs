@@ -4,7 +4,7 @@ import fs from "node:fs";
 
 // Guards the colour contract: skins define tokens, components consume them.
 // A surface must be readable under every skin's --ink, in light and dark.
-const css = ["app", "fieldwork"].map((name) => fs.readFileSync(new URL(`../css/${name}.css`, import.meta.url), "utf8")).join("\n");
+const css = ["app", "fieldwork", "place-data-skins"].map((name) => fs.readFileSync(new URL(`../css/${name}.css`, import.meta.url), "utf8")).join("\n");
 
 const TOKEN = /(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\b/g;
 const tokens = (body) => Object.fromEntries([...body.matchAll(TOKEN)].map((match) => [match[1], match[2]]));

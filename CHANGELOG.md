@@ -6,6 +6,11 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **37 new interface skins, for places and for map subjects.** 25 are from around the world: four for each continent and one for Antarctica, each with colors from a landscape, a material or a craft, and a thin patterned band under the header. Every skin has a light and a dark version, matches the Skin basemap in MapLibre, and gives PDF reports its colors.
+  - Africa: Erg, Rift Valley, Indigo Market, Fynbos. Asia: Celadon, Monsoon, Tilework, Rice Terrace. Europe: Aegean, Fjord, Heathland, Alpenglow. North America: Redrock, Boreal, Tallgrass, Cenote. Oceania: Outback, Barrier Reef, Tussock, Atoll. South America: Altiplano, Canopy, Patagonia, Calçada. Antarctica: Ice Shelf.
+  - 12 are for what a map is about: Arboretum (trees), Field Guide (wildlife), Watershed (rivers and water), Soundings (sea depth), Granite (elevation), Core Sample (geology), Seismograph (earthquakes), Fire Lookout (wildfire), Isobar (weather), Almanac (farms and crops), Timetable (transport) and Tally (population).
+  - **For this map**, at the top of **Modes → Interface Skin**, suggests up to three skins that suit your data and the place in view, and keeps up while a map loads. It looks at the center of the map and at the names, shapes and fields of the layers that are switched on. This happens inside your browser, reads no rows, and never changes the skin by itself.
+  - The skins are now grouped, with one group open at a time, on computers and phones. On phones, choosing a skin no longer jumps the list back to the top.
 - **Simpler Display settings.** The settings are in four short tabs, **General**, **Map**, **Panels** and **Map clicks**, each a plain list with the name on the left and its control on the right. **Save settings** is always in view.
   - A setting that depends on another, such as the distance for closing Map Insight, is dimmed while the other is off.
   - The crosshair setting shows only on the ArcGIS engine, the only one that draws it.
