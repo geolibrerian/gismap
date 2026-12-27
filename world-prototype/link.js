@@ -1,4 +1,6 @@
 // What an address asks World to show: its own links (#at=…) and GISMap Online map links (#map=…).
+import { DEFAULT_SKIN } from "../js/skin-catalog.js?v=0.110.0-skins";
+
 const number = (value) => (value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)) ? Number(value) : null);
 const round = (value, places) => Number(value.toFixed(places));
 const streams = (url) => /(\.copc\.laz|\/ept\.json)$/i.test(String(url || "").split(/[?#]/)[0]);
@@ -10,10 +12,11 @@ export function isPrivate(address) {
 }
 
 /** World's own link: the view and the choices that differ from the usual ones. */
-export function writeWorldLink({ view, ground = 0, settings = {}, usual = {}, clouds = [], walking = false }) {
+export function writeWorldLink({ view, ground = 0, settings = {}, usual = {}, clouds = [], walking = false, skin = "" }) {
   const { lon, lat, distance, heading, tilt } = view, params = new URLSearchParams();
   params.set("at", [round(lat, 6), round(lon, 6), round(distance, distance < 100 ? 1 : 0), Math.round(heading), Math.round(tilt), Math.round(ground)].join(","));
   if (walking) params.set("walk", "1");
+  if (skin && skin !== DEFAULT_SKIN) params.set("skin", skin);
   for (const [key, value] of Object.entries(settings)) if (value !== usual[key]) params.set(key, typeof value === "boolean" ? (value ? "1" : "0") : String(value));
   for (const cloud of clouds) if (cloud.id || !isPrivate(cloud.url)) params.append(cloud.id ? "survey" : "cloud", cloud.id || (cloud.crs ? `${cloud.url} ${cloud.crs}` : cloud.url));
   return `#${params.toString().replaceAll("%2C", ",").replaceAll("%2F", "/").replaceAll("%3A", ":")}`;
@@ -33,7 +36,7 @@ export function readWorldLink(hash, usual = {}) {
 }
 
 /**
- * What World can show of a map link: { title, camera, clouds, data, skipped }. `shared` is
+ * What World can show of a map link: { title, skin, camera, clouds, data, skipped }. `shared` is
  * readShareLocation's answer. `camera` is null when the map fits its layers. `skipped` counts
  * layers World cannot draw.
  */
@@ -47,7 +50,7 @@ export function sceneFromLink(shared) {
   }
   const from = Array.isArray(map?.camera?.center) ? map.camera : null, center = from?.center.map(Number);
   const zoom = number(from?.zoom) ?? (number(from?.scale) ? Math.log2(591657550.5 / Number(from.scale)) : null);
-  return { title: map?.title || "", camera: center?.every(Number.isFinite) ? { lon: center[0], lat: center[1], zoom, heading: number(from.heading) ?? 0, tilt: number(from.tilt) ?? 0 } : null, clouds, data, skipped };
+  return { title: map?.title || "", skin: map?.skin && map.skin !== DEFAULT_SKIN ? map.skin : "", camera: center?.every(Number.isFinite) ? { lon: center[0], lat: center[1], zoom, heading: number(from.heading) ?? 0, tilt: number(from.tilt) ?? 0 } : null, clouds, data, skipped };
 }
 /** One colour for a layer: its simple symbol's, when it has one. */
 function colorOf(layer) {

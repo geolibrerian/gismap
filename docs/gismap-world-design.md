@@ -47,6 +47,8 @@ At a place with several surveys the newest is loaded, though one of tested quali
 7. **The user's data** (`data.js`). GeoJSON and feature layers lie on the ground, or are raised by one of their numbers.
 8. **Survey ground** (`site.js`, `field.js`). For a small site, on request: one ground point in ten is kept out, a distance field is built from the rest, one splat is drawn per cell, and the points kept out say how good it is. Where no ground was measured nearby it is **estimated** and hatched.
 
+9. **The page** (`index.html`, `world.css`, `panel.js`, `look.js`). World loads the map's own style sheets, in a CSS layer below its few rules, so the header, rail, panel and skins are the map's and need no copy here. Skins (`js/skin-catalog.js`) dress the panels and buttons only; hatching and data colors stay as they are drawn. The skin comes from the address, then World's own saved choice, then the site's default. The map's engine menu and map links name theirs. Light and dark are one setting for the whole site. When a style sheet's tag changes in the root `index.html`, change it in `world.css` too (`tests/world-look.test.mjs`).
+
 `globalThis.world` in the console has the parts, `world.numbers` and `await world.bench()`.
 
 ## Results

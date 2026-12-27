@@ -1,3 +1,5 @@
+import { DEFAULT_SKIN } from "./skin-catalog.js?v=0.110.0-skins";
+
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
 const LABELS = { arcgis: "ArcGIS 3D scenes", maplibre: "MapLibre open 3D maps" };
 
@@ -20,9 +22,10 @@ export function engineOptionsMarkup(mapController, { world = false } = {}) {
  * `share()` makes the link. A map without web layers has none, so its `view`,
  * drawn `height` pixels high, goes along instead. So it does when the link
  * cannot be made, and `onLeftOut` is told why the layers stay behind. `opening` is the address part
- * of a map link whose layers are still loading: World then reads that link itself.
+ * of a map link whose layers are still loading: World then reads that link itself. World opens in the
+ * map's `skin`; a map link carries its own.
  */
-export async function worldAddress({ base, layers = [], view, height = 900, share, onLeftOut, opening = "" }) {
+export async function worldAddress({ base, layers = [], view, height = 900, share, onLeftOut, opening = "", skin = "" }) {
   const url = new URL(base);
   let link = "";
   if (/^#map=/.test(opening)) link = opening;
@@ -33,7 +36,7 @@ export async function worldAddress({ base, layers = [], view, height = 900, shar
   else if (view?.center && Number.isFinite(view.zoom)) {
     // How far a camera with MapLibre's field of view (36.87°) stands back; zoom counts tiles of 256 pixels.
     const [lon, lat] = view.center, distance = (height * 1.5 * 156543.034 * Math.cos((lat * Math.PI) / 180)) / 2 ** view.zoom;
-    url.hash = `at=${[lat.toFixed(6), lon.toFixed(6), Math.round(distance), Math.round(view.heading || 0), Math.round(view.tilt || 0), 0].join(",")}`;
+    url.hash = `at=${[lat.toFixed(6), lon.toFixed(6), Math.round(distance), Math.round(view.heading || 0), Math.round(view.tilt || 0), 0].join(",")}${skin && skin !== DEFAULT_SKIN ? `&skin=${skin}` : ""}`;
   }
   return url.href;
 }
