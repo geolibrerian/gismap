@@ -8,40 +8,40 @@ import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
 import { openDataMapNotesPanel } from "./data-map-notes-panel.js?v=0.73.0-si-notes";
 import { refreshMapNoteWorkflow } from "./map-note-workflow-ui.js?v=0.1.0";
 import { noteFeatureReference } from './map-note-feature.js?v=0.108.0-captures';
-import { openMapNotesPanel } from "./map-notes-panel.js?v=0.108.0-captures";
+import { openMapNotesPanel } from "./map-notes-panel.js?v=0.110.0-skins";
 import { refreshNoteRelationships } from "./note-relationships-ui.js?v=0.1.0";
 import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
 import { POPULAR_SERVICES } from "./catalog.js?v=0.106.0-partial";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
-import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.107.0-news";
+import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.110.0-skins";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
-import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.109.1-phone";
-import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.109.1-phone";
-import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.109.1-phone";
-import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.109.1-phone";
+import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.110.0-skins";
+import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.110.0-skins";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.110.0-skins";
+import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.110.0-skins";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.108.0-captures";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.108.0-captures";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.108.0-captures";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.110.0-skins";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.110.0-skins";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.109.1-phone";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.110.0-skins";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
-import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
+import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.110.0-skins";
 import { formatAttributeValue } from "./attribute-format.js?v=0.18.2";
 import { normalizeApplicationConfig, presetApplication } from "./application-config.js?v=0.68.0-charts1";
 import { featureFilterFor, featureId, fieldKind, filterRecords, histogram, requestGuard, sortRecords } from "./presentation-query.js?v=0.30.0";
 import { applyReadoutPosition, normalizeReadoutPosition, watchReadoutClearance } from "./map-readout.js?v=0.108.1-glass";
-import { DEFAULT_SKIN, INTERFACE_SKINS, applyInterfaceSkin, normalizeSkin, resolveSkinTheme, setSkinThemeResolver, skinIsDark, skinOptionsMarkup, skinTone } from "./skin-catalog.js?v=0.83.0-infographics";
+import { DEFAULT_SKIN, INTERFACE_SKINS, applyInterfaceSkin, followSkinSuggestions, normalizeSkin, resolveSkinTheme, setSkinThemeResolver, skinGalleryMarkup, skinIsDark, skinOptionsMarkup, skinTone } from "./skin-catalog.js?v=0.110.0-skins";
 import { applyMapColors, MAP_COLOR_COMPONENTS, SKIN_BASEMAP, themeFromComputedStyle } from "./basemap-themes.js?v=0.53.0-mapcolors1";
 import { compactMedia } from "./viewport.js?v=0.18.2";
 import { APP_VERSION } from "./version.js?v=0.54.0-print";
 import { bindMobileSheetResize } from "./mobile-sheet-resize.js?v=0.52.7";
 import { BRAND } from "./brand.js";
-import { BRAND_LOGO, PdfDocument, brandedMapImage, brandedQrCanvas, imageToJpeg, loadBrandLogo, printPalette, qrAsset } from "./pdf-document.js?v=0.83.0-infographics";
-import { fitsMercator } from "./geo-fit.js?v=0.103.0-geopdf";
+import { BRAND_LOGO, PdfDocument, brandedMapImage, brandedQrCanvas, imageToJpeg, loadBrandLogo, printPalette, qrAsset } from "./pdf-document.js?v=0.110.0-skins";
+import { fitsMercator } from "./geo-fit.js?v=0.110.0-skins";
 import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImage, renderTemplate, templateCompact, templateMapAspect } from "./map-templates.js?v=0.103.7-christmas";
 import { withLegendPictures } from "./legend-pictures.js?v=0.103.7-christmas";
 import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.108.0-captures";
@@ -49,13 +49,13 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.109.1-phone";
+import { BriefingSlides } from "./briefing-slides.js?v=0.110.0-skins";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.108.0-captures";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
 import { conditionsToWhere } from "./filter-sql.js?v=0.1.0";
 import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.108.0-captures";
-import { briefingFileStem } from "./briefing-pdf.js?v=0.82.0-geopdf";
+import { briefingFileStem } from "./briefing-pdf.js?v=0.110.0-skins";
 import { MARKER_GROUPS, MARKER_SYMBOLS, RAMPS, markerSymbolName, rampColors, compileRenderer } from "./renderer-spec.js?v=0.103.4-markers";
 import { bindPointCloudControls, pointCloudControlsMarkup } from "./pointcloud-controls.js?v=0.108.0-captures";
 import { describePlacement } from "./capture-align.js?v=0.108.0-captures";
@@ -3754,7 +3754,7 @@ export class UIController {
   /** Tools › Infographics: the editor and D3 geography load only when it opens. */
   async #openInfographics({ layerUid = null, source = null } = {}) {
     try {
-      const { openInfographicsEditor } = await import("./infographics/infographics-editor.js?v=0.102.2-umd-loader");
+      const { openInfographicsEditor } = await import("./infographics/infographics-editor.js?v=0.110.0-skins");
       await openInfographicsEditor(this, { layerUid, source });
     } catch (error) {
       this.error(error.message || "The infographics editor could not open.");
@@ -8023,11 +8023,10 @@ export class UIController {
     const presentation = this.projectManager.current.presentation || {};
     const playbackMode = presentation.playbackMode === "manual" ? "manual" : "auto";
     const defaults = this.#atlasDefaults(presentation);
-    const skins = INTERFACE_SKINS.map(({ id, label }) => [id, label]);
     this.openDialog({
       eyebrow: "Guided places",
       title: "Tour settings",
-      content: `<div class="atlas-settings"><label class="field"><span>Look &amp; feel</span><select data-atlas-settings-skin>${skins.map(([value, label]) => `<option value="${value}"${presentation.skin === value ? " selected" : ""}>${label}</option>`).join("")}</select></label><label class="field"><span>Playback</span><select data-atlas-settings-playback><option value="auto"${playbackMode === "auto" ? " selected" : ""}>Auto · advance after each linger time</option><option value="manual"${playbackMode === "manual" ? " selected" : ""}>Manual · use Back and Next</option></select></label><fieldset class="atlas-settings__defaults"><legend>Defaults for new chapters</legend><label class="field"><span>Between chapters</span><select data-atlas-settings-transition><option value="smooth"${defaults.transitionMode === "smooth" ? " selected" : ""}>Pan and zoom</option><option value="instant"${defaults.transitionMode === "instant" ? " selected" : ""}>Cut (jump straight there)</option></select></label><div class="field-grid"><label class="field"><span>Linger (seconds)</span><input data-atlas-settings-linger type="number" min="1" max="120" step="1" value="${defaults.lingerSeconds}" /></label><label class="field"><span>Heading</span><input data-atlas-settings-heading type="number" min="-360" max="360" step="0.1" value="${defaults.heading}" /></label><label class="field"><span>Camera tilt</span><input data-atlas-settings-tilt type="number" min="0" max="179" step="0.1" value="${defaults.tilt}" /></label></div></fieldset><p class="form-note">These values start each new chapter. Edit a chapter to override its transition, linger, or camera angle; saved chapters are never overwritten.</p></div>`,
+      content: `<div class="atlas-settings"><label class="field"><span>Look &amp; feel</span><select data-atlas-settings-skin>${skinOptionsMarkup(presentation.skin)}</select></label><label class="field"><span>Playback</span><select data-atlas-settings-playback><option value="auto"${playbackMode === "auto" ? " selected" : ""}>Auto · advance after each linger time</option><option value="manual"${playbackMode === "manual" ? " selected" : ""}>Manual · use Back and Next</option></select></label><fieldset class="atlas-settings__defaults"><legend>Defaults for new chapters</legend><label class="field"><span>Between chapters</span><select data-atlas-settings-transition><option value="smooth"${defaults.transitionMode === "smooth" ? " selected" : ""}>Pan and zoom</option><option value="instant"${defaults.transitionMode === "instant" ? " selected" : ""}>Cut (jump straight there)</option></select></label><div class="field-grid"><label class="field"><span>Linger (seconds)</span><input data-atlas-settings-linger type="number" min="1" max="120" step="1" value="${defaults.lingerSeconds}" /></label><label class="field"><span>Heading</span><input data-atlas-settings-heading type="number" min="-360" max="360" step="0.1" value="${defaults.heading}" /></label><label class="field"><span>Camera tilt</span><input data-atlas-settings-tilt type="number" min="0" max="179" step="0.1" value="${defaults.tilt}" /></label></div></fieldset><p class="form-note">These values start each new chapter. Edit a chapter to override its transition, linger, or camera angle; saved chapters are never overwritten.</p></div>`,
       actions: [
         { label: "Cancel", handler: () => this.dialog.close() },
         { label: "Save settings", primary: true, handler: () => {
@@ -8986,6 +8985,11 @@ export class UIController {
     this.events.publish("artifact:created", { artifactType: "share-link" });
   }
 
+  /** The map's center and zoom, or null before the map is ready. */
+  #cameraNow() {
+    try { return this.mapController.getCamera(); } catch { return null; }
+  }
+
   /** `draft` carries an unsaved skin choice across the engine switch offered in the dialog. */
   #presentationDialog(draft = null) {
     const previous = structuredClone(this.projectManager.current.presentation || {});
@@ -8995,10 +8999,15 @@ export class UIController {
     const maplibre = this.mapController.getEngineId() === "maplibre";
     if (maplibre) this.mapColorPreview = mapPalettes;
     let applied = false;
+    let chosen = normalizeSkin(current.skin);
+    const gallery = () => ({
+      selected: chosen, camera: this.#cameraNow(), layers: this.mapController.getLayers(),
+      card: ({ id, label, description }, reason) => `<button type="button" class="skin-card skin-card--${id}${id === chosen ? " is-selected" : ""}" data-skin-id="${id}" data-skin-choice="${id}" aria-pressed="${id === chosen}"><span class="skin-mini"><i></i><b></b><em></em><small></small></span><strong>${label}</strong><small>${reason || description}</small></button>`,
+    });
     this.openDialog({
       eyebrow: "Appearance",
       title: "Interface Skin",
-      content: `<div class="presentation-picker"><p class="form-note">Choose a look for the app's panels and menus, and on MapLibre the Skin basemap. Your mode, layers, map symbols, and camera stay as they are.</p><fieldset class="skin-picker"><legend>Interface skin</legend>${INTERFACE_SKINS.map(({ id,label,description }) => `<button type="button" class="skin-card skin-card--${id}" data-skin-choice="${id}" aria-pressed="false"><span class="skin-mini"><i></i><b></b><em></em><small></small></span><strong>${label}</strong><small>${description}</small></button>`).join("")}<select id="presentation-skin" hidden>${skinOptionsMarkup(current.skin)}</select></fieldset><fieldset class="skin-customize"><legend>Customize skin colors</legend><p class="form-note">Adjust the interface accents. Colors are saved with this project.</p><div>${["primary", "secondary", "tertiary"].map((name) => `<label><span>${name[0].toUpperCase() + name.slice(1)}</span><input type="color" data-skin-color="${name}" aria-label="${name} color"></label>`).join("")}</div><button type="button" class="button--quiet" data-skin-reset>Reset colors</button></fieldset>${maplibre ? `<fieldset class="skin-customize map-color-customize"><legend>Customize map colors</legend><p class="form-note">Choose which components to override for this skin. These colors apply to the MapLibre Skin basemap, including 3D buildings—not imagery, other basemaps, or your data layers. Colors are saved with this project. Selecting the Skin basemap changes the map immediately, even if you cancel. Check label contrast after changing colors.</p><button type="button" class="button--quiet" data-use-skin-basemap>Use Skin basemap</button><div>${Object.entries(MAP_COLOR_COMPONENTS).map(([key, label]) => `<label><input type="checkbox" data-map-toggle="${key}"><span>${label}</span><input type="color" data-map-color="${key}" aria-label="${label} color"></label>`).join("")}</div><button type="button" class="button--quiet" data-map-reset>Reset map colors</button></fieldset>` : `<fieldset class="skin-customize map-engine-offer"><legend>Customize map colors</legend><p class="form-note">Map colors for land, water, roads, buildings, parks and labels can be set on the MapLibre engine. Switching keeps this page, your layers and the camera; layers stored only in this browser stay on ArcGIS.</p><button type="button" class="button--quiet" data-switch-maplibre>Switch to MapLibre</button></fieldset>`}</div>`,
+      content: `<div class="presentation-picker"><p class="form-note">Choose a look for the app's panels and menus, and on MapLibre the Skin basemap. Your mode, layers, map symbols, and camera stay as they are.</p><fieldset class="skin-gallery"><legend>Interface skin</legend>${skinGalleryMarkup(gallery())}<select id="presentation-skin" hidden>${skinOptionsMarkup(current.skin)}</select></fieldset><fieldset class="skin-customize"><legend>Customize skin colors</legend><p class="form-note">Adjust the interface accents. Colors are saved with this project.</p><div>${["primary", "secondary", "tertiary"].map((name) => `<label><span>${name[0].toUpperCase() + name.slice(1)}</span><input type="color" data-skin-color="${name}" aria-label="${name} color"></label>`).join("")}</div><button type="button" class="button--quiet" data-skin-reset>Reset colors</button></fieldset>${maplibre ? `<fieldset class="skin-customize map-color-customize"><legend>Customize map colors</legend><p class="form-note">Choose which components to override for this skin. These colors apply to the MapLibre Skin basemap, including 3D buildings—not imagery, other basemaps, or your data layers. Colors are saved with this project. Selecting the Skin basemap changes the map immediately, even if you cancel. Check label contrast after changing colors.</p><button type="button" class="button--quiet" data-use-skin-basemap>Use Skin basemap</button><div>${Object.entries(MAP_COLOR_COMPONENTS).map(([key, label]) => `<label><input type="checkbox" data-map-toggle="${key}"><span>${label}</span><input type="color" data-map-color="${key}" aria-label="${label} color"></label>`).join("")}</div><button type="button" class="button--quiet" data-map-reset>Reset map colors</button></fieldset>` : `<fieldset class="skin-customize map-engine-offer"><legend>Customize map colors</legend><p class="form-note">Map colors for land, water, roads, buildings, parks and labels can be set on the MapLibre engine. Switching keeps this page, your layers and the camera; layers stored only in this browser stay on ArcGIS.</p><button type="button" class="button--quiet" data-switch-maplibre>Switch to MapLibre</button></fieldset>`}</div>`,
       actions: [
         { label: "Cancel", handler: () => this.dialog.close() },
         { label: "Apply", primary: true, handler: () => {
@@ -9015,7 +9024,9 @@ export class UIController {
     });
     // Closing by any route (Cancel, ×, Escape) restores the previous appearance.
     const session = this.dialogSession;
+    const unfollow = followSkinSuggestions({ events: this.events, find: () => (session === this.dialogSession ? this.dialog.querySelector(".skin-gallery") : null), options: gallery });
     this.dialog.addEventListener("close", () => {
+      unfollow();
       if (!applied && session === this.dialogSession) {
         this.mapColorPreview = null;
         applyInterfaceSkin(previous.skin, { colors: previous.skinColors?.[normalizeSkin(previous.skin)] });
@@ -9026,6 +9037,7 @@ export class UIController {
     skin.value = current.skin;
     const chooseSkin = (value) => {
       skin.value = value;
+      chosen = value;
       this.dialog.querySelectorAll("[data-skin-choice]").forEach((card) => {
         const selected = card.dataset.skinChoice === value;
         card.classList.toggle("is-selected", selected);
@@ -9052,7 +9064,11 @@ export class UIController {
         this.syncBasemapTheme?.();
       }
     };
-    this.dialog.querySelectorAll("[data-skin-choice]").forEach((card) => card.addEventListener("click", () => chooseSkin(card.dataset.skinChoice)));
+    // Delegated: the suggestions can be redrawn while the map loads.
+    this.dialog.querySelector(".skin-gallery").addEventListener("click", (event) => {
+      const card = event.target.closest("[data-skin-choice]");
+      if (card) chooseSkin(card.dataset.skinChoice);
+    });
     this.dialog.querySelectorAll("[data-skin-color]").forEach((input) => input.addEventListener("input", () => {
       palettes[skin.value] = Object.fromEntries([...this.dialog.querySelectorAll("[data-skin-color]")].map((field) => [field.dataset.skinColor, field.value]));
       applyInterfaceSkin(skin.value, { colors: palettes[skin.value] });

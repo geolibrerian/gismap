@@ -66,8 +66,9 @@ test("applying a skin marks the whole document, not just #app", () => {
 test("skin tokens live on :root so navigation and dialogs outside #app share them", () => {
   const css = read("../css/app.css");
   assert.doesNotMatch(css, /#app\[data-presentation-skin=/);
+  const skinCss = css + read("../css/place-data-skins.css");
   for (const { id } of INTERFACE_SKINS.filter(({ id }) => id !== "gismap")) {
-    assert.match(css, new RegExp(`:root\\[data-skin="${id}"\\] \\{ --ink:`), `${id} defines tokens on :root`);
+    assert.match(skinCss, new RegExp(`:root\\[data-skin="${id}"\\] \\{ --ink:`), `${id} defines tokens on :root`);
   }
   // Dark appearance overrides are scoped to the house skin so they never blend into another skin.
   assert.doesNotMatch(css, /:root\[data-theme="dark"\]/);
@@ -146,7 +147,7 @@ test("every skin renders light and dark; the toggle keeps the current skin", asy
   assert.equal(resolveSkinTheme("clean-light", { choices: { "clean-light": "dark" } }), "dark", "a skin remembers its own choice");
   assert.equal(resolveSkinTheme("dark-analytical", { choices: { "clean-light": "dark" } }), "dark");
   assert.equal(resolveSkinTheme("dark-analytical", { choices: { "dark-analytical": "light" } }), "light");
-  const css = read("../css/fieldwork.css");
+  const css = read("../css/fieldwork.css") + read("../css/place-data-skins.css");
   for (const { id, tone } of INTERFACE_SKINS.filter(({ tone }) => tone !== "auto")) {
     const counterpart = tone === "dark" ? "light" : "dark";
     assert.match(css, new RegExp(`:root\\[data-skin="${id}"\\]\\[data-theme="${counterpart}"\\] \\{ --ink:`), `${id} has a ${counterpart} rendering`);

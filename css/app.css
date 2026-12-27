@@ -2750,7 +2750,8 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
 .mobile-fold > summary small { margin-left:auto; color:var(--muted); font:500 13px/1.2 var(--ui-font); }
 .mobile-fold > summary::-webkit-details-marker, .menu-fold > summary::-webkit-details-marker { display:none; }
 .mobile-fold > p { margin:0; padding:0 14px 14px; color:var(--muted); font-size:14px; line-height:1.4; }
-.mobile-skin-section > .skin-picker { grid-template-columns:repeat(3,minmax(0,1fr)); padding:0 10px 10px; }
+.mobile-skin-section > .skin-group { padding-inline:10px; }
+.mobile-skin-section :is(.skin-group--standard, .skin-group--data) > .skin-picker { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .mobile-skin-section .skin-card { align-content:start; min-width:0; padding:6px; }
 .mobile-skin-section .skin-card .skin-mini { height:26px; }
 .mobile-skin-section .skin-card strong { min-width:0; overflow-wrap:anywhere; font-size:12px; line-height:1.2; }

@@ -5,7 +5,7 @@
 // flowReportSections is pure (tested in Node); flowReportPdf lays the
 // sections out with PdfDocument and needs the graphic already as a JPEG asset.
 
-import { PDF_COLORS, PdfDocument, pdfColor, printPalette } from "../pdf-document.js?v=0.83.0-infographics";
+import { PDF_COLORS, PdfDocument, pdfColor, printPalette } from "../pdf-document.js?v=0.110.0-skins";
 import { EXCLUSION_REASONS } from "./flow-map.js";
 import { flowLabel, formatValue, scopeLabel } from "./flow-map-svg.js";
 import { VIEW_LABELS } from "./flow-views.js";

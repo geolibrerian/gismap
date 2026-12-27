@@ -7,8 +7,8 @@
 // in-page API (globalThis.gisMapOnline) and a few app hooks passed in as `host`.
 
 import { describeArcgisLayer, describeFields, isArcgisLayerUrl, summarizeArcgisField } from "./layer-insight.js?v=0.50.1";
-import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.83.0-infographics";
-import { DISPLAY_SETTINGS, guideOutline, searchGuide, validateDisplaySetting } from "./app-guide.js?v=0.109.1-phone";
+import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.110.0-skins";
+import { DISPLAY_SETTINGS, guideOutline, searchGuide, validateDisplaySetting } from "./app-guide.js?v=0.110.0-skins";
 
 const MAX_RESULT = 6000;
 const STEP_LIMIT = 10;

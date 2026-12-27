@@ -408,6 +408,191 @@
       "id": "trade-desk",
       "label": "Trade Desk",
       "tone": "light"
+    },
+    {
+      "id": "arboretum",
+      "label": "Arboretum",
+      "tone": "light"
+    },
+    {
+      "id": "field-guide",
+      "label": "Field Guide",
+      "tone": "light"
+    },
+    {
+      "id": "watershed",
+      "label": "Watershed",
+      "tone": "light"
+    },
+    {
+      "id": "soundings",
+      "label": "Soundings",
+      "tone": "dark"
+    },
+    {
+      "id": "granite",
+      "label": "Granite",
+      "tone": "light"
+    },
+    {
+      "id": "core-sample",
+      "label": "Core Sample",
+      "tone": "light"
+    },
+    {
+      "id": "seismograph",
+      "label": "Seismograph",
+      "tone": "light"
+    },
+    {
+      "id": "fire-lookout",
+      "label": "Fire Lookout",
+      "tone": "dark"
+    },
+    {
+      "id": "isobar",
+      "label": "Isobar",
+      "tone": "dark"
+    },
+    {
+      "id": "almanac",
+      "label": "Almanac",
+      "tone": "light"
+    },
+    {
+      "id": "timetable",
+      "label": "Timetable",
+      "tone": "dark"
+    },
+    {
+      "id": "tally",
+      "label": "Tally",
+      "tone": "light"
+    },
+    {
+      "id": "erg",
+      "label": "Erg",
+      "tone": "light"
+    },
+    {
+      "id": "rift-valley",
+      "label": "Rift Valley",
+      "tone": "dark"
+    },
+    {
+      "id": "indigo-market",
+      "label": "Indigo Market",
+      "tone": "dark"
+    },
+    {
+      "id": "fynbos",
+      "label": "Fynbos",
+      "tone": "light"
+    },
+    {
+      "id": "celadon",
+      "label": "Celadon",
+      "tone": "light"
+    },
+    {
+      "id": "monsoon",
+      "label": "Monsoon",
+      "tone": "dark"
+    },
+    {
+      "id": "tilework",
+      "label": "Tilework",
+      "tone": "light"
+    },
+    {
+      "id": "rice-terrace",
+      "label": "Rice Terrace",
+      "tone": "light"
+    },
+    {
+      "id": "aegean",
+      "label": "Aegean",
+      "tone": "light"
+    },
+    {
+      "id": "fjord",
+      "label": "Fjord",
+      "tone": "dark"
+    },
+    {
+      "id": "heathland",
+      "label": "Heathland",
+      "tone": "light"
+    },
+    {
+      "id": "alpenglow",
+      "label": "Alpenglow",
+      "tone": "light"
+    },
+    {
+      "id": "redrock",
+      "label": "Redrock",
+      "tone": "light"
+    },
+    {
+      "id": "boreal",
+      "label": "Boreal",
+      "tone": "dark"
+    },
+    {
+      "id": "tallgrass",
+      "label": "Tallgrass",
+      "tone": "light"
+    },
+    {
+      "id": "cenote",
+      "label": "Cenote",
+      "tone": "light"
+    },
+    {
+      "id": "outback",
+      "label": "Outback",
+      "tone": "dark"
+    },
+    {
+      "id": "barrier-reef",
+      "label": "Barrier Reef",
+      "tone": "light"
+    },
+    {
+      "id": "tussock",
+      "label": "Tussock",
+      "tone": "light"
+    },
+    {
+      "id": "atoll",
+      "label": "Atoll",
+      "tone": "dark"
+    },
+    {
+      "id": "altiplano",
+      "label": "Altiplano",
+      "tone": "light"
+    },
+    {
+      "id": "canopy",
+      "label": "Canopy",
+      "tone": "dark"
+    },
+    {
+      "id": "patagonia",
+      "label": "Patagonia",
+      "tone": "light"
+    },
+    {
+      "id": "calcada",
+      "label": "Calçada",
+      "tone": "light"
+    },
+    {
+      "id": "ice-shelf",
+      "label": "Ice Shelf",
+      "tone": "light"
     }
   ],
   "engines": [

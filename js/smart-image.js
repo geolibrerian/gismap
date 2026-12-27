@@ -1,5 +1,5 @@
 import { sanitizeSharedResourceUrl } from "./share.js?v=0.108.0-captures";
-import { brandedMapCanvas, printPalette } from "./pdf-document.js?v=0.83.0-infographics";
+import { brandedMapCanvas, printPalette } from "./pdf-document.js?v=0.110.0-skins";
 
 export const SMART_IMAGE_FORMAT = "gismap-smart-image";
 export const SMART_IMAGE_VERSION = 1;

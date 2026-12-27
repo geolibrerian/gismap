@@ -14,7 +14,7 @@ import { INTERFACE_SKINS, skinIsDark } from "../js/skin-catalog.js";
 import { parseShareParameters } from "../js/share.js";
 import { validateMapSpec } from "../js/map-spec.js";
 
-const css = await readFile(new URL("../css/app.css", import.meta.url), "utf8");
+const css = (await Promise.all(["app", "place-data-skins"].map((name) => readFile(new URL(`../css/${name}.css`, import.meta.url), "utf8")))).join("\n");
 const fixture = async (name) => JSON.parse(await readFile(new URL(`./fixtures/openfreemap-${name}.json`, import.meta.url), "utf8"));
 const STYLES = { liberty: await fixture("liberty"), positron: await fixture("positron"), dark: await fixture("dark") };
 
