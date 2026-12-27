@@ -1,7 +1,7 @@
 // 3D models (glTF/GLB, OBJ, PLY) for CAD and asset data, placed either at an
 // anchor (longitude, latitude, altitude) or from absolute projected coordinates.
-import { loadThreeAddon } from "./three-host.js?v=0.104.0-memory";
-import { localFrame, projectionFor } from "../../geo-frame.js?v=0.102.2-umd-loader";
+import { loadThreeAddon } from "./three-host.js?v=0.108.0-captures";
+import { localFrame, projectionFor } from "../../geo-frame.js?v=0.108.0-captures";
 import { megabytes, readBuffer } from "../../data/bounded-read.js?v=0.105.0-select";
 
 const METERS_PER_DEGREE_LAT = 110540;

@@ -19,7 +19,7 @@ export const ENGINE_CAPABILITIES = Object.freeze([
   "view-2d", // a flat map
   "view-3d", // a globe or scene: tilt, heading, elevation
   "spatial-chart-3d", // derived 3D chart layers with explicit virtual-Z semantics
-  "three-3d", // three.js point clouds (LAS, LAZ, XYZ) and models (glTF, OBJ, PLY)
+  "three-3d", // three.js point clouds (LAS, LAZ, XYZ, COPC, EPT) models (glTF, OBJ, PLY) and captures (Gaussian splats)
   "deck-3d", // deck.gl 3D data views: columns, hexagons, squares and arcs
   "basemaps", // setBasemap(id)
   "basemap-themes", // setBasemapTheme(theme): the "skin" basemap drawn in the skin's colours
@@ -90,7 +90,7 @@ export const MAP_CONTROLLER_METHODS = Object.freeze([
   "setCinematicEffect", "clearCinematicEffect", "getCinematicEffectStats", "requestEffectFrame", "setThreeOverlay", "clearThreeOverlay",
   "addLocalFile", "discoverFeatureServiceLayers", "getQueryableLayer", "getAllLayerConfigs",
   "setTitle", "setOutFields", "setRefreshInterval", "refreshLayer", "ignoreScaleRange", "scaleState", "layerMetadata", "getLocalAsset", "heldFeatures",
-  "suggestRenderers", "restoreRenderer", "setRenderer", "recordRendererSpec", "setLayerSymbology", "setSpatialChart", "setSubsurface", "setUndergroundView", "getUndergroundView", "distinctValues", "fieldValues",
+  "suggestRenderers", "restoreRenderer", "setRenderer", "recordRendererSpec", "setLayerSymbology", "setSpatialChart", "setScene3d", "fitPointColors", "pickPoint", "cancelPointPick", "setPointMarks", "setSubsurface", "setUndergroundView", "getUndergroundView", "distinctValues", "fieldValues",
   "getCamera", "getScale", "getViewpoint", "getCurrentExtentDetails", "restoreView", "navigate", "viewExtentFilter",
   "goToLayer", "goToLayers", "goToLayerOnInitialLoad", "layerExtent", "dataBounds", "goToFeature", "goToFeatures", "goToSearchResult", "goToTaskPlaces",
   "highlightFeature", "clearFeatureHighlight", "configureInteractionFeedback", "clearClickMarker", "locateUser", "geographicCoordinates",
@@ -104,7 +104,7 @@ export const MAP_CONTROLLER_METHODS = Object.freeze([
 /** Capability used when an optional delegated method is absent. */
 export const METHOD_CAPABILITIES = Object.freeze({
   native: "native", setGround: "ground", getGroundId: "ground",
-  setCinematicEffect: "three-3d", clearCinematicEffect: "three-3d", getCinematicEffectStats: "three-3d", requestEffectFrame: "three-3d", setThreeOverlay: "three-3d", clearThreeOverlay: "three-3d", setLayerEffect: "three-3d", getLayerEffect: "three-3d", suspendLayerEffect: "three-3d", setLayerView3d: "deck-3d", getLayerView3d: "deck-3d",
+  setCinematicEffect: "three-3d", clearCinematicEffect: "three-3d", getCinematicEffectStats: "three-3d", requestEffectFrame: "three-3d", setThreeOverlay: "three-3d", clearThreeOverlay: "three-3d", setLayerEffect: "three-3d", getLayerEffect: "three-3d", suspendLayerEffect: "three-3d", setScene3d: "three-3d", fitPointColors: "three-3d", pickPoint: "three-3d", cancelPointPick: "three-3d", setPointMarks: "three-3d", setLayerView3d: "deck-3d", getLayerView3d: "deck-3d",
   addLocalFile: "layers-files", discoverFeatureServiceLayers: "layers-arcgis", getQueryableLayer: "query",
   suggestRenderers: "renderer-spec", restoreRenderer: "renderer-native", setRenderer: "renderer-native", setLayerSymbology: "renderer-native", setSpatialChart: "spatial-chart-3d", setSubsurface: "subsurface", setUndergroundView: "subsurface", getUndergroundView: "subsurface",
   distinctValues: "query", fieldValues: "query", navigate: "view-2d", viewExtentFilter: "spatial-query",

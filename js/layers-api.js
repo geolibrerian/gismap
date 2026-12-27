@@ -2,10 +2,10 @@
 // They use the same loading path as "Add ArcGIS REST service" and `?layer=`
 // links (loadLayer), and change layers only through the map controller, so the
 // project, share links and Smart images all see the result.
-import { SHARE_LAYER_TYPES, SHARE_LIMITS, sanitizeSharedResourceUrl } from "./share.js?v=0.71.0-subsurface";
-import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "./scene3d.js?v=0.1.0";
+import { SHARE_LAYER_TYPES, SHARE_LIMITS, sanitizeSharedResourceUrl } from "./share.js?v=0.108.0-captures";
+import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "./scene3d.js?v=0.108.0-captures";
 import { GisMapError, layerLoadError, toGisMapError } from "./gismap-errors.js?v=0.54.0-print";
-import { featureLayerUrl } from "./field-task-share.js?v=0.71.0-subsurface";
+import { featureLayerUrl } from "./field-task-share.js?v=0.108.0-captures";
 
 const trimUrl = (value) => String(value || "").trim().replace(/\/+$/, "").replace(/\/query$/i, "").toLowerCase();
 const READ_ONLY_WHERE = /;|--|\/\*|\b(drop|delete|insert|update|alter|exec|execute|merge|truncate|create)\b/i;
@@ -119,6 +119,8 @@ export function createLayersApi({ mapController, loadLayer, state = null, events
       const { spec } = await mapController.applyRendererSpec(uid, options.renderer, { sentinels: metadataFor(layer)?.sentinels || [] });
       state?.dispatch?.("layer:style", { layerId: uid, style: spec }, { undoable: false });
     }
+    // Options left out keep their values; null clears one.
+    if (options.scene3d !== undefined && !adding) await mapController.setScene3d(uid, options.scene3d || {});
     if (options.spatialChart !== undefined) await mapController.setSpatialChart(uid, options.spatialChart);
     if (options.subsurface !== undefined) await mapController.setSubsurface(uid, options.subsurface);
     if (options.animatedEffect !== undefined) await mapController.setLayerEffect(uid, options.animatedEffect);
@@ -140,7 +142,7 @@ export function createLayersApi({ mapController, loadLayer, state = null, events
     try { clean = sanitizeSharedResourceUrl(url, { allowHttp }); } catch (error) { throw toGisMapError(error, "INVALID_URL", { url: String(url) }); }
     const where = checkWhere(options.where);
     const scene3dType = SCENE3D_TYPES.includes(type) ? type : type === "arcgis-auto" ? scene3dTypeFor(clean) : null;
-    if (scene3dType && !mapController.getCapabilities?.().includes("three-3d")) throw new GisMapError("UNSUPPORTED_LAYER_TYPE", "Point clouds and 3D models draw on the MapLibre engine. Open the map with ?engine=maplibre.", { details: { type: scene3dType } });
+    if (scene3dType && !mapController.getCapabilities?.().includes("three-3d")) throw new GisMapError("UNSUPPORTED_LAYER_TYPE", "Point clouds, 3D models and photographic captures draw on the MapLibre engine. Open the map with ?engine=maplibre.", { details: { type: scene3dType } });
     if (scene3dType) try { normalizeScene3d(options.scene3d, scene3dType); } catch (error) { throw new GisMapError("INVALID_SPEC", error.message); }
     return { clean, type, where };
   }

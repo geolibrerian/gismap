@@ -16,6 +16,9 @@ export const LINK_TYPES = Object.freeze({
   geojson: { label: "GeoJSON", action: "Add layer", loader: "service", serviceType: "geojson", refresh: true },
   geoparquet: { label: "GeoParquet", action: "Add layer", loader: "geoparquet" },
   "vector-tiles": { label: "Vector tiles (XYZ or TileJSON)", action: "Add layer", loader: "service", serviceType: "vector-tiles", sourceLayer: true },
+  pointcloud: { label: "Point cloud (COPC, EPT, LAZ, LAS)", action: "Add layer", loader: "service", serviceType: "pointcloud" },
+  model: { label: "3D model (glTF, OBJ, PLY)", action: null, loader: null, unsupported: "A 3D model needs a place to stand. Download it and drop it on the map, or add it with a map description that gives its anchor." },
+  splat: { label: "Photographic capture (SPZ, SOG, PLY, SPLAT)", action: "Add to the middle of the map", loader: "service", serviceType: "splat" },
   pmtiles: { label: "PMTiles archive", action: "Inspect archive", loader: "pmtiles" },
   "google-sheet": { label: "Google Sheet", action: "Add points", loader: "csv" },
   csv: { label: "CSV table", action: "Add points", loader: "csv" },
@@ -77,13 +80,19 @@ export function classifyLink(raw) {
   if (service === "wfs" || /\/wfs\/?$/i.test(p) || (q.has("typenames") || q.has("typename"))) add("wfs", service === "wfs" ? 0.95 : 0.7, service === "wfs" ? "The query says SERVICE=WFS." : "A /wfs path or a typeNames parameter.");
   if (/\/collections(\/[^/]+(\/items)?)?\/?$/i.test(p)) add("ogc-api", 0.82, "An OGC API /collections path.");
   if (/\.pmtiles$/i.test(p)) add("pmtiles", 0.95, "The file ends in .pmtiles.");
+  if (/\/ept\.json$/i.test(p)) add("pointcloud", 0.95, "An Entwine point cloud (ept.json), streamed for the view.");
+  else if (/\.copc\.laz$/i.test(p)) add("pointcloud", 0.95, "A cloud-optimized point cloud (.copc.laz), streamed for the view.");
+  else if (/\.(laz|las|xyz|pts)$/i.test(p)) add("pointcloud", 0.92, "A LiDAR point cloud file. It is read whole unless it turns out to be COPC.");
+  else if (/\.(spz|sog|splat|ksplat)$/i.test(p)) add("splat", 0.92, "A photographic capture (Gaussian splats). It starts in the middle of the map; place it under Style.");
+  else if (/\.(glb|gltf|obj|ply)$/i.test(p)) add("model", 0.9, "A 3D model file.");
+  if (/\.ply$/i.test(p)) add("splat", 0.4, "A .ply file can also hold a photographic capture.");
   if (hasTemplate(href) && /\.(pbf|mvt|mlt)(\?|$)/i.test(href)) add("vector-tiles", 0.93, "A {z}/{x}/{y} template for .pbf or .mvt tiles.");
   if (hasTemplate(href) && /\.(png|jpe?g|webp|avif)(\?|$)/i.test(href)) add("raster-tiles", 0.9, "A {z}/{x}/{y} template for image tiles.");
   if (/tile\.?json$|\/tiles\.json$/i.test(p)) add("vector-tiles", 0.75, "A TileJSON address.");
   if (/\.(geo)?parquet$/i.test(p)) add("geoparquet", 0.92, "The file ends in .parquet.");
   if (/\.geojson$/i.test(p) || (q.get("f") || "").toLowerCase() === "geojson" || (q.get("outputformat") || "").toLowerCase().includes("json") && service !== "wfs") add("geojson", 0.9, "A .geojson file or a GeoJSON output format.");
   if (/\.(csv|tsv)$/i.test(p) || (q.get("format") || q.get("tqx") || "").toLowerCase().includes("csv")) add("csv", 0.85, "A .csv or .tsv file.");
-  if (/\.json$/i.test(p) && !candidates.some((c) => c.type === "geojson")) {
+  if (/\.json$/i.test(p) && !candidates.some((c) => c.type === "geojson" || c.type === "pointcloud")) {
     // .json alone is ambiguous: the server or the content has to settle it.
     add("geojson", 0.45, "A .json file, often GeoJSON.");
     add("vector-tiles", 0.25, "A .json file can be a TileJSON tile description.");

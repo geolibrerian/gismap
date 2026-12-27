@@ -110,24 +110,91 @@
       "required": ["url"],
       "properties": {
         "url": { "type": "string", "format": "uri", "pattern": "^https://", "description": "HTTPS URL of an ArcGIS REST layer or service (FeatureServer/0, MapServer, ImageServer), a GeoJSON file, or a WMS/WFS/KML service. Public only: no tokens or keys. The service must allow browser (CORS) access. Append ?f=pjson to an ArcGIS URL to see its fields." },
-        "type": { "enum": ["arcgis-auto", "feature", "map-image", "imagery", "geojson", "geoparquet", "wms", "wfs", "kml", "pointcloud", "model", "vector-tiles"], "default": "arcgis-auto", "description": "The layer type; arcgis-auto detects it from the service, and from .las/.laz/.xyz (pointcloud) or .glb/.gltf/.obj/.ply (model) file extensions. pointcloud and model draw with three.js on the MapLibre engine." },
+        "type": { "enum": ["arcgis-auto", "feature", "map-image", "imagery", "geojson", "geoparquet", "wms", "wfs", "kml", "pointcloud", "model", "splat", "vector-tiles"], "default": "arcgis-auto", "description": "The layer type; arcgis-auto detects it from the service, and from .las/.laz/.xyz (pointcloud) or .glb/.gltf/.obj/.ply (model) or .spz/.sog/.splat/.ksplat (splat) file extensions. splat is a photographic capture (Gaussian splats); name it for a .ply capture. pointcloud, model and splat draw with three.js on the MapLibre engine." },
         "title": { "type": "string", "maxLength": 160, "description": "The name shown in the Layers panel and legend." },
         "where": { "type": "string", "maxLength": 2000, "description": "A read-only SQL filter on the layer's fields, such as \"CORN_SALES_IN_DOLLARS >= 0\" or \"STATE = 'Iowa'\". No statements, comments or semicolons." },
         "renderer": { "$ref": "https://gismap.online/schemas/renderer-v1.schema.json", "description": "The style. Field names must match the service exactly; a misspelled field keeps the service's own style and is reported." },
         "scene3d": {
           "type": "object",
-          "description": "Options for pointcloud and model layers (MapLibre engine, drawn with three.js). Elevations are real heights in metres after unit conversion, not virtual Z.",
+          "description": "Options for pointcloud, model and splat layers (MapLibre engine, drawn with three.js). Elevations are real heights in metres after unit conversion, not virtual Z.",
           "properties": {
             "crs": { "type": "string", "maxLength": 6000, "description": "The data's coordinate system: EPSG:<code>, a proj4 string or WKT. LAS/LAZ files usually carry it; XYZ files and CAD models in projected coordinates need it." },
-            "colorBy": { "enum": ["auto", "rgb", "classification", "elevation", "intensity"], "description": "Point colours; auto uses RGB, then ASPRS classification, then elevation." },
+            "colorBy": { "enum": ["auto", "rgb", "classification", "elevation", "intensity", "returns"], "description": "Point colours; auto uses RGB, then ASPRS classification when the file has classes beyond ground, then elevation. returns colours by return number." },
             "pointSize": { "type": "number", "minimum": 1, "maximum": 12, "description": "Point size in screen pixels." },
-            "maxPoints": { "type": "integer", "minimum": 1000, "maximum": 5000000, "description": "Larger clouds are thinned evenly to this many points." },
+            "pointShape": { "enum": ["square", "circle"], "default": "square", "description": "How each point is drawn." },
+            "maxPoints": { "type": "integer", "minimum": 1000, "maximum": 5000000, "description": "Most points drawn at once. COPC and EPT clouds stream the detail the view needs up to this many; other files are thinned evenly to it." },
             "classes": { "type": "array", "maxItems": 64, "items": { "type": "integer", "minimum": 0, "maximum": 255 }, "description": "Show only these ASPRS classes, such as [5, 14] for high vegetation and conductor wires." },
+            "hideClasses": { "type": "array", "maxItems": 64, "items": { "type": "integer", "minimum": 0, "maximum": 255 }, "description": "Hide these ASPRS classes, such as [7, 18] for noise." },
+            "elevationRange": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": ["number", "null"] }, "description": "Show only points between these surveyed elevations in metres, [low, high]; null leaves an end open." },
+            "colorRange": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" }, "description": "The values the colours run between, [low, high]: surveyed elevations in metres when colouring by elevation, the file's own values for intensity." },
             "animate": { "type": "object", "properties": { "type": { "const": "reveal" }, "durationMs": { "type": "number", "minimum": 1000, "maximum": 120000 }, "loop": { "type": "boolean" } }, "description": "Reveal the points from lowest to highest on the shared animation clock." },
-            "anchor": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number" }, "description": "Model placement: [longitude, latitude, altitude in metres]." },
-            "heading": { "type": "number", "minimum": -360, "maximum": 360, "description": "Model rotation clockwise from north, in degrees." },
-            "scale": { "type": "number", "minimum": 0.000001, "maximum": 1000000, "description": "Model units to metres." },
-            "upAxis": { "enum": ["y", "z"], "description": "glTF is Y-up; many CAD exports are Z-up." },
+            "anchor": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number" }, "description": "Model or capture placement: [longitude, latitude, altitude in metres]. Required for splat." },
+            "heading": { "type": "number", "minimum": -360, "maximum": 360, "description": "Model or capture rotation clockwise from north, in degrees." },
+            "pitch": { "type": "number", "minimum": -180, "maximum": 180, "description": "splat only: tilt forward or back, in degrees." },
+            "roll": { "type": "number", "minimum": -180, "maximum": 180, "description": "splat only: tilt sideways, in degrees." },
+            "scale": { "type": "number", "minimum": 0.000001, "maximum": 1000000, "description": "Model or capture units to metres." },
+            "upAxis": { "enum": ["y", "z", "-y"], "description": "glTF is Y-up; many CAD exports are Z-up. -y is for splat only, and its default: most captures count y downwards." },
+            "matching": {
+              "type": "object",
+              "description": "splat only: the spots the capture was lined up on, clicked by a person in the app. The app shows the distance left between the two ends in metres, measured from the placement given here. Do not make spots up: they are what the shown error rests on.",
+              "required": [
+                "spots"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "spots": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 40,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "capture",
+                      "map"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "capture": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": {
+                          "type": "number"
+                        },
+                        "description": "The spot in the file's own coordinates and units."
+                      },
+                      "map": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": {
+                          "type": "number"
+                        },
+                        "description": "The same spot on the map: [longitude, latitude, height in metres]."
+                      },
+                      "on": {
+                        "enum": [
+                          "cloud",
+                          "ground"
+                        ],
+                        "default": "ground",
+                        "description": "Whether the map end was picked on a point cloud or on the map's ground."
+                      },
+                      "terrain": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "Whether terrain was on: true counts heights from sea level, false from flat ground."
+                      }
+                    }
+                  }
+                },
+                "tilt": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Whether the tilt was solved too, not only turn, scale and place."
+                }
+              }
+            },
             "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "A colour for untextured models." },
             "heightReference": { "enum": ["ground", "absolute"], "description": "ground (default): heights above the data's own ground level, placed on the terrain; absolute: surveyed elevations as they are." },
             "zOffset": { "type": "number", "minimum": -10000, "maximum": 10000, "description": "Metres added to every height." },

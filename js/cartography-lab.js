@@ -1,6 +1,6 @@
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
 import { conditionsToWhere } from "./filter-sql.js?v=0.1.0";
-import { describeLayerStyle, layerStyleFileName, layerStyleRankField } from "./layer-style.js?v=0.106.5-logo";
+import { describeLayerStyle, layerStyleFileName, layerStyleRankField } from "./layer-style.js?v=0.108.0-captures";
 // The parts of Style › Advanced that work on the whole look of a layer: its
 // filter, its saved styles (js/layer-style.js), and the interactive map link,
 // briefing slides or tour made from them. Colours, symbols and 3D are the

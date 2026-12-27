@@ -323,6 +323,7 @@
     "kml",
     "pointcloud",
     "model",
+    "splat",
     "vector-tiles"
   ],
   "rendererTypes": [
@@ -704,6 +705,7 @@
       "kml",
       "pointcloud",
       "model",
+      "splat",
       "vector-tiles"
     ],
     "renderers": [

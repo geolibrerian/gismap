@@ -51,6 +51,8 @@ export const GRAPE_BRIEFING = Object.freeze({
 export const AUTZEN_LAS = "https://raw.githubusercontent.com/PDAL/PDAL/master/test/data/las/autzen_trim.las";
 export const LIDAR_MAP = Object.freeze({ version: 1, title: "Autzen Stadium LiDAR", basemap: "gray-vector", legend: true, layers: [{ url: AUTZEN_LAS, type: "pointcloud", title: "Autzen Stadium LiDAR (PDAL sample)", scene3d: { colorBy: "rgb", pointSize: 2 } }] });
 export const LIDAR_GROUND = Object.freeze({ version: 1, title: "Autzen ground surface", basemap: "gray-vector", legend: true, layers: [{ url: AUTZEN_LAS, type: "pointcloud", title: "Ground returns (class 2)", scene3d: { classes: [2], colorBy: "elevation", pointSize: 3, animate: { type: "reveal", durationMs: 6000, loop: true } } }] });
+export const AUTZEN_COPC = "https://s3.amazonaws.com/hobu-lidar/autzen-classified.copc.laz";
+export const LIDAR_COPC = Object.freeze({ version: 1, title: "Autzen Stadium LiDAR, streamed", basemap: "gray-vector", legend: true, layers: [{ url: AUTZEN_COPC, type: "pointcloud", title: "Autzen Stadium (COPC)", scene3d: { colorBy: "classification", hideClasses: [7, 18] } }] });
 
 export const COLLEGES_URL = "https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/Colleges_and_Universities_View/FeatureServer/0";
 export const HALLOWEEN_COLLEGES = Object.freeze({
@@ -136,6 +138,7 @@ const SOURCES = {
   osm: { label: "OpenStreetMap Nominatim (place coordinates)", url: "https://nominatim.openstreetmap.org/" },
   sd311: { label: "City 311 calls FY2022 and FY2023, and neighborhood polygons (ArcGIS Online)", url: NEIGHBORHOODS_URL },
   autzen: { label: "PDAL sample LiDAR: Autzen Stadium, Eugene, Oregon (LAS 1.2, RGB)", url: AUTZEN_LAS },
+  autzenCopc: { label: "Autzen Stadium, Eugene, Oregon, classified (COPC, 10.7 million points, Hobu)", url: AUTZEN_COPC },
   blocks: { label: "California Census 2020 Redistricting Blocks (Esri, U.S. Census Bureau)", url: CENSUS_BLOCKS_URL },
 };
 
@@ -164,6 +167,7 @@ export function agentRecipeLinks({ phillyLink, ballparksLink, openingDayLink }) 
     venturaDots: readableLink(VENTURA_DOTS),
     venturaReport: readableLink(VENTURA_REPORT),
     lidarGround: readableLink(LIDAR_GROUND),
+    lidarCopc: readableLink(LIDAR_COPC),
     grapeBriefing: readableLink(Object.fromEntries(Object.entries(GRAPE_BRIEFING).filter(([, value]) => value !== undefined))),
     philly: phillyLink, ballparks: ballparksLink, openingDay: openingDayLink,
   };
@@ -483,12 +487,12 @@ export function agentRecipes(links) {
     {
       id: "lidar-and-3d-models", title: "LiDAR point clouds and 3D models (utility and vegetation data)", status: "experimental",
       question: "Can an AI agent put a LiDAR point cloud or a CAD model on a shareable 3D map?",
-      answer: "Yes, on the MapLibre engine. A pointcloud layer reads LAS or LAZ (with its CRS) or XYZ text; a model layer reads glTF/GLB, OBJ or PLY placed at an anchor or from projected coordinates. Both draw with three.js on the map and travel in a #map=json: link, colored by RGB, ASPRS class, elevation or intensity, with a class filter for wires, towers and vegetation.",
-      triggers: ["Show this LiDAR LAZ file on a map", "Show only vegetation and conductor wires from this point cloud", "Place this glTF transmission tower model at these coordinates", "Put the CAD model of this substation on the map in 3D"],
-      inputTypes: ["LAS 1.0–1.4 (point formats 0–10)", "LAZ (LASzip)", "XYZ / PTS text", "glTF / GLB", "OBJ", "PLY"],
+      answer: "Yes, on the MapLibre engine. A pointcloud layer streams COPC (.copc.laz) or EPT (ept.json), or reads a whole LAS, LAZ or XYZ file; a model layer reads glTF/GLB, OBJ or PLY placed at an anchor or from projected coordinates; a splat layer reads a photographic capture (Gaussian splats) placed at an anchor. All draw on the map and travel in a #map=json: link, colored by RGB, ASPRS class, elevation, intensity or return number, with a class filter for wires, towers and vegetation.",
+      triggers: ["Show this LiDAR LAZ file on a map", "Show only vegetation and conductor wires from this point cloud", "Place this glTF transmission tower model at these coordinates", "Put the CAD model of this substation on the map in 3D", "Put this Gaussian splat capture on the map"],
+      inputTypes: ["COPC (.copc.laz), streamed", "EPT (ept.json), streamed", "LAS 1.0–1.4 (point formats 0–10)", "LAZ (LASzip)", "XYZ / PTS text", "glTF / GLB", "OBJ", "PLY (mesh or capture)", "SPZ, SOG, SPLAT, KSPLAT captures"],
       inputs: {
         required: [{ name: "source", description: "HTTPS URL of the file (the host must allow browser access, CORS), or a local file added in the app." }],
-        optional: [{ name: "crs", description: "EPSG:<code>, proj4 or WKT; needed when the file carries none (XYZ, some LAS, CAD in projected coordinates)." }, { name: "classes", description: "ASPRS classes to show, such as [3, 4, 5] vegetation, [13, 14] wires, [15] towers." }, { name: "colorBy", description: "auto, rgb, classification, elevation or intensity." }, { name: "anchor", description: "Model placement [lon, lat, altitude]; heading, scale and upAxis adjust it." }, { name: "heightReference", description: "ground (default, set on the terrain) or absolute (surveyed elevations)." }, { name: "animate", description: "{ type: \"reveal\" } shows points from low to high on the shared clock." }],
+        optional: [{ name: "crs", description: "EPSG:<code>, proj4 or WKT; needed when the file carries none (XYZ, some LAS, CAD in projected coordinates)." }, { name: "classes", description: "ASPRS classes to show, such as [3, 4, 5] vegetation, [13, 14] wires, [15] towers." }, { name: "colorBy", description: "auto, rgb, classification, elevation, intensity or returns." }, { name: "hideClasses", description: "ASPRS classes to leave out, such as [7, 18] for noise." }, { name: "elevationRange", description: "[low, high] surveyed elevations in metres to keep; null leaves an end open." }, { name: "anchor", description: "Model or capture placement [lon, lat, altitude]; heading, scale and upAxis adjust it, and pitch and roll for captures." }, { name: "heightReference", description: "ground (default, set on the terrain) or absolute (surveyed elevations)." }, { name: "animate", description: "{ type: \"reveal\" } shows points from low to high on the shared clock." }],
       },
       capabilities: ["three-3d", "view-3d"],
       engines: ["maplibre"],
@@ -497,18 +501,19 @@ export function agentRecipes(links) {
         { stage: "inspect", action: "Check the file type, size and that its host allows browser access. For LAS/LAZ the header gives the point count and usually the CRS; ask for the CRS when it is missing rather than guessing.", interfaces: ["declarative-url", "standalone-js"], references: ["pointcloud-las.js#readLasHeader", "pointcloud-las.js#lasCrs"] },
         { stage: "plan", action: "Choose colorBy and classes for the question (vegetation encroachment: classes 3–5 with 13–14; structures: 6, 15), a point size, and for models an anchor or the CRS of their coordinates.", interfaces: ["declarative-url"], references: [MAP_SCHEMA] },
         { stage: "validate", action: "Validate the spec; bad scene3d options are reported and ignored.", interfaces: ["standalone-js", "in-browser-api"], references: ["mapSpec.validate"] },
-        { stage: "execute", action: "Write #map=json: with layers [{ url, type: \"pointcloud\" | \"model\", scene3d: {...} }], or call layers.add(url, { type, scene3d }) in an open page.", interfaces: ["declarative-url", "in-browser-api"], references: ["mapSpec.createLink", "layers.add"] },
+        { stage: "execute", action: "Write #map=json: with layers [{ url, type: \"pointcloud\" | \"model\" | \"splat\", scene3d: {...} }], or call layers.add(url, { type, scene3d }) in an open page.", interfaces: ["declarative-url", "in-browser-api"], references: ["mapSpec.createLink", "layers.add"] },
         { stage: "verify", action: "Open the link on the MapLibre engine: the legend reports points shown of total, CRS and colour mode; tilt the map to see heights.", interfaces: ["in-browser-api"], references: ["layers.list", "mapSpec.fromCurrent"] },
         { stage: "share", action: "Return the link. Local files need a project package (.gisx); links only reference public URLs.", interfaces: ["declarative-url"], references: ["mapSpec.createLink"] },
       ],
-      artifact: { type: "map", schema: MAP_SCHEMA, structure: "map-v1 with pointcloud or model layers and their scene3d options." },
+      artifact: { type: "map", schema: MAP_SCHEMA, structure: "map-v1 with pointcloud, model or splat layers and their scene3d options." },
       outputs: [{ format: "Interactive 3D map link", interface: "declarative-url", interactive: true, reference: "mapSpec.createLink" }, { format: "Project with local LiDAR or CAD files (.gisx)", interface: "external-adapter", interactive: true, notes: "Made in the app; local files never go into links." }],
       verification: ["Points or model visible where expected on the basemap", "Legend: points shown of total, CRS, colour mode", "Class filter and colours as requested", "Heights plausible when tilted"],
-      limitations: ["MapLibre engine only, flat (Mercator) map; the globe and the ArcGIS engine do not draw these layers.", "Whole files load into the browser: large clouds are thinned to maxPoints (default 1.5 million). Streaming formats (COPC, EPT, 3D Tiles) are not supported yet.", "No point picking, clearance measurement or IFC/DWG/DXF yet; convert CAD to glTF.", "LAZ decoding loads laz-perf (WebAssembly) and reprojection loads proj4; unknown EPSG codes are looked up on epsg.io."],
+      limitations: ["MapLibre engine only, flat (Mercator) map; the globe and the ArcGIS engine do not draw these layers.", "COPC and EPT stream the detail the view needs, up to maxPoints (default 1.5 million; fewer on phones). Other LAS, LAZ and XYZ files load whole and are thinned to maxPoints, so convert large surveys to COPC. COPC needs a host that answers byte-range requests. 3D Tiles are not supported yet.", "No point picking, clearance measurement or IFC/DWG/DXF yet; convert CAD to glTF.", "Captures (splat) show how a place looked and start as a guess unless you know their position and scale; do not measure from them. A person can line one up in Style by clicking matching spots, which shows the error in meters. The whole file is downloaded.", "Reprojection loads proj4 from a CDN; unknown EPSG codes are looked up on epsg.io."],
       recovery: ["\"does not say which coordinate system\": add scene3d.crs.", "Points in the wrong place: check the CRS and its units (US survey feet vs metres).", "Nothing visible: open with ?engine=maplibre and switch off the globe."],
       examples: [
         example({ title: "Autzen Stadium LiDAR (true colour)", prompt: "Show this LAS file on a 3D map: https://raw.githubusercontent.com/PDAL/PDAL/master/test/data/las/autzen_trim.las", dataset: [SOURCES.autzen], url: links.lidar, spec: LIDAR_MAP, status: "rendered", checks: ["Opened headless from this branch (local server): 110,000 points reprojected from the file's WKT (Oregon Lambert, international feet) to Eugene, Oregon; true-colour trees and ground visible when tilted (screenshot inspected).", "Placed on the terrain at the cloud's ground level."] }),
         example({ title: "Ground returns only, revealed by height", prompt: "Show only the ground points, coloured by elevation, and animate them.", dataset: [SOURCES.autzen], url: links.lidarGround, spec: LIDAR_GROUND, status: "loaded", checks: ["Loaded through layers.add with classes [2] and the reveal animation running on the shared clock (mid-reveal screenshot).", "This sample has only unclassified and ground classes; vegetation and wire classes need a classified utility survey."] }),
+        example({ title: "10.7 million points, streamed", prompt: `Show this COPC point cloud by class without its noise: ${AUTZEN_COPC}`, dataset: [SOURCES.autzenCopc], url: links.lidarCopc, spec: LIDAR_COPC, status: "rendered", checks: ["Opened from this link in a desktop browser (local server): about 1.48 million of 10,653,336 points drawn for the opening view in EPSG:2992, lined up with the roads and river of the basemap; class colours and legend inspected."] }),
       ],
     },
     {

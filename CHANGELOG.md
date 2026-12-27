@@ -6,6 +6,20 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Stream large point clouds.** Add a COPC file (`.copc.laz`) or an EPT dataset (its `ept.json` address) and the map loads only the detail the view needs, so clouds of billions of points open in about a second. A COPC file on your computer streams the same way, without being uploaded or read whole.
+  - Point clouds are now decoded in the background, so the map keeps moving while a large LAZ file is read.
+  - **Style** on a point cloud changes color, point size and shape, classes and elevation limits at once, with no reload. Colors can also follow the return number. The panel sets heights and the coordinate system too.
+  - Links and map JSON accept the new `scene3d` options `hideClasses`, `elevationRange`, `colorRange` and `pointShape`, and `layers.update(id, { scene3d })` restyles a cloud in an open page.
+  - LAS files whose coordinate system also names a height system are now placed correctly; before, some failed to load. The height offset now also applies to data set on the ground.
+  - A project package stops with a clear message when the map's local files pass 1 GB, instead of running out of memory.
+- **Photographic captures on the map.** Add a 3D capture made from photos (a Gaussian splat: `.spz`, `.sog`, `.splat`, `.ksplat`, or a splat `.ply`) from a file or link, and it stands among your map layers, hidden by hills, buildings and point clouds in front of it.
+  - A new capture starts in the middle of the map. **Style** places, turns, tilts and sizes it, and can set its lowest part on the ground.
+  - Map JSON and links accept the layer type `splat`, with `scene3d` options `anchor`, `heading`, `pitch`, `roll`, `scale` and `upAxis`. Captures on your computer travel in project packages.
+  - **Line up with matching spots** in the **Style** panel: click the same spots in the capture and on the map or a point cloud, three or more, and the capture is moved, turned and sized to fit. The panel shows how far apart each pair is left, and the typical error, in meters. With four pairs or more it also tests the fit by leaving each one out. **Put it back** returns to the earlier placement.
+  - Projects, share links and map JSON keep the matching spots (`scene3d.matching`). The legend and the layer list show how well each capture is placed: its error in meters and how many spots it rests on, or that its placement has not been checked. The error is measured again whenever the map opens or the capture is moved.
+  - Captures draw on the MapLibre engine's flat map. They show how a place looked; don't use them as a survey.
+- Fixed: point clouds, 3D models, below-ground layers, captures and 3D effects stood slightly too low against 3D terrain, by 0.11% of the ground's height: 9 cm at 80 m above the sea, 1.7 m at 1,500 m.
+- Fixed: opening a tilted project in high country, after moving around the map, could show a blank map or look past its layers.
 - **What's new, in the side panel.** The space under an empty **Layers** panel now shows an illustrated story, interface skins to try with one click, public datasets to add, and recent releases. It changes from day to day.
   - It folds to one line once the map has layers.
   - Turn it off with **Hide news**, or in **Display settings** with **Show news and ideas in the side panel**. The choice is saved in your browser.

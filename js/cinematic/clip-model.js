@@ -1,5 +1,5 @@
-import { effectSettings, effectName } from "./cinematic-effects.js?v=0.102.2-umd-loader";
-import { exportCinematicSpec, importCinematicSpec } from "./state.js?v=0.102.2-umd-loader";
+import { effectSettings, effectName } from "./cinematic-effects.js?v=0.108.0-captures";
+import { exportCinematicSpec, importCinematicSpec } from "./state.js?v=0.108.0-captures";
 import { PROVENANCE_STATUSES, normalizeTiming } from "./clock.js?v=0.1.0";
 import { normalizeSequence } from "./temporal-adapter.js?v=0.4.0-sequence";
 

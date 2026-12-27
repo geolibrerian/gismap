@@ -1,6 +1,6 @@
 {
   "/": {
-    "hash": "5144a86b439b1941",
+    "hash": "942383b2b23ee27c",
     "lastmod": "2026-12-27"
   },
   "/discover/": {
@@ -264,7 +264,7 @@
     "lastmod": "2026-12-21"
   },
   "/guides/course/basics/": {
-    "hash": "5251e2014c74dfe6",
+    "hash": "49d0770d8b948836",
     "lastmod": "2026-12-27"
   },
   "/guides/course/level-1/": {
@@ -428,8 +428,8 @@
     "lastmod": "2026-12-21"
   },
   "/agent-recipes/lidar-and-3d-models/": {
-    "hash": "0cd16ef89a8489b7",
-    "lastmod": "2026-12-21"
+    "hash": "00644ed6457f2430",
+    "lastmod": "2026-12-27"
   },
   "/agent-recipes/print-map/": {
     "hash": "c39f702ea12e0438",
@@ -484,12 +484,12 @@
     "lastmod": "2026-12-21"
   },
   "/llms.txt": {
-    "hash": "bb0b68c660bf419b",
-    "lastmod": "2026-12-25"
+    "hash": "f1eae32f83fcc8f8",
+    "lastmod": "2026-12-27"
   },
   "/llms-full.txt": {
-    "hash": "75f082cacf3e8e5d",
-    "lastmod": "2026-12-25"
+    "hash": "5f3fdf7daa6e890f",
+    "lastmod": "2026-12-27"
   },
   "/api/catalog.json": {
     "hash": "a8574e593ac4a509",

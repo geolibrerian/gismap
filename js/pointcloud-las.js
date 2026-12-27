@@ -1,5 +1,5 @@
 // LAS 1.0–1.4 reading (point formats 0–10), with no dependencies. LAZ uses the
-// same record layout once decompressed (see js/engines/three/point-cloud.js).
+// same record layout once decompressed (see js/pointcloud-worker.js).
 // Coordinates stay in the file's CRS; reprojection happens elsewhere.
 
 const VLR_HEADER = 54;
@@ -13,6 +13,8 @@ export const ASPRS_CLASSES = Object.freeze({
   6: ["Building", "#d9534f"], 7: ["Low point (noise)", "#ff00ff"], 9: ["Water", "#2f7fd8"], 10: ["Rail", "#7a5c99"],
   11: ["Road surface", "#5b5b5b"], 13: ["Wire – guard (shield)", "#ffd23f"], 14: ["Wire – conductor (phase)", "#ff8c00"],
   15: ["Transmission tower", "#e0218a"], 16: ["Wire-structure connector", "#00c2c7"], 17: ["Bridge deck", "#8d6e63"], 18: ["High noise", "#ff00ff"],
+  // The LAS topo-bathymetric profile, used by NOAA coastal surveys.
+  40: ["Bathymetric bottom", "#c9a66b"], 41: ["Water surface", "#38bdf8"], 42: ["Derived water surface", "#0ea5e9"], 43: ["Submerged object", "#14b8a6"], 45: ["No bottom found", "#1d4ed8"],
 });
 
 const text = (view, offset, length) => {
@@ -59,16 +61,47 @@ export function readLasHeader(buffer) {
   return header;
 }
 
-/** The file's coordinate system: { epsg, verticalEpsg, wkt, horizontalUnits, verticalUnits }, any of them null. */
+/** The first element of a WKT string with one of these names (such as "PROJCS|PROJCRS"), brackets matched, or null. */
+function wktElement(wkt, names) {
+  const start = wkt.search(new RegExp(`\\b(?:${names})\\[`, "i"));
+  if (start < 0) return null;
+  let depth = 0, quoted = false;
+  for (let i = start; i < wkt.length; i++) {
+    const character = wkt[i];
+    if (character === '"') quoted = !quoted;
+    else if (quoted) continue;
+    else if (character === "[") depth++;
+    else if (character === "]" && !--depth) return wkt.slice(start, i + 1);
+  }
+  return null;
+}
+
+/**
+ * What a WKT string says: { epsg, wkt, verticalFactor }. A compound system (map projection plus
+ * height) gives its horizontal part as `wkt`, and the metres per unit of its heights.
+ */
+export function wktCrs(value) {
+  const full = String(value || "").trim();
+  if (!full) return { epsg: null, wkt: null, verticalFactor: null };
+  const wkt = wktElement(full, "PROJCS|PROJCRS|PROJECTEDCRS") || wktElement(full, "GEOGCS|GEOGCRS|GEODCRS") || full;
+  // The system's own code is its last member; codes further in name its datum, ellipsoid or units.
+  const code = wkt.match(/(?:AUTHORITY\["EPSG",\s*"?(\d+)"?\]|ID\["EPSG",\s*(\d+)[^\]]*\])\s*\]$/i);
+  const vertical = wktElement(full, "VERT_CS|VERTCRS|VERTICALCRS");
+  const unit = vertical && [...vertical.matchAll(/(?:LENGTH)?UNIT\["[^"]*",\s*([\d.eE+-]+)/gi)].at(-1);
+  return { epsg: code ? Number(code[1] || code[2]) : null, wkt, verticalFactor: unit && Number(unit[1]) > 0 ? Number(unit[1]) : null };
+}
+
+/** The file's coordinate system: { epsg, verticalEpsg, wkt, horizontalUnits, verticalUnits, verticalFactor }, any of them null. */
 export function lasCrs(header) {
-  const crs = { epsg: null, verticalEpsg: null, wkt: null, horizontalUnits: null, verticalUnits: null };
+  const crs = { epsg: null, verticalEpsg: null, wkt: null, horizontalUnits: null, verticalUnits: null, verticalFactor: null };
   const units = { 9001: "m", 9002: "ft", 9003: "us-ft" };
   for (const vlr of header.vlrs) {
     if (vlr.userId !== "LASF_Projection") continue;
     if (vlr.recordId === 2112) {
-      crs.wkt = text(vlr.data, 0, vlr.data.byteLength);
-      const projected = /^\s*COMPD_CS\[/i.test(crs.wkt) ? (crs.wkt.match(/PROJCS\[[\s\S]*?AUTHORITY\["EPSG","(\d+)"\]\]/i) || []) : (crs.wkt.match(/AUTHORITY\["EPSG","(\d+)"\]\]\s*$/i) || crs.wkt.match(/ID\["EPSG",(\d+)\]\]\s*$/i) || []);
-      if (projected[1]) crs.epsg ??= Number(projected[1]);
+      const declared = wktCrs(text(vlr.data, 0, vlr.data.byteLength));
+      crs.wkt = declared.wkt;
+      crs.verticalFactor = declared.verticalFactor;
+      if (declared.epsg) crs.epsg ??= declared.epsg;
     }
     if (vlr.recordId === 34735 && vlr.data.byteLength >= 8) {
       const keys = vlr.data.getUint16(6, true);
@@ -97,6 +130,8 @@ export function readLasPoints(header, record, { maxPoints = 2_000_000 } = {}) {
   const positions = new Float64Array(kept * 3);
   const intensity = new Uint16Array(kept);
   const classification = new Uint8Array(kept);
+  // Return number in the low four bits, number of returns in the high four.
+  const returns = new Uint8Array(kept);
   const rgbOffset = RGB_OFFSET[header.pointFormat];
   const rgb = rgbOffset ? new Uint16Array(kept * 3) : null;
   const extended = header.pointFormat >= 6;
@@ -110,10 +145,12 @@ export function readLasPoints(header, record, { maxPoints = 2_000_000 } = {}) {
     positions[n * 3 + 2] = view.getInt32(8, true) * sz + oz;
     intensity[n] = view.getUint16(12, true);
     classification[n] = extended ? view.getUint8(16) : view.getUint8(15) & 0x1f;
+    const flags = view.getUint8(14);
+    returns[n] = extended ? flags : (flags & 7) | ((flags >> 3 & 7) << 4);
     if (rgb) for (let c = 0; c < 3; c++) rgb[n * 3 + c] = view.getUint16(rgbOffset + c * 2, true);
     n++;
   }
-  return { count: n, total: header.count, step, positions, intensity, classification, rgb };
+  return { count: n, total: header.count, step, positions, intensity, classification, returns, rgb };
 }
 
 /** Uncompressed LAS: header, CRS and points from the file's bytes. */

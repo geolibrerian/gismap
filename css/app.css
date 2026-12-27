@@ -3649,3 +3649,27 @@ body.briefing-v2 .briefing-data-dock :is(.briefing-select__add-slides, .briefing
 /* Above the two tool bars, in reach of a thumb and clear of the messages at the top. */
 @media (max-width:960px) { .memory-notice { position:fixed; z-index:74; top:auto; bottom:calc(134px + env(safe-area-inset-bottom)); left:10px; right:10px; width:auto; max-width:none; transform:none; } }
 @media (prefers-reduced-motion:reduce) { .memory-panel__meter i { transition:none; } }
+
+/* Point cloud and capture style (js/pointcloud-controls.js, js/splat-controls.js) */
+:is([data-point-cloud], [data-splat-capture]) .link-button { margin-right: 12px; font-size: 12px !important; }
+.layer-card .layer-card__placement { text-transform:none; }
+.capture-pairs { display:grid; gap:6px; margin:10px 0; padding-left:22px; font-size:13px; }
+.capture-pairs:empty { display:none; }
+.capture-pairs li > span { display:inline-block; width:calc(100% - 78px); vertical-align:top; }
+.capture-pairs li > button { margin:0 !important; }
+.capture-pairs small { display:block; color:var(--muted); }
+[data-match-summary] { font-weight:600; }
+.capture-pick-bar { position:absolute; z-index:40; left:50%; bottom:64px; transform:translateX(-50%); display:flex; align-items:center; gap:14px; width:max-content; max-width:min(620px, calc(100% - 24px)); padding:10px 14px; border:1px solid var(--line); border-radius:10px; background:var(--paper); color:var(--ink); box-shadow:0 8px 26px rgb(17 39 33 / 24%); }
+.capture-pick-bar p { margin:0; font-size:14px; line-height:1.4; }
+.capture-pick-bar div { display:flex; flex:none; gap:8px; }
+.capture-marks { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; pointer-events:none; }
+.capture-marks line { stroke:#fff; stroke-width:2; stroke-dasharray:4 3; }
+.capture-marks .is-capture { --mark:#b45309; } .capture-marks .is-map { --mark:#1d4ed8; }
+.capture-marks .tag { fill:var(--mark); stroke:#fff; stroke-width:1.5; }
+.capture-marks .spot { fill:#fff; stroke:var(--mark); stroke-width:2; }
+.capture-marks path { stroke:var(--mark); stroke-width:2; }
+.capture-marks text { fill:#fff; font:700 11px/1 system-ui, sans-serif; text-anchor:middle; }
+@media (max-width:960px) { body.capture-picking .utility-panel { display:none !important; } .capture-pick-bar { bottom:calc(var(--mobile-sheet-bottom, 124px) + 10px); width:calc(100% - 24px); } }
+.point-class { margin-top: 6px !important; }
+.point-class__swatch { flex: 0 0 auto; width: 12px; height: 12px; border: 1px solid var(--line); border-radius: 3px; }
+.point-cut { grid-template-columns: 46px 1fr 62px; }

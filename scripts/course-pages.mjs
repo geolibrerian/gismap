@@ -172,6 +172,7 @@ ${table(["Format", "Extension", "Tip"], [
   ["GeoParquet", "<code>.parquet</code>, <code>.geoparquet</code>", "For large datasets."],
   ["LiDAR point clouds", "<code>.las</code>, <code>.laz</code>, <code>.xyz</code>", "3D scans of the ground and buildings."],
   ["3D models", "<code>.glb</code>, <code>.gltf</code>, <code>.obj</code>, <code>.ply</code>", ""],
+  ["Photographic captures (Gaussian splats)", "<code>.spz</code>, <code>.sog</code>, <code>.splat</code>, <code>.ksplat</code>, <code>.ply</code>", "They start in the middle of the map. Open <strong>Style</strong> to line them up by clicking matching spots, or to place, turn and size them by hand."],
 ])}
 <p>To add a file, choose <strong>Local file</strong> in the Layers panel (or <strong>Data → Add local spatial file or spreadsheet</strong>), or drag the file onto the map.</p>
 ${checkYourself([

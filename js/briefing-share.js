@@ -1,4 +1,4 @@
-import { normalizeBriefing } from "./briefing-document.js?v=0.106.5-logo";
+import { normalizeBriefing } from "./briefing-document.js?v=0.108.0-captures";
 
 export const BRIEFING_SHARE_VERSION = 1;
 export const BRIEFING_SHARE_LIMITS = Object.freeze({

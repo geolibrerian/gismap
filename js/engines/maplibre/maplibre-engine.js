@@ -17,22 +17,22 @@ import { tourChapterPoint, tourMarkerDataUrl } from "../tour-markers.js?v=0.65.9
 import { madeWithForPage, madeWithHtml } from "../../made-with.js?v=0.65.8-made-with";
 import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.104.0-memory";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
-import { unsupported } from "../engine-interface.js?v=0.104.0-memory";
+import { unsupported } from "../engine-interface.js?v=0.108.0-captures";
 import { openBasemapFor, withUsgsImagery } from "./basemaps.js?v=0.53.0-gallery1";
 import { mountBasemapGallery } from "./basemap-gallery.js?v=0.53.0-gallery1";
 import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0.53.0-gallery1";
 import { applyBasemapTheme, withBuildings3d } from "./basemap-theme.js?v=0.52.0";
 import { compileWhere } from "./where.js?v=0.40.0-timeline";
-import { arcgisMetadata } from "../../source-inspector.js?v=0.71.0-subsurface";
+import { arcgisMetadata } from "../../source-inspector.js?v=0.108.0-captures";
 import { OpenGeocoder } from "./geocoder.js?v=0.47.0";
 import { MARKER_SYMBOLS, chooseStyleField, compileRenderer, markerSymbolName, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.103.4-markers";
 import { rendererToPaint } from "./arcgis-renderer.js?v=0.103.4-markers";
 import { legendForLayer } from "./legend.js?v=0.103.4-markers";
 import { markerFrames, movingMarkerImage } from "./moving-marker.js?v=0.103.4-markers";
-import { inspectExternalTiles } from "./external-tiles.js?v=0.71.0-subsurface";
+import { inspectExternalTiles } from "./external-tiles.js?v=0.108.0-captures";
 import { hostCredit, joinCredits, legendSwatch, plainAttribution } from "../map-credits.js?v=0.103.5-marker-keys";
 import { effectData } from "../../cinematic/effect-data.js?v=0.2.0";
-import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_TYPES, effectSettings, effectFields, effectName, interiorShown, sizeLabel, effectRanges, resolveQuality, suggestEffect } from "../../cinematic/cinematic-effects.js?v=0.102.2-umd-loader";
+import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_TYPES, effectSettings, effectFields, effectName, interiorShown, sizeLabel, effectRanges, resolveQuality, suggestEffect } from "../../cinematic/cinematic-effects.js?v=0.108.0-captures";
 
 // A layer effect draws over at most this many features; more would cost frame rate for no visible gain.
 const LAYER_EFFECT_MAX_FEATURES = 20000;
@@ -54,9 +54,11 @@ import { HILLSHADE_LAYER_ID, HILLSHADE_SOURCE_ID, MAPLIBRE_GROUNDS, TERRAIN_SOUR
 import { SPATIAL_CHART_DIM, normalizeSpatialChart, spatialChartAxis, spatialChartLayerSpecs, spatialChartLegend } from "../../spatial-chart.js?v=0.71.0-subsurface";
 import { terracedSurface } from "../../terraced-surface.js?v=0.72.0-terraces";
 import { loadTurf } from "../../spatial-analysis.js?v=0.105.0-select";
+import { describePlacement, placePoint } from "../../capture-align.js?v=0.108.0-captures";
+import { PointMarks, groundPoint } from "./point-marks.js?v=0.108.0-captures";
 import { workingMetadata } from "../../data/working-metadata.js?v=0.105.0-select";
-import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "../../scene3d.js?v=0.1.0";
-import { THREE_LAYER_ID, ThreeHost, loadThree } from "../three/three-host.js?v=0.104.0-memory";
+import { SCENE3D_TYPES, isSplatPly, normalizeScene3d, scene3dTypeFor } from "../../scene3d.js?v=0.108.0-captures";
+import { THREE_LAYER_ID, ThreeHost, loadThree } from "../three/three-host.js?v=0.108.0-captures";
 import { DeckHost, loadDeck } from "../deck/deck-host.js?v=0.104.0-memory";
 import { VIEW3D_TYPES, buildView3d, normalizeView3d, view3dProblem } from "../../view3d.js?v=0.1.0";
 import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, parseColor, rendererColorResolver, subsurfaceSummary } from "../../subsurface.js?v=0.103.4-markers";
@@ -113,7 +115,8 @@ const round = (value, digits) => Number(Number(value).toFixed(digits));
 const sameLegendFocus = (a, b) => Boolean(a && b) && a.uid === b.uid && ("slot" in a ? "slot" in b && String(a.slot) === String(b.slot) : a.index === b.index);
 
 function titleFromUrl(url = "") {
-  const name = String(url).split(/[?#]/)[0].replace(/\/+$/, "").split("/").at(-1) || "GeoJSON layer";
+  // An Entwine dataset is named by its folder: every one of them ends in ept.json.
+  const name = String(url).split(/[?#]/)[0].replace(/\/ept\.json$/i, "").replace(/\/+$/, "").split("/").at(-1) || "GeoJSON layer";
   try {
     return decodeURIComponent(name).replace(/\.(geo)?json$/i, "").replaceAll("_", " ") || "GeoJSON layer";
   } catch {
@@ -160,7 +163,8 @@ function layerHandle(record) {
     get spatialChart() { return record.spatialChart ?? null; },
     get subsurface() { return record.subsurface ?? null; },
     get scene3d() { return record.scene3d ?? null; },
-    get scene3dInfo() { return record.scene3dInfo ?? null; },
+    // How well a capture stands on its matching spots is measured when asked: the ground it may stand on loads and sharpens.
+    get scene3dInfo() { return record.capture ? { ...record.scene3dInfo, match: record.capture.quality() } : record.scene3dInfo ?? null; },
     get minScale() { return record.minScale || 0; },
     get maxScale() { return record.maxScale || 0; },
     get refreshInterval() { return 0; },
@@ -227,6 +231,8 @@ export class MaplibreEngine {
     this.drawing = null;
     this.drawPreviousCursor = null;
     this.measurement = null;
+    this.picking = null;
+    this.pointMarks = null;
     this.legendHost = null;
     this.groundId = "world-elevation";
     this.underground = { ...UNDERGROUND_DEFAULTS };
@@ -278,6 +284,7 @@ export class MaplibreEngine {
     this.map.on("movestart", () => this.sharpenAbort?.abort());
     const point = (lngLat) => ({ longitude: lngLat.lng, latitude: lngLat.lat, x: lngLat.lng, y: lngLat.lat, spatialReference: { wkid: 4326 } });
     this.map.on("click", (event) => {
+      if (this.picking) return this.#pickClick(event);
       if (this.measurement) return this.#measureClick(event);
       if (this.drawing) return this.#handleDrawingClick(event);
       this.events.publish("map:click", { x: event.point.x, y: event.point.y, mapPoint: point(event.lngLat) });
@@ -313,6 +320,16 @@ export class MaplibreEngine {
       const view = this.#effectViewBounds();
       for (const record of this.#records.values()) if (record.animatedEffect && record.effectBuilt?.viewBounds && view && !containsBounds(record.effectBuilt.viewBounds, view)) this.#queueLayerEffect(record);
       this.#sharpen();
+    });
+    // Terrain loads after the layers do, and a capture's error can depend on the ground it stands on.
+    this.map.on("idle", () => {
+      for (const record of this.#records.values()) {
+        const placement = record.capture && describePlacement(record.capture.quality());
+        if (!placement || placement === record.placement) continue;
+        record.placement = placement;
+        this.#renderLegend();
+        this.events.publish("layer:placement", { uid: record.uid });
+      }
     });
     this.map.on("styleimagemissing", (event) => void this.#addMarkerImage(event?.id));
     this.map.on("error", (event) => {
@@ -438,7 +455,7 @@ export class MaplibreEngine {
         detail = `${record.features.length.toLocaleString()} features${record.truncated ? " (part of the layer)" : ""}${record.parked ? " · resting while hidden" : ""}`;
       } else if (record.kind === "three") {
         const points = record.scene3dInfo?.points;
-        detail = points ? `${points.toLocaleString()} points` : "3D model";
+        detail = record.pointCloud ? `${(points || 0).toLocaleString()} points` : record.capture ? `${record.scene3dInfo.splats.toLocaleString()} splats` : "3D model";
       } else {
         const use = managers[source] ? this.#tileUse(managers[source]) : { bytes: 0, tiles: 0 };
         bytes += use.bytes;
@@ -515,6 +532,8 @@ export class MaplibreEngine {
     clearTimeout(this.sharpenTimer);
     for (const record of this.#records.values()) this.#stopWork(record);
     if (this.contextLost && this.map) this.#restoreStyleMethods(this.map);
+    this.cancelPointPick();
+    this.setPointMarks();
     if (this.measurement) this.toggleWidget("measurement");
     if (this.legendHost) this.toggleWidget("legend");
     if (this.basemapGallery) this.toggleWidget("basemapGallery");
@@ -567,7 +586,7 @@ export class MaplibreEngine {
     // A track switched from a native effect (Rise, Reveal, Strata) leaves no layers behind.
     this.#removeNativeEffect(id);
     this.three ??= new ThreeHost({ map: this.map, THREE, notify: (message) => this.events.publish("app:error", { message }) });
-    const [{ buildCinematicEffect }, { effectColor }] = await Promise.all([import("../../cinematic/effects-three.js?v=0.102.2-umd-loader"), import("../../cinematic/cinematic-effects.js?v=0.102.2-umd-loader")]);
+    const [{ buildCinematicEffect }, { effectColor }] = await Promise.all([import("../../cinematic/effects-three.js?v=0.108.0-captures"), import("../../cinematic/cinematic-effects.js?v=0.108.0-captures")]);
     if (!this.#cinematicEffectIsCurrent(id, revision)) return false;
     // Decoration is simplified to half a screen pixel at the current zoom; the map draws the exact outline.
     const simplify = Number.isFinite(effect.simplify) ? effect.simplify : 0.5 * 360 / (512 * 2 ** (this.map?.getZoom?.() ?? 0));
@@ -669,7 +688,7 @@ export class MaplibreEngine {
    */
   async #drawNativeEffect(id, name, effect, revision) {
     const [{ effectColor, nativeEffectData, valueField, riseAmount, revealAmount }, { effectSeconds, effectClockRunning }, { trackTime, normalizeTiming }] = await Promise.all([
-      import("../../cinematic/cinematic-effects.js?v=0.102.2-umd-loader"), import("../../cinematic/effects-three.js?v=0.102.2-umd-loader"), import("../../cinematic/clock.js?v=0.1.0"),
+      import("../../cinematic/cinematic-effects.js?v=0.108.0-captures"), import("../../cinematic/effects-three.js?v=0.108.0-captures"), import("../../cinematic/clock.js?v=0.1.0"),
     ]);
     if (!this.#cinematicEffectIsCurrent(id, revision)) return false;
     this.#effectClockRunning = effectClockRunning;
@@ -731,7 +750,7 @@ export class MaplibreEngine {
    */
   async #drawGrowEffect(id, effect, revision) {
     const [{ effectColor, nativeEffectData, valueField, growAmount, growHeight }, { effectSeconds, effectClockRunning }, { trackTime, normalizeTiming }] = await Promise.all([
-      import("../../cinematic/cinematic-effects.js?v=0.102.2-umd-loader"), import("../../cinematic/effects-three.js?v=0.102.2-umd-loader"), import("../../cinematic/clock.js?v=0.1.0"),
+      import("../../cinematic/cinematic-effects.js?v=0.108.0-captures"), import("../../cinematic/effects-three.js?v=0.108.0-captures"), import("../../cinematic/clock.js?v=0.1.0"),
     ]);
     if (!this.#cinematicEffectIsCurrent(id, revision) || !this.map) return false;
     this.#effectClockRunning = effectClockRunning;
@@ -788,7 +807,7 @@ export class MaplibreEngine {
    */
   async #drawStrataEffect(id, effect, revision) {
     const [{ effectColor, strataData, strataLanding }, { effectSeconds, effectClockRunning }] = await Promise.all([
-      import("../../cinematic/cinematic-effects.js?v=0.102.2-umd-loader"), import("../../cinematic/effects-three.js?v=0.102.2-umd-loader"),
+      import("../../cinematic/cinematic-effects.js?v=0.108.0-captures"), import("../../cinematic/effects-three.js?v=0.108.0-captures"),
     ]);
     if (!this.#cinematicEffectIsCurrent(id, revision) || !this.map) return false;
     this.#effectClockRunning = effectClockRunning;
@@ -876,7 +895,7 @@ export class MaplibreEngine {
    * and far cheaper than shader ribbons for thousands of outlines.
    */
   async #drawSettledEdges(id, name, effect, revision) {
-    const { effectColor, effectParts } = await import("../../cinematic/cinematic-effects.js?v=0.102.2-umd-loader");
+    const { effectColor, effectParts } = await import("../../cinematic/cinematic-effects.js?v=0.108.0-captures");
     if (!this.#cinematicEffectIsCurrent(id, revision)) return false;
     this.three?.remove(id);
     const simplify = Number.isFinite(effect.simplify) ? effect.simplify : 0.5 * 360 / (512 * 2 ** (this.map?.getZoom?.() ?? 0));
@@ -1369,7 +1388,7 @@ export class MaplibreEngine {
     this.#parkLater(record);
     if (record.subsurface) record.subsurfaceSync = this.#syncSubsurface(record, { rebuild: data });
     if (record.kind === "three") {
-      this.three?.set(record.uid, { visible: record.visible, opacity: record.opacity });
+      this.three?.set(record.uid, { visible: record.visible && this.picking?.hides !== record.uid, opacity: record.opacity });
       this.#renderLegend();
       return;
     }
@@ -1964,25 +1983,181 @@ export class MaplibreEngine {
 
   /** A point cloud or model drawn with three.js (js/engines/three/). */
   async #addScene3d(config, type, { file = null, projectPath = null } = {}) {
+    if (type === "model" && await this.#holdsSplats(file || config.url)) type = "splat";
     const options = normalizeScene3d(config.scene3d, type);
+    const title = config.title?.trim() || (file ? file.name : titleFromUrl(config.url));
     const THREE = await loadThree();
+    // A 3D layer cannot join a basemap that is still loading.
+    await this.#whenStyleReady(10000);
     this.three ??= new ThreeHost({ map: this.map, THREE, notify: (message) => this.events.publish("app:error", { message }) });
-    const { buildPointCloud } = type === "pointcloud" ? await import("../three/point-cloud.js?v=0.105.0-select") : {};
-    const { buildModel } = type === "model" ? await import("../three/model.js?v=0.105.0-select") : {};
+    const built = await this.#buildScene3d(THREE, type, file ? { file } : { url: config.url }, options, title);
     // The limits apply to this visit only; the layer keeps the options it was given.
-    const maxPoints = Math.min(options.maxPoints ?? Infinity, this.limits.points);
-    const built = await (type === "pointcloud" ? buildPointCloud : buildModel)(THREE, { ...(file ? { file } : { url: config.url }), maxBytes: this.limits.pointFileBytes }, type === "pointcloud" ? { ...options, maxPoints } : options);
-    if (type === "pointcloud" && maxPoints < options.maxPoints && built.info.total > built.info.points) this.events.publish("app:error", { message: `${config.title?.trim() || file?.name || titleFromUrl(config.url)}: showing ${built.info.points.toLocaleString()} of ${built.info.total.toLocaleString()} points to stay within this device's memory.` });
+    if (type === "pointcloud" && !built.info.streaming && built.info.step > 1 && this.limits.points < options.maxPoints) this.events.publish("app:error", { message: `${title}: showing ${built.info.points.toLocaleString()} of ${built.info.total.toLocaleString()} points to stay within this device's memory.` });
+    await this.#whenStyleReady(10000);
     const handle = this.#addRecord({
-      ...this.#common(config), kind: "three", type, title: config.title?.trim() || (file ? file.name : titleFromUrl(config.url)), url: config.url || null,
-      bounds: built.bounds, scene3d: options, scene3dInfo: built.info, asset: file,
+      ...this.#common(config), kind: "three", type, title, url: config.url || null,
+      bounds: built.bounds, scene3d: options, scene3dInfo: built.info, pointCloud: built.cloud || null, capture: built.capture || null, asset: file,
       config: { sourceType: type, url: config.url ?? null, fileName: file?.name ?? null, projectPath: file ? projectPath || `data/${file.name}` : null, local: Boolean(file) },
     });
-    const record = this.#record(handle);
+    this.#showScene3d(this.#record(handle), built);
+    return handle;
+  }
+
+  /** Whether a .ply is a photographic capture rather than a mesh: only its header tells them apart. */
+  async #holdsSplats(source) {
+    if (!/\.ply$/i.test(String(source?.name ?? source ?? "").split(/[?#]/)[0])) return false;
+    if (source.slice && source.arrayBuffer) return isSplatPly(await source.slice(0, 65536).arrayBuffer());
+    const stop = new AbortController();
+    try {
+      const reader = (await fetch(source, { signal: stop.signal })).body?.getReader();
+      const { value } = (await reader?.read()) || {};
+      return Boolean(value && isSplatPly(value));
+    } catch { return false; } finally { stop.abort(); }
+  }
+
+  async #buildScene3d(THREE, type, source, options, title) {
+    if (type === "splat") {
+      const { buildSplats } = await import("../three/splats.js?v=0.108.0-captures");
+      return buildSplats(THREE, source, options, { host: this.three, limits: () => this.limits });
+    }
+    if (type === "model") {
+      const { buildModel } = await import("../three/model.js?v=0.108.0-captures");
+      return buildModel(THREE, { ...source, maxBytes: this.limits.pointFileBytes }, options);
+    }
+    const { buildPointCloud } = await import("../three/point-cloud.js?v=0.108.0-captures");
+    let built = null;
+    built = await buildPointCloud(THREE, source, options, {
+      map: this.map, limits: () => this.limits,
+      notify: (message) => this.events.publish("app:error", { message: `${title}: ${message}` }),
+      // A streamed cloud's counts and classes grow as the map moves.
+      onChange: () => {
+        if (!built || ![...this.#records.values()].some((record) => record.pointCloud === built.cloud)) return;
+        this.#renderLegend();
+        this.events.publish("memory:usage", {});
+      },
+    });
+    return built;
+  }
+
+  #showScene3d(record, built) {
     this.three.add(record.uid, built.item);
     this.three.set(record.uid, { visible: record.visible, opacity: record.opacity });
     if (built.item.animated) this.three.clock.play();
-    return handle;
+  }
+
+  /**
+   * Changes a point cloud's scene3d options (js/scene3d.js); options left out keep their values,
+   * and null clears one. Styling applies at once. A new `crs` reads the points again.
+   */
+  async setScene3d(uid, patch = {}) {
+    const record = this.#record(uid);
+    if (!record?.pointCloud && !record?.capture) throw unsupported("three-3d", "Only point clouds and captures can change their 3D options. Add a model again to place it differently.");
+    const merged = { ...record.scene3d, ...patch };
+    for (const key of Object.keys(merged)) if (merged[key] === null) delete merged[key];
+    if (record.capture) {
+      const scene3d = normalizeScene3d(merged, "splat"), { bounds, info } = record.capture.setOptions(scene3d);
+      Object.assign(record, { scene3d, bounds, scene3dInfo: info });
+      this.#renderLegend();
+      this.events.publish("layer:changed", { uid: record.uid });
+      return structuredClone(scene3d);
+    }
+    const options = normalizeScene3d(merged, "pointcloud");
+    // Whole files are thinned while they are read, so a different point count reads them again too.
+    if (options.crs !== record.scene3d.crs || (!record.scene3dInfo.streaming && options.maxPoints !== record.scene3d.maxPoints)) {
+      const built = await this.#buildScene3d(await loadThree(), "pointcloud", record.asset ? { file: record.asset } : { url: record.url }, options, record.title);
+      if (!this.#records.has(record.uid)) { built.cloud.dispose(); return null; }
+      Object.assign(record, { pointCloud: built.cloud, scene3dInfo: built.info, bounds: built.bounds, scene3d: options });
+      this.#showScene3d(record, built);
+    } else {
+      record.scene3d = options;
+      record.pointCloud.setOptions(options);
+      if (options.animate) this.three.clock.play();
+    }
+    this.#renderLegend();
+    this.events.publish("layer:changed", { uid: record.uid });
+    return structuredClone(record.scene3d);
+  }
+
+  /** Spreads a point cloud's colours over the points now in view, and keeps that span. Returns [low, high]. */
+  async fitPointColors(uid) {
+    const record = this.#record(uid);
+    if (!record?.pointCloud) throw unsupported("three-3d", "Only point cloud layers have a colour range to fit.");
+    const range = record.pointCloud.fitColors();
+    // The mode a range was fitted for is part of what it means.
+    await this.setScene3d(uid, { colorBy: record.scene3dInfo.colorMode, colorRange: range[1] > range[0] ? range : null });
+    return range;
+  }
+
+  /**
+   * Waits for one click to line a capture up, ahead of anything else a click does, with 3D buildings out of the way. `from` "capture" answers { point: [x, y, z] }
+   * in the file's own coordinates; "map" also hides the capture and answers { point: [longitude, latitude, height], on: "cloud" | "ground",
+   * terrain }. A click that hits nothing answers { miss: "why" }, and null means the wait was ended.
+   */
+  pickPoint({ uid, from = "map" } = {}) {
+    const record = this.#record(uid);
+    if (!record?.capture) throw unsupported("three-3d", "Matching spots are picked for photographic captures.");
+    if (this.measurement) this.toggleWidget("measurement");
+    if (this.drawing) { this.drawing = null; this.map.dragPan.enable(); this.#drawDrawings(); }
+    this.cancelPointPick();
+    const canvas = this.map.getCanvas();
+    if (this.drawPreviousCursor === null) this.drawPreviousCursor = canvas.style.cursor;
+    canvas.style.cursor = "crosshair";
+    return new Promise((resolve) => {
+      // A click on a raised shape would quietly take the ground behind it, and buildings can cover the capture: they fade out
+      // meanwhile. Opacity, because hiding a layer loads its source again.
+      const raised = this.map.getStyle().layers.filter((layer) => layer.type === "fill-extrusion").map(({ id }) => [id, this.map.getPaintProperty(id, "fill-extrusion-opacity")]);
+      raised.forEach(([id]) => this.map.setPaintProperty(id, "fill-extrusion-opacity", 0));
+      this.picking = { uid: record.uid, from, hides: from === "map" ? record.uid : null, raised, resolve };
+      this.#refresh(record);
+    });
+  }
+
+  cancelPointPick() { this.#endPick(null); }
+
+  #endPick(answer) {
+    if (!this.picking) return;
+    const { uid, raised, resolve } = this.picking, record = this.#record(uid);
+    this.picking = null;
+    // A basemap picked meanwhile brings its own.
+    for (const [id, opacity] of raised) if (this.map?.getLayer(id)) this.map.setPaintProperty(id, "fill-extrusion-opacity", opacity);
+    this.#restoreDrawCursor();
+    if (record) this.#refresh(record);
+    resolve(answer);
+  }
+
+  #pickClick({ point: { x, y }, lngLat, originalEvent }) {
+    // The second half of a double-click only zooms.
+    if (originalEvent?.detail > 1) return;
+    const record = this.#record(this.picking.uid), miss = (why) => this.#endPick({ miss: why });
+    if (!this.three.frame) return miss("The map has not been drawn yet, or shows the globe. Use the flat map to pick spots.");
+    if (this.picking.from === "capture") {
+      if (!record.visible) return miss("The capture is hidden. Show it in the layer list first.");
+      const point = record.capture.pick(x, y);
+      return point ? this.#endPick({ point }) : miss("There is nothing solid there.");
+    }
+    const terrain = Boolean(this.map.getTerrain?.()), height = (at) => (terrain ? this.map.queryTerrainElevation?.(at) : 0);
+    const ground = groundPoint(this.three, x, y, [lngLat.lng, lngLat.lat], height), seen = ground && this.three.project(ground);
+    const solid = seen && Math.hypot(seen.x - x, seen.y - y) < 12;
+    // A point cloud is measured, and the map's ground is not. Its points can lie a little below the drawn ground.
+    const clouds = [...this.#records.values()].filter((other) => other.pointCloud && other.visible);
+    for (const cloud of clouds) {
+      const point = cloud.pointCloud.pick(x, y, this.three.frame, { behind: solid ? seen.ahead * 1.02 : Infinity });
+      if (point) return cloud.scene3d.verticalExaggeration !== 1 ? miss("That point cloud is drawn with stretched heights, so it cannot be matched.") : this.#endPick({ point, on: "cloud", terrain });
+    }
+    if (!ground) return miss("The ground there is still loading. Wait a moment and click again.");
+    return solid ? this.#endPick({ point: ground, on: "ground", terrain }) : miss("There is no ground there.");
+  }
+
+  /** Shows numbered pairs of spots for a capture: [{ capture: [x, y, z] in its file, map: [longitude, latitude, height] }], either end optional. None clears them. */
+  setPointMarks(uid = null, pairs = []) {
+    const record = this.#record(uid);
+    if (!record?.capture || !pairs.length) { this.pointMarks?.remove(); this.pointMarks = null; return; }
+    this.pointMarks ??= new PointMarks(this.map, (point) => this.three?.project(point));
+    this.pointMarks.uid = record.uid;
+    this.pointMarks.set(() => {
+      const ground = record.capture.ground();
+      return pairs.map(({ capture, map }) => ({ capture: capture && placePoint(record.scene3d, capture, ground), map }));
+    });
   }
 
   async addLocalFile(file, projectPath = null, options = {}) {
@@ -1990,7 +2165,7 @@ export class MaplibreEngine {
     if (scene3dType) {
       // A model dropped on the map without placement stands at the map centre.
       const center = this.map.getCenter();
-      const scene3d = scene3dType === "model" && !options.scene3d?.anchor && !options.scene3d?.crs ? { ...options.scene3d, anchor: [center.lng, center.lat, 0] } : options.scene3d;
+      const scene3d = scene3dType !== "pointcloud" && !options.scene3d?.anchor && !options.scene3d?.crs ? { ...options.scene3d, anchor: [center.lng, center.lat, 0] } : options.scene3d;
       return this.#addScene3d({ scene3d }, scene3dType, { file, projectPath });
     }
     const parsed = await parseLocalVectorFile(file, { maxBytes: this.limits.importBytes });
@@ -2059,6 +2234,8 @@ export class MaplibreEngine {
   removeLayer(uid) {
     const record = this.#record(uid);
     if (!record) return;
+    if (this.picking?.uid === record.uid) this.cancelPointPick();
+    if (this.pointMarks?.uid === record.uid) this.setPointMarks();
     this.#stopWork(record);
     if (record.kind === "three") this.three?.remove(record.uid);
     this.deck?.remove(record.uid);
@@ -2525,7 +2702,7 @@ export class MaplibreEngine {
     const THREE = await loadThree();
     if (record.subsurfaceRevision !== revision || !this.#records.has(record.uid) || !record.subsurface) return;
     this.three ??= new ThreeHost({ map: this.map, THREE, notify: (message) => this.events.publish("app:error", { message }) });
-    const { buildSubsurfaceItem } = await import("../three/subsurface.js?v=0.103.4-markers");
+    const { buildSubsurfaceItem } = await import("../three/subsurface.js?v=0.108.0-captures");
     if (record.subsurfaceRevision !== revision || !record.subsurface) return;
     const renderer = record.renderer ?? record.serviceRenderer;
     const color = record.subsurface.color ? parseColor(record.subsurface.color) : null;
@@ -2772,6 +2949,7 @@ export class MaplibreEngine {
   draw(type) {
     if (type === "clear") return this.clearDrawings();
     if (!["point", "polyline", "polygon", "rectangle"].includes(type)) return;
+    this.cancelPointPick();
     if (this.measurement) this.toggleWidget("measurement");
     const canvas = this.map?.getCanvas?.();
     if (canvas && this.drawPreviousCursor === null) this.drawPreviousCursor = canvas.style.cursor;
@@ -2930,7 +3108,8 @@ export class MaplibreEngine {
         const note = document.createElement("p");
         note.className = "maplibre-legend__note";
         note.textContent = info.kind === "pointcloud"
-          ? `${info.points.toLocaleString()} of ${info.total.toLocaleString()} points${info.step > 1 ? ` (every ${info.step}th)` : ""} · ${info.crs} · coloured by ${info.colorMode}`
+          ? `${info.points.toLocaleString()} of ${info.total.toLocaleString()} points${info.streaming ? " (streaming the view)" : info.step > 1 ? ` (every ${info.step}th)` : ""} · ${info.crs} · coloured by ${info.colorMode}`
+          : info.kind === "splat" ? `Photographic capture · ${info.splats.toLocaleString()} splats · ${info.size.join(" × ")} m. ${describePlacement(record.capture.quality())}.`
           : `3D model · ${(info.vertices || 0).toLocaleString()} vertices · ${info.size?.join(" × ")} m · placed by ${info.placement}`;
         section.append(note);
         for (const entry of info.legend || []) {
@@ -3180,6 +3359,7 @@ export class MaplibreEngine {
     }
     const host = document.querySelector("#utility-measurement-content");
     if (!host) throw new Error("The measurement panel is unavailable.");
+    this.cancelPointPick();
     if (this.drawing) {
       this.drawing = null;
       this.map?.dragPan.enable();
@@ -3501,6 +3681,9 @@ export class MaplibreEngine {
     const options = { ...camera, ...(padding !== undefined ? { padding: typeof padding === "number" ? { top: padding, right: padding, bottom: padding, left: padding } : padding } : {}) };
     if (animate === false) {
       this.map.jumpTo(options);
+      // MapLibre 5 holds the view's ground height during an animated move and never lets go of it, so a jump to
+      // a place whose terrain is still loading would keep a guessed height and look past the ground.
+      this.map._elevationFreeze = false;
       return;
     }
     const move = motion === "fly" ? "flyTo" : "easeTo";

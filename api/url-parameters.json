@@ -33,6 +33,7 @@
         "kml",
         "pointcloud",
         "model",
+        "splat",
         "vector-tiles"
       ],
       "default": "arcgis-auto"

@@ -1,8 +1,8 @@
 // Stable application-facing map facade. It owns engine selection and the
 // higher-level workflows that can be expressed with provider-neutral
 // primitives. Renderer adapters stay focused on drawing and interaction.
-import { createEngine, getEngineDefinition, listEngines } from "./engines/engine-registry.js?v=0.106.1-counts";
-import { MAP_CONTROLLER_METHODS, METHOD_CAPABILITIES, unsupported } from "./engines/engine-interface.js?v=0.104.0-memory";
+import { createEngine, getEngineDefinition, listEngines } from "./engines/engine-registry.js?v=0.108.0-captures";
+import { MAP_CONTROLLER_METHODS, METHOD_CAPABILITIES, unsupported } from "./engines/engine-interface.js?v=0.108.0-captures";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { TextBoxLayer } from "./text-boxes.js?v=0.65.0-paths";
 import { LayerLabeler, normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
@@ -270,6 +270,13 @@ export class MapController {
   async setLayerView3d(uid, view) {
     const result = await this._delegate("setLayerView3d", [uid, view]);
     delete this.carriedLayerFields.get(uid)?.view3d;
+    return result;
+  }
+
+  async setScene3d(uid, patch) {
+    const result = await this._delegate("setScene3d", [uid, patch]);
+    // The options carried from when the layer was added are out of date now.
+    delete this.carriedLayerFields.get(uid)?.scene3d;
     return result;
   }
 

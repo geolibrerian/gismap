@@ -339,7 +339,8 @@
         "Show this LiDAR LAZ file on a map",
         "Show only vegetation and conductor wires from this point cloud",
         "Place this glTF transmission tower model at these coordinates",
-        "Put the CAD model of this substation on the map in 3D"
+        "Put the CAD model of this substation on the map in 3D",
+        "Put this Gaussian splat capture on the map"
       ],
       "artifact": "map",
       "engines": [

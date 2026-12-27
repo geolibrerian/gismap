@@ -36,12 +36,17 @@ export function unitFactor(definition) {
   return toMeter ? Number(toMeter[1]) : 1;
 }
 
+/** Longitude and latitude as 0–1 Web Mercator units (x east, y south), as MapLibre uses. */
+export const mercator = (lon, lat) => [(lon + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2];
+/** The longitude and latitude of 0–1 Web Mercator units. */
+export const fromMercator = (x, y) => [x * 360 - 180, (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI];
+/** Mercator units per metre at a latitude, as MapLibre's meterInMercatorCoordinateUnits. */
+export const mercatorScale = (lat) => 1 / (EARTH_CIRCUMFERENCE * Math.cos((lat * Math.PI) / 180));
+
 /** A local frame around `origin` [lon, lat]: toLocal(lon, lat, z) → [east, north, up] in metres. */
 export function localFrame([originLon, originLat]) {
-  const mercator = (lon, lat) => [(lon + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2];
   const [ox, oy] = mercator(originLon, originLat);
-  // Mercator units per metre at the origin, as MapLibre's meterInMercatorCoordinateUnits.
-  const scale = 1 / (EARTH_CIRCUMFERENCE * Math.cos((originLat * Math.PI) / 180));
+  const scale = mercatorScale(originLat);
   return {
     origin: [originLon, originLat],
     mercatorOrigin: [ox, oy],
@@ -59,7 +64,7 @@ export function loadProj4() {
 }
 
 /**
- * A converter from a CRS to longitude/latitude: { forward(x, y) → [lon, lat], definition, unitFactor }.
+ * A converter from a CRS to longitude/latitude: { forward(x, y) → [lon, lat], inverse(lon, lat) → [x, y], definition, unitFactor }.
  * `crs` is "EPSG:<code>", a proj4 string, or WKT. Unknown EPSG codes are looked up on epsg.io.
  */
 export async function projectionFor(crs, { fetchImpl = globalThis.fetch } = {}) {
@@ -75,8 +80,8 @@ export async function projectionFor(crs, { fetchImpl = globalThis.fetch } = {}) 
       if (!definition.startsWith("+")) throw new Error(`EPSG:${code} is not a known coordinate system.`);
     }
   }
-  if (/^\+proj=longlat/.test(definition)) return { forward: (x, y) => [x, y], definition, unitFactor: 1 };
+  if (/^\+proj=longlat/.test(definition)) return { forward: (x, y) => [x, y], inverse: (lon, lat) => [lon, lat], definition, unitFactor: 1 };
   const proj4 = await loadProj4();
   const converter = proj4(definition, "EPSG:4326");
-  return { forward: (x, y) => converter.forward([x, y]), definition, unitFactor: unitFactor(definition) };
+  return { forward: (x, y) => converter.forward([x, y]), inverse: (lon, lat) => converter.inverse([lon, lat]), definition, unitFactor: unitFactor(definition) };
 }
