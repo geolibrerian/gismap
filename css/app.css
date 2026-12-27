@@ -1251,8 +1251,19 @@ body.briefing-presenting :is(.sidebar,.sidebar__open,.utility-panel,.welcome-pan
 .briefing-stage > *:not(.briefing-stage__frame) { pointer-events:auto; }
 .briefing-stage__frame { position:absolute; left:50%; top:calc(50% - 34px); display:grid; grid-template-columns:minmax(300px,38%) minmax(0,1fr); width:min(calc(100vw - 64px), calc((100vh - 150px) * 16 / 9)); aspect-ratio:16 / 9; border:2px solid color-mix(in srgb, var(--green) 70%, #fff); border-radius:var(--ui-radius,14px); box-shadow:0 0 0 200vmax rgb(6 18 15 / 52%), 0 20px 60px rgb(0 0 0 / 35%); transform:translate(-50%,-50%); overflow:hidden; }
 .briefing-stage__frame.is-full { grid-template-columns:1fr; }
-.briefing-stage__panel { min-height:0; overflow:auto; display:grid; align-content:center; background:var(--surface); pointer-events:auto; border-right:1px solid var(--line); }
+.briefing-stage__panel { min-height:0; overflow:auto; display:flex; flex-direction:column; background:var(--surface); pointer-events:auto; border-right:1px solid var(--line); }
 .briefing-stage__frame.is-full .briefing-stage__panel { border-right:0; padding:0 6%; }
+/* Auto margins centre the text and still let a long slide scroll from its first line. */
+.briefing-stage__content { flex:none; margin-block:auto; }
+/* The installation's logo keeps its own row in the text panel, so it never covers the text. */
+.briefing-logo { flex:none; box-sizing:content-box; align-self:flex-start; width:auto; height:auto; max-width:min(60%,240px); max-height:clamp(36px,4.6vw,64px); padding:clamp(18px,3vw,40px) clamp(18px,3vw,40px) 0; object-fit:contain; }
+/* An equal, collapsible space opposite the logo keeps short text in the middle of the slide. */
+.briefing-stage:not([data-logo="hidden"]) .briefing-stage__panel:has(.briefing-logo:not([hidden]))::after { content:""; flex:0 1 calc(clamp(36px,4.6vw,64px) + clamp(18px,3vw,40px)); }
+.briefing-stage[data-logo^="bottom-"] .briefing-stage__panel::after { order:-1; }
+.briefing-logo[hidden], [data-logo="hidden"] .briefing-logo { display:none; }
+[data-logo$="-center"] .briefing-logo { align-self:center; }
+[data-logo$="-right"] .briefing-logo { align-self:flex-end; }
+[data-logo^="bottom-"] .briefing-logo { order:1; padding-block:0 clamp(18px,3vw,40px); }
 .briefing-stage__window { pointer-events:none; }
 .briefing-stage__frame.is-full .briefing-slide { max-width:900px; }
 .briefing-stage__frame .briefing-slide { padding:clamp(18px, 3vw, 40px); }
@@ -1294,6 +1305,11 @@ body.briefing-presenting--cards .briefing-insight--inline { position:static; wid
 .briefing-stage__notes header button { border:0; background:none; font-size:18px; cursor:pointer; }
 .briefing-player-settings { position:absolute; z-index:3; left:50%; bottom:72px; display:grid; gap:11px; width:min(360px,calc(100vw - 36px)); padding:14px; border:1px solid var(--line); border-radius:12px; color:var(--ink); background:var(--surface); box-shadow:var(--shadow); transform:translateX(-50%); pointer-events:auto; }
 .briefing-player-settings[hidden] { display:none; }
+.briefing-player-settings { max-height:calc(100vh - 90px); overflow:auto; }
+/* Open over the map, so the slide's text and logo stay in view while they change. */
+/* On phones it opens under its button, which leaves the slide's text in view. */
+.briefing-cards .briefing-player-settings { top:calc(58px + env(safe-area-inset-top)); bottom:auto; max-height:calc(100% - 70px); }
+.briefing-stage .briefing-player-settings { left:min(50%, calc(100vw - 378px)); transform:none; }
 .briefing-player-settings header { display:flex; align-items:start; justify-content:space-between; gap:12px; }
 .briefing-player-settings header span { display:grid; gap:2px; }
 .briefing-player-settings header small { color:var(--amber); font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
@@ -1315,12 +1331,16 @@ body.briefing-presenting--cards .briefing-insight--inline { position:static; wid
 .briefing-card__map span { padding:6px 12px; border-radius:999px; color:#fff; background:rgb(6 18 15 / 62%); font-size:12px; font-weight:700; backdrop-filter:blur(6px); }
 .briefing-card__body { flex:0 1 auto; display:flex; flex-direction:column; max-height:58%; overflow:hidden; padding-bottom:calc(12px + env(safe-area-inset-bottom)); border-radius:18px 18px 0 0; background:var(--surface); box-shadow:0 -12px 30px rgb(17 39 33 / 22%); }
 .briefing-card.is-full .briefing-card__body { flex:1 1 auto; max-height:none; justify-content:center; border-radius:0; box-shadow:none; background:var(--paper); }
+/* A slide without a map fills the screen, so it starts below the slide count and buttons. */
+.briefing-card.is-full .briefing-card__body { padding-top:calc(56px + env(safe-area-inset-top)); }
 .briefing-card__content { flex:1 1 auto; min-height:0; overflow:hidden; }
 .briefing-card.is-full .briefing-card__content, .briefing-card.is-expanded .briefing-card__content { max-height:none; overflow:auto; }
 .briefing-card.is-expanded .briefing-card__body { max-height:85%; }
 .briefing-card__more { flex:none; align-self:center; margin:0 0 10px; padding:6px 16px; border:1px solid var(--green); border-radius:999px; color:var(--green); background:var(--surface); font-weight:700; }
 .briefing-card .briefing-slide { padding:18px 18px 10px; }
 .briefing-card .briefing-slide h2 { font-size:26px; }
+.briefing-card .briefing-logo { max-height:32px; padding:14px 18px 0; }
+[data-logo^="bottom-"] .briefing-card .briefing-logo { padding:0 18px 10px; }
 .briefing-card .briefing-slide__facts { grid-template-columns:1fr 1fr; }
 .briefing-cards__top { position:absolute; top:calc(10px + env(safe-area-inset-top)); left:12px; right:12px; display:flex; align-items:center; justify-content:space-between; pointer-events:none; }
 .briefing-cards__top > * { pointer-events:auto; }

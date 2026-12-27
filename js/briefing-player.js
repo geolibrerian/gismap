@@ -2,6 +2,7 @@
 // with thumbnails, presenter notes and fullscreen. Phones: full-screen cards that
 // swipe vertically, with the map showing through each card and a tap-to-explore
 // mode. Both read the same slides; viewing never changes the saved briefing.
+import { BRIEFING_LOGO_PLACES } from "./briefing-document.js?v=0.106.5-logo";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 // Slides that show the map get a content column and a window onto the live map.
@@ -12,7 +13,9 @@ const playerSettings = (value = {}) => ({
   animations: value?.animations !== false,
   motion: value?.motion === "fly" ? "fly" : "pan",
   mapDetails: value?.mapDetails === "slide" ? "slide" : "popup",
+  logo: BRIEFING_LOGO_PLACES.includes(value?.logo) ? value.logo : BRIEFING_LOGO_PLACES[0],
 });
+const LOGO_LABELS = { "top-left": "Top left", "top-center": "Top center", "top-right": "Top right", "bottom-left": "Bottom left", "bottom-center": "Bottom center", "bottom-right": "Bottom right", hidden: "Hidden" };
 /** Whether a slide shows the map (the player, cards and PDF agree on this). */
 export const slideHasMap = hasMap;
 export function timelineIndices(slides, index, fields = []) {
@@ -34,7 +37,7 @@ export function timelineIndices(slides, index, fields = []) {
  * `api`: getSlides() -> visible slides, slideHtml(slide, { index, count }),
  * showSlide(slide, options) -> moves the map, getSettings()/saveSettings()
  * store portable player preferences, mapController, compact() -> phone layout?,
- * title() -> briefing title.
+ * title() -> briefing title, brand() -> { name, logo } of this installation.
  */
 export class BriefingPlayer {
   constructor(api) {
@@ -138,7 +141,35 @@ export class BriefingPlayer {
       <label><span>Basemap</span><select data-player-setting="basemap"><option value=""${settings.basemap ? "" : " selected"}>Use project basemap</option>${options}</select></label>
       <label class="briefing-player-settings__check"><input type="checkbox" data-player-setting="animations"${settings.animations ? " checked" : ""}> Animate changes between slides</label>
       <label><span>Camera movement</span><select data-player-setting="motion"${settings.animations ? "" : " disabled"}><option value="pan"${settings.motion === "pan" ? " selected" : ""}>Pan to each slide</option><option value="fly"${settings.motion === "fly" ? " selected" : ""}>Fly to each slide</option></select></label>
-      <label><span>Map click details</span><select data-player-setting="mapDetails"><option value="popup"${settings.mapDetails === "popup" ? " selected" : ""}>Floating Map Insight</option><option value="slide"${settings.mapDetails === "slide" ? " selected" : ""}>Inside the current slide</option></select><small>Applies to both Intelligence location clicks and Map Insights.</small></label>`;
+      <label><span>Map click details</span><select data-player-setting="mapDetails"><option value="popup"${settings.mapDetails === "popup" ? " selected" : ""}>Floating Map Insight</option><option value="slide"${settings.mapDetails === "slide" ? " selected" : ""}>Inside the current slide</option></select><small>Applies to both Intelligence location clicks and Map Insights.</small></label>
+      <label><span>Logo</span><select data-player-setting="logo">${BRIEFING_LOGO_PLACES.map((place) => `<option value="${place}"${settings.logo === place ? " selected" : ""}>${LOGO_LABELS[place]}</option>`).join("")}</select><small>Where the logo sits beside the slide’s text.</small></label>`;
+  }
+
+  /** The installation's logo for a text panel. CSS places it from the root's data-logo, so moving it redraws nothing. */
+  #logoMarkup() {
+    const brand = this.api.brand?.();
+    return brand?.logo ? `<img class="briefing-logo" src="${escapeHtml(brand.logo)}" alt="${escapeHtml(brand.name)}" decoding="async">` : "";
+  }
+
+  #bindLogo(root) {
+    root.dataset.logo = this.state.settings.logo;
+    // A logo that cannot load leaves no broken image on the slide. Error events do not bubble.
+    root.addEventListener("error", (event) => {
+      if (!event.target.matches?.(".briefing-logo")) return;
+      event.target.hidden = true;
+      this.#fitCards();
+    }, true);
+    root.addEventListener("load", (event) => { if (event.target.matches?.(".briefing-logo")) this.#fitCards(); }, true);
+  }
+
+  /** Phones: offers More wherever a card's text is cut off, and centres the map in what the current card leaves. */
+  #fitCards() {
+    if (!this.state?.compact || !this.state.root) return;
+    for (const card of this.state.root.querySelectorAll(".briefing-card:not(.is-expanded)")) {
+      const content = card.querySelector(".briefing-card__content");
+      card.querySelector("[data-card-more]").hidden = content.scrollHeight <= content.clientHeight + 4;
+    }
+    this.#applyPadding();
   }
 
   #toggleSettings(force) {
@@ -174,6 +205,10 @@ export class BriefingPlayer {
     state.settings = playerSettings({ ...state.settings, ...patch });
     this.api.saveSettings?.(state.settings);
     this.#syncSettings();
+    if (state.root.dataset.logo !== state.settings.logo) {
+      state.root.dataset.logo = state.settings.logo;
+      this.#fitCards();
+    }
   }
 
   #listen(target, type, handler, options) {
@@ -245,7 +280,7 @@ export class BriefingPlayer {
     root.className = "briefing-stage";
     root.setAttribute("role", "dialog");
     root.setAttribute("aria-label", `${this.api.title()} slides`);
-    root.innerHTML = `<div class="briefing-stage__frame"><div class="briefing-stage__panel" aria-live="polite"></div><div class="briefing-stage__window" aria-hidden="true"></div></div>
+    root.innerHTML = `<div class="briefing-stage__frame"><div class="briefing-stage__panel">${this.#logoMarkup()}<div class="briefing-stage__content" aria-live="polite"></div></div><div class="briefing-stage__window" aria-hidden="true"></div></div>
       <div class="briefing-stage__thumbs" hidden></div>
       <button type="button" class="briefing-stage__back" data-stage-back hidden>← Back to the slide</button>
       <aside class="briefing-stage__notes" hidden><header><strong>Presenter notes</strong><button type="button" data-stage-notes-close aria-label="Close notes">×</button></header><div data-stage-notes-body></div></aside>
@@ -264,6 +299,7 @@ export class BriefingPlayer {
       </nav>${this.#timelineControls()}`;
     document.body.append(root);
     this.state.root = root;
+    this.#bindLogo(root);
     this.#bindTimeline(root);
     const actions = {
       previous: () => this.#go(this.state.index - 1),
@@ -381,7 +417,7 @@ export class BriefingPlayer {
       if (state.compact) {
         const content = state.root.querySelector(`[data-card="${state.index}"] .briefing-card__content`);
         if (content) content.innerHTML = this.api.slideHtml(frameSlide, {index:state.index, count:state.slides.length});
-      } else state.root.querySelector('.briefing-stage__panel').innerHTML = this.api.slideHtml(frameSlide, {index:state.index, count:state.slides.length});
+      } else state.root.querySelector('.briefing-stage__content').innerHTML = this.api.slideHtml(frameSlide, {index:state.index, count:state.slides.length});
       await this.api.showSlide(frameSlide);
     };
     const delay = () => {
@@ -456,7 +492,7 @@ export class BriefingPlayer {
     const withMap = hasMap(slide);
     root.querySelector(".briefing-stage__frame").classList.toggle("is-full", !withMap);
     root.querySelector(".briefing-stage__window").hidden = !withMap;
-    root.querySelector(".briefing-stage__panel").innerHTML = this.api.slideHtml(slide, { index, count: slides.length });
+    root.querySelector(".briefing-stage__content").innerHTML = this.api.slideHtml(slide, { index, count: slides.length });
     root.querySelector("[data-stage-count]").textContent = `${index + 1} / ${slides.length}`;
     root.querySelector('[data-stage="previous"]').disabled = index === 0;
     root.querySelector('[data-stage="next"]').disabled = index === slides.length - 1;
@@ -477,7 +513,7 @@ export class BriefingPlayer {
     root.setAttribute("aria-label", `${this.api.title()} slides`);
     root.innerHTML = `<div class="briefing-cards__deck">${slides.map((slide, index) => `<article class="briefing-card${hasMap(slide) ? "" : " is-full"}" data-card="${index}">
         ${hasMap(slide) ? `<button type="button" class="briefing-card__map" data-card-explore aria-label="Explore the map for this slide"><span>Tap the map to explore</span></button>` : ""}
-        <div class="briefing-card__body"><div class="briefing-card__content">${this.api.slideHtml(slide, { index, count: slides.length })}</div><button type="button" class="briefing-card__more" data-card-more hidden>More</button></div>
+        <div class="briefing-card__body">${this.#logoMarkup()}<div class="briefing-card__content">${this.api.slideHtml(slide, { index, count: slides.length })}</div><button type="button" class="briefing-card__more" data-card-more hidden>More</button></div>
       </article>`).join("")}</div>
       <header class="briefing-cards__top"><span class="briefing-cards__progress" data-cards-progress></span><span class="briefing-cards__actions"><button type="button" data-cards-settings aria-label="Briefing settings" title="Briefing settings">⚙</button><button type="button" data-cards-exit aria-label="Close slides">×</button></span></header>
       <aside class="briefing-player-settings" hidden>${this.#settingsMarkup()}</aside>
@@ -485,6 +521,7 @@ export class BriefingPlayer {
       <button type="button" class="briefing-cards__done" data-cards-done hidden>Done exploring</button>${this.#timelineControls()}`;
     document.body.append(root);
     this.state.root = root;
+    this.#bindLogo(root);
     this.#bindTimeline(root);
     const deck = root.querySelector(".briefing-cards__deck");
     root.querySelector("[data-cards-exit]").addEventListener("click", () => this.close());
@@ -503,15 +540,14 @@ export class BriefingPlayer {
     this.#bindSlideContent(root);
     // Long text folds behind "More"; the card expands in place.
     root.querySelectorAll(".briefing-card").forEach((card) => {
-      const content = card.querySelector(".briefing-card__content");
       const more = card.querySelector("[data-card-more]");
-      setTimeout(() => { more.hidden = content.scrollHeight <= content.clientHeight + 4; }, 60);
       more.addEventListener("click", () => {
         const expanded = card.classList.toggle("is-expanded");
         more.textContent = expanded ? "Less" : "More";
         if (card.dataset.card === String(this.state.index)) this.#applyPadding();
       });
     });
+    setTimeout(() => this.#fitCards(), 60);
     // The card most in view is the current slide; the map follows once a swipe settles.
     const observer = new IntersectionObserver((entries) => {
       const visible = entries.filter((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.6).map((entry) => Number(entry.target.dataset.card));

@@ -10,6 +10,11 @@ All notable changes to GIS Map Online are documented here. This project follows
   - The row of tabs above the left panel is gone, because the rail already does its job. Choose the open item on the rail again to close the panel and give the map the space.
   - Layer cards keep **Zoom**, **Table** and **Style** in view. Filter, labels, charts, 3D, refresh, **Remove layer** and the rest are in the card's **⋯** menu. **Create from filter** is now called **Save filtered layer**.
   - In **Tours**, click the tour's name to change it. A new tour has one button, **Add chapter**; once it has chapters, **Present** comes first. Chapters can be moved up and down. **Tour settings** and **Share & export** are in the **⋯** menu beside the name.
+- **Your logo on briefing slides.**
+  - Each slide shows the logo from **Installation branding**, at the top left of its text. On phones it sits at the top of the slide's card.
+  - In the briefing player, **Settings** has a **Logo** choice: top or bottom, at the left, center or right, or **Hidden**. The choice is saved with the briefing and goes along in its share links.
+  - **Settings** now opens beside the slide's text on a computer and under its button on phones, so you can see the logo move.
+  - Fixed: on phones, the slide count covered the first line of a slide without a map.
 - **Map Insight shows more map.**
   - The window is frosted glass: the map shows through, blurred enough to read over. Docked beside the map on a computer, it stays solid.
   - On phones it is only as tall as what it holds, so the map continues below it.

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { normalizeBriefing } from "../js/briefing-document.js";
+import { BRIEFING_LOGO_PLACES, normalizeBriefing } from "../js/briefing-document.js";
 import { compactBriefing, createShareLink, readShareLocation } from "../js/map-share.js";
 import { combineConditions } from "../js/presentation-query.js";
 
@@ -39,6 +39,28 @@ test("player settings travel with a briefing while default links remain compact"
   assert.deepEqual(configured.playerSettings, { basemap: "liberty", animations: false, motion: "fly", mapDetails: "slide" });
   const cutWithAnimation = normalizeBriefing({ transition: "cut", slides: [], playerSettings: { animations: true } });
   assert.equal(cutWithAnimation.playerSettings.animations, true, "a viewer can opt an older cut briefing back into animation");
+});
+
+test("the logo's place travels with a briefing, and the usual place adds nothing to a link", async () => {
+  const place = (logo) => normalizeBriefing({ slides: [], playerSettings: { logo } }).playerSettings;
+  assert.deepEqual(BRIEFING_LOGO_PLACES, ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right", "hidden"]);
+  for (const logo of BRIEFING_LOGO_PLACES.slice(1)) assert.deepEqual(place(logo), { logo });
+  for (const logo of ["top-left", "middle", "", null, 3]) assert.equal(place(logo), undefined);
+  const link = await createShareLink({ baseUrl: "https://gismap.online/", kind: "briefing", layers: [{ url: LAYER }], briefing: { playerSettings: { logo: "hidden" }, slides: [{ id: "s-1", template: "title", title: "MLB Stadiums" }] } });
+  assert.deepEqual((await readShareLocation(new URL(link.url))).briefing.playerSettings, { logo: "hidden" });
+  const schema = JSON.parse(await text("schemas/briefing-v1.schema.json")).properties.playerSettings.properties.logo;
+  assert.deepEqual(schema.enum, [...BRIEFING_LOGO_PLACES]);
+  assert.equal(schema.default, BRIEFING_LOGO_PLACES[0]);
+});
+
+test("the briefing player shows the installation's logo outside the text it redraws", async () => {
+  const player = await text("js/briefing-player.js");
+  assert.match(player, /briefing-stage__panel">\$\{this\.#logoMarkup\(\)\}<div class="briefing-stage__content" aria-live="polite">/);
+  assert.match(player, /briefing-card__body">\$\{this\.#logoMarkup\(\)\}<div class="briefing-card__content">/);
+  assert.match(player, /data-player-setting="logo"/);
+  assert.match(await text("js/ui.js"), /brand: \(\) => \{ const brand = this\.#readInstallationBrand\(\)/, "the logo comes from Installation branding");
+  const css = await text("css/app.css");
+  assert.match(css, /\[data-logo="hidden"\] \.briefing-logo \{ display:none; \}/);
 });
 
 test("filter conditions combine with AND or OR, each parenthesised", () => {

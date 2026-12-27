@@ -263,6 +263,9 @@ export function normalizeBriefing(value = {}) {
   };
 }
 
+/** Where the installation's logo sits in a slide's text panel. The first is the default. */
+export const BRIEFING_LOGO_PLACES = Object.freeze(["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right", "hidden"]);
+
 /**
  * Portable preferences for the briefing player. Defaults are omitted from the
  * saved document so existing shared links remain compact and unmodified.
@@ -274,6 +277,7 @@ export function normalizeBriefingPlayerSettings(value = {}, { preserveAnimation 
   if (source.animations === false || (preserveAnimation && source.animations === true)) next.animations = source.animations;
   if (source.motion === "fly") next.motion = "fly";
   if (source.mapDetails === "slide") next.mapDetails = "slide";
+  if (BRIEFING_LOGO_PLACES.indexOf(source.logo) > 0) next.logo = source.logo;
   return next;
 }
 
