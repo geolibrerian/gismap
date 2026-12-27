@@ -77,7 +77,9 @@ test("a saved project opens only when it is chosen", async () => {
 
   // Startup never loads from the saved projects by itself.
   const app = await readFile(new URL("../js/app.js", import.meta.url), "utf8");
-  assert.doesNotMatch(app, /reopenLast|loadSaved|projectManager\.(?:list|load)\(/);
+  // The one exception is the way back from Field Mode, which reopens the map this tab just left.
+  assert.match(app, /const returned = sharedEmbed \? null : takeReturnMap\(\);/);
+  assert.doesNotMatch(app.replace("projectManager.load(returned)", ""), /reopenLast|loadSaved|projectManager\.(?:list|load)\(/);
 });
 
 test("deleting saved projects removes only those, and the open one is not saved again", () => {

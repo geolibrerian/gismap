@@ -10,6 +10,20 @@ All notable changes to GIS Map Online are documented here. This project follows
   - The row of tabs above the left panel is gone, because the rail already does its job. Choose the open item on the rail again to close the panel and give the map the space.
   - Layer cards keep **Zoom**, **Table** and **Style** in view. Filter, labels, charts, 3D, refresh, **Remove layer** and the rest are in the card's **⋯** menu. **Create from filter** is now called **Save filtered layer**.
   - In **Tours**, click the tour's name to change it. A new tour has one button, **Add chapter**; once it has chapters, **Present** comes first. Chapters can be moved up and down. **Tour settings** and **Share & export** are in the **⋯** menu beside the name.
+- **Map Insight shows more map.**
+  - The window is frosted glass: the map shows through, blurred enough to read over. Docked beside the map on a computer, it stays solid.
+  - On phones it is only as tall as what it holds, so the map continues below it.
+  - The title is one small line beside the buttons, and **Zoom**, **Observation** and **Map Note** share one row. In a narrow window they show as icons. **Add to selection** and **Save this feature** are in the row's **⋯** menu.
+  - The grey bar on the right edge, which looked like a slider, is gone on phones, and the list of clicked features scrolls sideways only. In a narrow window, features from the same layer are numbered, so you can see how many there are.
+  - Fixed: with Map Insight docked right or top, the map controls covered its close button.
+- **Field Mode has a way back, and a map.**
+  - A **‹ Map** button at the top takes you back to the map you left, with its layers and view. Before, opening Field Mode closed the map, and layers you had added were gone when you returned. Layers from files on your device still have to be opened again if the browser has let go of the page.
+  - A note you are still writing is kept while you look at the main map.
+  - **Show map** puts a map above your notes and tasks. Tap it to place the note you are writing, or use your location. Tap a marker to find its note or task, or choose **Show on map** on one. It opens on the area you were looking at. The map is optional, loads only when you ask for it, and needs a connection.
+  - Fixed: after being opened only once online, Field Mode could not start without a connection, because some files it needs were missing from its offline copy. If you already use Field Mode, open it twice while online to get this version.
+  - Fixed: **Record voice** reported an error although it had started recording.
+- The [AI GIS page](https://gismap.online/ai-gis/) now says that GISMap Online has a hosted MCP server, in English and Spanish. It used to answer "No" when asked whether an agent can call a hosted API. The agent skill's API notes are corrected too.
+- Fixed: in the **Steeler** skin on phones, the selected button in the bottom bars was white on white.
 - **Phone screens you can read and tap.**
   - Fixed: in **Interface Skin**, small colored boxes stayed in place while the list scrolled under them.
   - Fixed: opening a sheet could draw an orange line across its top, and **Briefing** had an orange stripe down its side.

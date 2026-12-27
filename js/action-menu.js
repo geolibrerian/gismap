@@ -4,6 +4,8 @@
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const ROW_HEIGHT = 40;
+// A list lined up with the right of a button this close to the left edge would run off the screen.
+const LEFT_EDGE = 240;
 let nextId = 0;
 
 /** `items` is markup: buttons and links, each with its own data attributes. */
@@ -15,11 +17,13 @@ export function actionMenuMarkup(label, items, { className = "" } = {}) {
 /** Where the list goes: under its button, or above it when the space below is short. */
 export function actionMenuPosition(trigger, viewport, rows) {
   const height = rows * ROW_HEIGHT + 12;
-  const right = Math.max(8, viewport.width - trigger.right);
+  const side = trigger.right < LEFT_EDGE
+    ? { left: `${Math.max(8, trigger.left ?? 0)}px`, right: "auto" }
+    : { left: "auto", right: `${Math.max(8, viewport.width - trigger.right)}px` };
   const above = trigger.bottom + 4 + height > viewport.height && trigger.top > viewport.height - trigger.bottom;
   return above
-    ? { top: "auto", bottom: `${viewport.height - trigger.top + 4}px`, right: `${right}px`, maxHeight: `${trigger.top - 12}px` }
-    : { top: `${trigger.bottom + 4}px`, bottom: "auto", right: `${right}px`, maxHeight: `${viewport.height - trigger.bottom - 12}px` };
+    ? { top: "auto", bottom: `${viewport.height - trigger.top + 4}px`, ...side, maxHeight: `${trigger.top - 12}px` }
+    : { top: `${trigger.bottom + 4}px`, bottom: "auto", ...side, maxHeight: `${viewport.height - trigger.bottom - 12}px` };
 }
 
 /** Call after the markup is in the page. */

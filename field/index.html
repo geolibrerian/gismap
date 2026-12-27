@@ -18,14 +18,19 @@
   <body>
     <main class="field-app">
       <header class="field-header">
-        <a href="../" class="field-header__brand" aria-label="Return to GISMap Online"><span>GISMap</span><span class="field-header__brand-online">Online</span><span class="field-header__brand-offline" aria-hidden="true">offline</span></a>
+        <a href="../" class="field-header__back" data-back-to-map aria-label="Back to the map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Map</a>
+        <a href="../" class="field-header__brand" data-back-to-map aria-label="Return to GISMap Online"><span>GISMap</span><span class="field-header__brand-online">Online</span><span class="field-header__brand-offline" aria-hidden="true">offline</span></a>
         <div><h1>Field Mode</h1></div>
         <button type="button" data-install hidden>Install</button>
       </header>
       <section class="field-status" aria-live="polite"><span data-status-summary>Local workspace</span><button type="button" data-open-qr-import>Scan QR</button><button type="button" data-prepare-field>Prepare</button><button type="button" data-capability-details>Details</button><div hidden data-capabilities></div></section>
       <nav class="field-tabs" aria-label="Field Mode"><button type="button" data-view="collect" aria-pressed="true">New note</button><button type="button" data-view="records">Notes <span data-record-count>0</span></button><button type="button" data-view="tasks">Tasks <span data-task-count>0</span></button><button type="button" data-view="analyze">Analyze</button><button type="button" data-view="transfer">Share &amp; export</button></nav>
+      <section class="field-map" data-field-map aria-label="Field map">
+        <div class="field-map__bar"><p data-map-hint>Place notes on a map. Map tiles come from OpenFreeMap.</p><button type="button" data-map-toggle aria-expanded="false" aria-controls="field-map-canvas">Show map</button></div>
+        <div class="field-map__frame" data-map-frame hidden><div id="field-map-canvas" class="field-map__canvas" data-map-canvas></div><div class="field-map__tools"><button type="button" data-map-gps>Use my location</button><button type="button" data-map-size aria-pressed="false">Larger map</button></div></div>
+      </section>
       <section class="field-view" data-view-panel="collect">
-        <div class="field-intro"><p data-editor-intro>Works without a map or a connection. Records stay on this device until you export them.</p></div>
+        <div class="field-intro"><p data-editor-intro>Works without the map or a connection. Records stay on this device until you export them.</p></div>
         <form data-record-form>
           <input type="hidden" name="recordId" />
           <label>Collection<input name="collectionId" maxlength="120" value="default" placeholder="e.g. October site visits" /></label>

@@ -23,6 +23,9 @@ test("the list opens below its button, and above when there is more room there",
   // A list longer than either side scrolls inside the window.
   assert.equal(actionMenuPosition({ top: 100, bottom: 140, right: 380 }, { width: 320, height: 300 }, 12).maxHeight, "148px");
   assert.equal(actionMenuPosition({ top: 0, bottom: 40, right: 400 }, viewport, 1).right, "8px");
+  // Near the left edge the list opens to the right instead of off the screen.
+  const left = actionMenuPosition({ top: 100, bottom: 140, left: 112, right: 143 }, viewport, 2);
+  assert.deepEqual([left.left, left.right], ["112px", "auto"]);
 });
 
 test("moving a chapter keeps the others in order and leaves the original list alone", () => {

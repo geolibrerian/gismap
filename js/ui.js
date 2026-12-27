@@ -14,7 +14,7 @@ import { POPULAR_SERVICES } from "./catalog.js?v=0.106.0-partial";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
-import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.0-simplify";
+import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
 import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.100.0-delete-projects";
 import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.100.0-delete-projects";
 import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.105.0-select";
@@ -24,7 +24,7 @@ import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsur
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.105.0-select";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.102.2-umd-loader";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.106.3-phone";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.106.4-insight";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
@@ -47,7 +47,7 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.106.3-phone";
+import { BriefingSlides } from "./briefing-slides.js?v=0.106.4-insight";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.102.2-umd-loader";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -10817,12 +10817,20 @@ export class UIController {
     this.selectedInsightIndexes = new Set(visibleResults.length ? [0] : []);
     payload.selectedResults = visibleResults.length ? [visibleResults[0]] : [];
     const tabsHtml = visibleResults.length
-      ? `<div class="insight-tabs" role="tablist" aria-label="Identified features">${visibleResults.map((result, index) =>
-          `<button type="button" role="tab" id="insight-tab-${index}" data-insight-tab="${index}" aria-controls="insight-panel-${index}" aria-selected="${index === 0}">${escapeHtml(result.layerTitle)} ${index + 1}</button>`,
+      ? `<div class="insight-tabs${visibleResults.every((result) => result.layerUid === visibleResults[0].layerUid) ? " is-one-layer" : ""}" role="tablist" aria-label="Identified features">${visibleResults.map((result, index) =>
+          `<button type="button" role="tab" id="insight-tab-${index}" data-insight-tab="${index}" aria-controls="insight-panel-${index}" aria-selected="${index === 0}" title="${escapeHtml(result.layerTitle)} ${index + 1}"><span>${escapeHtml(result.layerTitle)}</span> ${index + 1}</button>`,
         ).join("")}</div>`
       : "";
     const aiEnabled = this.aiController.isConfigured();
     document.querySelector("#insights-ai").hidden = !aiEnabled;
+    // One line of actions. The words give way to the icons when the panel is narrow.
+    const action = (attribute, index, label, short, icon) => `<button type="button" ${attribute}="${index}" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span>${short}</span></button>`;
+    const actionsHtml = (result, index, queryable) => {
+      const zoom = result.geometry ? action("data-feature-zoom", index, "Zoom to feature", "Zoom", '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/>') : "";
+      const notes = payload.point ? `${action("data-feature-note", index, "Add a field observation", "Observation", '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><path d="M12 6.5v6M9 9.5h6"/>')}${action("data-feature-map-note", index, "Add a Map Note", "Map Note", '<path d="M5 4h14v10l-5 6H5Z"/><path d="M19 14h-5v6M12 7.5v5M9.5 10h5"/>')}` : "";
+      const more = result.objectId != null && queryable ? actionMenuMarkup("More for this feature", `<button type="button" data-feature-select="${index}">Add to selection</button><button type="button" data-feature-save="${index}">Save this feature</button>`) : "";
+      return zoom || notes || more ? `<div class="insight-note-actions">${zoom}${notes}${more}</div>` : "";
+    };
     const resultHtml = visibleResults.map((result, index) => {
         const layer = this.mapController.getLayer(result.layerUid);
         const fieldsByName = new Map((layer?.fields ?? []).map((field) => [field.name, field]));
@@ -10831,7 +10839,7 @@ export class UIController {
         const selection = aiEnabled
           ? `<label class="insight-ai-select"><input type="checkbox" data-ai-selection="${index}" ${index === 0 ? "checked" : ""}> Include in AI</label>`
           : "";
-        return `<article class="insight-panel" id="insight-panel-${index}" role="tabpanel" aria-labelledby="insight-tab-${index}" ${index === 0 ? "" : "hidden"}><header><span><strong>${escapeHtml(feature.title)}</strong><small>${escapeHtml(result.layerTitle)}</small></span>${selection}</header>${result.kind === "feature" ? `<div class="insight-note-actions">${result.objectId != null && layer?.queryable ? `<button type="button" data-feature-select="${index}">Add to selection</button><button type="button" data-feature-save="${index}">Save this feature</button>` : ""}${result.geometry ? `<button type="button" data-feature-zoom="${index}">Zoom to feature</button>` : ""}${payload.point ? `<button type="button" data-feature-note="${index}">+ Field observation</button><button type="button" data-feature-map-note="${index}">+ Map Note</button>` : ""}</div>` : ""}<dl>${rows(feature.summary) || "<div><dd>No attributes returned.</dd></div>"}</dl>${feature.remaining.length ? `<details class="insight-attributes"><summary>View all attributes (${feature.summary.length + feature.remaining.length})</summary><dl>${rows(feature.remaining)}</dl></details>` : ""}</article>`;
+        return `<article class="insight-panel" id="insight-panel-${index}" role="tabpanel" aria-labelledby="insight-tab-${index}" ${index === 0 ? "" : "hidden"}><header><span><strong>${escapeHtml(feature.title)}</strong><small>${escapeHtml(result.layerTitle)}</small></span>${selection}</header>${result.kind === "feature" ? actionsHtml(result, index, layer?.queryable) : ""}<dl>${rows(feature.summary) || "<div><dd>No attributes returned.</dd></div>"}</dl>${feature.remaining.length ? `<details class="insight-attributes"><summary>View all attributes (${feature.summary.length + feature.remaining.length})</summary><dl>${rows(feature.remaining)}</dl></details>` : ""}</article>`;
       }).join("");
     document.querySelector(".orbital-insight-details")?.remove();
     this.#renderIntelligenceContents();
@@ -10850,6 +10858,7 @@ export class UIController {
         document.querySelector("#insights-content").innerHTML = `${tabsHtml}${resultHtml}`;
         this.#setInsightsOpen(true);
       }
+      document.querySelectorAll("#insights-content, .orbital-insight-details").forEach((root) => bindActionMenus(root));
       document.querySelectorAll("[data-insight-tab]").forEach((button) =>
         button.addEventListener("click", () => this.#activateInsightTab(Number(button.dataset.insightTab), true)),
       );

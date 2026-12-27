@@ -7,6 +7,22 @@ offline workspace for Field Notes and imported Field Tasks. The existing Field
 Notes surface remains map-centric; Field Mode is the map-optional field capture
 and completion surface.
 
+## The map
+
+The **‹ Map** button returns to the main map. Field Mode is a page of its own, so the
+app keeps a copy of the open map in the tab's session storage on the way out
+(`js/return-map.js`) and reopens it, once, on the way back. Like a project saved
+in the browser, the copy keeps any key in a layer's address so that layer loads
+again; it never leaves the tab. Layers from local files must be chosen again unless the browser
+kept the page itself. A note being written is kept in the tab in the same way.
+
+**Show map** opens an optional map above the note form and the Notes and Tasks lists
+(`field/field-map.js`). It shows saved notes and tasks that have a point, and a tap
+places the note being written; it never replaces a GPS fix, typed coordinates or a
+task's place. The map library and OpenFreeMap tiles are requested only after someone
+opens the map; that choice is remembered on the device. The map needs a connection,
+and everything else works without it.
+
 The local-only release stores records, imported tasks, and attachment blobs in IndexedDB.
 It supports text, manual or device-GPS point locations, photos, voice recordings,
 and freehand screen-space sketches. Sketches are explicitly not presented as
@@ -22,6 +38,7 @@ GeoJSON point buffer, inspect local GeoJSON bounds and polygon area, and find
 nearby saved point observations. These calculations are all local, use WGS84
 longitude/latitude coordinate order, and do not query DuckDB or any remote map
 service. The Field service worker caches the bundle with the application shell.
+`tests/field-map.test.mjs` checks that its list covers every module Field Mode imports.
 
 ## Data and transfer
 
@@ -40,5 +57,5 @@ package or a future registration service to recover local-only media.
 
 No account, upload, background synchronization, or offline speech transcription
 is implied by this phase. Device keyboard dictation is separate from browser
-audio capture. Map-backed collection, cached map areas, sync conflict handling,
+audio capture. Offline map areas, sync conflict handling,
 configurable forms, and a bridge to project notes remain later phases.
