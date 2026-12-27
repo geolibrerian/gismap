@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 // Pages link relative to themselves; these checks read them as root paths.
 import { rootLinksHtml } from "../scripts/relative-links.mjs";
-import { BRIEFING_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, WALKTHROUGH_STEPS, createExampleWalkthroughSteps, waitForWalkthroughTarget } from '../js/workspace-walkthrough.js';
+import { BRIEFING_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, WALKTHROUGH_STEPS, cardPlace, createExampleWalkthroughSteps, outlineLevel, visibleBounds, waitForWalkthroughTarget } from '../js/workspace-walkthrough.js';
 
 test('walkthrough has a concise desktop and mobile overview', () => {
   assert.ok(WALKTHROUGH_STEPS.length >= 5 && WALKTHROUGH_STEPS.length <= 10);
@@ -153,4 +153,49 @@ test('the workspace rail offers a discoverable welcome toggle after dismissal', 
   assert.match(ui, /case "welcome-toggle":[\s\S]*?#toggleWelcome\(\)/);
   assert.match(ui, /panel\.dataset\.reopened = "true"/);
   assert.match(ui, /welcomePanel\.dataset\.reopened !== "true"/);
+});
+
+// Elements as plain objects: a box, its own style and a parent.
+const box = (left, top, width, height, parentElement = null, style = {}) => ({ parentElement, style, getBoundingClientRect: () => ({ left, top, width, height, right: left + width, bottom: top + height }) });
+const styleOf = element => ({ zIndex: 'auto', position: 'static', visibility: 'visible', overflowX: 'visible', overflowY: 'visible', ...element.style });
+const pageWindow = { width: 1360, height: 860 };
+
+test('the outline is level with its target, under a menu that covers it', async t => {
+  globalThis.document = { body: null };
+  t.after(() => { delete globalThis.document; });
+  const header = box(0, 0, 1360, 52, null, { zIndex: '45' });
+  const menu = box(220, 0, 60, 40, header, { zIndex: '30' });
+  const sidebar = box(48, 52, 312, 808, null, { zIndex: '20' });
+  const layerCard = box(68, 116, 271, 109, sidebar);
+  assert.equal(outlineLevel(layerCard, styleOf), 20);
+  assert.equal(outlineLevel(menu, styleOf), 45);
+  assert.equal(outlineLevel(box(0, 0, 10, 10), styleOf), 0);
+  assert.ok(outlineLevel(layerCard, styleOf) < outlineLevel(menu, styleOf));
+  const css = await readFile(new URL('../css/app.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css.match(/\.workspace-walkthrough__highlight \{[^}]*\}/)[0], /z-index/);
+});
+
+test('the outline shows only the part of its target that shows', t => {
+  globalThis.document = { body: null };
+  t.after(() => { delete globalThis.document; });
+  const list = box(48, 100, 312, 400, null, { overflowX: 'auto', overflowY: 'auto' });
+  assert.deepEqual(visibleBounds(box(68, 120, 200, 50, list), pageWindow, styleOf), { left: 64, top: 116, right: 272, bottom: 174 });
+  assert.equal(visibleBounds(box(68, 480, 200, 50, list), pageWindow, styleOf).bottom, 504);
+  assert.equal(visibleBounds(box(68, 600, 200, 50, list), pageWindow, styleOf), null, 'scrolled out of its list');
+  assert.equal(visibleBounds(box(-250, 120, 200, 50), pageWindow, styleOf), null, 'in a panel that slid away');
+  assert.equal(visibleBounds(box(68, 120, 200, 50, null, { visibility: 'hidden' }), pageWindow, styleOf), null);
+  assert.ok(visibleBounds(box(68, 600, 200, 50, list, { position: 'fixed' }), pageWindow, styleOf), 'fixed to the window, so not clipped');
+  assert.equal(visibleBounds(undefined, pageWindow, styleOf), null);
+});
+
+test('the guide card keeps clear of what it explains', () => {
+  const card = { width: 360, height: 240 };
+  const place = (left, top, right, bottom) => cardPlace({ left, top, right, bottom }, card, pageWindow);
+  assert.deepEqual(cardPlace(null, card, pageWindow), { place: 'bottom', right: 24 });
+  assert.deepEqual(place(68, 116, 339, 225), { place: 'bottom', right: 24 });
+  assert.deepEqual(place(646, 602, 1074, 852), { place: 'top', right: 24 });
+  // A legend down the whole right side: the card goes beside it.
+  assert.deepEqual(place(1077, 109, 1360, 860), { place: 'bottom', right: 299 });
+  // The whole map leaves no clear place, so the card stays where it usually is.
+  assert.deepEqual(place(352, 52, 1360, 860), { place: 'bottom', right: 24 });
 });

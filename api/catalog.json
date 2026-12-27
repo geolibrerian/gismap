@@ -83,7 +83,7 @@
       "type": "feature",
       "category": "Environment",
       "provider": "Esri Disaster Response",
-      "description": "Explore reported fine-particle concentrations and compare their distributions by data provider.",
+      "description": "Explore reported fine-particle concentrations and compare their distributions by country.",
       "tags": [
         "PM2.5",
         "air quality",

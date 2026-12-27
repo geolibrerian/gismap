@@ -82,7 +82,8 @@ test("featured discovery examples carry a deliberate portable visual", () => {
     const item = POPULAR_SERVICES.find((entry) => entry.slug === slug);
     assert.ok(item, `${slug} is in the catalog`);
     const layers = item.layers?.length ? item.layers : [item];
-    assert.ok(layers.every((layer) => (layer.renderer || item.renderer)?.type === "simple"), `${slug} has a portable simple renderer`);
+    // The styles both engines draw, and that a chart and legend can read classes from.
+    assert.ok(layers.every((layer) => ["simple", "unique-value", "class-breaks"].includes((layer.renderer || item.renderer)?.type)), `${slug} has a portable renderer`);
   }
   assert.equal(POPULAR_SERVICES.find((item) => item.slug === "usa-wildfires").layers[0].animatedEffect.type, "fire");
   assert.equal(POPULAR_SERVICES.find((item) => item.slug === "usgs-earthquakes").animatedEffect.type, "pulse");
@@ -96,6 +97,21 @@ test("example cinematic effects reach the launch map specification", () => {
 });
 
 
+test("the live examples open with their own skin, legend and linked chart", () => {
+  const looks = { "usa-wildfires": ["fire-lookout", "bar"], "air-quality-pm25": ["isobar", "boxplot"], "usgs-earthquakes": ["seismograph", "histogram"] };
+  for (const [slug, [skin, chart]] of Object.entries(looks)) {
+    const { valid, issues, spec } = validateMapSpec(mapSpecFromShareParameters(parseShareParameters(`?example=${slug}`, POPULAR_SERVICES)));
+    assert.ok(valid, JSON.stringify(issues));
+    assert.deepEqual(issues, []);
+    assert.equal(spec.skin, skin);
+    assert.equal(spec.basemap, "skin");
+    assert.equal(spec.legend, true);
+    assert.equal(spec.charts[0].type, chart);
+  }
+  const wildfires = POPULAR_SERVICES.find((item) => item.slug === "usa-wildfires");
+  assert.deepEqual(wildfires.layers[0].animatedEffect.filter, { field: "IncidentTypeCategory", op: "eq", value: "WF" }, "planned burns are not drawn as wildfires");
+});
+
 test("PM2.5 launches a unit-consistent linked chart and decorative air-quality pulses", () => {
   const shared = parseShareParameters("?example=air-quality-pm25", POPULAR_SERVICES);
   const { valid, issues, spec } = validateMapSpec(mapSpecFromShareParameters(shared));
@@ -104,9 +120,9 @@ test("PM2.5 launches a unit-consistent linked chart and decorative air-quality p
   assert.equal(spec.layers[0].where, "unit = 'µg/m³' AND value >= 0");
   assert.equal(spec.layers[0].animatedEffect.type, "air-quality");
   assert.equal(spec.charts[0].type, "boxplot");
-  assert.equal(spec.charts[0].dimension, "provider_name");
+  assert.equal(spec.charts[0].dimension, "country_name");
   assert.equal(spec.charts[0].measure.field, "value");
-  assert.equal(spec.charts[0].style.topN, 0);
+  assert.equal(spec.charts[0].style.topN, 12);
   assert.equal(POPULAR_SERVICES.find((item) => item.slug === "air-quality-pm25").presentation, undefined);
 });
 

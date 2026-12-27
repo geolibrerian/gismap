@@ -7,26 +7,26 @@ import { bindPhoneMenu, closePhoneMenuFolds, foldPhoneMenu } from "./phone-menu.
 import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
 import { openDataMapNotesPanel } from "./data-map-notes-panel.js?v=0.73.0-si-notes";
 import { refreshMapNoteWorkflow } from "./map-note-workflow-ui.js?v=0.1.0";
-import { noteFeatureReference } from './map-note-feature.js?v=0.108.0-captures';
-import { openMapNotesPanel } from "./map-notes-panel.js?v=0.110.0-skins";
+import { noteFeatureReference } from './map-note-feature.js?v=0.110.2-examples';
+import { openMapNotesPanel } from "./map-notes-panel.js?v=0.110.2-examples";
 import { refreshNoteRelationships } from "./note-relationships-ui.js?v=0.1.0";
 import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
-import { POPULAR_SERVICES } from "./catalog.js?v=0.106.0-partial";
+import { POPULAR_SERVICES } from "./catalog.js?v=0.110.2-examples";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
-import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.110.0-skins";
+import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.110.2-examples";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
 import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.110.0-skins";
 import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.110.0-skins";
 import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.110.0-skins";
-import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.110.0-skins";
+import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.110.2-examples";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
-import { createShareUrl, parseShareParameters } from "./share.js?v=0.108.0-captures";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.110.0-skins";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.110.0-skins";
+import { createShareUrl, parseShareParameters } from "./share.js?v=0.110.2-examples";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.110.2-examples";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.110.2-examples";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.110.0-skins";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.110.2-examples";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.110.0-skins";
@@ -44,12 +44,12 @@ import { BRAND_LOGO, PdfDocument, brandedMapImage, brandedQrCanvas, imageToJpeg,
 import { fitsMercator } from "./geo-fit.js?v=0.110.0-skins";
 import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImage, renderTemplate, templateCompact, templateMapAspect } from "./map-templates.js?v=0.103.7-christmas";
 import { withLegendPictures } from "./legend-pictures.js?v=0.103.7-christmas";
-import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.108.0-captures";
+import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.110.2-examples";
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.110.0-skins";
+import { BriefingSlides } from "./briefing-slides.js?v=0.110.2-examples";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.108.0-captures";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -68,12 +68,12 @@ import { initializeStudioTabs } from "./studio-tabs.js?v=0.55.0-fieldwork1";
 import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.108.0-captures";
 import { extrusionRoute, fitPointColumns, readPointColumns } from "./point-columns.js?v=0.103.2-point-columns";
 import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=8";
-import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.106.0-simplify";
+import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.110.1-world";
 import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.108.0-captures";
-import { CinematicModeController } from "./cinematic/mode.js?v=0.108.0-captures";
+import { CinematicModeController } from "./cinematic/mode.js?v=0.110.2-examples";
 import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.108.0-captures";
 import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.1.0";
-import { bindEnginePickers, engineOptionsMarkup, syncEnginePickers } from "./engine-picker.js?v=0.1.0";
+import { WORLD, bindEnginePickers, engineOptionsMarkup, syncEnginePickers, worldAddress } from "./engine-picker.js?v=0.110.1-world";
 import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.108.0-captures";
 import { PROVENANCE_STATUSES } from "./cinematic/clock.js?v=0.1.0";
 import { recommendAnimations } from "./cinematic/recommend.js?v=0.108.0-captures";
@@ -88,9 +88,9 @@ const PROVENANCE_HELP = Object.freeze({
 });
 import { numericFieldCandidates, temporalFieldCandidates, textFieldCandidates } from "./cinematic/temporal-adapter.js?v=0.4.0-sequence";
 import { buildClipPackage, clipToCinematicSpec, createCinematicClip, exportCinematicClip, normalizeCinematicClip } from "./cinematic/clip-model.js?v=0.108.0-captures";
-import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, exportCinematicVideo, observationIndexAt, renderClipPoster } from "./cinematic/clip-export.js?v=0.108.0-captures";
-import { CHART_PANEL_PLACEMENTS, CHART_TYPES, PRESENTATION_TARGETS, chartFields, chartOption, createChartSpec, displayChartRows, loadECharts, queryChart, recommendCharts, renderChartFallback, rowsAsCsv } from "./charting-tools.js?v=0.103.4-markers";
-import { MapChartOverlayController } from "./map-chart-tools.js?v=0.103.4-markers";
+import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, exportCinematicVideo, observationIndexAt, renderClipPoster } from "./cinematic/clip-export.js?v=0.110.2-examples";
+import { CHART_PANEL_PLACEMENTS, CHART_TYPES, PRESENTATION_TARGETS, chartFields, chartOption, createChartSpec, displayChartRows, loadECharts, queryChart, recommendCharts, renderChartFallback, rowsAsCsv } from "./charting-tools.js?v=0.110.2-examples";
+import { MapChartOverlayController } from "./map-chart-tools.js?v=0.110.2-examples";
 import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummary } from "./text-box-editor.js?v=0.65.0-paths";
 import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.65.0-paths";
 import { normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
@@ -1707,17 +1707,27 @@ export class UIController {
       this.#startHistoricalQuakesBriefingTutorial();
       return;
     }
-    const steps = example.steps || createExampleWalkthroughSteps(example);
+    // Phones have no chart panel beside the map, so a step about one would point at nothing.
+    const steps = (example.steps || createExampleWalkthroughSteps(example)).filter((step) => !this.mobileMedia.matches || !step.desktop.includes('[data-panel-type="charts"]'));
     startWorkspaceWalkthrough({
       steps,
       label: `${example.title || "Example"} tutorial`,
       mobile: () => this.mobileMedia.matches,
       // A step about the legend opens it first, so the guide points at something on screen.
       beforeStep: async (index) => {
-        if (steps[index]?.id === "legend" && !this.mobileMedia.matches) await this.showLegendWidget();
+        if (this.mobileMedia.matches) return true;
+        if (steps[index]?.id === "legend") await this.showLegendWidget();
+        // A step about a layer needs the Layers panel, which may have been closed or swapped since.
+        const selector = steps[index]?.desktop || "";
+        const standard = (this.projectManager.current.presentation?.template || "standard") === "standard";
+        if (standard && /#layers-list|\.example-guide/.test(selector)) {
+          const panel = document.querySelector("#layers-panel");
+          if (document.body.classList.contains("sidebar-collapsed") || !panel.getClientRects().length) this.fieldworkWorkspace?.select("layers");
+          panel.open = true;
+        }
         return true;
       },
-      preparingLabel: "Opening the legend…",
+      preparingLabel: "Getting the next step ready…",
     });
   }
 
@@ -1822,6 +1832,25 @@ export class UIController {
       await this.#switchEngineSilently(engine, { persist: true, updateUrl: true });
     } catch (error) {
       this.error(error.message || 'The map engine could not be switched.');
+    }
+  }
+
+  /** Until app.js has opened the address's map link: its layers may not be on the map yet. */
+  openingLink = true;
+
+  /** Opens the World prototype beside this map, at the same place when the map has a point cloud. */
+  async #openWorld() {
+    if (!navigator.gpu) { this.error("World needs WebGPU. Use a current desktop Chrome, Edge or Safari with graphics acceleration on."); return; }
+    // Opened at once, because browsers block a window that opens after a wait.
+    const tab = window.open("", "_blank");
+    if (!tab) { this.error("Your browser blocked the new tab. Allow pop-ups for this site to open World."); return; }
+    try {
+      const address = await worldAddress(this.mapController.getAllLayerConfigs(), { base: appUrl("world-prototype/"), share: () => this.#mapShareLink(), opening: this.openingLink ? location.hash : "" });
+      tab.opener = null;
+      tab.location.replace(address);
+    } catch (error) {
+      tab.close();
+      this.error(error.message || "World could not be opened.");
     }
   }
 
@@ -4325,7 +4354,7 @@ export class UIController {
     });
     bindEnginePickers(this.mapController, (engine) => {
       this.#closeMenus();
-      return this.#switchEngine(engine);
+      return engine === WORLD ? this.#openWorld() : this.#switchEngine(engine);
     });
   }
 
@@ -5044,6 +5073,10 @@ export class UIController {
     if (!this.mapSpec || !slug || !["where", "spatialChart", "basemap", "camera", "charts"].some((key) => service[key])) return this.#addServiceOrBrowse(service);
     const before = new Set(this.mapController.getLayers().map((layer) => layer.uid));
     const shared = parseShareParameters(`?example=${encodeURIComponent(slug)}`, POPULAR_SERVICES);
+    // An example's skin suits its own map; one added to a map that is already begun leaves the look alone.
+    if (before.size) delete shared.skin;
+    // On a phone the legend covers the map.
+    if (this.mobileMedia.matches) delete shared.legend;
     await this.mapSpec.load(mapSpecFromShareParameters(shared), { replace: false }).ready;
     return this.mapController.getLayers().find((layer) => !before.has(layer.uid)) || null;
   }
@@ -11510,7 +11543,7 @@ export class UIController {
         { label: "Import observation", primary: true, handler: async (event) => {
           const button = event.currentTarget; button.disabled = true;
           try {
-            const { FieldSessionController } = await import("./field-session-store.js?v=0.108.0-captures");
+            const { FieldSessionController } = await import("./field-session-store.js?v=0.110.2-examples");
             const field = this.fieldSessionController ||= new FieldSessionController(this.projectManager, this.events);
             await field.importBundle(bundle);
             this.dialog.close();

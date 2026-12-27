@@ -32,7 +32,7 @@ export function createExampleWalkthroughSteps(example = {}) {
     { title: "Read the map", desktop: "#viewDiv", mobile: "#viewDiv", description: "Pan and zoom first. The example’s symbols make the published features easier to scan, but they do not add measurements or change the source data." },
     { title: "Inspect a feature", desktop: "#viewDiv", mobile: "#viewDiv", description: "Select a symbol on the map to see its attributes and location context. Check individual records when a pattern looks important." },
     { title: "Open the records", desktop: '#layers-list .layer-card:first-of-type [data-layer-action="table"]', mobile: '[data-mobile-panel="layers-panel"]', description: "Use Table to browse, sort and inspect the attributes that power this map. Live services can change between visits." },
-    { title: "Make it your own", desktop: '#layers-list .layer-card:first-of-type [data-layer-action="style"]', mobile: '[data-mobile-panel="layers-panel"]', description: "Use Style to change the visual treatment, Filter map to focus the data, or Share when you are ready to send this configured map to someone else." },
+    { title: "Make it your own", desktop: '#layers-list .layer-card:first-of-type .layer-card__primary [data-layer-action="style"]', mobile: '[data-mobile-panel="layers-panel"]', description: "Use Style to change the visual treatment, Filter map to focus the data, or Share when you are ready to send this configured map to someone else." },
   ];
 }
 
@@ -115,6 +115,62 @@ export function waitForWalkthroughTarget(selector, { signal, timeout = 15000 } =
   });
 }
 
+/**
+ * How high the outline sits: level with the part of the page its target is in,
+ * so a menu or dialog that covers the target covers the outline too. The
+ * outermost ancestor with a z-index decides, because everything in it is
+ * stacked with it. The outline comes last in the page, so it wins a tie.
+ */
+export function outlineLevel(target, style = getComputedStyle) {
+  let level = 0;
+  for (let element = target; element && element !== document.body; element = element.parentElement) {
+    const own = Number.parseInt(style(element).zIndex, 10);
+    if (Number.isFinite(own)) level = own;
+  }
+  return Math.max(0, level);
+}
+
+/** The part of a target that shows, in the window and in every scrolling or clipping box around it; null when none does. */
+export function visibleBounds(target, { width, height }, style = getComputedStyle) {
+  if (!target || style(target).visibility === 'hidden') return null;
+  const own = target.getBoundingClientRect();
+  if (!own.width || !own.height) return null;
+  let { left, top, right, bottom } = own;
+  // A box does not clip what is fixed to the window inside it.
+  for (let element = target; style(element).position !== 'fixed';) {
+    element = element.parentElement;
+    if (!element || element === document.body) break;
+    const { overflowX, overflowY } = style(element);
+    if (overflowX === 'visible' && overflowY === 'visible') continue;
+    const box = element.getBoundingClientRect();
+    if (overflowX !== 'visible') { left = Math.max(left, box.left); right = Math.min(right, box.right); }
+    if (overflowY !== 'visible') { top = Math.max(top, box.top); bottom = Math.min(bottom, box.bottom); }
+  }
+  left = Math.max(0, left - 4); top = Math.max(0, top - 4); right = Math.min(width, right + 4); bottom = Math.min(height, bottom + 4);
+  // The 4 px margin alone is not something to outline.
+  return right - left > 8 && bottom - top > 8 ? { left, top, right, bottom } : null;
+}
+
+/**
+ * Where the guide's card goes so it does not cover what it explains: the bottom
+ * right corner, else the top right, else the bottom beside the target. When a
+ * target leaves no room (the whole map), the card stays in its usual corner
+ * unless the other covers less than half as much. Returns { place, right }.
+ */
+export function cardPlace(target, card, { width, height }, { side = 24, bottom = 24 } = {}) {
+  const usual = { place: 'bottom', right: side };
+  if (!target) return usual;
+  const covered = (right, top) => Math.max(0, Math.min(target.right, width - right) - Math.max(target.left, width - right - card.width))
+    * Math.max(0, Math.min(target.bottom, top + card.height) - Math.max(target.top, top));
+  const low = height - bottom - card.height;
+  const [atBottom, atTop] = [covered(side, low), covered(side, side)];
+  if (!atBottom) return usual;
+  if (!atTop) return { place: 'top', right: side };
+  const beside = width - target.left + 16;
+  if (width - beside - card.width >= side) return { place: 'bottom', right: beside };
+  return atTop < atBottom / 2 ? { place: 'top', right: side } : usual;
+}
+
 export function startWorkspaceWalkthrough({ mobile = () => false, steps = WALKTHROUGH_STEPS, label = 'Workspace walkthrough', beforeStep = null, preparingLabel = 'Preparing the briefing…' } = {}) {
   if (!steps.length) return;
   document.querySelector('.workspace-walkthrough')?.dispatchEvent(new Event('walkthrough:close'));
@@ -145,11 +201,13 @@ export function startWorkspaceWalkthrough({ mobile = () => false, steps = WALKTH
   const position = () => {
     const step = steps[index];
     const target = [...document.querySelectorAll(mobile() ? step.mobile : step.desktop)].find(element => element.getClientRects().length);
-    const bounds = target?.getBoundingClientRect();
-    const visible = bounds && bounds.width && bounds.height && bounds.bottom > 0 && bounds.right > 0 && bounds.top < window.innerHeight && bounds.left < window.innerWidth && getComputedStyle(target).visibility !== 'hidden';
-    highlight.hidden = !visible;
-    card.classList.toggle('workspace-walkthrough__card--top', Boolean(visible && bounds.bottom > window.innerHeight * .6 && bounds.right > window.innerWidth * .5));
-    if (visible) Object.assign(highlight.style, { left: `${Math.max(0, bounds.left - 4)}px`, top: `${Math.max(0, bounds.top - 4)}px`, width: `${Math.min(window.innerWidth, bounds.right + 4) - Math.max(0, bounds.left - 4)}px`, height: `${Math.min(window.innerHeight, bounds.bottom + 4) - Math.max(0, bounds.top - 4)}px` });
+    const bounds = visibleBounds(target, { width: window.innerWidth, height: window.innerHeight });
+    const visible = Boolean(bounds);
+    if (highlight.hidden !== !visible) highlight.hidden = !visible;
+    const { place, right } = cardPlace(bounds, { width: card.offsetWidth, height: card.offsetHeight }, { width: window.innerWidth, height: window.innerHeight }, mobile() ? { side: 16, bottom: 80 } : {});
+    card.classList.toggle('workspace-walkthrough__card--top', place === 'top');
+    card.style.right = `${right}px`;
+    if (visible) Object.assign(highlight.style, { left: `${bounds.left}px`, top: `${bounds.top}px`, width: `${bounds.right - bounds.left}px`, height: `${bounds.bottom - bounds.top}px`, zIndex: String(outlineLevel(target)) });
   };
   const render = () => {
     const step = steps[index];
@@ -166,14 +224,24 @@ export function startWorkspaceWalkthrough({ mobile = () => false, steps = WALKTH
     controller.abort();
     window.removeEventListener('resize', position);
     window.removeEventListener('scroll', position, true);
-    document.removeEventListener('keydown', onKey);
+    document.removeEventListener('keydown', onKey, true);
+    document.removeEventListener('transitionend', follow);
     root.remove();
     const focusTarget = previousFocus?.isConnected && previousFocus.getClientRects().length ? previousFocus : fallbackFocus;
     if (focusTarget?.isConnected && typeof focusTarget.focus === 'function') focusTarget.focus();
   };
-  const onKey = (event) => { if (event.key === 'Escape') { event.preventDefault(); close(); } };
-  const observer = new MutationObserver(() => { if (!closed) requestAnimationFrame(position); });
-  observer.observe(document.body, { childList: true, subtree: true });
+  // Escape closes a list or dialog that is open on top first, and then the guide.
+  const onKey = (event) => {
+    if (event.key !== 'Escape' || document.querySelector('dialog:modal, [popover]:popover-open, .map-camera-menu[open]')) return;
+    event.preventDefault();
+    close();
+  };
+  let moving = 0;
+  const follow = () => { if (!closed && !moving) moving = requestAnimationFrame(() => { moving = 0; if (!closed) position(); }); };
+  // Panels open and close by class, often with a transition that ends later.
+  const observer = new MutationObserver(follow);
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] });
+  document.addEventListener('transitionend', follow);
   controller.signal.addEventListener('abort', () => observer.disconnect(), { once: true });
   root.addEventListener('walkthrough:close', close, { once: true });
   card.querySelector('.workspace-walkthrough__close').addEventListener('click', close);
@@ -212,7 +280,7 @@ export function startWorkspaceWalkthrough({ mobile = () => false, steps = WALKTH
   next.addEventListener('click', () => { if (index === steps.length - 1) close(); else void move(index + 1); });
   window.addEventListener('resize', position);
   window.addEventListener('scroll', position, true);
-  document.addEventListener('keydown', onKey);
+  document.addEventListener('keydown', onKey, true);
   render();
   next.focus();
 }

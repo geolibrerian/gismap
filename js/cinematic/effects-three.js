@@ -213,6 +213,49 @@ void main() {
   vec3 hot = mix(tinted(vec3(0.75, 0.05, 0.0), 0.7), tinted(vec3(1.0, 0.72, 0.12), 1.35), crack);
   vec3 col = mix(tinted(vec3(0.09, 0.02, 0.01), 0.1), hot, smoothstep(0.25, 0.8, crack));
   float a = 0.62 + 0.33 * crack;`),
+  // An incident's flame: three licks around one body, in flat bands of colour
+  // that read at marker size (dark rim, red-orange, orange, pale yellow heart).
+  // y runs from the base (0) to the tip (1).
+  fireFlame: /* glsl */ `
+varying vec2 vFlame; varying float vSeed, vFresh, vPixel;
+// How far inside one lick a point is, in flame heights: round at its foot, drawn out to a bending tip.
+float lick(vec2 p, float foot, float height, float width, float phase) {
+  float y = p.y / height;
+  if (y <= 0.0 || y >= 1.0) return -1.0;
+  float bend = (sin(y * 4.2 - uTime * 3.4 + phase) * 0.075 + sin(y * 8.0 - uTime * 5.3 + phase * 2.0) * 0.03) * y * height;
+  float half_ = width * 1.94 * pow(y, 0.5) * pow(1.0 - y, 0.95);
+  return half_ - abs(p.x - foot - bend);
+}
+float flames(vec2 p, float grow) {
+  float phase = vSeed * 43.0;
+  float breathe = 1.0 + 0.05 * sin(uTime * 4.1 + phase);
+  float body = lick(p, 0.0, 0.98 * grow * breathe, 0.36 * grow, phase);
+  float left = lick(p - vec2(0.0, 0.02), -0.23 * grow, 0.6 * grow * (1.0 + 0.1 * sin(uTime * 5.2 + phase)), 0.17 * grow, phase + 2.1);
+  float right = lick(p - vec2(0.0, 0.02), 0.22 * grow, 0.72 * grow * (1.0 + 0.1 * sin(uTime * 4.6 + phase + 1.7)), 0.17 * grow, phase + 4.4);
+  return max(body, max(left, right));
+}
+void main() {
+  vec2 p = vFlame;
+  float soft = vPixel * 0.9;
+  float rim = flames(p, 1.0);
+  float outer = smoothstep(-soft, soft, rim - max(0.022, vPixel * 1.1));
+  float middle = smoothstep(-soft, soft, flames(p - vec2(0.0, 0.035), 0.7));
+  float heart = smoothstep(-soft, soft, flames(p - vec2(0.0, 0.06), 0.42));
+  vec3 col = tinted(vec3(0.36, 0.03, 0.02), 0.32);
+  col = mix(col, mix(tinted(vec3(0.95, 0.2, 0.04), 0.95), tinted(vec3(0.86, 0.09, 0.03), 0.75), smoothstep(0.15, 0.95, p.y)), outer);
+  col = mix(col, tinted(vec3(1.0, 0.56, 0.08), 1.2), middle);
+  col = mix(col, tinted(vec3(1.0, 0.93, 0.55), 1.7), heart);
+  float a = smoothstep(-soft, soft, rim);
+  // Two sparks leave the tips in turn.
+  for (int i = 0; i < 2; i += 1) {
+    float life = fract(uTime * 0.55 + vSeed * 7.0 + float(i) * 0.5);
+    vec2 at = vec2(sin(vSeed * 31.0 + float(i) * 2.4 + life * 4.0) * 0.17, 0.62 + life * 0.58);
+    float spark = smoothstep(0.03, 0.012, length(p - at)) * (1.0 - life) * (1.0 - a);
+    col = mix(col, tinted(vec3(1.0, 0.62, 0.15), 1.2), spark); a = max(a, spark);
+  }
+  a = clamp(a * mix(0.75, 1.0, vFresh) * uOpacity, 0.0, 1.0);
+  ${OUTPUT}
+}`,
   // One flame standing inside an area: a swaying tongue, broad at its base.
   fireTongue: /* glsl */ `
 varying vec2 vFlame; varying float vSeed, vFresh;
@@ -698,71 +741,25 @@ void main() {
   return new THREE.Points(result, shader);
 }
 
-function flamePoints(THREE, uniforms, quads) {
-  // One compact, upright incident flame per point (four quad vertices share a point; keep one).
-  const position = [], seed = [], magnitude = [], fresh = [], lngLat = [], looks = [];
-  for (let i = 0; i < quads.position.length / 3; i += 4) {
-    position.push(...quads.position.slice(i * 3, i * 3 + 3));
-    seed.push(quads.seed[i]); magnitude.push(quads.magnitude[i]); fresh.push(quads.fresh[i]);
-    looks.push(quads.look[i]);
-    lngLat.push(quads.lngLat[i * 2], quads.lngLat[i * 2 + 1]);
-  }
-  const result = new THREE.BufferGeometry();
-  result.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
-  result.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 1));
-  result.setAttribute("aMagnitude", new THREE.Float32BufferAttribute(magnitude, 1));
-  result.setAttribute("aFresh", new THREE.Float32BufferAttribute(fresh, 1));
-  result.userData.lngLat = lngLat;
-  // A marker's size already follows its magnitude; from data it spans a wider range.
-  const { tinted = false, sized = false, side } = LOOKS.get(uniforms) || {};
-  const own = { ...uniforms };
-  LOOKS.set(own, { tinted, side });
-  addLooks(THREE, result, own, looks);
-  const shader = new THREE.ShaderMaterial({
-    uniforms,
-    ...shaders(own, /* glsl */ `
-attribute float aSeed, aMagnitude, aFresh;
-uniform float uPx, uHeight, uDpr, uSince;
-varying float vSeed, vFresh;
+// One flame per incident: upright on the screen at any pitch, over its
+// point. A quad rather than a GL point, so up is always up: gl_PointCoord runs
+// from the top down, which once drew these flames on their heads.
+const INCIDENT_VERTEX = /* glsl */ `
+attribute vec2 aCorner; attribute float aMagnitude, aFresh, aSeed;
+uniform float uHeight, uSince;
+uniform vec2 uViewport;
+varying vec2 vFlame; varying float vSeed, vFresh, vPixel;
 void main() {
-  // Incident points need a readable marker, not the large fire curtain used
-  // for a perimeter. Keep this intentionally compact so clustered events do
-  // not turn into a field of triangular hats at small map scales.
-  float size = uHeight * (0.42 + aMagnitude * 0.34) * mix(0.64, 1.0, aFresh) * (1.0 + 0.35 * aFresh * exp(-uSince));
-  vec3 p = position;
-  p.z += size * 0.31 * uPx;
-  gl_PointSize = size * uDpr;
-  vSeed = aSeed; vFresh = aFresh;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-}`.replace("0.34", sized ? "1.1" : "0.34"), `${COMMON_UNIFORMS}${NOISE}
-varying float vSeed, vFresh;
-void main() {
-  // gl_PointCoord starts at the marker's base. The previous implementation
-  // inverted this axis, tapering points downward into a yellow hat. A real
-  // flame is broad and warm at its base, then narrows to a flickering tip.
-  float y = gl_PointCoord.y;
-  float x = gl_PointCoord.x - 0.5;
-  float n = fbm(vec2(x * 5.0 + vSeed * 11.0, y * 3.0 - uTime * 2.1));
-  float sway = (n - 0.5) * (0.035 + 0.075 * y);
-  float outerWidth = 0.035 + 0.29 * pow(max(0.0, 1.0 - y), 0.56) * (0.9 + 0.16 * n);
-  float outer = 1.0 - smoothstep(outerWidth, outerWidth + 0.022, abs(x + sway));
-  float base = smoothstep(-0.02, 0.08, y);
-  float tip = 1.0 - smoothstep(0.82, 1.0, y);
-  float flame = outer * base * tip;
-  float innerWidth = 0.018 + 0.155 * pow(max(0.0, 1.0 - y), 0.78);
-  float inner = (1.0 - smoothstep(innerWidth, innerWidth + 0.024, abs(x + sway - 0.035 * sin(uTime * 3.0 + vSeed * 29.0))))
-    * smoothstep(0.02, 0.13, y) * (1.0 - smoothstep(0.52, 0.88, y));
-  vec3 outerColor = mix(tinted(vec3(0.82, 0.06, 0.015), 0.6), tinted(vec3(1.0, 0.36, 0.025), 1.0), smoothstep(0.05, 0.72, y));
-  vec3 coreColor = mix(tinted(vec3(1.0, 0.42, 0.025), 1.1), tinted(vec3(1.0, 0.91, 0.36), 1.65), smoothstep(0.0, 0.7, y));
-  vec3 col = mix(outerColor, coreColor, inner);
-  float a = flame * (0.76 + 0.24 * n) * uIntensity * uOpacity;
-  ${OUTPUT}
-}`),
-    transparent: true, depthTest: false, depthWrite: false,
-    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-  });
-  return new THREE.Points(result, shader);
-}
+  float size = uHeight * (0.8 + 0.3 * aMagnitude) * mix(0.72, 1.0, aFresh) * (1.0 + 0.3 * aFresh * exp(-uSince));
+  // The quad is 1.3 flames high and wide: the rest is room for sparks and swaying tips.
+  vFlame = vec2(aCorner.x * 0.65, aCorner.y * 0.65 + 0.6);
+  // It covers the layer's own marker, which is centred on the point.
+  vec2 at = vFlame - vec2(0.0, 0.32);
+  vSeed = aSeed; vFresh = aFresh; vPixel = 1.0 / size;
+  vec4 base = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  base.xy += at * size * 2.0 / uViewport * base.w;
+  gl_Position = base;
+}`;
 
 // A flame faces the screen at any pitch, on its own spot of ground, sized by
 // its distance to its neighbours.
@@ -1028,8 +1025,8 @@ export function buildCinematicEffect(THREE, items, { effect = "glow", color, int
     // Embers rise from the flames inside a burning area, else from the edge.
     const seeds = !filled?.sparks && ribbon && tier.embers > 0 && particleSeeds(parts.paths, frame, { count: Math.min(tier.embers, 200 + parts.paths.length * 120) });
     add(seeds && emberPoints(THREE, uniforms, seeds), 3);
-    add(quadMesh("spot", { uColor: chosen || "#ff5a14", uRadius: 22 }), 1);
-    add(quads && flamePoints(THREE, uniforms, quads), 2);
+    add(quadMesh("spot", { uColor: chosen || "#ff5a14", uRadius: 11 }), 1);
+    add(quadGeometry && new THREE.Mesh(quadGeometry, material(THREE, uniforms, INCIDENT_VERTEX, "fireFlame", { uAdd: 0, uHeight: 36 * styleSize })), 2);
   } else if (effect === "quake") {
     // Ground glows drape over the terrain under constant-size epicentre dots.
     const discs = parts.points.length ? discBuffers(parts.points, frame, { magnitudeField: found.magnitude, ranges, maxDiscs: tier.discs ?? 48 }) : null;

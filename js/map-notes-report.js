@@ -1,7 +1,7 @@
 // A deliberately bounded first report. The existing field bundle remains the
 // authoritative portable record; the PDF contains one self-contained link per note.
-import { makeFieldBundle } from './field-session-bundle.js?v=0.108.0-captures';
-import { createFieldNoteUrl } from './field-note-link.js?v=0.108.0-captures';
+import { makeFieldBundle } from './field-session-bundle.js?v=0.110.2-examples';
+import { createFieldNoteUrl } from './field-note-link.js?v=0.110.2-examples';
 import { PdfDocument, qrAsset } from './pdf-document.js?v=0.110.0-skins';
 
 export function prepareMapNotesReport(baseUrl, session, notes) {

@@ -96,7 +96,9 @@ export function groundUnder(grid, eye, direction, reach = 3000) {
 /** The point cloud and camera of a map link: { url, crs, title, center, zoom, heading, tilt }. `shared` is readShareLocation's answer. */
 export function siteFromLink(shared) {
   const map = shared?.kind === "map-spec" ? shared.spec : shared;
-  const layer = (map?.layers || []).find((entry) => (entry.type || entry.serviceType) === "pointcloud");
+  const clouds = (map?.layers || []).filter((entry) => (entry.type || entry.serviceType) === "pointcloud");
+  // One that streams by its name comes first; World can read no other kind.
+  const layer = clouds.find(({ url }) => /(\.copc\.laz|\/ept\.json)$/i.test(String(url || "").split(/[?#]/)[0])) || clouds.find(({ url }) => url) || clouds[0];
   if (!layer) throw new Error("This map link has no point cloud layer. World builds its ground from one.");
   if (!layer.url) throw new Error("This map's point cloud is a local file, so a link cannot carry it. World needs one with a web address.");
   const camera = Array.isArray(map.camera?.center) ? map.camera : {};

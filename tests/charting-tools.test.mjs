@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { aggregateChart, chartCategories, chartColors, chartFields, chartFilterForRow, chartOption, chartSummary, chartSymbology, createChartSpec, displayChartRows, normalizeCharts, queryChart, recommendCharts, resolveChartTheme, rowsAsCsv } from "../js/charting-tools.js";
+import { aggregateChart, chartCategories, chartColors, chartFields, chartFilterForRow, chartOption, chartSummary, chartSymbology, createChartSpec, displayChartRows, histogramEdges, normalizeCharts, queryChart, recommendCharts, resolveChartTheme, rowsAsCsv } from "../js/charting-tools.js";
 import { mapChartAnchor, normalizeMapChartPresentation, planMapChartDisplay, renderMapChartSvg } from "../js/map-chart-tools.js";
 
 const fields = [
@@ -164,7 +164,40 @@ test("chart marks create portable map filters for categories and value ranges", 
   const range = chartFilterForRow(histogram, histogram.rows[0]);
   assert.equal(range.kind, "range");
   assert.match(range.where, /^"GIS_ACRES" >= /);
-  assert.match(range.where, / <= /);
+  assert.match(range.where, / < /, "a value on an edge belongs to the next bar only");
+  assert.match(chartFilterForRow(histogram, histogram.rows.at(-1)).where, / <= /, "the last bar keeps the largest value");
+});
+
+test("histograms use round bins, and every record is in the bin its filter describes", () => {
+  assert.deepEqual(histogramEdges(-1.31, 7.4), { edges: Array.from({ length: 19 }, (_, index) => -1.5 + index * 0.5), width: 0.5 });
+  assert.deepEqual(histogramEdges(3, 3), { edges: [3, 4], width: 1 });
+  const tenths = aggregateChart([4.5, 4.6, 4.7, 4.8, 4.9].map((mag) => ({ attributes: { mag } })), createChartSpec({ type: "histogram", measure: { field: "mag", aggregation: "count" } }));
+  assert.deepEqual(tenths.rows.map((row) => row.value), [1, 1, 1, 1, 1], "bins are never finer than the data, and the top value has its own");
+  const values = Array.from({ length: 80 }, (_, index) => Number((index * 0.1).toFixed(1)));
+  const result = aggregateChart(values.map((mag, id) => ({ attributes: { id, mag } })), createChartSpec({ type: "histogram", measure: { field: "mag", aggregation: "count" } }));
+  assert.equal(result.rows.reduce((sum, row) => sum + row.value, 0), 80);
+  result.rows.forEach((row) => row.records.forEach(({ attributes: { mag } }) => assert.ok(mag >= row.min && (row.last ? mag <= row.max : mag < row.max), `${mag} in ${row.min}–${row.max}`)));
+});
+
+test("a stray reading does not stretch a box plot's whiskers, and is still counted", () => {
+  const values = [1, 2, 3, 4, 5, 6, 7, 900];
+  const result = aggregateChart(values.map((value) => ({ attributes: { place: "A", value } })), createChartSpec({ type: "boxplot", dimension: "place", measure: { field: "value", aggregation: "avg" } }));
+  const [row] = result.rows;
+  assert.deepEqual([row.value[0], row.value[4]], [1, 900], "the true range is kept");
+  assert.deepEqual(row.whiskers, { low: 1, high: 7, outside: 1 });
+  const [mark] = chartOption(result).series[0].data;
+  assert.equal(mark.value[4], 7);
+  assert.match(chartOption(result).tooltip.formatter([{ dataIndex: 0 }]), /Lowest to highest.*1–900.*Beyond the whiskers/s);
+});
+
+test("a chart grouped another way still takes the map's category colours", () => {
+  const renderer = { type: "unique-value", field: "kind", uniqueValueInfos: [{ value: "WF", symbol: { type: "simple-marker", color: "#ff0000" } }, { value: "RX", symbol: { type: "simple-marker", color: "#00ff00" } }] };
+  const rows = [["A", "WF"], ["B", "RX"], ["B", "RX"]].map(([name, kind]) => ({ attributes: { name, kind, acres: 5 } }));
+  const spec = createChartSpec({ type: "bar", dimension: "name", measure: { field: "acres", aggregation: "sum" }, style: { sort: "label" } });
+  const same = aggregateChart(rows, spec);
+  assert.deepEqual(chartColors(same, displayChartRows(same), { renderer }).colors, ["#ff0000", "#00ff00"]);
+  const mixed = aggregateChart([...rows, { attributes: { name: "A", kind: "RX", acres: 1 } }], spec);
+  assert.equal(chartColors(mixed, displayChartRows(mixed), { renderer }).source, "theme", "a mark that mixes categories takes none of their colours");
 });
 
 test("chart-specific filters persist and combine with current layer filters", async () => {
@@ -289,4 +322,22 @@ test("right-side chart panels use the expandable Workspace utility pane", () => 
   assert.match(layout, /gismap:chart-workspace/);
   assert.match(ui, /this\.utilityWorkspaceOpen \|\| this\.chartWorkspaceOpen/);
   assert.match(css, /\.utility-content\[data-utility-pane="workspace"\]:has\(\.application-panel--workspace-chart\)/);
+});
+
+test("a chart reads every page a service answers with, not only the first", async () => {
+  const all = Array.from({ length: 25 }, (_, index) => ({ attributes: { OBJECTID: index + 1, mag: index % 5 } }));
+  const calls = [];
+  const layer = { uid: "l1", queryable: true, paginated: true, objectIdField: "OBJECTID", fields: [{ name: "mag" }, { name: "OBJECTID" }] };
+  const mapController = {
+    loadLayer: async () => layer,
+    queryFeatures: async (uid, params) => {
+      calls.push(params);
+      const start = params.start || 0;
+      return { features: all.slice(start, start + 10), exceededTransferLimit: start + 10 < all.length };
+    },
+  };
+  const result = await queryChart(mapController, layer, { type: "histogram", measure: { field: "mag", aggregation: "count" } });
+  assert.equal(result.features.length, 25);
+  assert.deepEqual(calls.map((params) => params.start || 0), [0, 10, 20]);
+  assert.notEqual(result.quality.status, "partial");
 });

@@ -6,8 +6,8 @@
 // Older app links (`#map=z…` holding the compact share payload) still open; they
 // decode to map-v1 too. Pure functions only, so headless callers can build links.
 import { decodePayload, encodePayload } from "./link-codec.js?v=0.21.0";
-import { MAP_SPEC_JSON_LIMIT, QR_SAFE_LENGTH, readShare } from "./map-share.js?v=0.110.0-skins";
-import { SHARE_BASEMAPS, SHARE_LAYER_TYPES, SHARE_LIMITS, sanitizeSharedResourceUrl } from "./share.js?v=0.108.0-captures";
+import { MAP_SPEC_JSON_LIMIT, QR_SAFE_LENGTH, readShare } from "./map-share.js?v=0.110.2-examples";
+import { SHARE_BASEMAPS, SHARE_LAYER_TYPES, SHARE_LIMITS, sanitizeSharedResourceUrl } from "./share.js?v=0.110.2-examples";
 import { validateRendererSpec } from "./renderer-spec.js?v=0.103.4-markers";
 import { normalizeBriefing, validateBriefing } from "./briefing-document.js?v=0.108.0-captures";
 import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "./scene3d.js?v=0.108.0-captures";
@@ -16,7 +16,7 @@ import { CINEMATIC_EFFECT_TYPES, normalizeLayerEffect } from "./cinematic/cinema
 import { VIEW3D_TYPES, normalizeView3d } from "./view3d.js?v=0.1.0";
 import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.110.0-skins";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
-import { AGGREGATIONS, CHART_TYPES, normalizeChartStyle } from "./charting-tools.js?v=0.103.4-markers";
+import { AGGREGATIONS, CHART_TYPES, normalizeChartStyle } from "./charting-tools.js?v=0.110.2-examples";
 
 export const MAP_SPEC_VERSION = 1;
 export const MAP_SPEC_SCHEMA = "https://gismap.online/schemas/map-v1.schema.json";
@@ -448,6 +448,8 @@ export async function prepareMapVerification(input, { baseUrl = "https://gismap.
 export function mapSpecFromShareParameters(shared) {
   const spec = { version: MAP_SPEC_VERSION, layers: [] };
   if (shared.basemap) spec.basemap = shared.basemap;
+  if (shared.skin) spec.skin = shared.skin;
+  if (shared.legend) spec.legend = true;
   if (shared.charts?.length) spec.charts = structuredClone(shared.charts);
   const camera = shared.camera || {};
   spec.camera = camera.center
@@ -459,6 +461,7 @@ export function mapSpecFromShareParameters(shared) {
     if (layer.where) entry.where = layer.where;
     if (Number.isFinite(layer.opacity)) entry.opacity = layer.opacity;
     if (layer.refreshInterval) entry.refreshInterval = layer.refreshInterval;
+    if (layer.ignoreServiceScaleRange) entry.ignoreServiceScaleRange = true;
     if (layer.style) entry.renderer = rendererSpecFromParameters(layer.style);
     else if (layer.renderer) entry.renderer = { type: "arcgis", json: layer.renderer };
     if (layer.animatedEffect) entry.animatedEffect = layer.animatedEffect;

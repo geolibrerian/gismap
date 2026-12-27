@@ -11,6 +11,25 @@ All notable changes to GIS Map Online are documented here. This project follows
   - 12 are for what a map is about: Arboretum (trees), Field Guide (wildlife), Watershed (rivers and water), Soundings (sea depth), Granite (elevation), Core Sample (geology), Seismograph (earthquakes), Fire Lookout (wildfire), Isobar (weather), Almanac (farms and crops), Timetable (transport) and Tally (population).
   - **For this map**, at the top of **Modes → Interface Skin**, suggests up to three skins that suit your data and the place in view, and keeps up while a map loads. It looks at the center of the map and at the names, shapes and fields of the layers that are switched on. This happens inside your browser, reads no rows, and never changes the skin by itself.
   - The skins are now grouped, with one group open at a time, on computers and phones. On phones, choosing a skin no longer jumps the list back to the top.
+- **New looks for three live examples.** USA Wildfires, PM2.5 and Earthquakes now open in a skin that suits them (Fire Lookout, Isobar and Seismograph), with a legend, colors that carry meaning and a chart in the same colors.
+  - Wildfires shows wildfires as flames and planned burns as green dots; before, both were drawn as fires. Perimeters now show at every zoom, and the chart ranks the largest incidents.
+  - Earthquakes has a chart for the first time: a histogram by magnitude. Marker size and color show magnitude.
+  - PM2.5 colors stations by concentration and compares the 12 countries with the highest medians.
+  - Adding one of them to a map you have already begun keeps your skin.
+  - On phones, the legend stays closed so the map is in view, and the tutorial leaves out the step about the chart, which phones do not show.
+- **A stronger fire symbol.** The fire marker and the animated flame are redrawn, and the animated flame on fire points is no longer upside down.
+- **Clearer charts.** Histograms use round steps, such as 4.5–5. Box plot whiskers stop at 1.5 times the box height, so one extreme reading no longer flattens the chart; the tooltip still gives the lowest and highest. Bars and boxes take the map's colors in more cases.
+  - Fixed: chart titles were in capitals, which turned µg into MG.
+  - Fixed: on the ArcGIS engine, some charts on feature services failed with "Unable to perform query", and charts of large services used only the first page of records.
+  - Fixed: on the MapLibre engine, a map that opened together with its legend could be cut off at the side.
+- **World prototype in the Map engine menu.** World draws the ground of one small site, 300 m across, from its survey and says how close it is to the measurements. Choosing it opens a new tab at the same place, and your map stays as it is. It needs WebGPU and a streamed point cloud (COPC or EPT) with a web address; a map without one opens World's example.
+- **What's new** shows the new skins: a story, two of them each day under **Try a new look**, and an entry in **Just released**.
+- The names in the **Map engine** menu no longer have dashes: **ArcGIS 3D scenes** and **MapLibre open 3D maps**.
+- **Fixed: tutorials.** The orange outline no longer draws over open menus and lists.
+  - The outline follows panels as they open, close and scroll, and hides when what it points at is out of view. Before, it stayed behind on the map.
+  - The tutorial's card no longer covers the thing it explains, such as the Legend.
+  - A step about a layer opens the **Layers** panel if you had closed it, and the last step of an example outlines the **Style** button instead of the layer's name.
+  - Escape closes an open list before it closes the tutorial.
 - **Simpler Display settings.** The settings are in four short tabs, **General**, **Map**, **Panels** and **Map clicks**, each a plain list with the name on the left and its control on the right. **Save settings** is always in view.
   - A setting that depends on another, such as the distance for closing Map Insight, is dimmed while the other is off.
   - The crosshair setting shows only on the ArcGIS engine, the only one that draws it.

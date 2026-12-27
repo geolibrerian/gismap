@@ -1,7 +1,7 @@
 // GISMap World prototype: the ground of one small site, made from its survey and checked against it.
-import { fromMercator, mercator, mercatorScale } from "../js/geo-frame.js?v=0.104.0-pointstream";
-import { createMapSpecLink, decodeMapSpec } from "../js/map-spec.js?v=0.105.0-splats";
-import { readShareLocation } from "../js/map-share.js?v=0.105.0-splats";
+import { fromMercator, mercator, mercatorScale } from "../js/geo-frame.js?v=0.108.0-captures";
+import { createMapSpecLink, decodeMapSpec } from "../js/map-spec.js?v=0.110.2-examples";
+import { readShareLocation } from "../js/map-share.js?v=0.110.2-examples";
 import { createRenderer, packSplats } from "./renderer.js";
 import { loadSite, openSurvey } from "./site.js";
 import { View, distanceForZoom, groundUnder, nearestGround, readGrid, siteFromLink, zoomForDistance } from "./view.js";
@@ -95,12 +95,17 @@ async function open(site) {
   size(); reset();
 }
 
+/** The Map engine menu (js/engine-picker.js) asks for the example when its map has no point cloud. */
+const fallsBack = new URLSearchParams(location.search).get("fallback") === "example";
+const hasCloud = (shared) => ((shared?.kind === "map-spec" ? shared.spec : shared)?.layers || []).some((entry) => (entry.type || entry.serviceType) === "pointcloud" && entry.url);
 const openSafely = (site) => open(site).catch((error) => { world = null; say(error.message); });
 
 async function fromAddress() {
   try {
     const shared = await readShareLocation(location);
-    if (!shared) return openSafely(EXAMPLE);
+    const example = !shared || (fallsBack && !hasCloud(shared));
+    $("why").hidden = !(fallsBack && example);
+    if (example) return openSafely(EXAMPLE);
     // The whole map is kept, so going back to it loses nothing but the old camera.
     const map = shared.kind === "map-spec" ? shared.spec : await decodeMapSpec(new URLSearchParams(location.hash.slice(1)).get("map"));
     return openSafely({ ...siteFromLink(shared), map });

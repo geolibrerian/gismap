@@ -12,7 +12,7 @@
 <body>
   <canvas id="view" tabindex="0" aria-label="3D view of the site. Drag to turn, scroll to move closer."></canvas>
   <aside id="panel" aria-label="World prototype">
-    <header><p class="eyebrow">GISMap Online · World prototype</p><h1 id="place">Loading</h1><p id="status" role="status"></p><progress id="progress" max="1" value="0"></progress></header>
+    <header><p class="eyebrow">GISMap Online · World prototype</p><h1 id="place">Loading</h1><p id="status" role="status"></p><p id="why" class="note" hidden>Your map has no streamed point cloud with a web address, so this is an example. World builds its ground from a COPC or EPT survey.</p><progress id="progress" max="1" value="0"></progress></header>
     <section id="loaded" hidden>
       <label class="field">Color <select id="mode"><option value="photo">From the survey</option><option value="shaded">Plain ground</option><option value="height">Height</option><option value="source">Measured or estimated</option></select></label>
       <label class="check"><input type="checkbox" id="survey" checked /> Trees, buildings and other survey points</label>

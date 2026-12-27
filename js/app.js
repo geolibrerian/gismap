@@ -1,48 +1,48 @@
 import { SelectionStore } from "./data/selection-store.js?v=0.105.0-select";
 import { WorkingStore } from "./data/working-store.js?v=0.105.0-select";
-import { buildManifest, createPublicStateApi } from "./application-manifest.js?v=0.110.0-skins";
-import { createActionsApi } from "./application-actions.js?v=0.110.0-skins";
+import { buildManifest, createPublicStateApi } from "./application-manifest.js?v=0.110.2-examples";
+import { createActionsApi } from "./application-actions.js?v=0.110.2-examples";
 import { events } from "./events.js?v=0.18.2";
 import { AuthController } from "./engines/arcgis/arcgis-auth.js?v=0.98.10-readout-position";
-import { MapController } from "./map-controller.js?v=0.108.1-glass";
-import { listEngines } from "./engines/engine-registry.js?v=0.108.1-glass";
+import { MapController } from "./map-controller.js?v=0.110.2-examples";
+import { listEngines } from "./engines/engine-registry.js?v=0.110.2-examples";
 import { chooseEngine } from "./engine-preference.js?v=0.52.5";
 import { BASEMAP_IDS } from "./basemap-catalog.js?v=0.53.0-gallery1";
-import { ProjectManager } from "./project.js?v=0.110.0-skins";
+import { ProjectManager } from "./project.js?v=0.110.2-examples";
 import { FIELD_MODE_URL, forgetMap, rememberMap, takeReturnMap } from "./return-map.js";
 import { IdentifyController } from "./identify.js?v=0.55.0-intel-zoom";
 import { AttributeTableController } from "./attribute-table.js?v=0.105.0-select";
 import { AIController } from "./ai.js?v=0.110.0-skins";
 import { ToolManager } from "./tool-manager.js?v=0.37.0";
-import { UIController } from "./ui.js?v=0.110.0-skins";
+import { UIController } from "./ui.js?v=0.110.2-examples";
 import { ExportController } from "./export/export-controller.js?v=0.105.0-select";
-import { SHARE_BASEMAPS, parseShareParameters } from "./share.js?v=0.108.0-captures";
-import { readShareLocation } from "./map-share.js?v=0.110.0-skins";
+import { SHARE_BASEMAPS, parseShareParameters } from "./share.js?v=0.110.2-examples";
+import { readShareLocation } from "./map-share.js?v=0.110.2-examples";
 import { decodeEmbeddedTour } from "./tour-share.js?v=0.55.0-readable1";
-import { decodeFieldTask, featureLayerUrl, readFieldTaskHash, readFocus } from "./field-task-share.js?v=0.108.0-captures";
-import { readFieldNoteHash } from "./field-note-link.js?v=0.108.0-captures";
-import { POPULAR_SERVICES } from "./catalog.js?v=0.106.0-partial";
-import { ApplicationRuntime } from "./application-runtime.js?v=0.110.0-skins";
+import { decodeFieldTask, featureLayerUrl, readFieldTaskHash, readFocus } from "./field-task-share.js?v=0.110.2-examples";
+import { readFieldNoteHash } from "./field-note-link.js?v=0.110.2-examples";
+import { POPULAR_SERVICES } from "./catalog.js?v=0.110.2-examples";
+import { ApplicationRuntime } from "./application-runtime.js?v=0.110.2-examples";
 import { PanelManager } from "./panel-manager.js?v=0.18.2";
 import { MobilePanelManager } from "./mobile-panel-manager.js?v=0.18.2";
-import { MobileWorkflowRouter } from "./mobile-workflow-router.js?v=0.110.0-skins";
-import { createClientApi } from "./briefing-api.js?v=0.110.0-skins";
+import { MobileWorkflowRouter } from "./mobile-workflow-router.js?v=0.110.2-examples";
+import { createClientApi } from "./briefing-api.js?v=0.110.2-examples";
 import { createPrintApi, hasWebgl, registerPrintTools, webglIssue } from "./print-api.js?v=0.104.0-memory";
 import { MAP_TEMPLATES } from "./map-templates.js?v=0.103.7-christmas";
-import { readProjectFromPng } from "./smart-image.js?v=0.110.0-skins";
+import { readProjectFromPng } from "./smart-image.js?v=0.110.2-examples";
 import { registerAuthoringTools } from "./agent-authoring-tools.js?v=0.53.0";
-import { createCameraApi, createLayersApi } from "./layers-api.js?v=0.108.0-captures";
+import { createCameraApi, createLayersApi } from "./layers-api.js?v=0.110.2-examples";
 import { registerLayerTools } from "./layer-tools.js?v=0.29.0";
 import { createSpatialAnalysisApi } from "./spatial-analysis.js?v=0.105.0-select";
-import { createMapSpecApi } from "./map-spec-api.js?v=0.110.0-skins";
+import { createMapSpecApi } from "./map-spec-api.js?v=0.110.2-examples";
 import { createLayerStylesApi } from "./layer-styles-api.js?v=0.108.0-captures";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.110.0-skins";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.110.2-examples";
 import { createLoadProgress } from "./load-progress.js?v=0.105.0-select";
 import { ResourceManager } from "./data/resource-manager.js?v=0.104.0-memory";
 import { watchMemory } from "./memory-panel.js?v=0.105.0-select";
 import { setRequestGate } from "./engines/maplibre/arcgis-service.js?v=0.105.0-select";
 import { LOCATION_REPORT_SECTIONS, locationReportPrompt, normalizeLocationReport } from "./location-report.js?v=0.110.0-skins";
-import { MAP_TUTORIALS } from "./workspace-walkthrough.js?v=0.106.0-simplify";
+import { MAP_TUTORIALS } from "./workspace-walkthrough.js?v=0.110.1-world";
 import { GisMapError, ERROR_CODES } from "./gismap-errors.js?v=0.54.0-print";
 import { createAeoMeasurement } from "./aeo-measurement.js?v=0.1.0";
 import { startInterfaceLanguage } from "./i18n/index.js?v=0.109.1-phone";
@@ -499,6 +499,8 @@ async function start() {
     let linkIssues = [];
     // ?layer= links (with their title=, where=, style=… parameters) load as a map spec, the one path for links.
     if (shared.layers.length) {
+      // On a phone the legend covers the map, so an example leaves it closed.
+      if (uiController.mobileMedia.matches) delete shared.legend;
       const spec = mapSpecFromShareParameters(shared);
       // Another part of the link (#map, #briefing, a tour, a task, #at=) decides the view.
       if (sharedState || /(?:^#|&)(?:tour|fieldTask|fieldNote|at)=/.test(location.hash)) spec.camera = { fit: "none" };
@@ -556,6 +558,8 @@ async function start() {
     } else if (sharedState) await uiController.openSharedState(sharedState, { loadLayer: loadUnifiedLayer, embed: sharedEmbed });
   } catch (error) {
     events.publish("app:error", { message: error.message });
+  } finally {
+    uiController.openingLink = false;
   }
 
   const requestedWorkflow = sharedState || returned ? null : launchParams.get("workflow");

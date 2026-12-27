@@ -1,11 +1,11 @@
-> **Status:** 2026-12-26. Built: streamed point clouds, photographic captures in the map (track 1, drawn by Spark), and a local World prototype (`world-prototype/`, not published). **World is parked for later**, along with mote's idea behind it: keep the prototype and its tests working, but do not add to it or advertise it in `skills/`, `llms*.txt` or `api/`.
+> **Status:** 2026-12-26. Built: streamed point clouds, photographic captures in the map (track 1, drawn by Spark), and the World prototype (`world-prototype/`). Since 2026-12-27 World is published and opens from **Map → Map engine → World prototype** in a new tab. It is still a prototype: it is kept out of search and the sitemap, and is not advertised in `skills/`, `llms*.txt` or `api/`.
 
 # GISMap World: a digital twin with splats and SDF
 
 Two tracks, decided on 2026-12-26:
 
 1. **Captures in GISMap Online, drawn by Spark. Built.** Photographic captures (Gaussian splats) sit beside map layers and point clouds, in real coordinates.
-2. **World, a separate prototype. Parked for later.** The world itself is a signed distance field ("how far is the nearest surface?") built from a survey, and splats are only how it is drawn. The idea comes from [mote](https://github.com/3merillon/mote) (MIT). Nothing that was not surveyed is made up.
+2. **World, a separate prototype, opened from the Map engine menu.** The world itself is a signed distance field ("how far is the nearest surface?") built from a survey, and splats are only how it is drawn. The idea comes from [mote](https://github.com/3merillon/mote) (MIT). Nothing that was not surveyed is made up.
 
 They stay apart because they need different things from the browser. World needs WebGPU and its own canvas. The map draws with WebGL, and map layers can hide or show through a capture only when both share one canvas. A map link joins them: both open the same place, direction and tilt.
 
@@ -16,7 +16,9 @@ They stay apart because they need different things from the browser. World needs
 
 # Track 2: the World prototype
 
-Run any static server at the repository root and open `/world-prototype/`, or add a map link's `#map=` part to that address. It uses the link's first point cloud layer, at the link's place. Without a link it opens a stretch of the Willamette River bank. `?size=` sets the width of the site in meters, 100 to 500.
+Choose **World prototype** in the Map engine menu. It is listed with the engines but is not one: it cannot draw inside the map or be saved as the engine to use (`js/engine-picker.js`). A map without a streamed point cloud opens the example, and World says so.
+
+To open it directly, run any static server at the repository root and open `/world-prototype/`, or add a map link's `#map=` part to that address. It uses the link's first COPC or EPT layer, at the link's place. Without a link it opens a stretch of the Willamette River bank. `?size=` sets the width of the site in meters, 100 to 500.
 
 ## How it works
 

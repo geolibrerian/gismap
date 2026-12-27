@@ -6,10 +6,33 @@ const pointMarker = (color, size = 10) => ({
   type: "simple",
   symbol: { type: "simple-marker", style: "circle", color, size, outline: { color: "#fffaf2", width: 1.5 } },
 });
+// Points in classes, lowest first: [upper bound, label, color, size]. Marks grow
+// with the value, so the order also reads without color.
+const pointClasses = (field, minValue, classes, outline) => {
+  let lower = minValue;
+  return {
+    type: "class-breaks", field,
+    classBreakInfos: classes.map(([maxValue, label, color, size]) => {
+      const info = { minValue: lower, maxValue, label, symbol: { type: "simple-marker", style: "circle", color, size, outline: { color: outline, width: size > 6 ? 1 : 0.4 } } };
+      lower = maxValue;
+      return info;
+    }),
+  };
+};
 const areaFill = (color, outline = "#b84427") => ({
   type: "simple",
   symbol: { type: "simple-fill", color, outline: { color: outline, width: 1.5 } },
 });
+
+// The incident service mixes wildfires with planned (prescribed) burns; only the first are drawn as fires.
+const INCIDENT_KINDS = {
+  type: "unique-value", field: "IncidentTypeCategory",
+  uniqueValueInfos: [
+    { value: "WF", label: "Wildfire", symbol: { type: "picture-marker", url: "/assets/symbols/fire.svg", width: 16, height: 16 } },
+    { value: "RX", label: "Prescribed fire (planned)", symbol: { type: "simple-marker", style: "circle", color: "#7fb39a", size: 7, outline: { color: "#1d1917", width: 1 } } },
+  ],
+  defaultSymbol: { type: "simple-marker", style: "circle", color: "#d9c6b6", size: 7, outline: { color: "#1d1917", width: 1 } }, defaultLabel: "Other incident",
+};
 
 /**
  * Public service catalog used by Popular Data Services and generated examples.
@@ -23,8 +46,21 @@ export const POPULAR_SERVICES = [
     whyUseful: "Compare active incidents and mapped fire perimeters, inspect operational attributes, and relate wildfire activity to terrain and nearby places.",
     url: "https://rhvpkkiftonktxq3.svcs9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/USA_Wildfires_v1/FeatureServer",
     layers: [
-      { url: "https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/USA_Wildfires_v1/FeatureServer/0", title: "Current incidents", serviceType: "feature", renderer: pointMarker("#e3532d", 10), animatedEffect: { type: "fire", intensity: 0.75 } },
-      { url: "https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/USA_Wildfires_v1/FeatureServer/1", title: "Current perimeters", serviceType: "feature", renderer: areaFill("rgba(232, 115, 67, 0.24)") },
+      { url: "https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/USA_Wildfires_v1/FeatureServer/0", title: "Current incidents", serviceType: "feature", renderer: INCIDENT_KINDS, animatedEffect: { type: "fire", intensity: 0.75, filter: { field: "IncidentTypeCategory", op: "eq", value: "WF" } } },
+      { url: "https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/USA_Wildfires_v1/FeatureServer/1", title: "Current perimeters", serviceType: "feature", renderer: areaFill("rgba(239, 125, 51, 0.3)", "#ef7d33"), ignoreServiceScaleRange: true },
+    ],
+    basemap: "skin", skin: "fire-lookout", legend: true,
+    charts: [{
+      type: "bar", title: "Largest incidents · acres reported", layer: 0,
+      dimension: "IncidentName", measure: { field: "DailyAcres", aggregation: "sum" },
+      placement: "bottom", style: { topN: 8, other: "hide" },
+    }],
+    steps: [
+      { title: "Wildfires and planned burns", desktop: "#viewDiv", mobile: "#viewDiv", description: "This service lists two kinds of incident. A flame marks a wildfire (WF). A green dot marks a prescribed fire (RX), which crews light on purpose to clear fuel. In winter most of the list can be planned burns." },
+      { title: "Compare their size", desktop: '.application-panel[data-panel-type="charts"]', mobile: "#viewDiv", description: "The chart ranks incidents by the acres last reported, in the colors of the map. Click a bar to go to that fire and show it alone. Show all map data brings the rest back." },
+      { title: "The flames are decoration", desktop: "#viewDiv", mobile: "#viewDiv", description: "Each flame stands on the reported location. Its movement does not show how a fire behaves or spreads, and a flame is not a mapped edge. Orange outlines are the published perimeters; many incidents have none." },
+      { title: "Inspect an incident", desktop: "#viewDiv", mobile: "#viewDiv", description: "Select a fire to read its acres, containment, cause and the date of its last report. Reports can lag events. Use official sources for evacuation and safety decisions." },
+      { title: "Make it your own", desktop: "#layers-list .layer-card:first-of-type", mobile: '[data-mobile-panel="layers-panel"]', description: "Filter by state or type, and the chart follows. Style changes the symbols or turns the animation off, Modes → Interface Skin changes the look, and Share makes a link to your version." },
     ],
     sourceOrganization: "Esri Disaster Response Program",
     sourcePage: "https://rhvpkkiftonktxq3.svcs9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/USA_Wildfires_v1/FeatureServer",
@@ -73,23 +109,26 @@ export const POPULAR_SERVICES = [
   {
     id: "esri-air-quality-pm25", slug: "air-quality-pm25", provider: "Esri Disaster Response",
     title: "PM2.5 observations", category: "Environment", serviceType: "feature",
-    description: "Explore reported fine-particle concentrations and compare their distributions by data provider.",
-    whyUseful: "Select a station to check its concentration and reported time. The chart shows provider distributions, not an air-quality index or a time trend.",
+    description: "Explore reported fine-particle concentrations and compare their distributions by country.",
+    whyUseful: "Select a station to check its concentration and reported time. The chart shows how readings spread within the countries with the highest medians, not an air-quality index or a time trend.",
     url: "https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/Air_Quality_PM25_Latest_Results/FeatureServer",
     layers: [{ url: "https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/Air_Quality_PM25_Latest_Results/FeatureServer/0", title: "OpenAQ – PM2.5 (µg/m³)", serviceType: "feature", where: "unit = 'µg/m³' AND value >= 0" }],
-    renderer: pointMarker("#187b87", 5),
-    animatedEffect: { type: "air-quality", color: "#187b87", intensity: 0.65 },
-    basemap: "gray-vector",
+    // Plain concentration steps, not air-quality index categories.
+    renderer: pointClasses("value", 0, [
+      [5, "0–5 µg/m³", "#4a8fa8", 3.5], [15, "5–15", "#74c0a8", 4.5], [35, "15–35", "#f2d06b", 6],
+      [55, "35–55", "#f59b4c", 7.5], [150, "55–150", "#ef5f53", 9], [100000, "Over 150", "#d65cc0", 11],
+    ], "#161d2b"),
+    animatedEffect: { type: "air-quality", intensity: 0.8, colorBy: { layer: true }, filter: { field: "value", op: "gte", value: 55 } },
+    basemap: "skin", skin: "isobar", legend: true,
     charts: [{
-      type: "boxplot", title: "PM2.5 by provider · µg/m³", layer: 0,
-      dimension: "provider_name", measure: { field: "value", aggregation: "avg" },
-      scope: "filtered", placement: "bottom", size: "expanded",
-      style: { palette: "inherit", theme: "standard", topN: 0, sort: "label" },
+      type: "boxplot", title: "PM2.5 by country · 12 highest medians, µg/m³", layer: 0,
+      dimension: "country_name", measure: { field: "value", aggregation: "avg" },
+      placement: "bottom", style: { topN: 12, other: "hide", sort: "value" },
     }],
     steps: [
-      { title: "Explore PM2.5 observations", desktop: "#viewDiv", mobile: "#viewDiv", description: "Stations report fine-particle mass concentration. This example includes nonnegative values reported in µg/m³. Observation times vary; check lastUpdated before comparing stations." },
-      { title: "Read the distribution", desktop: '.application-panel[data-panel-type="charts"]', mobile: "#viewDiv", description: "The new chart compares providers: the box spans the middle half of reported values, the line marks the median, and whiskers show the minimum and maximum. These are station distributions, not trends over time. Click a box to filter the map to that provider; use the chart’s clear-filter control to reset." },
-      { title: "A pulse for each station", desktop: "#viewDiv", mobile: "#viewDiv", description: "A soft teal pulse surrounds each station on supported maps. The steady centre marks the observation location. Pulse size and speed are decorative, not changing concentrations or pollutant transport; colour is not an air-quality category." },
+      { title: "Explore PM2.5 observations", desktop: "#viewDiv", mobile: "#viewDiv", description: "Each dot is a station’s latest reported fine-particle concentration in µg/m³. Color and size step up with the value. Observation times vary; check lastUpdated before comparing stations." },
+      { title: "Read the distribution", desktop: '.application-panel[data-panel-type="charts"]', mobile: "#viewDiv", description: "These are the 12 countries with the highest median. A box spans the middle half of a country’s stations and the line in it marks the median. Whiskers leave out stray readings. The number after each name is how many stations it rests on, and some have only one or two. Click a box to show that country alone." },
+      { title: "Halos mark the high readings", desktop: "#viewDiv", mobile: "#viewDiv", description: "On supported maps a soft halo surrounds stations reporting 55 µg/m³ or more. Its size and speed are decorative and do not show how particles move. The colors are concentration steps, not air-quality index categories." },
       { title: "Inspect a station", desktop: "#viewDiv", mobile: "#viewDiv", description: "Select a station to inspect its value, unit, provider and lastUpdated time. Coverage is uneven; observations do not establish conditions between monitors." },
       { title: "Make it your own", desktop: '#layers-list .layer-card:first-of-type', mobile: '[data-mobile-panel="layers-panel"]', description: "Filter the layer to focus the chart and map. Chart settings let you change the presentation. Use Style to adjust the symbols or disable animation, then Share your configured map." },
     ],
@@ -210,8 +249,22 @@ export const POPULAR_SERVICES = [
     description: "Continuously updated GeoJSON feed of global earthquake activity.",
     whyUseful: "Explore a live global point feed, inspect magnitude and event attributes, filter records, and export selected data.",
     url: "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_month.geojson",
-    renderer: pointMarker("#b63c4a", 8),
-    animatedEffect: { type: "pulse", intensity: 0.8 },
+    renderer: pointClasses("mag", -10, [
+      [2.49, "Below 2.5", "#8f9aa3", 3], [4.49, "2.5 to 4.4", "#4d6f88", 5], [5.99, "4.5 to 5.9", "#d0453c", 9], [12, "6 and above", "#7f1714", 20],
+    ], "#fdfcf7"),
+    animatedEffect: { type: "pulse", intensity: 0.8, color: "#d0453c", filter: { field: "mag", op: "gte", value: 6 } },
+    basemap: "skin", skin: "seismograph", legend: true,
+    charts: [{
+      type: "histogram", title: "Earthquakes by magnitude", layer: 0,
+      measure: { field: "mag", aggregation: "count" }, placement: "bottom",
+    }],
+    steps: [
+      { title: "A month of earthquakes", desktop: "#viewDiv", mobile: "#viewDiv", description: "Each dot is an event the USGS reported in the past 30 days. Dots grow and turn red with magnitude, and the strongest trace the edges of the tectonic plates. The feed also holds some quarry blasts and explosions; the type field tells them apart." },
+      { title: "Most are small", desktop: '.application-panel[data-panel-type="charts"]', mobile: "#viewDiv", description: "The chart counts events in half-magnitude steps, in the colors of the map. Each whole step up in magnitude is about 32 times the energy. Click a bar to show only those events; Show all map data brings the rest back." },
+      { title: "Why small ones crowd the United States", desktop: "#viewDiv", mobile: "#viewDiv", description: "Dense local networks catch tiny earthquakes there. In most of the world this feed lists only events of about magnitude 4 and up, so compare places by the larger ones." },
+      { title: "A pulse for the strongest", desktop: "#viewDiv", mobile: "#viewDiv", description: "On supported maps, events of magnitude 6 and above send out rings. The rings are decorative; they do not show the area that felt shaking. Select an event for its magnitude, place and time." },
+      { title: "Make it your own", desktop: '#layers-list .layer-card:first-of-type', mobile: '[data-mobile-panel="layers-panel"]', description: "The feed keeps updating, so a shared link shows the latest 30 days. Filter by magnitude or place, change the symbols under Style, then Share your map." },
+    ],
     sourceOrganization: "U.S. Geological Survey — Earthquake Hazards Program",
     sourcePage: "https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php",
     licenseOrTerms: "U.S. Geological Survey source; follow the linked feed policy and USGS usage guidance.",
