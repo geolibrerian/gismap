@@ -35,7 +35,12 @@
         "basemap": { "type": "string", "maxLength": 80 },
         "animations": { "type": "boolean", "default": true },
         "motion": { "enum": ["fly", "pan"], "default": "pan" },
-        "mapDetails": { "enum": ["popup", "slide"], "default": "popup" }
+        "mapDetails": { "enum": ["popup", "slide"], "default": "popup" },
+        "logo": {
+          "enum": ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right", "hidden"],
+          "default": "top-left",
+          "description": "Where the installation's logo sits in the slide's text panel, or hidden."
+        }
       },
       "additionalProperties": false
     },

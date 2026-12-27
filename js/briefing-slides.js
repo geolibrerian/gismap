@@ -1,5 +1,5 @@
-import { previewGridAtlas, generateGridAtlas, extentToBounds } from "./briefing-grid-atlas.js?v=0.102.2-umd-loader";
-import { createTimelineSourceCache } from "./briefing-timeline-source.js?v=0.102.2-umd-loader";
+import { previewGridAtlas, generateGridAtlas, extentToBounds } from "./briefing-grid-atlas.js?v=0.106.5-logo";
+import { createTimelineSourceCache } from "./briefing-timeline-source.js?v=0.106.5-logo";
 // The Slides tab of the Briefing panel: build an ordered set of slides from the
 // briefing's features and data, and preview them over the live map. The slides
 // themselves are plain data (briefing-document.js); this file only draws and edits.
@@ -28,16 +28,16 @@ import {
   isRoutineField,
   DISTANCE_UNITS,
   SPATIAL_RELATIONSHIPS,
-} from "./briefing-document.js?v=0.102.2-umd-loader";
+} from "./briefing-document.js?v=0.106.5-logo";
 import { compileWhere } from "./engines/maplibre/where.js?v=0.40.0-timeline";
-import { generateTimeline, previewTimeline, isYearField } from "./briefing-timeline.js?v=0.102.2-umd-loader";
-import { isDateField, previewDateTimeline } from "./briefing-timeline-dates.js?v=0.102.2-umd-loader";
-import { generateFilterSeries, seriesWhere } from "./briefing-data-series.js?v=0.102.2-umd-loader";
-import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.102.2-umd-loader";
-import { previewFilterSeries, formatSeriesTitle } from "./briefing-series-preview.js?v=0.102.2-umd-loader";
-import { briefingLayerRef } from "./briefing-api.js?v=0.106.4-insight";
+import { generateTimeline, previewTimeline, isYearField } from "./briefing-timeline.js?v=0.106.5-logo";
+import { isDateField, previewDateTimeline } from "./briefing-timeline-dates.js?v=0.106.5-logo";
+import { generateFilterSeries, seriesWhere } from "./briefing-data-series.js?v=0.106.5-logo";
+import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.106.5-logo";
+import { previewFilterSeries, formatSeriesTitle } from "./briefing-series-preview.js?v=0.106.5-logo";
+import { briefingLayerRef } from "./briefing-api.js?v=0.106.5-logo";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
-import { BriefingPlayer, slideHasMap } from "./briefing-player.js?v=0.62.3-briefing-slide-engines";
+import { BriefingPlayer, slideHasMap } from "./briefing-player.js?v=0.106.5-logo";
 import { expandTimelinePdfSlides } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { briefingFileStem, briefingPdf, markdownToText } from "./briefing-pdf.js?v=0.82.0-geopdf";
 import { featureId } from "./presentation-query.js?v=0.30.0";
@@ -85,6 +85,7 @@ export class BriefingSlides {
       mapController: api.mapController,
       compact: () => api.compact?.() ?? false,
       title: () => api.data().title,
+      brand: () => api.brand?.() ?? null,
       fields: () => api.data().fields?.fields || api.data().layer?.fields || [],
       slideTitle: slide => formatSeriesTitle(slide, api.data().fields?.fields || api.data().layer?.fields || []),
       notify: (message) => api.notify?.(message),
