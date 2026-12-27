@@ -1,4 +1,4 @@
-import { fromProviderResponse, toProviderRequest } from "./map-assistant.js?v=0.100.0-delete-projects";
+import { fromProviderResponse, toProviderRequest } from "./map-assistant.js?v=0.107.0-news";
 
 const CONFIG_KEY = "gismap-online:ai-config:v2";
 const LEGACY_CONFIG_KEY = "gismap-online:ai-config:v1";

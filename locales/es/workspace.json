@@ -50,6 +50,21 @@
     "reset": "Restablecer el espacio de trabajo",
     "title": "Disposición del espacio de trabajo"
   },
+  "news": {
+    "add": "Añadir",
+    "allData": "Ver todo",
+    "allSkins": "Todos los estilos",
+    "data": "Datos para explorar",
+    "examples": "Ejemplos",
+    "hidden": "Las novedades están ocultas. Vuelve a activarlas en Ajustes de visualización.",
+    "hide": "Ocultar novedades",
+    "next": "Historia siguiente",
+    "previous": "Historia anterior",
+    "skins": "Prueba otro estilo",
+    "title": "Novedades",
+    "tutorials": "Tutoriales",
+    "updates": "Recién publicado"
+  },
   "notes": {
     "title": "Notas y tareas",
     "count_one": "{{count}} elemento",

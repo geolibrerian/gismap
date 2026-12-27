@@ -50,6 +50,21 @@
     "reset": "Reset workspace",
     "title": "Workspace layout"
   },
+  "news": {
+    "add": "Add",
+    "allData": "Browse all",
+    "allSkins": "All skins",
+    "data": "Data to explore",
+    "examples": "Examples",
+    "hidden": "News is hidden. Turn it back on in Display settings.",
+    "hide": "Hide news",
+    "next": "Next story",
+    "previous": "Previous story",
+    "skins": "Try a new look",
+    "title": "What’s new",
+    "tutorials": "Tutorials",
+    "updates": "Just released"
+  },
   "notes": {
     "title": "Notes & Tasks",
     "count_one": "{{count}} item",

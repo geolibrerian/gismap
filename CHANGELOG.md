@@ -6,6 +6,11 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **What's new, in the side panel.** The space under an empty **Layers** panel now shows an illustrated story, interface skins to try with one click, public datasets to add, and recent releases. It changes from day to day.
+  - It folds to one line once the map has layers.
+  - Turn it off with **Hide news**, or in **Display settings** with **Show news and ideas in the side panel**. The choice is saved in your browser.
+  - It doesn't show on phones, in embedded maps, in shared tours, or on installations with their own name. Its text comes with the app: nothing is downloaded from a news service and nothing is tracked.
+
 - **A simpler start, and less to look past.** GISMap Online now opens straight on the map. An empty **Layers** panel offers two ways in: **Add data**, one field for any link plus **Choose a file**, and **Try an example**. The welcome panel no longer opens by itself; open it from the left rail, **Tools → Open welcome panel**, or `?welcome=1`.
   - The row of tabs above the left panel is gone, because the rail already does its job. Choose the open item on the rail again to close the panel and give the map the space.
   - Layer cards keep **Zoom**, **Table** and **Style** in view. Filter, labels, charts, 3D, refresh, **Remove layer** and the rest are in the card's **⋯** menu. **Create from filter** is now called **Save filtered layer**.
