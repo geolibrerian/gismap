@@ -309,6 +309,10 @@
     "display.readoutPosition": {
       "status": "checked",
       "src": "d365005133bc"
+    },
+    "display.sidePanelNews": {
+      "status": "checked",
+      "src": "1cbad722feb5"
     }
   },
   "workspace": {
@@ -583,6 +587,58 @@
     "places.clear": {
       "status": "checked",
       "src": "83b12c2216ef"
+    },
+    "news.add": {
+      "status": "checked",
+      "src": "9fd728c66c9a"
+    },
+    "news.allData": {
+      "status": "checked",
+      "src": "723735c4aab6"
+    },
+    "news.allSkins": {
+      "status": "checked",
+      "src": "14791cc27b6e"
+    },
+    "news.data": {
+      "status": "checked",
+      "src": "7850756cf6e9"
+    },
+    "news.examples": {
+      "status": "checked",
+      "src": "e68ee04dff59"
+    },
+    "news.hidden": {
+      "status": "checked",
+      "src": "e24aa6cd1d17"
+    },
+    "news.hide": {
+      "status": "checked",
+      "src": "1e411e4acc99"
+    },
+    "news.next": {
+      "status": "checked",
+      "src": "e21e73d68449"
+    },
+    "news.previous": {
+      "status": "checked",
+      "src": "671d5a84eafd"
+    },
+    "news.skins": {
+      "status": "checked",
+      "src": "f8b9cb29bd2b"
+    },
+    "news.title": {
+      "status": "checked",
+      "src": "37e6112e84a8"
+    },
+    "news.tutorials": {
+      "status": "checked",
+      "src": "8d9f66992dd4"
+    },
+    "news.updates": {
+      "status": "checked",
+      "src": "96a82a56b3d9"
     }
   },
   "menu": {

@@ -12,19 +12,20 @@ import { refreshNoteRelationships } from "./note-relationships-ui.js?v=0.1.0";
 import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
 import { POPULAR_SERVICES } from "./catalog.js?v=0.106.0-partial";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
+import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.107.0-news";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
-import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.100.0-delete-projects";
-import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.100.0-delete-projects";
-import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.105.0-select";
-import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.103.4-markers";
+import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.107.0-news";
+import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.107.0-news";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.107.0-news";
+import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.107.0-news";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsurface";
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.106.5-logo";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.106.5-logo";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.106.5-logo";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.107.0-news";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
@@ -47,7 +48,7 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.106.5-logo";
+import { BriefingSlides } from "./briefing-slides.js?v=0.107.0-news";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.106.5-logo";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -91,7 +92,7 @@ import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } 
 import { normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
 import { defaultRun } from "./text-boxes.js?v=0.65.0-paths";
-import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.106.0-simplify";
+import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.107.0-news";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 const DISPLAY_SETTINGS_KEY = "gismap-online:display:v1";
@@ -385,6 +386,39 @@ export class UIController {
         this.#applyDisplaySettings(settings);
       },
     });
+    this.#initSidePanelNews();
+  }
+
+  // News fills the space under an empty Layers panel (js/side-panel-news.js).
+  #initSidePanelNews() {
+    if (!newsAvailable()) return;
+    this.sidePanelNews = createSidePanelNews({
+      host: document.querySelector("#sidebar .sidebar__scroll"),
+      open: !opensFromLink(location),
+      handlers: {
+        action: (action) => this.#handleAction(action),
+        example: (example) => this.#openExampleProject(example),
+        skin: (skin) => this.applySkinChoice(skin),
+        data: async (service) => {
+          try {
+            const layer = await this.#addFromCatalog(service);
+            // Some services draw only when zoomed in, so go to the data unless the example sets its own view.
+            if (layer && !service.camera) await this.mapController.goToLayerOnInitialLoad(layer).catch(() => {});
+          } catch (error) { this.error(error.message); }
+        },
+        hide: () => {
+          const settings = { ...this.#readDisplaySettings(), sidePanelNewsEnabled: false };
+          try { localStorage.setItem(DISPLAY_SETTINGS_KEY, JSON.stringify(settings)); } catch { /* Hidden until the page is reloaded. */ }
+          this.sidePanelNews.setEnabled(false);
+          this.toast(t("workspace:news.hidden", { defaultValue: "News is hidden. Turn it back on in Display settings." }));
+          document.querySelector(".workspace-rail__settings")?.focus();
+        },
+      },
+    });
+    this.sidePanelNews.setEnabled(this.#readDisplaySettings().sidePanelNewsEnabled);
+    const syncLayers = () => this.sidePanelNews.setHasLayers(this.mapController.getLayers().length > 0);
+    ["layer:added", "layer:removed", "layers:reset", "project:loaded"].forEach((topic) => this.events.subscribe(topic, syncLayers));
+    syncLayers();
   }
 
   #initContextualWorkspace() {
@@ -4359,9 +4393,10 @@ export class UIController {
         layersPanelVisible: saved.layersPanelVisible !== false,
         observationsPanelVisible: saved.observationsPanelVisible === true,
         readoutPosition: normalizeReadoutPosition(saved.readoutPosition),
+        sidePanelNewsEnabled: saved.sidePanelNewsEnabled !== false,
       };
     } catch {
-      return { insightDismissEnabled: true, insightDismissMiles: 75, insightPosition: "upper-left", defaultBasemap: "topo-3d", insightDockWidth: 420, insightDockHeight: 360, tablePosition: "overlay-bottom", tableDockWidth: 520, tableDockHeight: 420, highlightEnabled: true, clickMarkerEnabled: true, highlightColor: "#00b8d9", highlightStyle: "fill", navigationLayout: "side", utilityPanelWidth: 360, appearance: "light", darkBasemapEnabled: false, bookmarksPanelVisible: false, drawPanelVisible: false, readoutPosition: "lower-left" };
+      return { insightDismissEnabled: true, insightDismissMiles: 75, insightPosition: "upper-left", defaultBasemap: "topo-3d", insightDockWidth: 420, insightDockHeight: 360, tablePosition: "overlay-bottom", tableDockWidth: 520, tableDockHeight: 420, highlightEnabled: true, clickMarkerEnabled: true, highlightColor: "#00b8d9", highlightStyle: "fill", navigationLayout: "side", utilityPanelWidth: 360, appearance: "light", darkBasemapEnabled: false, bookmarksPanelVisible: false, drawPanelVisible: false, readoutPosition: "lower-left", sidePanelNewsEnabled: true };
     }
   }
 
@@ -4384,6 +4419,7 @@ export class UIController {
     document.body.dataset.tablePosition = tablePosition;
     document.body.dataset.navigationLayout = settings.navigationLayout ?? "side";
     applyReadoutPosition(settings.readoutPosition);
+    this.sidePanelNews?.setEnabled(settings.sidePanelNewsEnabled !== false);
     this.#setOptionalPanelVisibility("bookmarks-panel", settings.bookmarksPanelVisible, false);
     this.#setOptionalPanelVisibility("draw-panel", settings.drawPanelVisible, false);
     this.#setOptionalPanelVisibility("places-panel", settings.placesPanelVisible !== false, false);
@@ -4476,6 +4512,7 @@ export class UIController {
         <label class="field"><span data-i18n="settings:display.language">Language</span><select id="interface-language">${this.#languageOptionsMarkup()}</select></label>
       </div>
       <label class="display-checkbox"><input id="dark-basemap-enabled" type="checkbox" ${current.darkBasemapEnabled ? "checked" : ""} /><span data-i18n="settings:display.darkBasemap">Use a dark basemap when dark mode is enabled</span></label>
+      ${newsAvailable() ? `<label class="display-checkbox"><input id="side-panel-news-enabled" type="checkbox" ${current.sidePanelNewsEnabled ? "checked" : ""} /><span data-i18n="settings:display.sidePanelNews">Show news and ideas in the side panel</span></label>` : ""}
       <fieldset class="feedback-settings"><legend data-i18n="settings:display.insightNavigating">Map Insight while navigating</legend><label class="display-checkbox"><input id="insight-dismiss-enabled" type="checkbox" ${current.insightDismissEnabled ? "checked" : ""} /><span data-i18n="settings:display.insightDismiss">Close Map Insight after panning beyond a distance</span></label><label class="field"><span data-i18n="settings:display.distanceMiles">Distance (miles)</span><input id="insight-dismiss-miles" type="number" min="1" max="12450" step="1" value="${current.insightDismissMiles}" /></label><p class="form-note" data-i18n="settings:display.insightNote">Measured from the map center when the feature was identified. Zooming to a feature from Map Insight keeps it open. Intelligence clears after any pan.</p></fieldset>
       <fieldset class="feedback-settings"><legend data-i18n="settings:display.clickFeedback">Map click feedback</legend><label class="display-checkbox"><input id="click-marker-enabled" type="checkbox" ${current.clickMarkerEnabled ? "checked" : ""} /><span data-i18n="settings:display.crosshair">Show a crosshair where the map is clicked</span></label><label class="display-checkbox"><input id="highlight-enabled" type="checkbox" ${current.highlightEnabled ? "checked" : ""} /><span data-i18n="settings:display.highlight">Highlight the feature selected in Map Insight</span></label><label class="field"><span data-i18n="settings:display.selectionStyle">Selection style</span><select id="highlight-style"><option value="fill"${current.highlightStyle === "outline" ? "" : " selected"} data-i18n="settings:display.filled">Filled polygon with outline</option><option value="outline"${current.highlightStyle === "outline" ? " selected" : ""} data-i18n="settings:display.outline">Outline only</option></select></label><label class="highlight-color"><span data-i18n="settings:display.feedbackColor">Feedback color</span><input id="highlight-color" type="color" value="${current.highlightColor}" /><output>${current.highlightColor.toUpperCase()}</output></label></fieldset>
       <label class="display-checkbox"><input id="apply-default-basemap" type="checkbox" /><span data-i18n="settings:display.applyDefault">Apply the default basemap to the current map</span></label><p class="form-note" data-i18n="settings:display.dockNote">Docked panels resize the map instead of covering it. Sizes, navigation, appearance, and feedback preferences are saved in this browser.</p>`,
@@ -4492,7 +4529,7 @@ export class UIController {
         const base = this.#readDisplaySettings();
         // Appearance belongs to the active skin; "System" follows the device for any skin.
         const skinChoice = skinTone(activeSkin) === "auto" ? {} : { skinAppearance: { ...base.skinAppearance, [activeSkin]: appearance === "system" ? (this.systemThemeMedia.matches ? "dark" : "light") : appearance } };
-        const settings = { ...base, ...skinChoice, insightDismissEnabled: this.dialog.querySelector("#insight-dismiss-enabled").checked, insightDismissMiles, insightPosition, tablePosition, readoutPosition, navigationLayout, appearance: skinTone(activeSkin) === "auto" ? appearance : base.appearance, defaultBasemap, darkBasemapEnabled: this.dialog.querySelector("#dark-basemap-enabled").checked, highlightEnabled: this.dialog.querySelector("#highlight-enabled").checked, clickMarkerEnabled: this.dialog.querySelector("#click-marker-enabled").checked, highlightColor: this.dialog.querySelector("#highlight-color").value, highlightStyle: this.dialog.querySelector("#highlight-style").value === "outline" ? "outline" : "fill" };
+        const settings = { ...base, ...skinChoice, insightDismissEnabled: this.dialog.querySelector("#insight-dismiss-enabled").checked, insightDismissMiles, insightPosition, tablePosition, readoutPosition, navigationLayout, appearance: skinTone(activeSkin) === "auto" ? appearance : base.appearance, defaultBasemap, darkBasemapEnabled: this.dialog.querySelector("#dark-basemap-enabled").checked, sidePanelNewsEnabled: this.dialog.querySelector("#side-panel-news-enabled")?.checked ?? base.sidePanelNewsEnabled, highlightEnabled: this.dialog.querySelector("#highlight-enabled").checked, clickMarkerEnabled: this.dialog.querySelector("#click-marker-enabled").checked, highlightColor: this.dialog.querySelector("#highlight-color").value, highlightStyle: this.dialog.querySelector("#highlight-style").value === "outline" ? "outline" : "fill" };
         localStorage.setItem(DISPLAY_SETTINGS_KEY, JSON.stringify(settings));
         this.#applyDisplaySettings(settings);
         if (this.dialog.querySelector("#apply-default-basemap").checked) {
@@ -4955,11 +4992,9 @@ export class UIController {
         const service = POPULAR_SERVICES.find((item) => item.id === button.dataset.catalogId);
         button.disabled = true;
         try {
-          const layer = await this.#addCatalogService(service);
+          const layer = await this.#addFromCatalog(service);
           if (layer) {
             button.textContent = "Added";
-            this.toast(`${service.title} added.`);
-            this.activateExampleGuide(service);
             await onLayerAdded?.(layer);
           }
         } catch (error) {
@@ -4968,6 +5003,15 @@ export class UIController {
         }
       }),
     );
+  }
+
+  /** Adds a catalog dataset, says so, and offers its tutorial. */
+  async #addFromCatalog(service) {
+    const layer = await this.#addCatalogService(service);
+    if (!layer) return null;
+    this.toast(`${service.title} added.`);
+    this.activateExampleGuide(service);
+    return layer;
   }
 
   /**
