@@ -29,6 +29,28 @@ test("effect parts report their geographic bounds", () => {
   assert.equal(partsBounds({ paths: [], points: [] }), null);
 });
 
+test("a held layer is drawn by another one, which goes after solid layers and can sit a frame out", () => {
+  const rendered = [], states = [];
+  const map = fakeMap([-122, 36, -120, 38]);
+  const host = new ThreeHost({ map, THREE: { ...fakeThree(rendered), Group: class { traverse() {} } } });
+  map.layer.onAdd(map, {});
+  let ready = true, drawing = null;
+  const stage = { ...item("stage"), animated: false, last: true, update: () => { drawing = host.drawing; return ready; } };
+  host.add("capture", { held: true, attach: () => host.add("stage", stage), setState: (state) => states.push(state), bytes: () => 64, dispose: () => host.remove("stage") });
+  host.add("solid", item("solid"));
+  map.layer.render({}, new Array(16).fill(0));
+  assert.deepEqual(rendered, ["solid", "stage"]);
+  assert.deepEqual([drawing, host.drawing], [true, false], "it knows when a map frame is being drawn");
+  host.set("capture", { visible: false, opacity: 0.4 });
+  assert.deepEqual(states, [{ visible: false, opacity: 0.4 }]);
+  assert.equal(host.bytes("capture"), 64);
+  ready = false; rendered.length = 0;
+  map.layer.render({}, new Array(16).fill(0));
+  assert.deepEqual(rendered, ["solid"]);
+  host.remove("capture");
+  assert.equal(host.has("stage"), false, "removing the capture lets go of what drew it");
+});
+
 test("off-screen effects are skipped and stop the map repainting", () => {
   const rendered = [];
   const map = fakeMap([-122, 36, -120, 38]);

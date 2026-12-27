@@ -6,8 +6,8 @@ import { renderNotesHub } from "./notes-hub.js?v=0.55.0-fieldwork1";
 import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
 import { openDataMapNotesPanel } from "./data-map-notes-panel.js?v=0.73.0-si-notes";
 import { refreshMapNoteWorkflow } from "./map-note-workflow-ui.js?v=0.1.0";
-import { noteFeatureReference } from './map-note-feature.js?v=0.71.0-subsurface';
-import { openMapNotesPanel } from "./map-notes-panel.js?v=0.82.0-geopdf";
+import { noteFeatureReference } from './map-note-feature.js?v=0.108.0-captures';
+import { openMapNotesPanel } from "./map-notes-panel.js?v=0.108.0-captures";
 import { refreshNoteRelationships } from "./note-relationships-ui.js?v=0.1.0";
 import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
 import { POPULAR_SERVICES } from "./catalog.js?v=0.106.0-partial";
@@ -21,11 +21,11 @@ import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.
 import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.107.0-news";
 import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.107.0-news";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
-import { createShareUrl, parseShareParameters } from "./share.js?v=0.71.0-subsurface";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.106.5-logo";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.106.5-logo";
+import { createShareUrl, parseShareParameters } from "./share.js?v=0.108.0-captures";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.108.0-captures";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.108.0-captures";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.107.0-news";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.108.0-captures";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
@@ -43,36 +43,39 @@ import { BRAND_LOGO, PdfDocument, brandedMapImage, brandedQrCanvas, imageToJpeg,
 import { fitsMercator } from "./geo-fit.js?v=0.103.0-geopdf";
 import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImage, renderTemplate, templateCompact, templateMapAspect } from "./map-templates.js?v=0.103.7-christmas";
 import { withLegendPictures } from "./legend-pictures.js?v=0.103.7-christmas";
-import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.71.0-subsurface";
+import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.108.0-captures";
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.107.0-news";
-import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.106.5-logo";
+import { BriefingSlides } from "./briefing-slides.js?v=0.108.0-captures";
+import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.108.0-captures";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
 import { conditionsToWhere } from "./filter-sql.js?v=0.1.0";
-import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.106.5-logo";
+import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.108.0-captures";
 import { briefingFileStem } from "./briefing-pdf.js?v=0.82.0-geopdf";
 import { MARKER_GROUPS, MARKER_SYMBOLS, RAMPS, markerSymbolName, rampColors, compileRenderer } from "./renderer-spec.js?v=0.103.4-markers";
+import { bindPointCloudControls, pointCloudControlsMarkup } from "./pointcloud-controls.js?v=0.108.0-captures";
+import { describePlacement } from "./capture-align.js?v=0.108.0-captures";
+import { bindSplatControls, splatControlsMarkup } from "./splat-controls.js?v=0.108.0-captures";
 import { bindSubsurfaceControls, canDrawBelowGround, subsurfaceControlsMarkup } from "./subsurface-controls.js?v=0.103.4-markers";
 import { listedOrder, spatialChartColor, spatialChartGroupColor, spreadColors } from "./spatial-chart.js?v=0.71.0-subsurface";
 import { saveEngine } from "./engine-preference.js?v=0.52.1";
 import { BASEMAPS } from "./basemap-catalog.js?v=0.53.0-gallery1";
 import { initializeStudioTabs } from "./studio-tabs.js?v=0.55.0-fieldwork1";
-import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.106.5-logo";
+import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.108.0-captures";
 import { extrusionRoute, fitPointColumns, readPointColumns } from "./point-columns.js?v=0.103.2-point-columns";
 import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=8";
 import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.106.0-simplify";
-import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.106.5-logo";
-import { CinematicModeController } from "./cinematic/mode.js?v=0.102.2-umd-loader";
-import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.102.2-umd-loader";
+import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.108.0-captures";
+import { CinematicModeController } from "./cinematic/mode.js?v=0.108.0-captures";
+import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.108.0-captures";
 import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.1.0";
 import { bindEnginePickers, engineOptionsMarkup, syncEnginePickers } from "./engine-picker.js?v=0.1.0";
-import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.102.2-umd-loader";
+import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.108.0-captures";
 import { PROVENANCE_STATUSES } from "./cinematic/clock.js?v=0.1.0";
-import { recommendAnimations } from "./cinematic/recommend.js?v=0.102.2-umd-loader";
+import { recommendAnimations } from "./cinematic/recommend.js?v=0.108.0-captures";
 
 // What each provenance label tells a viewer about a track's displayed progression.
 const PROVENANCE_HELP = Object.freeze({
@@ -83,8 +86,8 @@ const PROVENANCE_HELP = Object.freeze({
   illustrative: "Illustrative: decorative motion that does not measure anything.",
 });
 import { numericFieldCandidates, temporalFieldCandidates, textFieldCandidates } from "./cinematic/temporal-adapter.js?v=0.4.0-sequence";
-import { buildClipPackage, clipToCinematicSpec, createCinematicClip, exportCinematicClip, normalizeCinematicClip } from "./cinematic/clip-model.js?v=0.102.2-umd-loader";
-import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, exportCinematicVideo, observationIndexAt, renderClipPoster } from "./cinematic/clip-export.js?v=0.104.0-memory";
+import { buildClipPackage, clipToCinematicSpec, createCinematicClip, exportCinematicClip, normalizeCinematicClip } from "./cinematic/clip-model.js?v=0.108.0-captures";
+import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, exportCinematicVideo, observationIndexAt, renderClipPoster } from "./cinematic/clip-export.js?v=0.108.0-captures";
 import { CHART_PANEL_PLACEMENTS, CHART_TYPES, PRESENTATION_TARGETS, chartFields, chartOption, createChartSpec, displayChartRows, loadECharts, queryChart, recommendCharts, renderChartFallback, rowsAsCsv } from "./charting-tools.js?v=0.103.4-markers";
 import { MapChartOverlayController } from "./map-chart-tools.js?v=0.103.4-markers";
 import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummary } from "./text-box-editor.js?v=0.65.0-paths";
@@ -1187,7 +1190,7 @@ export class UIController {
       document.querySelector("#map-status").textContent =
         `${longitude.toFixed(5)}, ${latitude.toFixed(5)} · zoom ${zoom.toFixed(1)}`;
     });
-    ["layer:added", "layer:removed", "layer:changed", "layers:reset"].forEach((topic) =>
+    ["layer:added", "layer:removed", "layer:changed", "layer:placement", "layers:reset"].forEach((topic) =>
       this.events.subscribe(topic, () => this.#renderLayers()),
     );
     // Cinematic owns separate, transient effect IDs. A layer delete must tell
@@ -5029,7 +5032,7 @@ export class UIController {
 
   /** Data › Add data from a link: detect the link's type, then use the loader GISMap has for it. */
   async #openLinkLoader(prefill = "") {
-    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.106.2-dialogs");
+    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.108.0-captures");
     const fillAndRun = (url) => {
       const field = this.dialog.querySelector("[data-connection-url]");
       if (!field) return;
@@ -5039,8 +5042,9 @@ export class UIController {
     };
     openLinkLoader(this, {
       chooseFile: () => this.#handleAction("data-file"),
-      addService: (config) => this.#addServiceOrBrowse(config),
-      afterAdd: (layer) => this.mapController.goToLayerOnInitialLoad(layer).catch(() => {}),
+      // A capture does not say where it was taken: it starts in the middle of the map, to be placed under Style.
+      addService: (config) => this.#addServiceOrBrowse(config.serviceType === "splat" ? { ...config, scene3d: { anchor: this.#mapCenter() } } : config),
+      afterAdd: (layer) => (layer.type === "splat" ? this.#goToCapture(layer) : this.mapController.goToLayerOnInitialLoad(layer).catch(() => {})),
       addGeoParquet: async (url, title) => {
         const { addGeoParquetLayer } = await import("./geoparquet-layer.js?v=0.54.0-queryui1");
         const result = await addGeoParquetLayer(this, { url, title });
@@ -9588,7 +9592,7 @@ export class UIController {
   /** Dropped files: projects, packages and pictures open as projects; local geodata is added as layers. */
   async #importDroppedFiles(files) {
     const projectName = /\.(?:png|jpe?g|webp|gif|heic|heif|gis|gisx|gisbrief|gisclip|gmo|gmop|gisatlas|gmoatlas|gismap)$/i;
-    const dataName = /\.(?:csv|tsv|tab|txt|xlsx|xlsm|ods|xls|geojson|kml|kmz|parquet|geoparquet|las|laz|xyz|glb|gltf|obj|ply)$/i;
+    const dataName = /\.(?:csv|tsv|tab|txt|xlsx|xlsm|ods|xls|geojson|kml|kmz|parquet|geoparquet|las|laz|xyz|glb|gltf|obj|ply|spz|sog|splat|ksplat)$/i;
     const data = [];
     let project = null;
     for (const file of files) {
@@ -9644,6 +9648,7 @@ export class UIController {
             layer = await this.mapController.addLocalFile(file, null, { scene3d: { crs: crs.trim() } });
           }
         }
+        if (layer.type === "splat") { this.toast(`${layer.title} added in the middle of the map. Open Style to place, turn and size it.`); await this.#goToCapture(layer); continue; }
         if (layer.type === "pointcloud" || layer.type === "model") { this.toast(`${layer.title} added in 3D. Tilt the map to see it.`); await this.mapController.goToLayer(layer).catch(() => {}); continue; }
         this.toast(result?.truncated ? `Showing the first ${result.limit} features; SQL can query the full source. Local files require a project package for restoration.` : `${layer.title} added.${result ? " Local files require a project package for restoration." : ""}`);
         await this.mapController.goToLayerOnInitialLoad(layer).catch(() => {});
@@ -9942,7 +9947,7 @@ export class UIController {
         const dataDate = edited ? new Date(edited).toLocaleDateString(undefined, { year: "numeric", month: "short" }) : "";
         const more = actionMenuMarkup(`More for ${layer.title || "this layer"}`, `${layer.queryable && this.mapController.getCapabilities().includes("deck-3d") ? '<button data-layer-action="view3d" title="Show this layer as 3D columns, hexagons, squares or arcs">3D view</button>' : ""}<button data-layer-action="filter" title="Show only matching features on the map">Filter map</button>${layer.queryable || config.sourceType === "geoparquet" ? '<button data-layer-action="query-duckdb" title="Query, join or run spatial analysis on a copy of this layer">Query data</button>' : ''}${layer.queryable ? '<button data-layer-action="chart" title="Chart this layer in a panel linked to the map">Chart</button>' : ""}${layer.queryable ? '<button data-layer-action="flow" title="Make a flow graphic from this layer’s origin and destination fields">Flow graphic</button>' : ""}${layer.queryable && /point/i.test(layer.geometryType || "") ? '<button data-layer-action="hexbin" title="Summarise these points in hexagons: counts, density or a field\'s statistics">Hexagon map</button>' : ""}${layer.queryable && /polygon/i.test(layer.geometryType || "") && numericLayerFields(layer).length ? '<button data-layer-action="random-points" title="Place random points inside each polygon from a numeric field, such as one per 100 people">Random points</button>' : ""}${layer.queryable ? '<button data-layer-action="labels" title="Label features from their fields, a template or fixed text">Labels</button>' : ""}${layer.queryable ? '<button data-layer-action="working-filter" title="Save the features the filter shows as a new layer">Save filtered layer</button>' : ""}<button data-layer-action="source" title="Inspect this data source and open its publisher page">Source</button><button data-layer-action="refresh">Refresh</button><button data-layer-action="advanced-style" title="3D, animation, below ground, filter and saved styles">Advanced style</button><hr /><button data-layer-action="remove">Remove layer</button>`, { className: "layer-card__more" });
         return `<article class="layer-card" data-layer-uid="${escapeHtml(layer.uid)}">
-          <div class="layer-card__head"><label class="layer-toggle"><input type="checkbox" data-layer-visible ${layer.visible ? "checked" : ""} /><span></span></label><div><button type="button" class="layer-card__title" data-layer-action="style" title="Style ${escapeHtml(layer.title)}">${escapeHtml(layer.title)}</button><small>${escapeHtml(config.sourceType === "geoparquet" ? "GeoParquet" : config.sourceType)}${config.workingDataset ? ` · Temporary · ${config.workingDataset.complete === false ? "Incomplete" : "Complete"}` : ""}${config.definitionExpression ? " · Filtered" : ""}${config.refreshInterval ? ` · ${config.refreshInterval}m refresh` : ""}${dataDate ? ` · <span title="When the publisher last edited the data">Data ${escapeHtml(dataDate)}</span>` : ""}</small></div>${more}</div>
+          <div class="layer-card__head"><label class="layer-toggle"><input type="checkbox" data-layer-visible ${layer.visible ? "checked" : ""} /><span></span></label><div><button type="button" class="layer-card__title" data-layer-action="style" title="Style ${escapeHtml(layer.title)}">${escapeHtml(layer.title)}</button><small>${escapeHtml(config.sourceType === "geoparquet" ? "GeoParquet" : config.sourceType === "splat" ? "Photographic capture" : config.sourceType)}${config.workingDataset ? ` · Temporary · ${config.workingDataset.complete === false ? "Incomplete" : "Complete"}` : ""}${config.definitionExpression ? " · Filtered" : ""}${config.refreshInterval ? ` · ${config.refreshInterval}m refresh` : ""}${dataDate ? ` · <span title="When the publisher last edited the data">Data ${escapeHtml(dataDate)}</span>` : ""}</small>${config.sourceType === "splat" && layer.scene3dInfo ? `<small class="layer-card__placement">${escapeHtml(describePlacement(layer.scene3dInfo.match))}</small>` : ""}</div>${more}</div>
           <div class="layer-scale-note" data-layer-scale-note ${scaleMessage ? "" : "hidden"}><span data-scale-text>${escapeHtml(scaleMessage || "")}</span><button type="button" data-layer-action="ignore-scale" title="Draw this layer at every zoom level">Show anyway</button></div>
           <label class="opacity-row"><span>Opacity</span><input data-layer-opacity type="range" min="0" max="1" step="0.05" value="${layer.opacity}" /><output>${Math.round(layer.opacity * 100)}%</output></label>
           <div class="layer-card__actions layer-card__primary"><button data-layer-action="zoom">Zoom</button>${this.mapController.getQueryableLayer(layer.uid)?.queryable ? '<button data-layer-action="table">Table</button>' : ""}<button data-layer-action="style">Style</button>${config.workingDataset ? '<button data-layer-action="working-save">Save GeoJSON</button>' : ""}</div>
@@ -10197,6 +10202,8 @@ export class UIController {
     if (!layer) return;
     this.utilityStyleLayerUid = uid;
     const pane = document.querySelector("#utility-style-content");
+    if (layer.type === "pointcloud" && layer.scene3dInfo) { this.#openPointCloudStyle(layer, pane); return; }
+    if (layer.type === "splat" && layer.scene3dInfo) { this.#openSplatStyle(layer, pane); return; }
     const fields = (layer.fields ?? []).filter((field) => field?.name && !/^(?:geometry)$/i.test(field.type || ""));
     // Object IDs are storage keys, not meaningful values for classification or
     // 3D heights. Prefer a measurement-like field when a renderer has none.
@@ -10733,6 +10740,33 @@ export class UIController {
       if (scroller && scroller !== document.body) scroller.scrollTop += target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 12;
       target?.querySelector("input, select, button")?.focus({ preventScroll: true });
     });
+  }
+
+  /** The Style panel for a point cloud (pointcloud-controls.js): it has points to colour, not features to classify. */
+  #openPointCloudStyle(layer, pane) {
+    pane.innerHTML = `<div class="workspace-tool cartography-lab"><p class="eyebrow">Layer presentation</p><h3>Style ${escapeHtml(layer.title || "layer")}</h3>${this.#styleLayers().length ? `<label class="field"><span>Layer</span><select data-style-layer>${this.#styleLayerOptions(layer.uid)}</select></label>` : ""}<div data-point-cloud>${pointCloudControlsMarkup(layer)}</div></div>`;
+    pane.querySelector("[data-style-layer]")?.addEventListener("change", (event) => this.#openSymbologyUtility(event.target.value));
+    bindPointCloudControls(pane.querySelector("[data-point-cloud]"), { uid: layer.uid, mapController: this.mapController, events: this.events, error: (message) => this.error(message) });
+    this.#syncUtilityPanel("style");
+  }
+
+  /** The Style panel for a photographic capture (splat-controls.js): it is placed, not styled. */
+  #openSplatStyle(layer, pane) {
+    pane.innerHTML = `<div class="workspace-tool cartography-lab"><p class="eyebrow">Layer presentation</p><h3>Place ${escapeHtml(layer.title || "capture")}</h3>${this.#styleLayers().length ? `<label class="field"><span>Layer</span><select data-style-layer>${this.#styleLayerOptions(layer.uid)}</select></label>` : ""}<div data-splat-capture>${splatControlsMarkup(layer)}</div></div>`;
+    pane.querySelector("[data-style-layer]")?.addEventListener("change", (event) => this.#openSymbologyUtility(event.target.value));
+    bindSplatControls(pane.querySelector("[data-splat-capture]"), { uid: layer.uid, mapController: this.mapController, center: () => this.#mapCenter(), error: (message) => this.error(message) });
+    this.#syncUtilityPanel("style");
+  }
+
+  /** Fits a new capture in view, from the side: from straight above there is little to see. */
+  async #goToCapture(layer) {
+    await this.mapController.goToLayer(layer).catch(() => {});
+    this.#tiltFor3d(true);
+  }
+
+  #mapCenter() {
+    const { center } = globalThis.gisMapOnline.camera.get();
+    return [center[0], center[1]];
   }
 
   /** Tilts a flat view when a layer turns 3D, and lays it flat again afterwards. */
@@ -11442,7 +11476,7 @@ export class UIController {
         { label: "Import observation", primary: true, handler: async (event) => {
           const button = event.currentTarget; button.disabled = true;
           try {
-            const { FieldSessionController } = await import("./field-session-store.js?v=0.71.0-subsurface");
+            const { FieldSessionController } = await import("./field-session-store.js?v=0.108.0-captures");
             const field = this.fieldSessionController ||= new FieldSessionController(this.projectManager, this.events);
             await field.importBundle(bundle);
             this.dialog.close();

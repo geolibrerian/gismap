@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ASPRS_CLASSES, lasCrs, parseLas, readLasHeader } from "../js/pointcloud-las.js";
-import { parseXyz, pointColors, resolveColorMode } from "../js/pointcloud-color.js";
+import { classTexels, parseXyz, percentileRange, pointLegend, resolveColorMode } from "../js/pointcloud-color.js";
 import { INTERNATIONAL_FOOT, US_SURVEY_FOOT, builtinProjection, localFrame, unitFactor } from "../js/geo-frame.js";
 import { createAnimationClock } from "../js/animation-clock.js";
 import { normalizeScene3d, scene3dTypeFor } from "../js/scene3d.js";
@@ -90,13 +90,22 @@ test("thinning keeps every step-th point, and bad input is refused", () => {
 });
 
 test("colours: auto prefers RGB, then classes, then elevation; legends name ASPRS classes", () => {
-  const cloud = parseLas(makeLas({ points: POINTS }));
-  assert.equal(resolveColorMode(cloud), "rgb");
-  assert.deepEqual([...pointColors(cloud, "rgb").colors.slice(0, 3)], [1, 0, 0]);
-  const classes = pointColors({ ...cloud, rgb: null }, "auto");
-  assert.equal(classes.mode, "classification");
-  assert.deepEqual(classes.legend.map((entry) => entry.label), ["2 · Ground", "5 · High vegetation", "14 · Wire – conductor (phase)"]);
-  assert.equal(pointColors({ ...cloud, rgb: null, classification: null }, "classification").mode, "elevation");
+  const counts = new Array(256).fill(0);
+  [2, 5, 14].forEach((code) => { counts[code] = 1; });
+  const has = { rgb: true, classification: true };
+  assert.equal(resolveColorMode({ has, classCounts: counts }), "rgb");
+  const cloud = { has: { classification: true }, classCounts: counts };
+  assert.equal(resolveColorMode(cloud), "classification");
+  assert.equal(resolveColorMode(cloud, "intensity"), "elevation", "a mode the file has no values for falls back");
+  assert.equal(resolveColorMode({ has: { classification: true }, classCounts: [0, 50] }), "elevation", "unclassified points say nothing");
+  assert.equal(resolveColorMode({ has: { classification: true }, classCounts: [0, 500, 400, 0, 0, 0, 1, 20] }), "elevation", "ground and noise alone are better shown by elevation");
+  assert.deepEqual(pointLegend(cloud, "classification", null).map((entry) => entry.label), ["2 · Ground", "5 · High vegetation", "14 · Wire – conductor (phase)"]);
+  assert.deepEqual(pointLegend(cloud, "classification", null, { hideClasses: [2] }).map((entry) => entry.label), ["5 · High vegetation", "14 · Wire – conductor (phase)"]);
+  assert.deepEqual(pointLegend(cloud, "elevation", [10, 30]).map((entry) => entry.label), ["10.0 m", "20.0 m", "30.0 m"]);
+  const alpha = (options) => { const texels = classTexels(options); return [2, 5, 7].map((code) => texels[code * 4 + 3]); };
+  assert.deepEqual([alpha(), alpha({ classes: [2, 5] }), alpha({ classes: [2, 5], hideClasses: [5] })], [[255, 255, 255], [255, 255, 0], [255, 0, 0]]);
+  const [low, high] = percentileRange([...Array.from({ length: 100 }, (_, i) => i), 1e6]);
+  assert.ok(low < 5 && high < 100, "one stray point does not stretch the colours");
   const xyz = parseXyz("x y z\n1 2 3\n4,5,6,255,0,0\n");
   assert.deepEqual([xyz.count, xyz.rgb !== null, [...xyz.positions]], [2, true, [1, 2, 3, 4, 5, 6]]);
 });

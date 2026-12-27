@@ -5,20 +5,24 @@
   "title": "LiDAR point clouds and 3D models (utility and vegetation data)",
   "status": "experimental",
   "question": "Can an AI agent put a LiDAR point cloud or a CAD model on a shareable 3D map?",
-  "answer": "Yes, on the MapLibre engine. A pointcloud layer reads LAS or LAZ (with its CRS) or XYZ text; a model layer reads glTF/GLB, OBJ or PLY placed at an anchor or from projected coordinates. Both draw with three.js on the map and travel in a #map=json: link, colored by RGB, ASPRS class, elevation or intensity, with a class filter for wires, towers and vegetation.",
+  "answer": "Yes, on the MapLibre engine. A pointcloud layer streams COPC (.copc.laz) or EPT (ept.json), or reads a whole LAS, LAZ or XYZ file; a model layer reads glTF/GLB, OBJ or PLY placed at an anchor or from projected coordinates; a splat layer reads a photographic capture (Gaussian splats) placed at an anchor. All draw on the map and travel in a #map=json: link, colored by RGB, ASPRS class, elevation, intensity or return number, with a class filter for wires, towers and vegetation.",
   "triggers": [
     "Show this LiDAR LAZ file on a map",
     "Show only vegetation and conductor wires from this point cloud",
     "Place this glTF transmission tower model at these coordinates",
-    "Put the CAD model of this substation on the map in 3D"
+    "Put the CAD model of this substation on the map in 3D",
+    "Put this Gaussian splat capture on the map"
   ],
   "inputTypes": [
+    "COPC (.copc.laz), streamed",
+    "EPT (ept.json), streamed",
     "LAS 1.0–1.4 (point formats 0–10)",
     "LAZ (LASzip)",
     "XYZ / PTS text",
     "glTF / GLB",
     "OBJ",
-    "PLY"
+    "PLY (mesh or capture)",
+    "SPZ, SOG, SPLAT, KSPLAT captures"
   ],
   "inputs": {
     "required": [
@@ -38,11 +42,19 @@
       },
       {
         "name": "colorBy",
-        "description": "auto, rgb, classification, elevation or intensity."
+        "description": "auto, rgb, classification, elevation, intensity or returns."
+      },
+      {
+        "name": "hideClasses",
+        "description": "ASPRS classes to leave out, such as [7, 18] for noise."
+      },
+      {
+        "name": "elevationRange",
+        "description": "[low, high] surveyed elevations in metres to keep; null leaves an end open."
       },
       {
         "name": "anchor",
-        "description": "Model placement [lon, lat, altitude]; heading, scale and upAxis adjust it."
+        "description": "Model or capture placement [lon, lat, altitude]; heading, scale and upAxis adjust it, and pitch and roll for captures."
       },
       {
         "name": "heightReference",
@@ -109,7 +121,7 @@
     },
     {
       "stage": "execute",
-      "action": "Write #map=json: with layers [{ url, type: \"pointcloud\" | \"model\", scene3d: {...} }], or call layers.add(url, { type, scene3d }) in an open page.",
+      "action": "Write #map=json: with layers [{ url, type: \"pointcloud\" | \"model\" | \"splat\", scene3d: {...} }], or call layers.add(url, { type, scene3d }) in an open page.",
       "interfaces": [
         "declarative-url",
         "in-browser-api"
@@ -144,7 +156,7 @@
   "artifact": {
     "type": "map",
     "schema": "https://gismap.online/schemas/map-v1.schema.json",
-    "structure": "map-v1 with pointcloud or model layers and their scene3d options."
+    "structure": "map-v1 with pointcloud, model or splat layers and their scene3d options."
   },
   "outputs": [
     {
@@ -168,9 +180,10 @@
   ],
   "limitations": [
     "MapLibre engine only, flat (Mercator) map; the globe and the ArcGIS engine do not draw these layers.",
-    "Whole files load into the browser: large clouds are thinned to maxPoints (default 1.5 million). Streaming formats (COPC, EPT, 3D Tiles) are not supported yet.",
+    "COPC and EPT stream the detail the view needs, up to maxPoints (default 1.5 million; fewer on phones). Other LAS, LAZ and XYZ files load whole and are thinned to maxPoints, so convert large surveys to COPC. COPC needs a host that answers byte-range requests. 3D Tiles are not supported yet.",
     "No point picking, clearance measurement or IFC/DWG/DXF yet; convert CAD to glTF.",
-    "LAZ decoding loads laz-perf (WebAssembly) and reprojection loads proj4; unknown EPSG codes are looked up on epsg.io."
+    "Captures (splat) show how a place looked and start as a guess unless you know their position and scale; do not measure from them. A person can line one up in Style by clicking matching spots, which shows the error in meters. The whole file is downloaded.",
+    "Reprojection loads proj4 from a CDN; unknown EPSG codes are looked up on epsg.io."
   ],
   "recovery": [
     "\"does not say which coordinate system\": add scene3d.crs.",
@@ -254,6 +267,43 @@
       "checks": [
         "Loaded through layers.add with classes [2] and the reveal animation running on the shared clock (mid-reveal screenshot).",
         "This sample has only unclassified and ground classes; vegetation and wire classes need a classified utility survey."
+      ]
+    },
+    {
+      "checkedOn": "2026-10-21",
+      "checkedVersion": "0.53.0",
+      "title": "10.7 million points, streamed",
+      "prompt": "Show this COPC point cloud by class without its noise: https://s3.amazonaws.com/hobu-lidar/autzen-classified.copc.laz",
+      "dataset": [
+        {
+          "label": "Autzen Stadium, Eugene, Oregon, classified (COPC, 10.7 million points, Hobu)",
+          "url": "https://s3.amazonaws.com/hobu-lidar/autzen-classified.copc.laz"
+        }
+      ],
+      "url": "https://gismap.online/#map=json:%7B%22version%22%3A1%2C%22title%22%3A%22Autzen%20Stadium%20LiDAR%2C%20streamed%22%2C%22basemap%22%3A%22gray-vector%22%2C%22legend%22%3Atrue%2C%22layers%22%3A%5B%7B%22url%22%3A%22https%3A%2F%2Fs3.amazonaws.com%2Fhobu-lidar%2Fautzen-classified.copc.laz%22%2C%22type%22%3A%22pointcloud%22%2C%22title%22%3A%22Autzen%20Stadium%20(COPC)%22%2C%22scene3d%22%3A%7B%22colorBy%22%3A%22classification%22%2C%22hideClasses%22%3A%5B7%2C18%5D%7D%7D%5D%7D",
+      "spec": {
+        "version": 1,
+        "title": "Autzen Stadium LiDAR, streamed",
+        "basemap": "gray-vector",
+        "legend": true,
+        "layers": [
+          {
+            "url": "https://s3.amazonaws.com/hobu-lidar/autzen-classified.copc.laz",
+            "type": "pointcloud",
+            "title": "Autzen Stadium (COPC)",
+            "scene3d": {
+              "colorBy": "classification",
+              "hideClasses": [
+                7,
+                18
+              ]
+            }
+          }
+        ]
+      },
+      "status": "rendered",
+      "checks": [
+        "Opened from this link in a desktop browser (local server): about 1.48 million of 10,653,336 points drawn for the opening view in EPSG:2992, lined up with the roads and river of the basemap; class colours and legend inspected."
       ]
     }
   ],

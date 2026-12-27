@@ -5,7 +5,7 @@
 // briefings and tours.
 import { validateRendererSpec } from "./renderer-spec.js?v=0.103.4-markers";
 import { SPATIAL_CHART_MODES, SPATIAL_CHART_TYPE } from "./spatial-chart.js?v=0.71.0-subsurface";
-import { createSlide, normalizeBriefing } from "./briefing-document.js?v=0.106.5-logo";
+import { createSlide, normalizeBriefing } from "./briefing-document.js?v=0.108.0-captures";
 
 export const LAYER_STYLE_TYPE = "gismap-layer-style";
 export const LAYER_STYLE_VERSION = 1;

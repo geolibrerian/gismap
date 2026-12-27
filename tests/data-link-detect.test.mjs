@@ -37,6 +37,8 @@ test("stage 1 recognises each type GISMap loads from the link alone", () => {
     "https://tile.openstreetmap.org/{z}/{x}/{y}.png": "raster-tiles",
     "https://martin.example.org/roads/tile.json": "vector-tiles",
     "https://example.org/data/trade-flows.csv": "csv",
+    "https://example.org/captures/bridge.spz": "splat",
+    "https://example.org/models/bridge.ply": "model",
   };
   for (const [link, type] of Object.entries(cases)) assert.equal(top(link), type, link);
 });

@@ -1,22 +1,33 @@
 import { BRAND } from "./brand.js";
 import { APP_VERSION } from "./version.js?v=0.54.0-print";
-import { DataMapNotesRegistry, normalizeDataMapNotes } from "./data-map-notes.js?v=0.71.0-subsurface";
+import { DataMapNotesRegistry, normalizeDataMapNotes } from "./data-map-notes.js?v=0.108.0-captures";
 import { NoteRelationshipsRegistry, normalizeNoteRelationships } from "./note-relationships.js?v=0.2.0";
 import { previewMapNoteTasks, prepareMapNoteTasks } from "./map-note-task-planner.js?v=0.1.0";
-import { MapNotesRegistry, normalizeNotes } from "./map-notes.js?v=0.71.0-subsurface";
+import { MapNotesRegistry, normalizeNotes } from "./map-notes.js?v=0.108.0-captures";
 import { applicationToLegacyPresentation, normalizeApplicationConfig } from "./application-config.js?v=0.68.0-charts1";
 import { normalizeDataCatalog } from "./data-catalog.js?v=0.18.2";
 import { normalizeSkin, normalizeSkinColors } from "./skin-catalog.js?v=0.83.0-infographics";
 import { normalizeMapColors } from "./basemap-themes.js?v=0.53.0-mapcolors1";
 import { normalizeMobileWorkflow } from "./mobile-feed-store.js?v=0.18.7";
-import { normalizeBriefing } from "./briefing-document.js?v=0.106.5-logo";
-import { importCinematicSpec } from "./cinematic/state.js?v=0.102.2-umd-loader";
-import { normalizeCinematicClips } from "./cinematic/clip-model.js?v=0.102.2-umd-loader";
-import { composeSmartImage, embedProjectInPng, readProjectFromPng } from "./smart-image.js?v=0.82.0-geopdf";
+import { normalizeBriefing } from "./briefing-document.js?v=0.108.0-captures";
+import { importCinematicSpec } from "./cinematic/state.js?v=0.108.0-captures";
+import { normalizeCinematicClips } from "./cinematic/clip-model.js?v=0.108.0-captures";
+import { composeSmartImage, embedProjectInPng, readProjectFromPng } from "./smart-image.js?v=0.108.0-captures";
 import { normalizeCharts } from "./charting-tools.js?v=0.103.4-markers";
 import { stripProjectCredentials } from "./project-privacy.js?v=0.62.7-save-all";
 
 const STORAGE_KEY = "gismap-online:projects:v1";
+/** Packages are built in memory, so local files past this total cannot go into one. */
+export const PACKAGE_LOCAL_BYTES = 1024 ** 3;
+
+/** Throws, naming the largest file, when the map's local files are too big to package. */
+export function assertPackageSize(mapController, limit = PACKAGE_LOCAL_BYTES) {
+  const files = mapController.getLayers().filter((layer) => mapController.getLayerConfig(layer).projectPath).map((layer) => ({ title: layer.title, bytes: mapController.getLocalAsset(layer.uid)?.size || 0 })).filter(({ bytes }) => bytes);
+  if (files.reduce((sum, { bytes }) => sum + bytes, 0) <= limit) return;
+  const { title, bytes } = files.sort((left, right) => right.bytes - left.bytes)[0];
+  throw new Error(`This map's local files are too large for a project package (the limit is ${limit / 1024 ** 3} GB in all). The largest is ${title ? `"${title}"` : "a layer"} at ${(bytes / 1024 ** 3).toFixed(1)} GB. Remove that layer and add the file again after opening the project, or put the file online and add it by its address.`);
+}
+
 const TOUR_DEFAULTS = Object.freeze({ transitionMode: "smooth", lingerSeconds: 4, heading: 0, tilt: 0 });
 
 function finite(value, fallback) {
@@ -371,6 +382,9 @@ export class ProjectManager {
       geojson: "geojson",
       wfs: "wfs",
       "vector-tiles": "vector-tiles",
+      pointcloud: "pointcloud",
+      model: "model",
+      splat: "splat",
     };
     return lookup[type] || "arcgis-auto";
   }
@@ -432,6 +446,7 @@ export class ProjectManager {
   /** The .gisx project package, returned without downloading. */
   async createPackage() {
     if (!globalThis.JSZip) throw new Error("The ZIP library did not load.");
+    assertPackageSize(this.mapController);
     const project = this.#shareableSnapshot();
     const zip = new JSZip();
     for (const layer of this.mapController.getLayers()) {

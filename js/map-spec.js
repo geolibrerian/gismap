@@ -6,13 +6,13 @@
 // Older app links (`#map=z…` holding the compact share payload) still open; they
 // decode to map-v1 too. Pure functions only, so headless callers can build links.
 import { decodePayload, encodePayload } from "./link-codec.js?v=0.21.0";
-import { MAP_SPEC_JSON_LIMIT, QR_SAFE_LENGTH, readShare } from "./map-share.js?v=0.106.5-logo";
-import { SHARE_BASEMAPS, SHARE_LAYER_TYPES, SHARE_LIMITS, sanitizeSharedResourceUrl } from "./share.js?v=0.71.0-subsurface";
+import { MAP_SPEC_JSON_LIMIT, QR_SAFE_LENGTH, readShare } from "./map-share.js?v=0.108.0-captures";
+import { SHARE_BASEMAPS, SHARE_LAYER_TYPES, SHARE_LIMITS, sanitizeSharedResourceUrl } from "./share.js?v=0.108.0-captures";
 import { validateRendererSpec } from "./renderer-spec.js?v=0.103.4-markers";
-import { normalizeBriefing, validateBriefing } from "./briefing-document.js?v=0.106.5-logo";
-import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "./scene3d.js?v=0.1.0";
+import { normalizeBriefing, validateBriefing } from "./briefing-document.js?v=0.108.0-captures";
+import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "./scene3d.js?v=0.108.0-captures";
 import { normalizeSubsurface, normalizeUnderground } from "./subsurface.js?v=0.103.4-markers";
-import { CINEMATIC_EFFECT_TYPES, normalizeLayerEffect } from "./cinematic/cinematic-effects.js?v=0.102.2-umd-loader";
+import { CINEMATIC_EFFECT_TYPES, normalizeLayerEffect } from "./cinematic/cinematic-effects.js?v=0.108.0-captures";
 import { VIEW3D_TYPES, normalizeView3d } from "./view3d.js?v=0.1.0";
 import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.83.0-infographics";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
@@ -162,7 +162,7 @@ export function validateMapSpec(input, { allowHttp = false } = {}) {
     if (raw.scene3d !== undefined) {
       const kind = SCENE3D_TYPES.includes(type) ? type : scene3dTypeFor(raw.url);
       try {
-        if (!kind) throw new Error("scene3d applies to pointcloud and model layers.");
+        if (!kind) throw new Error("scene3d applies to pointcloud, model and splat layers.");
         layer.scene3d = normalizeScene3d(raw.scene3d, kind);
       } catch (error) { issue("warning", "INVALID_SPEC", `${path}.scene3d`, `${error.message} The 3D options were ignored.`); }
     }

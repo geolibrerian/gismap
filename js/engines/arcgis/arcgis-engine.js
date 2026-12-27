@@ -6,11 +6,11 @@
 import { madeWithForPage, madeWithHtml } from "../../made-with.js?v=0.65.8-made-with";
 import { tourChapterPoint, tourMarkerDataUrl } from "../tour-markers.js?v=0.65.9-tourpins";
 import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.104.0-memory";
-import { arcgisMetadata } from "../../source-inspector.js?v=0.71.0-subsurface";
+import { arcgisMetadata } from "../../source-inspector.js?v=0.108.0-captures";
 import { MARKER_SYMBOLS, chooseStyleField, compileRenderer, markerSymbolName, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.103.4-markers";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
 import { DEFAULT_LIMITS } from "../../data/memory-profile.js?v=0.104.0-memory";
-import { ENGINE_CAPABILITIES, unsupported } from "../engine-interface.js?v=0.104.0-memory";
+import { ENGINE_CAPABILITIES, unsupported } from "../engine-interface.js?v=0.108.0-captures";
 import { loadArcGISRuntime } from "./arcgis-loader.js?v=0.38.0";
 import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0.53.0-gallery1";
 import { normalizeSpatialChart } from "../../spatial-chart.js?v=0.71.0-subsurface";

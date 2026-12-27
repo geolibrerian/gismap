@@ -1,8 +1,8 @@
 // Data-driven slides store a small declarative filter, never executable SQL.
-import { MAX_SLIDES, addSlide, createSlide, normalizeBriefing } from './briefing-document.js?v=0.106.5-logo';
-import { previewFilterSeries } from './briefing-series-preview.js?v=0.106.5-logo';
-import { isDateField } from './briefing-timeline-dates.js?v=0.106.5-logo';
-import { isYearField } from './briefing-timeline.js?v=0.106.5-logo';
+import { MAX_SLIDES, addSlide, createSlide, normalizeBriefing } from './briefing-document.js?v=0.108.0-captures';
+import { previewFilterSeries } from './briefing-series-preview.js?v=0.108.0-captures';
+import { isDateField } from './briefing-timeline-dates.js?v=0.108.0-captures';
+import { isYearField } from './briefing-timeline.js?v=0.108.0-captures';
 
 export function seriesWhere(filter, fields) {
   if (!Array.isArray(fields) || !fields.some(f => f?.name === filter?.field) ||
