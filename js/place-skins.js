@@ -30,7 +30,7 @@ export const PLACE_SKINS = Object.freeze([
   skin("asia", "celadon", "Celadon", "Jade glaze with a fine crackle", "light", "East Asia", [100, 21, 146, 50]),
   skin("asia", "monsoon", "Monsoon", "Wet leaves, slate and marigold", "dark", "South Asia", [66, 5, 97, 30]),
   skin("asia", "tilework", "Tilework", "Turquoise tile on desert brick", "light", "West and Central Asia", [35, 12, 63, 38], [44, 30, 88, 50]),
-  skin("asia", "rice-terrace", "Rice Terrace", "Flooded fields in stepped greens", "light", "Southeast Asia", [92, -11, 131, 22]),
+  skin("asia", "rice-terrace", "Terrace View", "Flooded fields in stepped greens", "light", "Southeast Asia", [92, -11, 131, 22]),
 
   skin("europe", "aegean", "Aegean", "Whitewash and deep sea blue", "light", "The Mediterranean", [-10, 34.5, 4, 43], [4, 34.5, 30, 43.4]),
   skin("europe", "fjord", "Fjord", "Deep water, slate and boathouse red", "dark", "The Nordic countries", [4, 55, 32, 72], [-25, 62, -13, 67]),
