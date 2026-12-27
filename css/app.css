@@ -439,8 +439,8 @@ body.utility-resizing iframe, body.utility-resizing canvas { pointer-events: non
 .mobile-drawer-handle { display:none; }
 .mobile-workflow { display:none; }
 .empty-state--layers p { margin:0 0 10px; }
-.empty-state__actions { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
-.empty-state__actions button { min-height:38px; padding:7px 8px; border:1px solid var(--line); border-radius:var(--ui-radius-small); color:var(--ink); background:var(--surface); font-size:12px; font-weight:600; }
+.empty-state__actions { display:flex; flex-wrap:wrap; gap:8px; }
+.empty-state__actions button { flex:1 1 auto; white-space:nowrap; min-height:38px; padding:7px 8px; border:1px solid var(--line); border-radius:var(--ui-radius-small); color:var(--ink); background:var(--surface); font-size:12px; font-weight:600; }
 .empty-state__actions button:hover { border-color:var(--green-2); color:var(--green-2); }
 /* Workflow screens (Field tasks, Workflows) share the active skin. On a
    phone they fill the space between the brand bar and the bottom navigation;
@@ -1168,7 +1168,7 @@ body.briefing-map-select #view-div, body.briefing-map-select .esri-view-surface 
 .feed-card__more button { min-height:30px; padding:4px 10px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--green); font-size:12px; font-weight:700; }
 .share-export { display:grid; gap:12px; }
 .share-export__grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px; }
-.share-export__card { display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; column-gap:10px; row-gap:3px; align-items:start; min-height:96px; padding:14px; border:1px solid var(--line); border-radius:var(--ui-radius,10px); background:var(--surface); color:var(--ink); text-align:left; cursor:pointer; transition:border-color .15s, transform .15s, box-shadow .15s; }
+.share-export__card { display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto 1fr; column-gap:10px; row-gap:3px; align-items:start; min-height:96px; padding:14px; border:1px solid var(--line); border-radius:var(--ui-radius,10px); background:var(--surface); color:var(--ink); text-align:left; cursor:pointer; transition:border-color .15s, transform .15s, box-shadow .15s; }
 .share-export__card:hover:not(:disabled) { border-color:var(--green); transform:translateY(-1px); box-shadow:0 8px 20px rgb(0 0 0 / 10%); }
 .share-export__card:disabled { opacity:.55; cursor:not-allowed; }
 .share-export__icon { grid-row:span 2; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:color-mix(in srgb, var(--green) 14%, var(--surface)); color:var(--green); font-size:17px; }
@@ -1464,6 +1464,8 @@ body.si-preview-embed .si-embed-rail { display:grid; }
 @media (pointer: coarse) { .atlas-chapter > div > button[data-atlas-rename] { min-width: 48px; min-height: 48px; font-size: 14px; } .action-menu__trigger { width: 48px; height: 48px; } .action-menu :is(button, a) { min-height: 48px; font-size: 16px; } }
 .atlas-settings { display: grid; gap: 14px; }
 .atlas-settings .field { margin: 0; }
+.atlas-settings .field-grid { row-gap: 14px; }
+.atlas-settings .field + .field-grid { margin-top: 14px; }
 .atlas-chapter { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; padding: 8px; border-bottom: 1px solid var(--line); }.atlas-chapter > button { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 8px; border: 0; color: var(--ink); background: transparent; text-align: left; cursor: pointer; }.atlas-chapter > button span { grid-row: span 2; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: white; background: var(--green-2); font-size: 10px; }.atlas-chapter small { grid-column: 2; color: var(--muted); }
 .atlas-geocoder { margin: 2px 0 15px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
 .atlas-geocoder .field { margin-bottom: 8px; }
@@ -3472,16 +3474,27 @@ body.briefing-v2 .briefing-data-dock :is(.briefing-select__add-slides, .briefing
 .infographic-editor__check small { color: var(--muted); font-size: 11px; }
 
 /* Data › Add data from a link */
-.link-loader { display: grid; gap: 10px; }
+.link-loader { display: grid; gap: 16px; }
 .link-loader .field { margin-bottom: 0; }
-.link-loader [hidden] { display: none; }
-.link-loader__card:empty { display: none; }
-.link-loader__file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
-.link-loader__file button { min-height: 36px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--surface); font-weight: 600; cursor: pointer; }
-.link-loader__result { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--ui-radius-small, 6px); background: var(--surface); color: var(--ink); }
+.link-loader .field-grid { gap: 12px; }
+.link-loader [hidden], .link-loader__card:empty, .link-loader [data-link-status]:empty { display: none; }
+.link-loader__choice { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: var(--ui-radius, 10px); background: var(--surface); }
+.link-loader__choice header { display: grid; gap: 4px; min-width: 0; }
+.link-loader__choice :is(h3, .form-note) { margin: 0; }
+.link-loader__url { width: 100%; min-width: 0; min-height: 40px; padding: 8px 12px; border: 1px solid var(--border-strong, var(--line)); border-radius: var(--ui-radius-small, 6px); color: var(--ink); background: var(--surface); }
+.link-loader__go { justify-self: end; }
+.link-loader__choice--file { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.link-loader__choice--file header { flex: 1 1 200px; }
+.link-loader__choice--file .link-loader__go { margin-left: auto; }
+.link-loader__or { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--muted); }
+.link-loader__or::before, .link-loader__or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+@media (max-width: 480px) {
+  .link-loader__go { flex: 1 1 100%; justify-self: stretch; min-height: 44px; }
+}
+.link-loader__result { display: grid; gap: 4px; padding: 12px; border: 1px solid transparent; border-radius: var(--ui-radius-small, 6px); background: var(--paper); color: var(--ink); }
 .link-loader__result.is-verified { border-color: var(--green-2); }
-.link-loader__result p { margin: 0; font-size: 13px; line-height: 1.5; }
-.link-loader__kind { font: 700 11px/1.3 var(--ui-font, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: var(--green-2); }
+.link-loader__result p { margin: 0; }
+.link-loader__kind { font-weight: 700; color: var(--green-2); }
 .link-loader__result.is-unknown .link-loader__kind { color: var(--muted); }
 .link-loader__confidence { font-weight: 700; }
 .link-loader__layers { margin: 0; padding-left: 18px; font-size: 13px; columns: 2; column-gap: 18px; }

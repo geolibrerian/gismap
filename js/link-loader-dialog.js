@@ -31,16 +31,16 @@ const wfsTypeName = (url) => { try { const params = new URL(url).searchParams; r
  */
 export function openLinkLoader(ui, loaders, { prefill = "", fetchImpl = globalThis.fetch } = {}) {
   ui.openDialog({
-    eyebrow: "Data",
+    eyebrow: "",
     title: "Add data",
+    // Two ways in, each a card with its own button, so neither reads as part of the other.
     content: `<div class="link-loader" data-link-loader>
-      <label class="field" for="link-loader-url"><span>Paste a link to a service, feed or file</span>
-        <input id="link-loader-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…/FeatureServer, …?SERVICE=WMS, …/data.geojson, a Google Sheet">
-      </label>
+      <section class="link-loader__choice" aria-labelledby="link-loader-link-title">
+      <header><h3 id="link-loader-link-title">Paste a link</h3>
+        <p class="form-note" id="link-loader-link-hint">ArcGIS, WMS, WFS, OGC API Features, GeoJSON, GeoParquet, vector tiles, PMTiles, CSV or a Google Sheet.</p></header>
+      <input id="link-loader-url" class="link-loader__url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" aria-labelledby="link-loader-link-title" aria-describedby="link-loader-link-hint">
       <p class="form-note" data-link-notes hidden></p>
-      <div class="link-loader__card" data-link-card aria-live="polite">
-        <p class="form-note">GISMap recognises ArcGIS services and directories, WMS, WFS, OGC API Features, GeoJSON, GeoParquet, vector tiles, PMTiles, CSV files and Google Sheets.</p>
-      </div>
+      <div class="link-loader__card" data-link-card aria-live="polite"></div>
       <div class="field-grid" data-link-settings hidden>
         <label class="field" for="link-loader-type"><span>Open as</span><select id="link-loader-type"><option value="">Choose a type…</option>${linkTypeOptions().map(({ type, label }) => `<option value="${type}">${escapeHtml(label)}</option>`).join("")}</select></label>
         <label class="field" for="link-loader-title" data-link-setting="title"><span>Layer title <small>optional</small></span><input id="link-loader-title" autocomplete="off"></label>
@@ -49,12 +49,15 @@ export function openLinkLoader(ui, loaders, { prefill = "", fetchImpl = globalTh
         <label class="field" for="link-loader-refresh" data-link-setting="refresh" hidden><span>Refresh every <small>minutes; 0 for never</small></span><input id="link-loader-refresh" type="number" min="0" step="0.5" value="0"></label>
       </div>
       <p class="form-note" data-link-status role="status"></p>
-      <div class="link-loader__file"><span>Or open a file from this device</span><button type="button" class="button--secondary" data-link-file>Choose a file</button></div>
+      <button type="button" class="button--primary link-loader__go" data-link-add>Add</button>
+      </section>
+      <p class="link-loader__or"><span>or</span></p>
+      <section class="link-loader__choice link-loader__choice--file" aria-labelledby="link-loader-file-title">
+        <header><h3 id="link-loader-file-title">Open a file from this device</h3>
+          <p class="form-note">GeoJSON, KML, zipped shapefile, CSV, Excel, GeoParquet, LAS or a 3D model.</p></header>
+        <button type="button" class="button--secondary link-loader__go" data-link-file>Choose a file</button>
+      </section>
     </div>`,
-    actions: [
-      { label: "Cancel", handler: () => ui.dialog.close() },
-      { label: "Add", primary: true, handler: () => void add() },
-    ],
   });
   const root = ui.dialog.querySelector("[data-link-loader]");
   const $ = (selector) => root.querySelector(selector);
@@ -63,7 +66,8 @@ export function openLinkLoader(ui, loaders, { prefill = "", fetchImpl = globalTh
   $("[data-link-file]").addEventListener("click", () => { ui.dialog.close(); loaders.chooseFile(); });
   const typeSelect = $("#link-loader-type");
   const titleInput = $("#link-loader-title");
-  const button = ui.dialog.querySelector("#dialog-actions .button--primary");
+  const button = $("[data-link-add]");
+  button.addEventListener("click", () => void add());
   const session = ui.dialogSession;
   const alive = () => ui.dialog.open && root.isConnected && (session === undefined || ui.dialogSession === session);
   let detection = null;
