@@ -294,7 +294,7 @@ body.briefing-presenting #app #viewDiv { inset: 0; }
 .map-notes-panel [data-map-note-error]:empty { display: none; }
 .cartography-lab .display-checkbox input { flex: 0 0 auto; margin: 0 6px 0 0; }
 .cartography-lab__actions { align-items: center; }
-.studio-header [data-panel-top-nav], body.fieldwork-desktop .field:has(#navigation-layout) { display: none; }
+.studio-header [data-panel-top-nav], body.fieldwork-desktop .field:has(#navigation-layout), :root:not([data-layout="classic"]) .display-settings .settings-row:has(#navigation-layout) { display: none; }
 :root[data-skin="gismap"] .studio-header .brand { background: transparent; }
 /* Highway's classic sidebar brand (72px tall, own border) would overflow the 56px top bar. */
 :root[data-skin="highway"] .studio-header .brand { height: 56px; padding: 4px 8px; border: 0; background: transparent; }
@@ -862,9 +862,10 @@ body.fieldwork-desktop #app .sidebar__scroll > .panel > summary span { font-size
   body.utility-panel-open .map-nav { max-height: max(48px, calc(100dvh - var(--mobile-utility-height, min(50dvh, 620px)) - var(--mobile-sheet-bottom) - 56px)); }
   .map-nav button, .map-camera-menu > summary { min-height: 44px; min-width: 44px; }
 
-  .mobile-menu-drawer .menu__label { padding-top: 16px; font-size: var(--type-meta); letter-spacing: normal; text-transform: none; }
   .mobile-menu-drawer .menu__content :is(button, .menu__link) { min-height: 44px; font-size: 16px; }
   .mobile-menu-drawer__header button { width: 44px; height: 44px; }
+  /* A finger that scrolls past an item leaves no mark on it. */
+  @media (hover: none) { #mobile-menu-drawer .menu__content button:not(.is-active, :active):hover { color: var(--ink); background: none; } }
 
   /* Messages sit above the bottom bar while a full screen is open, so they never cover its title or close button. */
   body:is(.mobile-menu-open, .mobile-workflow-open) .toast-region { top: auto; bottom: calc(76px + env(safe-area-inset-bottom)); }
@@ -957,3 +958,30 @@ body.fieldwork-desktop:not(.shared-embed, .shared-tour-only) #app:is(:not([data-
 .side-news__art .night-land { fill: #101a26; }
 .side-news__art .night-street path { fill: none; stroke: #26374a; stroke-width: 2.5; }
 .side-news__art .night-water { fill: #17405c; }
+
+/* Display settings: four short tabs of rows, each a name on the left and its control on the right.
+   The rows fit the docked panel and phones as they are; only the controls narrow. */
+.app-dialog:has(.display-settings) .dialog__shell { grid-template-rows: auto minmax(0, 1fr) auto; }
+.app-dialog--docked:has(.display-settings) .dialog__shell { grid-template-rows: minmax(0, 1fr) auto; }
+#app-dialog .dialog__content:has(> .display-settings) { padding-top: 0; }
+.display-settings { min-height: 410px; container-type: inline-size; }
+.display-settings .studio-tabs { position: sticky; z-index: 1; top: 0; gap: 24px; margin-bottom: 8px; background: var(--surface-app); }
+.display-settings .studio-tabs button { min-height: 48px; white-space: nowrap; }
+.display-settings .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--border-subtle); }
+.display-settings .settings-row:last-child { border-bottom: 0; }
+.display-settings .settings-row > span:first-child { flex: 1; min-width: 0; color: var(--text-primary); font-weight: 500; }
+.display-settings .settings-row__text { display: grid; gap: 2px; }
+.display-settings .settings-row small { color: var(--text-muted); font-weight: 400; }
+.display-settings .settings-row:is(.field) :is(select, input) { flex: 0 0 min(240px, 50cqi); width: min(240px, 50cqi); min-height: 40px; padding: 8px 12px; }
+.display-settings .settings-row select {
+  appearance: none; padding-right: 36px; text-overflow: ellipsis; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(-45deg, transparent 50%, var(--text-muted) 50%);
+  background-position: right 19px center, right 14px center; background-size: 5px 5px; background-repeat: no-repeat;
+}
+.display-settings .settings-row:has(> input[type="checkbox"]) { cursor: pointer; }
+.display-settings .settings-row > input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--action-primary); cursor: pointer; }
+.display-settings .settings-row:has(:disabled) { opacity: .5; }
+.display-settings .settings-color { display: inline-flex; align-items: center; gap: 12px; }
+.display-settings .settings-color output { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.display-settings .settings-color input { width: 56px; height: 40px; padding: 4px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--surface-panel); cursor: pointer; }
+.display-settings .form-note { margin: 12px 0 0; }

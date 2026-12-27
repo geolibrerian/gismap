@@ -40,7 +40,8 @@
     "undergroundTitle": "Fade the ground to see pipes, tunnels, wells and rock drawn below it (Style › Below ground)",
     "groundShowing": "Ground showing",
     "groundShowingLabel": "How much of the ground shows in the underground view",
-    "basemapGallery": "Basemap gallery"
+    "basemapGallery": "Basemap gallery",
+    "mapEngineTitle": "MapLibre draws open 3D terrain, basemaps, GeoJSON and ArcGIS services. KML services and some widgets need the ArcGIS engine."
   },
   "modes": {
     "interfaceSkin": "Interface Skin…",
@@ -107,5 +108,10 @@
     "flowMap": "Flow Map",
     "customTools": "Custom tools",
     "runJavascriptTool": "Run JavaScript tool…"
+  },
+  "phone": {
+    "open": "Open a file or photo",
+    "guides": "Guides",
+    "more": "More"
   }
 }

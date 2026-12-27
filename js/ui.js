@@ -3,6 +3,7 @@ import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.106.0-simplify";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { renderNotesHub } from "./notes-hub.js?v=0.55.0-fieldwork1";
+import { bindPhoneMenu, closePhoneMenuFolds, foldPhoneMenu } from "./phone-menu.js?v=0.109.1-phone";
 import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
 import { openDataMapNotesPanel } from "./data-map-notes-panel.js?v=0.73.0-si-notes";
 import { refreshMapNoteWorkflow } from "./map-note-workflow-ui.js?v=0.1.0";
@@ -16,16 +17,16 @@ import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
-import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.107.0-news";
-import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.107.0-news";
-import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.107.0-news";
-import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.107.0-news";
+import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.109.1-phone";
+import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.109.1-phone";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.109.1-phone";
+import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.109.1-phone";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.108.0-captures";
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.108.0-captures";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.108.0-captures";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.108.1-glass";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.109.1-phone";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.82.0-geopdf";
@@ -48,7 +49,7 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.108.1-glass";
+import { BriefingSlides } from "./briefing-slides.js?v=0.109.1-phone";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.108.0-captures";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -95,7 +96,7 @@ import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } 
 import { normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
 import { defaultRun } from "./text-boxes.js?v=0.65.0-paths";
-import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.107.0-news";
+import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.109.1-phone";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 const DISPLAY_SETTINGS_KEY = "gismap-online:display:v1";
@@ -563,26 +564,10 @@ export class UIController {
     close.textContent = "×";
     header.append(title, close);
     const mobileMenu = desktopMenu.cloneNode(true);
-    // Dashboard Studio (the old dashboard-builder item) is a desktop editor: phones keep the map workflows.
-    mobileMenu.querySelectorAll('[data-action^="dashboard-"]').forEach((item) => item.remove());
-    mobileMenu.querySelectorAll('[data-i18n="menu:tools.dashboards"]').forEach((label) => {
-      if (label.nextElementSibling?.tagName === "HR") label.nextElementSibling.remove();
-      label.remove();
-    });
-    // Phones take notes in the field: Field notes stays; Map notes (desktop data annotation) does not.
-    mobileMenu.querySelectorAll('[data-action="mode-data-map-notes"]').forEach((item) => item.remove());
     const workflows = mobileMenu.querySelector(".desktop-workflows-menu");
     workflows?.classList.remove("desktop-workflows-menu");
     workflows?.removeAttribute("data-desktop-only");
-    const workflowTrigger = workflows?.querySelector(".menu__trigger");
-    if (workflowTrigger) {
-      workflowTrigger.firstChild.textContent = "Modes";
-    }
-    workflows?.querySelector('[data-action="map-presentation"]')?.replaceChildren(document.createTextNode("Interface Skin…"));
-    workflows?.querySelector('[data-mobile-workflow="briefing"]')?.replaceChildren(document.createTextNode("Briefing"));
-    workflows?.querySelector('[data-mobile-workflow="tours"]')?.replaceChildren(document.createTextNode("Tours"));
-    workflows?.querySelector(".menu__link--field")?.replaceChildren(document.createTextNode("Field Mode"));
-    workflows?.querySelector('[data-mobile-workflow="map"]')?.replaceChildren(document.createTextNode("Map tools"));
+    foldPhoneMenu(mobileMenu);
     drawer.replaceChildren(header, mobileMenu);
   }
 
@@ -594,11 +579,15 @@ export class UIController {
         const selectingConsolidated = document.body.dataset.navigationLayout === "top"
           && menu.closest(".menu-bar")?.classList.contains("is-consolidated-open");
         const open = selectingConsolidated || !menu.classList.contains("is-open");
-        document.querySelectorAll(".menu.is-open").forEach((item) => item.classList.remove("is-open"));
+        document.querySelectorAll(".menu.is-open").forEach((item) => {
+          item.classList.remove("is-open");
+          item.querySelector(".menu__trigger")?.setAttribute("aria-expanded", "false");
+        });
         menu.classList.toggle("is-open", open);
         trigger.setAttribute("aria-expanded", String(open));
       });
     });
+    bindPhoneMenu(document.querySelector("#mobile-menu-drawer"));
     document.querySelectorAll(".menu-bar__all-trigger").forEach((trigger) => {
       trigger.addEventListener("click", (event) => {
         event.stopPropagation();
@@ -760,6 +749,7 @@ export class UIController {
       document.querySelector("#mobile-menu-toggle").classList.toggle("is-active", opening);
       document.body.classList.toggle("mobile-menu-open", opening);
       if (opening) {
+        closePhoneMenuFolds(drawer);
         this.#dismissWelcome();
         this.mobilePanelManager?.close();
         this.events.publish("mobile:panel-active", { panelId: null });
@@ -4289,10 +4279,6 @@ export class UIController {
     const capabilities = this.mapController.getCapabilities();
     const engine = this.mapController.getEngineId();
     syncEnginePickers(this.mapController);
-    document.querySelectorAll("[data-engine-hint]").forEach((hint) => {
-      hint.textContent = engine === "maplibre" ? "Open 3D terrain, basemaps, GeoJSON and ArcGIS services. KML services and some widgets still need the ArcGIS engine." : "";
-      hint.hidden = !hint.textContent;
-    });
     document.querySelectorAll("[data-basemap-picker]").forEach((select) => { select.innerHTML = this.#basemapOptionsMarkup(); });
     document.querySelectorAll("[data-ground-picker]").forEach((select) => { select.innerHTML = this.#groundOptionsMarkup(); });
     // 3D buildings are on unless turned off.
@@ -4501,24 +4487,43 @@ export class UIController {
     const { insightPosition, tablePosition } = current;
     const defaultBasemap = this.mapController.getDefaultBasemapId();
     const basemapOptions = this.#basemapOptionsMarkup(defaultBasemap);
+    // Appearance is kept per skin, so name the skin unless it is the house one.
+    const activeSkinId = normalizeSkin(document.documentElement.dataset.skin);
+    const skinLabel = activeSkinId === DEFAULT_SKIN ? "" : INTERFACE_SKINS.find(({ id }) => id === activeSkinId)?.label || "";
+    let tabs = null;
     this.openDialog({
-      eyebrow: t("settings:display.eyebrow", { defaultValue: "Interface preferences" }),
+      eyebrow: t("settings:display.eyebrow", { defaultValue: "Saved in this browser" }),
       title: t("settings:display.title", { defaultValue: "Display settings" }),
-      content: `<div class="display-settings-grid">
-        <label class="field"><span><span data-i18n="settings:display.appearance">Appearance</span> <small>${escapeHtml(INTERFACE_SKINS.find(({ id }) => id === normalizeSkin(document.documentElement.dataset.skin))?.label || "")}</small></span><select id="appearance"><option value="system" data-i18n="settings:display.system">System</option><option value="light" data-i18n="settings:display.light">Light</option><option value="dark" data-i18n="settings:display.dark">Dark</option></select></label>
-        <label class="field"><span data-i18n="settings:display.navigation">Application navigation</span><select id="navigation-layout"><option value="side" data-i18n="settings:display.sidePanel">Side panel</option><option value="top" data-i18n="settings:display.topBar">Top navigation bar</option></select></label>
-        <label class="field"><span data-i18n="settings:display.insightPosition">Map Insight position</span><select id="insight-position"><optgroup label="Floating" data-i18n-label="settings:display.floating"><option value="upper-left" data-i18n="settings:display.upperLeft">Upper left</option><option value="lower-left" data-i18n="settings:display.lowerLeft">Lower left</option><option value="bottom" data-i18n="settings:display.bottomOverlay">Bottom overlay</option></optgroup><optgroup label="Dashboard" data-i18n-label="settings:display.dashboard"><option value="dock-left" data-i18n="settings:display.dockLeft">Dock left</option><option value="dock-right" data-i18n="settings:display.dockRight">Dock right</option><option value="dock-top" data-i18n="settings:display.dockTop">Dock top</option><option value="dock-bottom" data-i18n="settings:display.dockBottom">Dock bottom</option></optgroup></select></label>
-        <label class="field"><span data-i18n="settings:display.tablePosition">Attribute table position</span><select id="table-position"><option value="overlay-bottom" data-i18n="settings:display.bottomOverlay">Bottom overlay</option><option value="dock-left" data-i18n="settings:display.dockLeft">Dock left</option><option value="dock-right" data-i18n="settings:display.dockRight">Dock right</option><option value="dock-top" data-i18n="settings:display.dockTop">Dock top</option><option value="dock-bottom" data-i18n="settings:display.dockBottom">Dock bottom</option></select></label>
-        <label class="field"><span data-i18n="settings:display.readoutPosition">Coordinates and zoom readout</span><select id="readout-position"><option value="lower-left" data-i18n="settings:display.lowerLeft">Lower left</option><option value="lower-right" data-i18n="settings:display.lowerRight">Lower right</option><option value="hidden" data-i18n="settings:display.hidden">Hidden</option></select></label>
-        <label class="field display-basemap"><span data-i18n="settings:display.defaultBasemap">Default basemap</span><select id="default-basemap">${basemapOptions}</select></label>
-        <label class="field"><span data-i18n="settings:display.mapEngine">Map engine</span><select id="map-engine">${engineOptionsMarkup(this.mapController)}</select></label>
-        <label class="field"><span data-i18n="settings:display.language">Language</span><select id="interface-language">${this.#languageOptionsMarkup()}</select></label>
-      </div>
-      <label class="display-checkbox"><input id="dark-basemap-enabled" type="checkbox" ${current.darkBasemapEnabled ? "checked" : ""} /><span data-i18n="settings:display.darkBasemap">Use a dark basemap when dark mode is enabled</span></label>
-      ${newsAvailable() ? `<label class="display-checkbox"><input id="side-panel-news-enabled" type="checkbox" ${current.sidePanelNewsEnabled ? "checked" : ""} /><span data-i18n="settings:display.sidePanelNews">Show news and ideas in the side panel</span></label>` : ""}
-      <fieldset class="feedback-settings"><legend data-i18n="settings:display.insightNavigating">Map Insight while navigating</legend><label class="display-checkbox"><input id="insight-dismiss-enabled" type="checkbox" ${current.insightDismissEnabled ? "checked" : ""} /><span data-i18n="settings:display.insightDismiss">Close Map Insight after panning beyond a distance</span></label><label class="field"><span data-i18n="settings:display.distanceMiles">Distance (miles)</span><input id="insight-dismiss-miles" type="number" min="1" max="12450" step="1" value="${current.insightDismissMiles}" /></label><p class="form-note" data-i18n="settings:display.insightNote">Measured from the map center when the feature was identified. Zooming to a feature from Map Insight keeps it open. Intelligence clears after any pan.</p></fieldset>
-      <fieldset class="feedback-settings"><legend data-i18n="settings:display.clickFeedback">Map click feedback</legend><label class="display-checkbox"><input id="click-marker-enabled" type="checkbox" ${current.clickMarkerEnabled ? "checked" : ""} /><span data-i18n="settings:display.crosshair">Show a crosshair where the map is clicked</span></label><label class="display-checkbox"><input id="highlight-enabled" type="checkbox" ${current.highlightEnabled ? "checked" : ""} /><span data-i18n="settings:display.highlight">Highlight the feature selected in Map Insight</span></label><label class="field"><span data-i18n="settings:display.selectionStyle">Selection style</span><select id="highlight-style"><option value="fill"${current.highlightStyle === "outline" ? "" : " selected"} data-i18n="settings:display.filled">Filled polygon with outline</option><option value="outline"${current.highlightStyle === "outline" ? " selected" : ""} data-i18n="settings:display.outline">Outline only</option></select></label><label class="highlight-color"><span data-i18n="settings:display.feedbackColor">Feedback color</span><input id="highlight-color" type="color" value="${current.highlightColor}" /><output>${current.highlightColor.toUpperCase()}</output></label></fieldset>
-      <label class="display-checkbox"><input id="apply-default-basemap" type="checkbox" /><span data-i18n="settings:display.applyDefault">Apply the default basemap to the current map</span></label><p class="form-note" data-i18n="settings:display.dockNote">Docked panels resize the map instead of covering it. Sizes, navigation, appearance, and feedback preferences are saved in this browser.</p>`,
+      content: `<div class="display-settings">
+        <div class="studio-tabs" role="tablist" aria-label="Display settings" data-i18n-aria-label="settings:display.title"><button type="button" data-studio-tab="general" data-i18n="settings:display.tabGeneral">General</button><button type="button" data-studio-tab="map" data-i18n="settings:display.tabMap">Map</button><button type="button" data-studio-tab="panels" data-i18n="settings:display.tabPanels">Panels</button><button type="button" data-studio-tab="clicks" data-i18n="settings:display.clickFeedback">Map clicks</button></div>
+        <section data-studio-pane="general">
+          <label class="field settings-row"><span class="settings-row__text"><span data-i18n="settings:display.appearance">Appearance</span>${skinLabel ? `<small>${escapeHtml(skinLabel)}</small>` : ""}</span><select id="appearance"><option value="system" data-i18n="settings:display.system">System</option><option value="light" data-i18n="settings:display.light">Light</option><option value="dark" data-i18n="settings:display.dark">Dark</option></select></label>
+          <label class="field settings-row"><span data-i18n="settings:display.language">Language</span><select id="interface-language">${this.#languageOptionsMarkup()}</select></label>
+          ${newsAvailable() ? `<label class="settings-row"><span data-i18n="settings:display.sidePanelNews">Show news and ideas in the side panel</span><input id="side-panel-news-enabled" type="checkbox" ${current.sidePanelNewsEnabled ? "checked" : ""} /></label>` : ""}
+        </section>
+        <section data-studio-pane="map">
+          <label class="field settings-row"><span data-i18n="settings:display.mapEngine">Map engine</span><select id="map-engine">${engineOptionsMarkup(this.mapController)}</select></label>
+          <label class="field settings-row"><span data-i18n="settings:display.defaultBasemap">Default basemap</span><select id="default-basemap">${basemapOptions}</select></label>
+          <label class="settings-row"><span data-i18n="settings:display.applyDefault">Use the default on this map now</span><input id="apply-default-basemap" type="checkbox" /></label>
+          <label class="settings-row"><span data-i18n="settings:display.darkBasemap">Dark basemap in dark mode</span><input id="dark-basemap-enabled" type="checkbox" ${current.darkBasemapEnabled ? "checked" : ""} /></label>
+        </section>
+        <section data-studio-pane="panels">
+          <label class="field settings-row"><span data-i18n="settings:display.navigation">Application navigation</span><select id="navigation-layout"><option value="side" data-i18n="settings:display.sidePanel">Side panel</option><option value="top" data-i18n="settings:display.topBar">Top navigation bar</option></select></label>
+          <label class="field settings-row"><span data-i18n="settings:display.insightPosition">Map Insight position</span><select id="insight-position"><optgroup label="Floating" data-i18n-label="settings:display.floating"><option value="upper-left" data-i18n="settings:display.upperLeft">Upper left</option><option value="lower-left" data-i18n="settings:display.lowerLeft">Lower left</option><option value="bottom" data-i18n="settings:display.bottomOverlay">Bottom overlay</option></optgroup><optgroup label="Dashboard" data-i18n-label="settings:display.dashboard"><option value="dock-left" data-i18n="settings:display.dockLeft">Dock left</option><option value="dock-right" data-i18n="settings:display.dockRight">Dock right</option><option value="dock-top" data-i18n="settings:display.dockTop">Dock top</option><option value="dock-bottom" data-i18n="settings:display.dockBottom">Dock bottom</option></optgroup></select></label>
+          <label class="field settings-row"><span data-i18n="settings:display.tablePosition">Attribute table position</span><select id="table-position"><option value="overlay-bottom" data-i18n="settings:display.bottomOverlay">Bottom overlay</option><option value="dock-left" data-i18n="settings:display.dockLeft">Dock left</option><option value="dock-right" data-i18n="settings:display.dockRight">Dock right</option><option value="dock-top" data-i18n="settings:display.dockTop">Dock top</option><option value="dock-bottom" data-i18n="settings:display.dockBottom">Dock bottom</option></select></label>
+          <label class="field settings-row"><span data-i18n="settings:display.readoutPosition">Coordinates and zoom</span><select id="readout-position"><option value="lower-left" data-i18n="settings:display.lowerLeft">Lower left</option><option value="lower-right" data-i18n="settings:display.lowerRight">Lower right</option><option value="hidden" data-i18n="settings:display.hidden">Hidden</option></select></label>
+          <label class="settings-row"><span class="settings-row__text"><span data-i18n="settings:display.insightDismiss">Close Map Insight after panning away</span><small data-i18n="settings:display.insightNote">Measured from the map center when you picked the feature. Zooming to it from Map Insight keeps it open.</small></span><input id="insight-dismiss-enabled" type="checkbox" ${current.insightDismissEnabled ? "checked" : ""} /></label>
+          <label class="field settings-row" data-needs="insight-dismiss-enabled"><span data-i18n="settings:display.distanceMiles">Distance (miles)</span><input id="insight-dismiss-miles" type="number" min="1" max="12450" step="1" value="${current.insightDismissMiles}" /></label>
+          <p class="form-note" data-i18n="settings:display.dockNote">Docked panels resize the map instead of covering it.</p>
+        </section>
+        <section data-studio-pane="clicks">
+          <!-- Only the ArcGIS engine draws the crosshair. -->
+          ${this.mapController.getEngineId() === "arcgis" ? `<label class="settings-row"><span data-i18n="settings:display.crosshair">Show a crosshair where the map is clicked</span><input id="click-marker-enabled" type="checkbox" ${current.clickMarkerEnabled ? "checked" : ""} /></label>` : ""}
+          <label class="settings-row"><span data-i18n="settings:display.highlight">Highlight the feature selected in Map Insight</span><input id="highlight-enabled" type="checkbox" ${current.highlightEnabled ? "checked" : ""} /></label>
+          <label class="field settings-row" data-needs="highlight-enabled"><span data-i18n="settings:display.selectionStyle">Selection style</span><select id="highlight-style"><option value="fill"${current.highlightStyle === "outline" ? "" : " selected"} data-i18n="settings:display.filled">Filled polygon with outline</option><option value="outline"${current.highlightStyle === "outline" ? " selected" : ""} data-i18n="settings:display.outline">Outline only</option></select></label>
+          <label class="settings-row"><span data-i18n="settings:display.feedbackColor">Highlight color</span><span class="settings-color"><input id="highlight-color" type="color" value="${current.highlightColor}" /><output>${current.highlightColor.toUpperCase()}</output></span></label>
+        </section>
+      </div>`,
       actions: [{ label: t("settings:display.save", { defaultValue: "Save settings" }), primary: true, handler: async () => {
         const insightPosition = this.dialog.querySelector("#insight-position").value;
         const tablePosition = this.dialog.querySelector("#table-position").value;
@@ -4526,13 +4531,17 @@ export class UIController {
         const navigationLayout = this.dialog.querySelector("#navigation-layout").value;
         const appearance = this.dialog.querySelector("#appearance").value;
         const defaultBasemap = this.dialog.querySelector("#default-basemap").value;
-        const insightDismissMiles = Number(this.dialog.querySelector("#insight-dismiss-miles").value);
-        if (!Number.isFinite(insightDismissMiles) || insightDismissMiles < 1 || insightDismissMiles > 12450) { this.error(t("settings:display.distanceError", { defaultValue: "Choose a Map Insight distance between 1 and 12,450 miles." })); return; }
+        const insightDismissEnabled = this.dialog.querySelector("#insight-dismiss-enabled").checked;
+        const typedMiles = Number(this.dialog.querySelector("#insight-dismiss-miles").value);
+        const milesValid = Number.isFinite(typedMiles) && typedMiles >= 1 && typedMiles <= 12450;
+        // Turned off, the distance can't be edited, so a bad one doesn't stop the save.
+        if (insightDismissEnabled && !milesValid) { tabs?.select("panels"); this.dialog.querySelector("#insight-dismiss-miles").focus(); this.error(t("settings:display.distanceError", { defaultValue: "Choose a Map Insight distance between 1 and 12,450 miles." })); return; }
         const activeSkin = normalizeSkin(document.documentElement.dataset.skin);
         const base = this.#readDisplaySettings();
+        const insightDismissMiles = milesValid ? typedMiles : base.insightDismissMiles;
         // Appearance belongs to the active skin; "System" follows the device for any skin.
         const skinChoice = skinTone(activeSkin) === "auto" ? {} : { skinAppearance: { ...base.skinAppearance, [activeSkin]: appearance === "system" ? (this.systemThemeMedia.matches ? "dark" : "light") : appearance } };
-        const settings = { ...base, ...skinChoice, insightDismissEnabled: this.dialog.querySelector("#insight-dismiss-enabled").checked, insightDismissMiles, insightPosition, tablePosition, readoutPosition, navigationLayout, appearance: skinTone(activeSkin) === "auto" ? appearance : base.appearance, defaultBasemap, darkBasemapEnabled: this.dialog.querySelector("#dark-basemap-enabled").checked, sidePanelNewsEnabled: this.dialog.querySelector("#side-panel-news-enabled")?.checked ?? base.sidePanelNewsEnabled, highlightEnabled: this.dialog.querySelector("#highlight-enabled").checked, clickMarkerEnabled: this.dialog.querySelector("#click-marker-enabled").checked, highlightColor: this.dialog.querySelector("#highlight-color").value, highlightStyle: this.dialog.querySelector("#highlight-style").value === "outline" ? "outline" : "fill" };
+        const settings = { ...base, ...skinChoice, insightDismissEnabled, insightDismissMiles, insightPosition, tablePosition, readoutPosition, navigationLayout, appearance: skinTone(activeSkin) === "auto" ? appearance : base.appearance, defaultBasemap, darkBasemapEnabled: this.dialog.querySelector("#dark-basemap-enabled").checked, sidePanelNewsEnabled: this.dialog.querySelector("#side-panel-news-enabled")?.checked ?? base.sidePanelNewsEnabled, highlightEnabled: this.dialog.querySelector("#highlight-enabled").checked, clickMarkerEnabled: this.dialog.querySelector("#click-marker-enabled")?.checked ?? base.clickMarkerEnabled, highlightColor: this.dialog.querySelector("#highlight-color").value, highlightStyle: this.dialog.querySelector("#highlight-style").value === "outline" ? "outline" : "fill" };
         localStorage.setItem(DISPLAY_SETTINGS_KEY, JSON.stringify(settings));
         this.#applyDisplaySettings(settings);
         if (this.dialog.querySelector("#apply-default-basemap").checked) {
@@ -4557,6 +4566,15 @@ export class UIController {
     this.dialog.querySelector("#appearance").value = skinTone(dialogSkin) === "auto" ? current.appearance : document.documentElement.dataset.theme || "light";
     this.dialog.querySelector("#highlight-color").addEventListener("input", (event) => {
       event.currentTarget.nextElementSibling.value = event.currentTarget.value.toUpperCase();
+    });
+    const settings = this.dialog.querySelector(".display-settings");
+    tabs = initializeStudioTabs(settings, { id: "display-settings" });
+    // A setting that only matters while another is on waits for it.
+    settings.querySelectorAll("[data-needs]").forEach((row) => {
+      const toggle = settings.querySelector(`#${row.dataset.needs}`);
+      const sync = () => { row.querySelector("input, select").disabled = !toggle.checked; };
+      toggle.addEventListener("change", sync);
+      sync();
     });
   }
 
@@ -8924,7 +8942,7 @@ export class UIController {
   /** Dashboard Studio (js/dashboard/) loads only when it is first opened. */
   async #openDashboardStudio(intent = "start", shared = null) {
     try {
-      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.4.0-styles");
+      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.5.0-start");
       await openDashboardStudio({ mapController: this.mapController, projectManager: this.projectManager, events: this.events, intent, shared, share: (parts) => this.#shareDashboard(parts), addData: (action) => {
         // A dialog docked beside the map would open behind the studio.
         if (this.dialog.open) this.dialog.close();

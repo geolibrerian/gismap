@@ -11,11 +11,11 @@ export const DISPLAY_SETTINGS = Object.freeze({
   navigationLayout: { label: "Application navigation", values: ["side", "top"] },
   insightPosition: { label: "Map Insight position", values: ["upper-left", "lower-left", "bottom", "dock-left", "dock-right", "dock-top", "dock-bottom"] },
   tablePosition: { label: "Attribute table position", values: ["overlay-bottom", "dock-left", "dock-right", "dock-top", "dock-bottom"] },
-  darkBasemapEnabled: { label: "Use a dark basemap when dark mode is enabled", values: [true, false] },
+  darkBasemapEnabled: { label: "Dark basemap in dark mode", values: [true, false] },
   clickMarkerEnabled: { label: "Show a crosshair where the map is clicked", values: [true, false] },
   highlightEnabled: { label: "Highlight the feature selected in Map Insight", values: [true, false] },
   highlightStyle: { label: "Selection style", values: ["fill", "outline"], help: "fill = filled polygon with outline; outline = outline only" },
-  highlightColor: { label: "Feedback color", values: "a #rrggbb colour" },
+  highlightColor: { label: "Highlight color", values: "a #rrggbb colour" },
   sidePanelNewsEnabled: { label: "Show news and ideas in the side panel", values: [true, false] },
 });
 
@@ -29,7 +29,7 @@ export const APP_GUIDE = Object.freeze([
   { path: "Project → Share & export… · Share map link & QR… · Map PDF", keywords: "share export qr code pdf print image", text: "Share a link or QR code, or export the map as a PDF." },
   { path: "Project → Download project… · Import project, tour, or Smart Image · Export guided tour (.gisatlas)", keywords: "download import export file gmo gmop gmoatlas backup", text: "Save the project or a tour as a file, and open one again." },
   { path: "Project → Open from a photo or QR code…", keywords: "photo qr scan image", text: "Opens a map from a Smart Image or a photo of its QR code." },
-  { path: "Map → Layout & display…", keywords: "settings layout display appearance dark mode light theme navigation top side panel insight table position dock selection highlight outline fill polygon colour color crosshair click marker default basemap engine news what's new hide turn off", text: "Display settings: appearance (system, light, dark), navigation (side panel or top bar), Map Insight and attribute table positions, default basemap, map engine, dark basemap in dark mode, an optional Map Insight dismissal distance, and Map click feedback: crosshair on click, highlight of the selected feature, Selection style (Filled polygon with outline, or Outline only) and the feedback colour.", setting: true },
+  { path: "Map → Layout & display…", keywords: "settings layout display appearance dark mode light theme navigation top side panel insight table position dock selection highlight outline fill polygon colour color crosshair click marker default basemap engine news what's new hide turn off", text: "Display settings, in four tabs. General: appearance (system, light, dark), language, and news in the side panel. Map: map engine, default basemap, and a dark basemap in dark mode. Panels: Map Insight, attribute table and coordinates positions, and how far to pan before Map Insight closes; Classic mode also has navigation (side panel or top bar). Map clicks: crosshair on click, highlight of the selected feature, Selection style (Filled polygon with outline, or Outline only) and the highlight color.", setting: true },
   { path: "Tools → Add a Server", keywords: "arcgis sign in login account portal enterprise token standalone gismap si beta", text: "Choose a Portal or standalone server configuration to use secured layers, or find the GISMap SI beta signup." },
   { path: "Tools → Connect to AI", keywords: "ai model ollama openai anthropic key provider assistant settings", text: "Choose the AI model the Map, Analysis and Charts assistants use: Ollama on this computer, or a provider with your own key." },
   { path: "Tools → Run JavaScript tool…", keywords: "custom tool javascript plugin script", text: "Loads your own JavaScript tool into the app." },

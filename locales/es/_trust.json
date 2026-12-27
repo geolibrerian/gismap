@@ -144,7 +144,7 @@
     },
     "display.applyDefault": {
       "status": "checked",
-      "src": "5473e4cc0773"
+      "src": "eefb28d80520"
     },
     "display.bottomOverlay": {
       "status": "checked",
@@ -152,7 +152,7 @@
     },
     "display.clickFeedback": {
       "status": "checked",
-      "src": "23d78ebf7a02"
+      "src": "7d1d2bedfb82"
     },
     "display.crosshair": {
       "status": "checked",
@@ -164,7 +164,7 @@
     },
     "display.darkBasemap": {
       "status": "checked",
-      "src": "1ff77d4ede82"
+      "src": "b32b794c67b3"
     },
     "display.dashboard": {
       "status": "checked",
@@ -192,7 +192,7 @@
     },
     "display.dockNote": {
       "status": "checked",
-      "src": "2b166d6738b7"
+      "src": "bedd9674bf35"
     },
     "display.dockRight": {
       "status": "checked",
@@ -204,11 +204,11 @@
     },
     "display.eyebrow": {
       "status": "checked",
-      "src": "d3fb47de0951"
+      "src": "75010cd58573"
     },
     "display.feedbackColor": {
       "status": "checked",
-      "src": "8f77c4f25421"
+      "src": "9cff5f7cb142"
     },
     "display.filled": {
       "status": "checked",
@@ -224,15 +224,11 @@
     },
     "display.insightDismiss": {
       "status": "checked",
-      "src": "935f5c80534b"
-    },
-    "display.insightNavigating": {
-      "status": "checked",
-      "src": "48de4e616255"
+      "src": "6f2043e32f0d"
     },
     "display.insightNote": {
       "status": "checked",
-      "src": "4fc1550ea987"
+      "src": "0947ddfdd7fa"
     },
     "display.insightPosition": {
       "status": "checked",
@@ -308,11 +304,23 @@
     },
     "display.readoutPosition": {
       "status": "checked",
-      "src": "d365005133bc"
+      "src": "633cb1f3376c"
     },
     "display.sidePanelNews": {
       "status": "checked",
       "src": "1cbad722feb5"
+    },
+    "display.tabGeneral": {
+      "status": "checked",
+      "src": "c910d474dcd7"
+    },
+    "display.tabMap": {
+      "status": "checked",
+      "src": "be176b0015c4"
+    },
+    "display.tabPanels": {
+      "status": "checked",
+      "src": "d010ff390617"
     }
   },
   "workspace": {
@@ -1013,6 +1021,22 @@
     "tools.memoryPerformance": {
       "status": "checked",
       "src": "40bba7952e2b"
+    },
+    "map.mapEngineTitle": {
+      "status": "checked",
+      "src": "7dfb89f8a3f4"
+    },
+    "phone.open": {
+      "status": "checked",
+      "src": "da5e66cf8bcb"
+    },
+    "phone.guides": {
+      "status": "checked",
+      "src": "572cd72feb9a"
+    },
+    "phone.more": {
+      "status": "checked",
+      "src": "d47d7cb0e4f8"
     }
   }
 }

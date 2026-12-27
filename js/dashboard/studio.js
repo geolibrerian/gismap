@@ -14,6 +14,7 @@ import { createWidgetRegistry } from "./widgets.js?v=0.4.0-styles";
 import { widgetFilterLabel } from "./filters.js?v=0.4.0-styles";
 import { COLOR_ROLES, COLOR_VAR, EFFECTS, FONT_ROLES, FONTS, fontsHref, LOOKS, styleWarnings } from "./theme.js?v=0.4.0-styles";
 import { createFilterBuilder } from "../filter-builder.js?v=0.1.0";
+import { brandName } from "../brand.js";
 import { BASEMAPS } from "../basemap-catalog.js?v=0.53.0-gallery1";
 import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.4.0-styles";
 
@@ -42,10 +43,17 @@ let open = null;
 /** A widget type's icon; a type from elsewhere falls back to its registered symbol. */
 const typeIcon = (entry, type) => hasIcon(type) ? icon(type) : `<span class="dash-icon" aria-hidden="true">${escapeHtml(entry?.icon || "?")}</span>`;
 
-/** A template's layout as a small picture, drawn from its own grid cells. */
-function templateThumb(template) {
+/**
+ * A template's layout as a small picture, drawn from its own grid cells. Its map
+ * cell shows `shot`, a picture of the current map, once there is one.
+ */
+function templateThumb(template, shot = null) {
   const rows = Math.max(8, ...template.widgets.map(({ cell }) => cell.y + cell.h));
-  const cells = template.widgets.map(({ type, cell }) => `<rect class="${type === "map" ? "is-map" : /chart/.test(type) ? "is-chart" : ""}" x="${cell.x * 10 + 1}" y="${(cell.y * 64 / rows + 1).toFixed(1)}" width="${cell.w * 10 - 2}" height="${(cell.h * 64 / rows - 2).toFixed(1)}" rx="1.5"/>`).join("");
+  const cells = template.widgets.map(({ type, cell }) => {
+    const box = `x="${cell.x * 10 + 1}" y="${(cell.y * 64 / rows + 1).toFixed(1)}" width="${cell.w * 10 - 2}" height="${(cell.h * 64 / rows - 2).toFixed(1)}"`;
+    const kind = type === "map" ? "is-map" : /chart/.test(type) ? "is-chart" : "";
+    return `<rect class="${kind}" ${box} rx="1.5"/>${type === "map" ? `<image data-map-shot ${box} preserveAspectRatio="xMidYMid slice"${shot ? ` href="${shot}"` : ""}/>` : ""}`;
+  }).join("");
   return `<svg class="dash-thumb" viewBox="0 0 120 64" aria-hidden="true" focusable="false">${cells || '<rect class="is-blank" x="1" y="1" width="118" height="62" rx="2"/>'}</svg>`;
 }
 
@@ -59,20 +67,20 @@ function mapLayers(mapController) {
 }
 
 /** Moves the live map into a dashboard widget, and back. */
-function createMapHost(documentRef, mapController) {
+export function createMapHost(documentRef, mapController) {
   let home = null;
   const resize = () => requestAnimationFrame(() => mapController.resize?.());
   return {
     attach(element) {
-      const map = documentRef.querySelector("#viewDiv");
+      const map = home?.map || documentRef.querySelector("#viewDiv");
       if (!map) throw new Error("The map isn't available.");
-      if (!home) home = { parent: map.parentElement, next: map.nextSibling };
+      if (!home) home = { map, parent: map.parentElement, next: map.nextSibling };
       element.append(map);
       resize();
     },
     detach() {
-      const map = documentRef.querySelector("#viewDiv");
-      if (map && home) home.parent.insertBefore(map, home.next);
+      // Held, not looked up: behind "Your dashboards" the editor, map and all, is out of the document.
+      if (home) home.parent.insertBefore(home.map, home.next);
       home = null;
       resize();
     },
@@ -111,6 +119,8 @@ class DashboardStudio {
   #onNarrow = null;
   #phone = null;
   #onPhone = null;
+  #shot = null;
+  #shotTaken = false;
 
   constructor({ mapController, projectManager, events, documentRef, addData, share, editLayerFilter }) {
     Object.assign(this, { mapController, projectManager, events, document: documentRef, addData, share, editLayerFilter });
@@ -126,6 +136,8 @@ class DashboardStudio {
     this.#storySubscriptions = STORY_EVENTS.map((type) => events?.subscribe?.(type, () => this.#queueStorySync())).filter(Boolean);
     this.#layerState = this.#describeLayers();
     this.#layerSubscriptions = LAYER_EVENTS.map((type) => events?.subscribe?.(type, (payload) => this.#queueLayerSync(type, payload))).filter(Boolean);
+    // Opened while the map was still loading: its picture comes when it can.
+    this.#layerSubscriptions.push(events?.subscribe?.("map:ready", () => { if (this.root?.classList.contains("is-starting")) this.#showMapShot(); }));
     this.mode = "edit";
     this.device = "desktop";
     this.started = false;
@@ -139,7 +151,7 @@ class DashboardStudio {
     if (!this.document.querySelector("link[data-dashboard-css]")) {
       const link = this.document.createElement("link");
       link.rel = "stylesheet";
-      link.href = new URL("../../css/dashboard.css?v=0.4.0-styles", import.meta.url).href;
+      link.href = new URL("../../css/dashboard.css?v=0.5.0-start", import.meta.url).href;
       link.dataset.dashboardCss = "";
       this.document.head.append(link);
     }
@@ -148,11 +160,13 @@ class DashboardStudio {
     root.setAttribute("role", "dialog");
     root.setAttribute("aria-modal", "true");
     root.setAttribute("aria-label", "Dashboard Studio");
+    // The logo the application itself is showing, so a renamed installation keeps its own.
+    const logo = this.document.querySelector("img[data-brand-logo]")?.src || "";
     root.innerHTML = `
       <header class="dash-top">
         <div class="dash-top__zone">
           <button type="button" class="dash-icon-button" data-collapse="left" data-editing aria-expanded="true" title="Tools panel" aria-label="Tools panel">${icon("panel-left")}</button>
-          <span class="dash-top__brand" aria-hidden="true">${icon("dashboard")}</span>
+          <button type="button" class="dash-top__brand" data-exit title="Back to the map" aria-label="Back to the map">${logo ? `<img src="${escapeHtml(logo)}" alt="" />` : icon("dashboard")}<strong>${escapeHtml(brandName())}</strong></button>
           <label class="dash-top__title" data-started><span class="dash-sr-only">Dashboard title</span><input type="text" maxlength="160" data-title /></label>
           <strong class="dash-top__name">Dashboard Studio</strong>
           <span class="dash-top__saved" data-saved data-started aria-live="polite"></span>
@@ -219,7 +233,7 @@ class DashboardStudio {
     $("[data-import]").addEventListener("click", () => $("[data-file]").click());
     $("[data-file]").addEventListener("change", (event) => { const [file] = event.target.files; event.target.value = ""; if (file) this.#import(file); });
     $("[data-library]").addEventListener("click", () => this.#showStart("library"));
-    $("[data-exit]").addEventListener("click", () => this.close());
+    this.root.querySelectorAll("[data-exit]").forEach((button) => button.addEventListener("click", () => this.close()));
     this.root.querySelectorAll("[data-tab]").forEach((button) => button.addEventListener("click", () => { this.leftTab = button.dataset.tab; this.#renderLeft(); }));
     this.root.querySelectorAll("[data-collapse]").forEach((button) => button.addEventListener("click", () => {
       this.#setPanel(button.dataset.collapse, this.$(`.dash-side--${button.dataset.collapse}`).classList.contains("is-collapsed"));
@@ -355,26 +369,36 @@ class DashboardStudio {
     let recent = [];
     let storageNote = "";
     try { recent = await this.library.list(); } catch (error) { storageNote = error.message; }
-    const card = (action, glyph, title, text, disabled = false) => `<button type="button" class="dash-start__card" data-start="${action}"${disabled ? " disabled" : ""}><span class="dash-start__icon">${icon(glyph)}</span><strong>${title}</strong><small>${text}</small></button>`;
-    const templates = BUILT_IN_TEMPLATES.filter((template) => template.id !== "blank").map((template) => `<button type="button" class="dash-start__template" data-template="${template.id}">${templateThumb(template)}<strong>${escapeHtml(template.title)}</strong><small>${escapeHtml(template.description)}</small></button>`).join("");
-    const list = recent.length
-      ? `<ul class="dash-library">${recent.map((item) => `<li><button type="button" class="dash-library__open" data-open="${escapeHtml(item.id)}"><strong>${escapeHtml(item.title)}</strong><small>${item.widgets} widget${item.widgets === 1 ? "" : "s"} · ${escapeHtml(new Date(item.updatedAt).toLocaleString())}</small></button><button type="button" class="dash-link" data-duplicate="${escapeHtml(item.id)}">Duplicate</button><button type="button" class="dash-link dash-link--danger" data-delete="${escapeHtml(item.id)}">Delete</button></li>`).join("")}</ul>`
+    const templates = BUILT_IN_TEMPLATES.filter((template) => template.id !== "blank").map((template) => `<button type="button" class="dash-start__template" data-template="${template.id}">${templateThumb(template, this.#shot)}<strong>${escapeHtml(template.title)}</strong><small>${escapeHtml(template.description)}</small></button>`).join("");
+    const shown = view === "start" ? recent.slice(0, 4) : recent;
+    const list = shown.length
+      ? `<ul class="dash-library">${shown.map((item) => `<li><button type="button" class="dash-library__open" data-open="${escapeHtml(item.id)}"><strong>${escapeHtml(item.title)}</strong><small>${item.widgets} widget${item.widgets === 1 ? "" : "s"} · ${escapeHtml(new Date(item.updatedAt).toLocaleString())}</small></button><button type="button" class="dash-link" data-duplicate="${escapeHtml(item.id)}">Duplicate</button><button type="button" class="dash-link dash-link--danger" data-delete="${escapeHtml(item.id)}">Delete</button></li>`).join("")}</ul>${shown.length < recent.length ? `<p><button type="button" class="dash-link" data-start="library">Show all ${recent.length} dashboards</button></p>` : ""}`
       : `<p class="dash-muted">No saved dashboards yet.</p>`;
+    const saved = storageNote ? `<p class="dash-muted">${escapeHtml(storageNote)}</p>` : `${list}<p class="dash-muted dash-small">Clearing this browser's site data removes saved dashboards. Export one to keep a copy.</p>`;
+    const count = this.layers().length;
+    const name = this.projectManager?.current?.name || "Untitled project";
+    const heading = { library: ["Your dashboards", "Saved in this browser as you work."], templates: ["Start from a template", layers.length ? `Widgets start with “${escapeHtml(layers[0].title)}”; change the data per widget afterwards.` : "There's no data layer on the map yet, so data widgets will ask you to choose their data."] }[view] || ["Create a dashboard", "No account needed. Your work is saved in this browser."];
     canvas.replaceChildren();
     canvas.insertAdjacentHTML("beforeend", `<section class="dash-start" aria-labelledby="dash-start-title">
-      <h2 id="dash-start-title">${view === "library" ? "Your dashboards" : view === "templates" ? "Start from a template" : "Create a dashboard"}</h2>
-      ${view === "start" ? `<p class="dash-muted">No account needed. Dashboards are saved in this browser as you work; use Export to keep a copy.</p>
-      <div class="dash-start__cards">
-        ${card("from-map", "map", "From current map", layers.length ? `Map, numbers, charts and a table for “${escapeHtml(layers[0].title)}”.` : "Brings in the map. Add a data layer first for charts and numbers.")}
-        ${card("blank", "blank", "Blank dashboard", "An empty canvas and the full widget library.")}
-        ${card("templates", "library", "From template", "Spatial Explorer, Spatial Analytics or Executive layouts.")}
-        ${card("ai", "sparkle", "Create with AI", "Coming soon: describe a dashboard in words. Agents can already use the dashboard commands.", true)}
-      </div>` : ""}
-      ${view !== "library" && !layers.length ? this.#addDataMarkup("Add data to the map first, so widgets have something to show") : ""}
-      ${view === "templates" ? `<div class="dash-start__templates">${templates}</div>${layers.length ? `<p class="dash-muted">Widgets are bound to “${escapeHtml(layers[0].title)}”; change the data per widget afterwards.</p>` : `<p class="dash-muted">There's no data layer on the map yet, so data widgets will ask you to choose their data.</p>`}` : ""}
-      ${view !== "templates" ? `<h3>${view === "library" ? "Saved in this browser" : "Recent dashboards"}</h3>${storageNote ? `<p class="dash-muted">${escapeHtml(storageNote)}</p>` : list}<p class="dash-muted dash-small">Saved dashboards live in this browser's storage. Clearing site data removes them.</p>` : ""}
       ${this.started ? `<p><button type="button" class="dash-link" data-start="back">← Back to the current dashboard</button></p>` : ""}
+      <h2 id="dash-start-title">${heading[0]}</h2>
+      <p class="dash-muted">${heading[1]}</p>
+      ${view === "start" ? `<div class="dash-start__hero">
+        <figure class="dash-start__map">${icon("map")}<img data-map-shot alt=""${this.#shot ? ` src="${this.#shot}"` : " hidden"} /><figcaption><strong>${escapeHtml(name)}</strong><span>${count ? `${count} layer${count === 1 ? "" : "s"}` : "No layers yet"}</span></figcaption></figure>
+        <div class="dash-start__lead">
+          <h3>Start with your map</h3>
+          <p>${layers.length ? `Get the map, key numbers, charts and a table for “${escapeHtml(layers[0].title)}”, ready to rearrange.` : "Your map becomes the first widget. Add a data layer to fill charts, numbers and tables."}</p>
+          <div class="dash-start__actions"><button type="button" class="dash-button dash-button--primary" data-start="from-map">Use this map</button><button type="button" class="dash-button" data-start="blank">Blank dashboard</button></div>
+          ${layers.length ? "" : this.#addDataMarkup("Add data")}
+        </div>
+      </div>
+      <h3>Start from a template</h3>` : ""}
+      ${view === "templates" && !layers.length ? this.#addDataMarkup("Add data to the map first, so widgets have something to show") : ""}
+      ${view !== "library" ? `<div class="dash-start__templates">${templates}</div>` : ""}
+      ${view === "start" ? `<p class="dash-muted dash-small">Coming soon: describe a dashboard in words and have AI build it. Agents can already use the dashboard commands.</p>` : ""}
+      ${view === "library" ? saved : view === "start" && (recent.length || storageNote) ? `<h3>Recent dashboards</h3>${saved}` : ""}
     </section>`);
+    this.#showMapShot();
     canvas.onclick = async (event) => {
       if (this.#openAddData(event)) return;
       const start = event.target.closest("[data-start]")?.dataset.start;
@@ -384,7 +408,7 @@ class DashboardStudio {
       const deleteId = event.target.closest("[data-delete]")?.dataset.delete;
       if (start === "from-map") this.#begin(() => this.#run("dashboard.create", { fromMap: true }));
       else if (start === "blank") this.#begin(() => this.#run("dashboard.create", {}));
-      else if (start === "templates") this.#showStart("templates");
+      else if (start === "library") this.#showStart("library");
       else if (start === "back") this.#leaveStart();
       else if (template) this.#begin(() => this.#run("dashboard.create", { templateId: template, ...(layers[0] ? { layer: layers[0].uid } : {}) }));
       else if (openId) this.#openSaved(openId);
@@ -398,6 +422,19 @@ class DashboardStudio {
         }
       }
     };
+  }
+
+  /** Puts a picture of the current map on the start screen: beside its first choice, and in each template's map. */
+  async #showMapShot() {
+    // The map is only worth a picture where the application drew it, not inside a dashboard's widget.
+    if (this.#shotTaken || this.started || !this.mapController.isReady?.()) return;
+    this.#shotTaken = true;
+    let shot = null;
+    try { shot = (await this.mapController.captureImage({ format: "jpg", quality: 82, width: 960, aspect: 1.6 }))?.dataUrl || null; } catch { /* The drawn map symbol stays. */ }
+    if (!shot || !this.root.isConnected) return;
+    this.#shot = shot;
+    this.root.querySelectorAll("img[data-map-shot]").forEach((image) => { image.src = shot; image.hidden = false; });
+    this.root.querySelectorAll("image[data-map-shot]").forEach((image) => image.setAttribute("href", shot));
   }
 
   #leaveStart() {
@@ -612,7 +649,7 @@ class DashboardStudio {
     const state = this.#describeLayers();
     if (state === this.#layerState) return;
     this.#layerState = state;
-    if (this.root.classList.contains("is-starting")) { this.#showStart(this.startView); return; }
+    if (this.root.classList.contains("is-starting")) { this.#shotTaken = false; this.#showStart(this.startView); return; }
     const added = this.layers().find((layer) => this.#newLayers.has(layer.uid) && layer.queryable && layer.fields.length);
     this.#newLayers = new Set([...this.#newLayers].filter((uid) => this.layers().some((layer) => layer.uid === uid && !(layer.queryable && layer.fields.length))));
     // The dashboard's first data goes straight to the widgets waiting for some.

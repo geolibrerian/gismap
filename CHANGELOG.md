@@ -6,6 +6,18 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Simpler Display settings.** The settings are in four short tabs, **General**, **Map**, **Panels** and **Map clicks**, each a plain list with the name on the left and its control on the right. **Save settings** is always in view.
+  - A setting that depends on another, such as the distance for closing Map Insight, is dimmed while the other is off.
+  - The crosshair setting shows only on the ArcGIS engine, the only one that draws it.
+- **Dashboard Studio opens with your map.** Its first screen has the application's own header and logo, which leads back to the map, and shows a picture of your current map with **Use this map** and **Blank dashboard** beside it. The templates are on the same screen, each drawn with your map in its place.
+  - Fixed: in the dark version of the default skin, the studio's main buttons had white text on pale green.
+  - Fixed: leaving the studio from **Dashboards**, with a dashboard open, left the page without its map.
+- The note under **Map engine** in the **Map** menu is now a tooltip.
+- **Shorter menus on phones.** Each part of **Menu** opens to a few common items, with the rest in sections that start closed. One section is open at a time, and the list scrolls to show what you opened.
+  - Items the phone already has close by are no longer repeated: the modes and tools in the bottom bars, and the link, QR code and PDF choices inside **Share & export**.
+  - **More** has three short rows, with the skins in a section you can open. A layer's **•••** menu uses two columns, so all of it fits on screen.
+  - Map Notes is now for computers only: its button no longer shows in Map Insight on phones. Notes already in a project are kept, and Field Notes stays on phones.
+  - Fixed: scrolling the menu with a finger left an item looking selected.
 - **More map on phones.** The map now fills the screen and shows, softly blurred, through the top bar, both bottom bars and the sheets and menus that open from them, to match Map Insight. If your device asks for reduced transparency, they stay solid.
   - The mode or tool that is open has a soft tint and a bolder name instead of a solid block. Fixed: the current mode lost its mark after you chose something in **Menu**.
   - The coordinates and zoom move over when Map Insight reaches down beside them, instead of being covered.

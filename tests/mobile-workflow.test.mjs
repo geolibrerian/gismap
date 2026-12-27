@@ -48,11 +48,10 @@ test("mobile chapter editing hides advanced fields in a fold by default", async 
 
 test("mobile menu nests public workflows below the standard tools", async () => {
   const ui = await readFile(new URL("../js/ui.js", import.meta.url), "utf8");
-  assert.match(ui, /dashboard-builder.*map-presentation/s);
-  // The phone menu copies the desktop menu and renames its modes, in this order.
+  // The phone menu copies the desktop menu, then folds it (tests/phone-menu.test.mjs).
   const mobile = ui.slice(ui.indexOf("#buildMobileMenu() {"), ui.indexOf("#bindMenus() {"));
   assert.match(mobile, /desktopMenu\.cloneNode\(true\)/);
-  assert.match(mobile, /"Modes"[\s\S]*"Briefing"[\s\S]*"Tours"[\s\S]*"Field Mode"[\s\S]*"Map tools"/);
+  assert.match(mobile, /foldPhoneMenu\(mobileMenu\)/);
   assert.match(mobile, /drawer\.replaceChildren\(header, mobileMenu\)/);
   assert.doesNotMatch(ui, /Free workflows/);
   assert.doesNotMatch(ui.match(/workflows\.innerHTML[^;]+/s)?.[0] || "", /Updates|Compare|Watchlist/);
@@ -62,10 +61,9 @@ test("mobile menu nests public workflows below the standard tools", async () => 
 
 test("Field Mode is a styled top-level option rather than a browser-default menu link", async () => {
   const html = rootLinksHtml("index.html", await readFile(new URL("../index.html", import.meta.url), "utf8"));
-  const router = await readFile(new URL("../js/mobile-workflow-router.js", import.meta.url), "utf8");
   const css = await readFile(new URL("../css/app.css", import.meta.url), "utf8");
   assert.match(html, /class="menu__link menu__link--field" href="\/field\//);
-  assert.match(router, /workflow-grid__field" href="\$\{appUrl\("field\/"\)\}"/);
+  assert.match(html, /<a class="mobile-panel-nav__field" href="\/field\//);
   assert.match(css, /\.menu__content \.menu__link \{ display:grid/);
   assert.match(css, /\.mobile-panel-nav :is\(button,a\)/);
 });
@@ -139,7 +137,7 @@ test("free workflows provide QR sharing while account workflows remain gated", a
   const pdf = await readFile(new URL("../js/pdf-document.js", import.meta.url), "utf8");
   const slides = await readFile(new URL("../js/briefing-slides.js", import.meta.url), "utf8");
   assert.match(router, /share by QR/);
-  assert.match(router, /With an account · coming soon/);
+  assert.match(router, /With an account<small>Coming soon<\/small>/);
   assert.match(ui, /#drawBrandedQrCard\(canvas, url, \{ title, \.\.\.card/, "workflow shares draw the branded QR card for the complete link");
   assert.match(ui, /brandedQrCanvas\(url, \{ canvas/);
   assert.match(pdf, /QRCode\.toCanvas\(qrCanvas, url/);
