@@ -1,11 +1,11 @@
-> **Status:** 2026-12-26. Built: streamed point clouds, photographic captures in the map (track 1, drawn by Spark), and the World prototype (`world-prototype/`). Since 2026-12-27 World is published and opens from **Map → Map engine → World prototype** in a new tab. It is still a prototype: it is kept out of search and the sitemap, and is not advertised in `skills/`, `llms*.txt` or `api/`.
+> **Status:** 2026-12-27. Built: streamed point clouds, photographic captures in the map (track 1, drawn by Spark), and the World prototype (`world-prototype/`), which is now a whole 3D Earth with streamed LiDAR. World opens from **Map → Map engine → World prototype** in a new tab. It is still a prototype: it is kept out of search and the sitemap, and is not advertised in `skills/`, `llms*.txt` or `api/`.
 
 # GISMap World: a digital twin with splats and SDF
 
 Two tracks, decided on 2026-12-26:
 
 1. **Captures in GISMap Online, drawn by Spark. Built.** Photographic captures (Gaussian splats) sit beside map layers and point clouds, in real coordinates.
-2. **World, a separate prototype, opened from the Map engine menu.** The world itself is a signed distance field ("how far is the nearest surface?") built from a survey, and splats are only how it is drawn. The idea comes from [mote](https://github.com/3merillon/mote) (MIT). Nothing that was not surveyed is made up.
+2. **World, a separate prototype, opened from the Map engine menu.** The whole Earth in 3D: terrain, aerial pictures, buildings, place names, sun and air, and survey LiDAR streamed from public archives. For a small site it can also build the bare ground as a signed distance field ("how far is the nearest surface?") from the survey, drawn with splats. That idea comes from [mote](https://github.com/3merillon/mote) (MIT). Nothing that was not measured passes as measured: guessed building heights and estimated ground are hatched.
 
 They stay apart because they need different things from the browser. World needs WebGPU and its own canvas. The map draws with WebGL, and map layers can hide or show through a capture only when both share one canvas. A map link joins them: both open the same place, direction and tilt.
 
@@ -16,20 +16,51 @@ They stay apart because they need different things from the browser. World needs
 
 # Track 2: the World prototype
 
-Choose **World prototype** in the Map engine menu. It is listed with the engines but is not one: it cannot draw inside the map or be saved as the engine to use (`js/engine-picker.js`). A map without a streamed point cloud opens the example, and World says so.
+Choose **World prototype** in the Map engine menu. It opens at the map's own place, with the map's point clouds, GeoJSON and feature layers. World is listed with the engines but is not one: it cannot draw inside the map or be saved as the engine to use (`js/engine-picker.js`). Going back to the map keeps the map's other layers. A map without web layers passes on only its place, and gets only a pin back when World has nothing to add.
 
-To open it directly, run any static server at the repository root and open `/world-prototype/`, or add a map link's `#map=` part to that address. It uses the link's first COPC or EPT layer, at the link's place. Without a link it opens a stretch of the Willamette River bank. `?size=` sets the width of the site in meters, 100 to 500.
+To open it directly, run any static server at the repository root and open `/world-prototype/`. The address always shows the view (`#at=lat,lon,distance,heading,tilt,ground`, then whatever differs from the usual choices), and a map link's `#map=` part works too. It needs WebGPU.
+
+## LiDAR: where it comes from
+
+| Source | How World reads it |
+|---|---|
+| USGS 3DEP, 2,287 surveys | Streamed from USGS's public copy on Amazon (EPT) |
+| NOAA Digital Coast, 991 surveys | Streamed (EPT) |
+| Any COPC file or EPT dataset with a web address | Streamed, if its server lets web pages read it |
+| LAZ or LAS files on this computer | Dropped on the page; up to 9 million points shown |
+| rockyweb.usgs.gov addresses | Matched to the streaming copy of the same survey |
+
+**rockyweb cannot be read by a web page.** Its server sends no CORS headers, so browsers refuse to hand its files to other sites, and this project runs no server of its own to pass them on. USGS keeps a streaming copy of most of the same surveys, so a rockyweb address (a project folder or one LAZ file) opens that copy. Of rockyweb's 898 project folders, about 730 have one. For the others World says so and asks for the file to be downloaded and dropped in. World can also list USGS's LAZ files at a place, through The National Map.
+
+The list of surveys, with outlines, is `world-prototype/surveys.json` (1.5 MB, 0.5 MB compressed). Rebuild it with `node scripts/build-world-surveys.mjs` when new surveys come out.
+
+At a place with several surveys the newest is loaded, though one of tested quality may be up to four years older.
 
 ## How it works
 
-1. `site.js` reads the survey's points for the site and splits ground from the rest. One ground point in ten is kept out for checking.
-2. `field.js` builds the distance field from the ground points, in small blocks near the surface only. A cell is never finer than the survey's point spacing.
-3. Where no ground was measured nearby, coarser blocks fill the gap. That ground counts as **estimated**: it is hatched in every coloring, and the reading under the pointer says so. Where even the coarsest block has nothing, there is a hole.
-4. `renderer.js` draws one splat per cell with WebGPU: depth, then blending by weight, then light. There is no sorting. Trees and buildings are drawn as the survey's own points, not as surfaces.
+1. **The globe** (`globe.js`, `camera.js`). The WGS 84 ellipsoid at true size, in double precision; the graphics card only sees distances from the eye.
+2. **Ground** (`terrain.js`, `ground-grid.js`). Map tiles, finer where they are near: heights from Mapterhorn, pictures from Esri or USGS. What a tile measured is kept after its picture is dropped, so whether it is in view is never guessed twice.
+3. **Buildings and names** (`shapes.js`, `names.js`) from OpenStreetMap's vector tiles (OpenFreeMap). Where nobody recorded a height the tiles say 5 m, and World hatches those. Names are written upright over the picture, the important ones first, and hide behind mountains.
+4. **LiDAR** (`lidar.js`). Pieces of a survey are chosen by how far apart their points would lie on the screen, within a budget of points. A survey without colors takes them from the aerial picture, and the page says so. World compares a survey's ground points with the terrain and shows the difference, which also gives away heights in feet that claim to be meters.
+5. **Workers** (`crew.js`, `work.js`) do the downloading and unpacking.
+6. **Drawing** (`renderer.js`, `shaders.js`). Plain WebGPU: sun with shadows, air and haze, dark edges that give points depth. `pace.js` draws fewer pixels while moving, but only when that helps.
+7. **The user's data** (`data.js`). GeoJSON and feature layers lie on the ground, or are raised by one of their numbers.
+8. **Survey ground** (`site.js`, `field.js`). For a small site, on request: one ground point in ten is kept out, a distance field is built from the rest, one splat is drawn per cell, and the points kept out say how good it is. Where no ground was measured nearby it is **estimated** and hatched.
+
+`globalThis.world` in the console has the parts, `world.numbers` and `await world.bench()`.
 
 ## Results
 
-Public Autzen LiDAR (Oregon), 300 m sites, Apple M5, built-in Chrome 156. "95% within" compares the surface with the ground points kept out of it. The target was 25 cm.
+Apple M5, built-in Chrome, 1872 × 1860 pixels.
+
+| Check | Result |
+|---|---|
+| San Francisco, a survey of 13.1 billion points: drawn | 2.8 to 3.0 million points, 279 ground tiles, about 500 MB of graphics memory |
+| Graphics card's time for that view, while circling | 8 ms a frame (95%: 11 ms) |
+| Motion while circling | an even 33 ms a frame. That may be the limit of the browser pane; it was not measured on an ordinary browser window |
+| Survey ground against the terrain model | San Francisco 49 cm below, Chicago 31 cm below, Mount St. Helens 79 cm above, Autzen under 1 cm |
+
+Survey ground, public Autzen LiDAR (Oregon), 300 m sites. "95% within" compares the surface with the ground points kept out of it. The target was 25 cm. These figures were measured before World became a globe; the code that builds the field has not changed since. A 2026-12-27 build in World itself, against 34,450 kept-out points, came within 8 cm for 95% of them.
 
 | | River bank | Stadium |
 |---|---|---|
@@ -40,7 +71,7 @@ Public Autzen LiDAR (Oregon), 300 m sites, Apple M5, built-in Chrome 156. "95% w
 | Best flat plane, 95% within | 4.7 m | 7.5 m |
 | Ground that is estimated, by area | 14% | 22% |
 
-Those figures describe places that have ground points nearby. To test **estimated** ground, whole squares of ground points were removed from the river site and predicted:
+To test **estimated** ground, whole squares of ground points were removed from the river site and predicted:
 
 | Gap | Half within | 95% within |
 |---|---|---|
@@ -51,26 +82,27 @@ Those figures describe places that have ground points nearby. To test **estimate
 
 So measured ground passes and estimated ground does not. The hatching has to stay.
 
-**Speed.** Accuracy is settled; smoothness is not. Drawing the river site takes the graphics card about 5 ms a frame while circling and about 3 ms while walking, at 2048 × 1536, with 677,298 splats and points and about 79 MB of graphics memory. Those times were taken with the browser pane hidden, so they do not show whether motion looks smooth. To check, open the page and run `await world.bench()` in the browser console, once while circling and once on foot: `betweenFramesMs` should stay near 17 on a 60 Hz screen. Other computers and phones have not been tried. Building the field took between 0.7 and 3.4 seconds after the download.
-
 ## Limits
 
-- One small site at a time. There are no levels of detail between a site and a region.
-- The field is a surface of the ground only. Buildings, trees and bridges are points.
-- It needs points classified as ground, from COPC or EPT with a web address. Local files do not work yet.
-- Only the first point cloud of a map is used. Going back to the map keeps its other layers.
-- Errors are against the same survey, not against independent control points. They say how faithful the surface is to the survey, not how right the survey is.
-- Colors come from the survey, including its shadows.
+- Heights are drawn as given. Surveys count from a sea-level surface, not from the ellipsoid, so everything sits together but its true distance from the Earth's center is off by up to about 100 m.
+- Buildings are plain blocks, and LiDAR walls take the color the aerial picture has at that spot, which is often a shadow.
+- Flat shapes lie under LiDAR points. Raise them by a number, or switch LiDAR off, to see them.
+- A map's rasters, 3D models, captures and styling do not come along. World says how many layers it left out.
+- Files from this computer do not travel in a link, and neither do addresses that hold a password, token or signature.
+- At most 20,000 shapes from one dataset, and 2,000 from a feature layer.
+- A saved picture names its sources. A film does not, and has no place names in it.
+- The survey ground's errors are against the same survey, not against independent control points.
+- Only tried on one computer. The phone layout was checked in a phone-sized window, not on a phone.
+- The outside services (Esri, USGS, Mapterhorn, OpenFreeMap, NOAA) are free but promise nothing. Check their terms before World is more than a prototype.
 
 ## Picking it up again
 
-The prototype opens from a map link, so it needs nothing from the map to go on. First run `await world.bench()` with the page in view, because smoothness was never measured. Then:
+1. Run `await world.bench()` in an ordinary browser window and on a real phone.
+2. Take map styling along: layer colors, classes and pop-ups.
+3. Add countries whose surveys can be streamed but are not in the list yet. Their COPC addresses can already be pasted.
+4. Build surfaces for buildings from LiDAR, which need walls and sharp edges.
 
-1. Try a second survey from another source, with checkpoints measured on the ground.
-2. Build surfaces for buildings, which need walls and sharp edges.
-3. Move the field building to the graphics card, then stream neighboring sites.
-
-**Not mote's code.** The prototype shares the idea only. mote itself needs a newer browser than the one tested here and builds its Earth from a coarse height map with invented detail. If any of its code is ever used, keep its MIT notice.
+**Not mote's code.** World shares the idea of the distance field only. mote builds its Earth from a coarse height map with invented detail. If any of its code is ever used, keep its MIT notice.
 
 # Track 1: captures in the map
 

@@ -10,21 +10,108 @@
   <script type="module" src="world.js"></script>
 </head>
 <body>
-  <canvas id="view" tabindex="0" aria-label="3D view of the site. Drag to turn, scroll to move closer."></canvas>
+  <canvas id="view" tabindex="0" aria-label="3D world. Drag to move, right-drag to turn, scroll to zoom."></canvas>
+
+  <canvas id="names" aria-hidden="true"></canvas>
+
   <aside id="panel" aria-label="World prototype">
-    <header><p class="eyebrow">GISMap Online · World prototype</p><h1 id="place">Loading</h1><p id="status" role="status"></p><p id="why" class="note" hidden>Your map has no streamed point cloud with a web address, so this is an example. World builds its ground from a COPC or EPT survey.</p><progress id="progress" max="1" value="0"></progress></header>
-    <section id="loaded" hidden>
-      <label class="field">Color <select id="mode"><option value="photo">From the survey</option><option value="shaded">Plain ground</option><option value="height">Height</option><option value="source">Measured or estimated</option></select></label>
-      <label class="check"><input type="checkbox" id="survey" checked /> Trees, buildings and other survey points</label>
-      <label class="check"><input type="checkbox" id="estimated" checked /> Estimated ground <span class="hatch" aria-hidden="true"></span></label>
-      <div class="row"><button type="button" id="walk" aria-pressed="false">Walk</button><button type="button" id="reset">Reset view</button></div>
-      <h2>How close it is to the survey</h2>
-      <div id="accuracy"></div>
-      <p><a id="map">Show this view on the map</a></p>
-    </section>
-    <form id="link"><label class="field">Open another place <input name="link" type="url" placeholder="Paste a GISMap Online link" autocomplete="off" /></label><button>Open</button></form>
+    <header>
+      <p class="eyebrow">GISMap Online · World prototype</p>
+      <h1 id="place">World</h1>
+      <button type="button" id="fold" aria-expanded="true" aria-controls="body" title="Hide the panel"><span aria-hidden="true">–</span><span class="hidden">Hide the panel</span></button>
+      <p id="status" role="status"></p>
+      <progress id="progress" max="1" hidden></progress>
+    </header>
+    <div id="body">
+      <form id="search" role="search"><label class="hidden" for="query">Find a place</label><input id="query" type="search" placeholder="Place, address or 37.79, -122.40" autocomplete="off" /><button>Find</button></form>
+      <div id="found" hidden></div>
+      <div id="places" class="chips" aria-label="Places to try"></div>
+
+      <details open id="lidar">
+        <summary>LiDAR</summary>
+        <label class="check"><input type="checkbox" id="lidarOn" checked /> Show LiDAR points</label>
+        <label class="check"><input type="checkbox" id="auto" checked /> Load the newest survey wherever I go</label>
+        <ul id="clouds" class="rows"></ul>
+        <h2 id="hereTitle">Surveys here</h2>
+        <ul id="here" class="rows"></ul>
+        <button type="button" id="files" class="quiet">Find USGS LAZ files here</button>
+        <div id="fileList"></div>
+        <form id="open"><label class="field" for="address">Open by address <input id="address" type="text" inputmode="url" placeholder="rockyweb folder, .copc.laz or ept.json" autocomplete="off" /></label><button>Open</button></form>
+        <div id="openList"></div>
+        <p class="note">Or drop a LAZ, LAS or GeoJSON file anywhere. <button type="button" class="link" id="browse">Choose files</button></p>
+        <input type="file" id="chooser" multiple hidden accept=".laz,.las,.geojson,.json" />
+        <label class="field">Color points by <select id="points"></select></label>
+        <div id="legend"></div>
+        <label class="slider">Point size <input type="range" id="size" min="0.5" max="3" step="0.1" /></label>
+        <label class="slider">Detail <input type="range" id="detail" min="1" max="10" step="0.5" /><output id="detailOut"></output></label>
+      </details>
+
+      <details id="look">
+        <summary>Map and buildings</summary>
+        <label class="field">Ground picture <select id="base"></select></label>
+        <label class="field">Color ground by <select id="ground"><option value="0">The picture</option><option value="1">Height</option><option value="2">Steepness</option></select></label>
+        <div id="groundLegend"></div>
+        <label class="check"><input type="checkbox" id="labels" /> Place names and borders</label>
+        <label class="check"><input type="checkbox" id="buildings" /> Buildings from OpenStreetMap</label>
+        <label class="check sub"><input type="checkbox" id="yieldBuildings" /> Leave them out where LiDAR shows</label>
+        <label class="check sub"><input type="checkbox" id="markAssumed" /> Mark guessed heights <span class="hatch" aria-hidden="true"></span></label>
+        <p class="note" id="buildingNote"></p>
+        <label class="slider">Raise heights <input type="range" id="exaggeration" min="1" max="4" step="0.1" /><output id="exaggerationOut"></output></label>
+      </details>
+
+      <details id="light">
+        <summary>Sun and air</summary>
+        <label class="slider">Time of day <input type="range" id="hour" min="0" max="24" step="0.25" /><output id="hourOut"></output></label>
+        <label class="field">Day <input type="date" id="day" /></label>
+        <label class="check"><input type="checkbox" id="shadows" /> Shadows</label>
+        <label class="slider">Haze <input type="range" id="haze" min="0" max="4" step="0.1" /></label>
+        <p class="note" id="sunNote"></p>
+      </details>
+
+      <details id="mine">
+        <summary>My data</summary>
+        <p class="note">Shapes lie on the ground, under any LiDAR, until a number raises them. Points become columns.</p>
+        <ul id="data" class="rows"></ul>
+        <form id="add"><label class="field" for="dataAddress">Add by address <input id="dataAddress" type="url" placeholder="GeoJSON or feature layer" autocomplete="off" /></label><button>Add</button></form>
+        <button type="button" class="link" id="browseData">Choose a GeoJSON file</button>
+      </details>
+
+      <details id="measure">
+        <summary>Measure</summary>
+        <button type="button" id="ruler" aria-pressed="false">Measure a line</button>
+        <div id="lengths"></div>
+      </details>
+
+      <details id="surface">
+        <summary>Survey ground</summary>
+        <p class="note">Builds the bare ground of the place in view from the survey's own ground points, and checks it against points kept aside. It takes the terrain's place there.</p>
+        <label class="field">Width <select id="siteSize"><option value="200">200 m</option><option value="300" selected>300 m</option><option value="500">500 m</option></select></label>
+        <div class="buttons"><button type="button" id="build">Build here</button><button type="button" id="clear" hidden>Remove</button></div>
+        <label class="check" id="estimatedRow" hidden><input type="checkbox" id="showEstimated" checked /> Estimated ground <span class="hatch" aria-hidden="true"></span></label>
+        <div id="accuracy"></div>
+      </details>
+
+      <details id="share">
+        <summary>Share and save</summary>
+        <div class="buttons"><button type="button" id="copy">Copy link</button><button type="button" id="picture">Save picture</button><button type="button" id="film" aria-pressed="false">Film a turn</button></div>
+        <p><a id="map" href="../">Show this view on the map</a></p>
+        <p class="note">Files from this computer do not travel in a link.</p>
+      </details>
+    </div>
   </aside>
+
+  <nav id="controls" aria-label="View">
+    <button type="button" id="closer" title="Zoom in" aria-label="Zoom in">+</button>
+    <button type="button" id="farther" title="Zoom out" aria-label="Zoom out">−</button>
+    <button type="button" id="north" title="Face north" aria-label="Face north"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l4 9H8z" fill="#c2452d"/><path d="M12 21l4-9H8z" fill="#9aa39d"/></svg></button>
+    <button type="button" id="level" title="Look straight down or across" aria-label="Look straight down or across">3D</button>
+    <button type="button" id="walk" title="Walk" aria-pressed="false">Walk</button>
+    <button type="button" id="orbit" title="Circle this place" aria-pressed="false">Turn</button>
+  </nav>
+
   <p id="reading" role="status"></p>
   <p id="keys"></p>
+  <p id="credits"></p>
+  <div id="drop" hidden><p>Drop LAZ, LAS or GeoJSON files</p></div>
 </body>
 </html>

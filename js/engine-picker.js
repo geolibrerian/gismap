@@ -2,7 +2,7 @@ const escapeHtml = (value) => String(value ?? "").replace(/[&<>"]/g, (char) => (
 const LABELS = { arcgis: "ArcGIS 3D scenes", maplibre: "MapLibre open 3D maps" };
 
 /**
- * World draws a survey's ground in a page of its own (world-prototype/), so it
+ * World draws terrain, buildings and LiDAR in a page of its own (world-prototype/), so it
  * is offered with the engines but is not one of them: it cannot be saved as
  * the engine to use, and picking it leaves this map as it is.
  */
@@ -16,16 +16,25 @@ export function engineOptionsMarkup(mapController, { world = false } = {}) {
 }
 
 /**
- * Where World opens for these layers: at this map when it has a point cloud
- * World can fetch, otherwise at World's own example. `share()` makes the link.
- * `opening` is the address part of a map link whose layers are still loading:
- * World then reads that link itself.
+ * Where World opens: at this map's place, with the layers it can draw.
+ * `share()` makes the link. A map without web layers has none, so its `view`,
+ * drawn `height` pixels high, goes along instead. So it does when the link
+ * cannot be made, and `onLeftOut` is told why the layers stay behind. `opening` is the address part
+ * of a map link whose layers are still loading: World then reads that link itself.
  */
-export async function worldAddress(layers, { base, share, opening = "" }) {
+export async function worldAddress({ base, layers = [], view, height = 900, share, onLeftOut, opening = "" }) {
   const url = new URL(base);
-  url.searchParams.set("fallback", "example");
-  if (/^#map=/.test(opening)) url.hash = opening;
-  else if (layers.some((layer) => layer.type === "pointcloud" && layer.url && !layer.local)) url.hash = new URL((await share()).url).hash;
+  let link = "";
+  if (/^#map=/.test(opening)) link = opening;
+  else if (layers.some((layer) => layer?.url && !layer.local)) {
+    try { link = new URL((await share()).url).hash; } catch (error) { onLeftOut?.(error); }
+  }
+  if (link) url.hash = link;
+  else if (view?.center && Number.isFinite(view.zoom)) {
+    // How far a camera with MapLibre's field of view (36.87°) stands back; zoom counts tiles of 256 pixels.
+    const [lon, lat] = view.center, distance = (height * 1.5 * 156543.034 * Math.cos((lat * Math.PI) / 180)) / 2 ** view.zoom;
+    url.hash = `at=${[lat.toFixed(6), lon.toFixed(6), Math.round(distance), Math.round(view.heading || 0), Math.round(view.tilt || 0), 0].join(",")}`;
+  }
   return url.href;
 }
 

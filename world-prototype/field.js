@@ -278,3 +278,12 @@ export function checkField(field, splats, held, built) {
   }
   return { measured: summary(measured), sloped: summary(sloped), drawn: summary(shown), estimated: summary(estimated), plane: summary(flat), planeSloped: summary(flatSloped), missed };
 }
+
+/** The ground's height grid: { z, source } at a place, or null. `source` 0 is measured, above 0 estimated. */
+export function readGrid(grid, x, y) {
+  const u = (x + grid.half) / grid.step, v = (y + grid.half) / grid.step, column = Math.floor(u), row = Math.floor(v);
+  if (column < 0 || row < 0 || column + 1 >= grid.wide || row + 1 >= grid.wide) return null;
+  const at = row * grid.wide + column, fx = u - column, fy = v - row, h = grid.heights;
+  const z = (h[at] * (1 - fx) + h[at + 1] * fx) * (1 - fy) + (h[at + grid.wide] * (1 - fx) + h[at + grid.wide + 1] * fx) * fy;
+  return Number.isNaN(z) ? null : { z, source: Math.max(grid.sources[at], grid.sources[at + 1], grid.sources[at + grid.wide], grid.sources[at + grid.wide + 1]) };
+}
