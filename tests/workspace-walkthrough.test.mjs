@@ -127,9 +127,9 @@ test('the compact welcome panel launches the separate discovery experience', asy
   for (const label of ['Start mapping', 'Connect your AI', 'Explore examples', 'Open starter catalog', 'Learn GISMap', 'Create with AI', 'About GISMap']) assert.ok(welcome.includes(label));
   assert.match(welcome, /data-action="data-popular"/);
   assert.match(welcome, /href="\/examples\/"/);
-  assert.match(welcome, /id="welcome-suppress"/);
-  assert.match(ui, /WELCOME_PREFERENCE_KEY = "gismap\.welcome\.v1"/);
-  assert.match(ui, /#welcomeIsSharedLaunch\(\)/);
+  // Every visit opens on the map; only ?welcome=1 or the rail opens the panel, so there is no preference to keep.
+  assert.doesNotMatch(welcome, /checkbox/);
+  assert.doesNotMatch(ui, /gismap\.welcome\.v1/);
   assert.match(ui, /#welcomeIsExplicitlyRequested\(\)/);
   assert.match(ui, /get\("welcome"\) === "1"/);
   assert.match(ui, /#configureWelcomeStartup\(\)/);
@@ -144,8 +144,8 @@ test('the workspace rail offers a discoverable welcome toggle after dismissal', 
     readFile(new URL('../js/fieldwork-workspace.js', import.meta.url), 'utf8'),
     readFile(new URL('../css/fieldwork.css', import.meta.url), 'utf8'),
   ]);
-  assert.match(workspace, /workspace-rail__welcome[^`]*aria-controls="welcome-panel"[^`]*hidden/);
-  assert.match(workspace, /welcomeButton\.hidden = !dismissed && panel\?\.dataset\.launchSuppressed !== 'true'/);
+  assert.match(workspace, /workspace-rail__welcome[^`]*aria-controls="welcome-panel"/);
+  assert.doesNotMatch(workspace, /welcomeButton\.hidden/);
   assert.match(workspace, /welcome:visibility-changed/);
   assert.match(workspace, /action\('welcome-toggle'\)/);
   assert.match(workspace, /is-introduced/);

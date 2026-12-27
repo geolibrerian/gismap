@@ -120,10 +120,6 @@
       "status": "checked",
       "src": "16e14e73e9eb"
     },
-    "welcome.suppress": {
-      "status": "checked",
-      "src": "3ffcf80556c7"
-    },
     "nav.discover": {
       "status": "checked",
       "src": "d4a33d5b78bc"
@@ -320,37 +316,17 @@
       "status": "checked",
       "src": "29887a5ff984"
     },
-    "layers.addArcgis": {
+    "layers.addData": {
       "status": "checked",
-      "src": "9a57a380fa10"
-    },
-    "layers.addFile": {
-      "status": "checked",
-      "src": "f6ecab810535"
-    },
-    "layers.addGeoUrl": {
-      "status": "checked",
-      "src": "ba0515d03de3"
+      "src": "e7bc32babef6"
     },
     "layers.basemap": {
       "status": "checked",
       "src": "1d43d772d334"
     },
-    "layers.count_one": {
-      "status": "checked",
-      "src": "84c5c85a4b85"
-    },
-    "layers.count_other": {
-      "status": "checked",
-      "src": "84c5c85a4b85"
-    },
     "layers.empty": {
       "status": "checked",
       "src": "ccae980d2156"
-    },
-    "layers.mine": {
-      "status": "checked",
-      "src": "58527aa85fe2"
     },
     "layers.tryExample": {
       "status": "checked",
@@ -451,10 +427,6 @@
     "tabs.collapse": {
       "status": "checked",
       "src": "a1fed191a366"
-    },
-    "tabs.label": {
-      "status": "checked",
-      "src": "39101523405f"
     },
     "tabs.resize": {
       "status": "checked",

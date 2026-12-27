@@ -39,14 +39,9 @@
     "writingReport": "Redactando informe…"
   },
   "layers": {
-    "addArcgis": "Servicio ArcGIS",
-    "addFile": "Archivo local",
-    "addGeoUrl": "URL geográfica",
+    "addData": "Añadir datos",
     "basemap": "Mapa base",
-    "count_one": "{{count}} capa",
-    "count_other": "{{count}} capas",
     "empty": "Aún no hay capas. Añade datos para empezar.",
-    "mine": "Tus capas del mapa",
     "tryExample": "Probar un ejemplo"
   },
   "layout": {
@@ -94,7 +89,6 @@
   },
   "tabs": {
     "collapse": "Contraer el espacio de trabajo",
-    "label": "Paneles del espacio de trabajo",
     "resize": "Cambiar el tamaño del espacio de trabajo"
   }
 }

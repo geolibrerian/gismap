@@ -198,6 +198,8 @@ export const POPULAR_SERVICES = [
     // launcher in the catalog so generated Examples pages can link to the
     // authored briefing rather than only opening the raw layer.
     briefingTutorial: "historical-quakes",
+    // The publisher draws the archive only when zoomed in past 1:25,000,000, so it opens on Japan.
+    camera: { center: [140, 37], zoom: 5 },
     licenseOrTerms: "Review the service metadata and publisher terms before reuse.",
     tags: ["earthquake", "historical", "seismic", "hazards", "FeatureServer"],
     lastChecked: null, featured: true,

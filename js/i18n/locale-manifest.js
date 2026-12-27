@@ -2,14 +2,14 @@
 // SHA-256 of every pack in /locales; packs that don't match are refused.
 export const LOCALE_MANIFEST = Object.freeze({
   files: Object.freeze({
-    "en/common.json": "d61115089e4848ea969f13ea3dee8442933f78c8e51727ec6999bd27aefcdae5",
+    "en/common.json": "fe196c03b5a2d8bfe640f759e5ad8efb49ee5fa819bb9dc6ff5c50090736cecd",
     "en/menu.json": "ae56fe373459d6e89f7b11151aeddec405bf93b27d0836f829aa9d32bd083727",
     "en/settings.json": "06c8b220af9cd3f8d382589e9e0f9e113da8313237ecf73e47ffd4777bb4b7ea",
-    "en/workspace.json": "ba261502f1dac4e70857ac113b6648919e6e6ac1bca44b221c806bf5d2a8db27",
-    "es/_trust.json": "b8eb6a6344e5ec1861229fcc0d5ede307ee04854ecb684f1c1417f79fb614676",
-    "es/common.json": "f283de00eb30f4f454d29778f1a66ad72111688a06bc68f2221a4d9358150538",
+    "en/workspace.json": "c5e5a2d2199956b7029d393e7f4c4c041305c2580a00517f89a7e4a304f805ca",
+    "es/_trust.json": "c960c807bafc559d28c658763a9786d90eada22ce91b4fe471b9a1f5b2dc5731",
+    "es/common.json": "f6ee3fad1d4e68aa8ce54f14ab908cd0f8f74bc402f1230a94825a3a30cadecb",
     "es/menu.json": "87d9b55c5f37108be819790591296888efcd2e478075f6b71cfbc188a3a1e434",
     "es/settings.json": "e2f666985b43090da22e860f4796d9f63b100ab4870de4d9cf895ca54e7e331d",
-    "es/workspace.json": "28d563ddfd4c97014798e654673c66ae37a4fd529ec6d129712bec09a4b41903"
+    "es/workspace.json": "ce4f662b6d6a2fc881a2cab492f767d87e66cf99c51d604e734fad3ec8bcba3d"
   }),
 });

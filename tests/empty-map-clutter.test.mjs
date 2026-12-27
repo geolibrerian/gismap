@@ -18,8 +18,12 @@ test('the welcome panel and data shortcuts remain available without automatic su
   assert.doesNotMatch(ui, /this\.#initContextualWorkspace\(\)/);
   assert.match(appCss, /\.context-workspace\s*\{[^}]*left:50%; top:16px/);
   assert.doesNotMatch(workspace, /\+ Add layer/);
-  for (const source of ['data-file', 'data-arcgis', 'data-geojson', 'data-popular']) {
-    assert.ok(html.includes(`data-empty-action="${source}"`), 'empty layer shortcuts remain available');
+  // An empty map has two ways to start; the dialog behind Add data takes any link or a file.
+  for (const markup of [html, ui]) {
+    assert.deepEqual([...markup.matchAll(/data-empty-action="([^"]+)"/g)].map((match) => match[1]), ['data-link', 'data-popular']);
+  }
+  assert.match(await readFile(new URL('../js/link-loader-dialog.js', import.meta.url), 'utf8'), /data-link-file/);
+  for (const source of ['data-link', 'data-file', 'data-arcgis', 'data-geojson', 'data-popular']) {
     assert.ok(html.includes(`data-action="${source}"`), 'Data menu remains available after a layer is added');
   }
 });

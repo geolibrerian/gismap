@@ -39,14 +39,9 @@
     "writingReport": "Writing report…"
   },
   "layers": {
-    "addArcgis": "ArcGIS service",
-    "addFile": "Local file",
-    "addGeoUrl": "Geo URL",
+    "addData": "Add data",
     "basemap": "Basemap",
-    "count_one": "{{count}} loaded",
-    "count_other": "{{count}} loaded",
     "empty": "No layers yet. Add data to start.",
-    "mine": "Your map layers",
     "tryExample": "Try an example"
   },
   "layout": {
@@ -94,7 +89,6 @@
   },
   "tabs": {
     "collapse": "Collapse workspace",
-    "label": "Workspace panels",
     "resize": "Resize workspace"
   }
 }

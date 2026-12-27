@@ -113,10 +113,10 @@ const fileFetch = (tamper) => async (url) => {
 
 test("switching language loads the trusted Spanish strings and falls back to English on a bad pack", async () => {
   // Before any language loads, code gets its own English with placeholders filled.
-  assert.equal(t("workspace:layers.count", { count: 3, defaultValue: "{{count}} loaded" }), "3 loaded");
+  assert.equal(t("workspace:notes.count", { count: 3, defaultValue: "{{count}} items" }), "3 items");
   const spanish = await setInterfaceLanguage("es", { root: null, fetchImpl: fileFetch() });
-  assert.equal(t("workspace:layers.count", { count: 1, defaultValue: "{{count}} loaded" }), "1 capa");
-  assert.equal(t("workspace:layers.count", { count: 4, defaultValue: "{{count}} loaded" }), "4 capas");
+  assert.equal(t("workspace:notes.count", { count: 1, defaultValue: "{{count}} items" }), "1 elemento");
+  assert.equal(t("workspace:notes.count", { count: 4, defaultValue: "{{count}} items" }), "4 elementos");
   assert.equal(t("settings:display.title", { defaultValue: "Display settings" }), "Ajustes de visualización");
   assert.equal(spanish.locale, "es");
   assert.deepEqual(spanish.report, []);

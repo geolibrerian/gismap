@@ -11,6 +11,7 @@ import { DeckHost } from "../js/engines/deck/deck-host.js";
 import { ThreeHost } from "../js/engines/three/three-host.js";
 import { loadSharedLayer } from "../js/shared-layer-loader.js";
 import { createLayersApi } from "../js/layers-api.js";
+import { createMapSpecApi } from "../js/map-spec-api.js";
 import { freedNote } from "../js/memory-panel.js";
 
 const MIB = 1024 * 1024;
@@ -191,6 +192,32 @@ test("a phone holds part of a large layer, says so, and still opens it from a sh
     assert.match(messages.join("\n"), /first 3,000 of 8,000 features to stay within this device's memory/);
     await assert.rejects(engine.loadLayer(layer.uid), /this device holds only the first 3,000/, "a chart still needs all of it");
   }, { answer: service(8000) });
+});
+
+test("a map link opens a layer over the feature limit with the features it holds, and still reports one that fails", async () => {
+  const large = service(60000);
+  const broken = LAYER.replace("Trees", "Broken");
+  const answer = (url) => (url.pathname.includes("/Broken/") ? { error: { code: 500, message: "Service not started" } } : large(url));
+  await withEngine({ previewFeatures: 3000 }, async ({ engine, events }) => {
+    const notices = [];
+    events.subscribe("app:error", (event) => notices.push(event));
+    const layers = createLayersApi({ mapController: engine, events, loadLayer: (config) => loadSharedLayer(engine, config) });
+    const shown = [];
+    const mapSpec = createMapSpecApi({ layers, camera: { set: async () => ({}), get: () => ({}) }, mapController: engine, issues: [], host: { showIssues: (list) => shown.push(list) } });
+    const open = (urls) => mapSpec.load({ version: 1, camera: { fit: "none" }, layers: urls.map((url) => ({ url, type: "feature", title: url === broken ? "Broken" : "Trees" })) }).ready;
+
+    const whole = await open([LAYER]);
+    assert.deepEqual(whole.issues, []);
+    assert.deepEqual(shown, [], "no dialog for a layer that is on the map");
+    assert.deepEqual(whole.layers.map((layer) => [layer.title, layer.truncated, layer.featureCount]), [["Trees", true, 3000]]);
+    assert.deepEqual(notices.map(({ message, notice }) => [message, notice]), [["Trees: showing the first 3,000 features. Add a filter to see the rest.", true]], "a plain notice says it is cut short");
+
+    const mixed = await open([LAYER, broken]);
+    assert.deepEqual(mixed.issues.map((issue) => [issue.level, issue.code, issue.path]), [["error", "LAYER_LOAD_FAILED", "layers[1]"]]);
+    assert.equal(shown.length, 1);
+
+    await assert.rejects(loadSharedLayer(engine, { url: LAYER, title: "Trees" }), /feature limit/, "a briefing still needs every feature");
+  }, { answer });
 });
 
 test("layers share one memory budget, and a filtered layer that runs out asks its service instead", async () => {

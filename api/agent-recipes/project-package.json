@@ -87,7 +87,7 @@
     },
     {
       "stage": "execute",
-      "action": "Open GISMap Online, close the welcome card, add the file through Add data (local file input or drop). Wait for the layer to report loaded and ready with the expected feature count, apply the style, and set the project name.",
+      "action": "Open GISMap Online, add the file through Add data (local file input or drop). Wait for the layer to report loaded and ready with the expected feature count, apply the style, and set the project name.",
       "interfaces": [
         "in-browser-api"
       ],
