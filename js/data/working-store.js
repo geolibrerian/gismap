@@ -1,10 +1,11 @@
-import { workingMetadata } from "./working-metadata.js?v=0.101.0-data";
-import { captureSource, openSource, DATA_LIMITS } from "./source-provider.js?v=0.104.0-memory";
-import { GeoJSONWriter } from "./output-writer.js?v=0.104.0-memory";
+import { limitError } from "./memory-budget.js?v=0.105.0-select";
+import { wholeInstead } from "./select-plan.js?v=0.105.0-select";
+import { workingMetadata } from "./working-metadata.js?v=0.105.0-select";
+import { captureSource, openSource, DATA_LIMITS } from "./source-provider.js?v=0.105.0-select";
+import { GeoJSONWriter } from "./output-writer.js?v=0.105.0-select";
 
 /** An analysis result is already in memory, so its file is bounded only against runaway sizes. */
 const RESULT_BYTES = 256 * 1024 * 1024;
-const SESSION_BYTES = 128 * 1024 * 1024;
 
 /** Small, session-owned outputs. The engine owns committed file bytes; this store holds no feature arrays. */
 export class WorkingStore {
@@ -36,25 +37,42 @@ export class WorkingStore {
    * existed must keep drawing theirs, so neither the feature limit nor the session budget for new
    * extractions applies, and several can finish at once.
    */
-  async fromCollection(collection, { title = "Analysis result", operation, inputs = [], complete = true, warnings = [], signal } = {}) {
+  async fromCollection(collection, { title = "Analysis result", operation, inputs = [], complete = true, warnings = [], lineage, signal } = {}) {
     return this.#run(async (writer, jobSignal) => {
       for (let start = 0; start < collection.features.length; start += DATA_LIMITS.pageRows) {
         jobSignal.throwIfAborted();
         writer.write(collection.features.slice(start, start + DATA_LIMITS.pageRows));
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
-      return { warnings };
+      return { warnings, ...(lineage ? { lineage } : {}) };
     }, { title: String(title).slice(0, 160), operation, inputs: inputs.slice(0, 10).filter((id) => typeof id === "string"), complete }, { signal, maxFeatures: Infinity, maxBytes: RESULT_BYTES });
+  }
+  /** What a running analysis is doing: a phase and counts, never features, IDs or addresses. */
+  progress({ operation, phase, label, checked = null, total = null, matches = null }) {
+    this.events?.publish("analysis:progress", { operation, phase, label, checked, total, matches });
+  }
+  /**
+   * Writes a result as it is produced. `produce(writer, signal)` awaits `writer.write(features)` per
+   * batch and resolves with details, once its source is known to be complete; until then nothing is
+   * attached. With `attach: false` the same bounded result is returned as a collection instead.
+   */
+  async fromProducer(produce, { title = "Analysis result", operation, inputs = [], signal, attach = true, onPhase } = {}) {
+    return this.#exclusive(DATA_LIMITS.analysisBytes, () => this.#run(produce, { title: String(title).slice(0, 160), operation, inputs: inputs.slice(0, 10).filter((id) => typeof id === "string") },
+      { signal, maxFeatures: DATA_LIMITS.workingRows, maxBytes: DATA_LIMITS.outputBytes, attach, onPhase }));
   }
   async #extract(produce, metadata, { signal, output }) {
     if (output.kind && output.kind !== "temporary") throw new Error("Choose a temporary layer, then save it as GeoJSON or in a .gisx package.");
-    if (this.active) throw new Error("Another working-layer operation is running.");
-    const retainedBytes = (this.map.getLayers?.() || []).reduce((sum, layer) => sum + (this.map.getLayerConfig?.(layer.uid)?.workingDataset ? this.map.getLocalAsset(layer.uid)?.size || 0 : 0), 0);
-    if (retainedBytes + DATA_LIMITS.outputBytes > SESSION_BYTES) throw new Error("Working layers have reached the session memory budget. Save and remove an unused result before continuing.");
-    this.active = true;
-    try { return await this.#run(produce, metadata, { signal, maxFeatures: DATA_LIMITS.workingRows, maxBytes: DATA_LIMITS.outputBytes }); } finally { this.active = null; }
+    return this.#exclusive(DATA_LIMITS.outputBytes, () => this.#run(produce, metadata, { signal, maxFeatures: DATA_LIMITS.workingRows, maxBytes: DATA_LIMITS.outputBytes }));
   }
-  async #run(produce, metadata, { signal, maxFeatures, maxBytes }) {
+  /** One reading job at a time, refused before it reads anything when `bytes` more would not fit the session. */
+  async #exclusive(bytes, run) {
+    if (this.active) throw wholeInstead(new Error("Another working-layer operation is running."));
+    const retainedBytes = (this.map.getLayers?.() || []).reduce((sum, layer) => sum + (this.map.getLayerConfig?.(layer.uid)?.workingDataset ? this.map.getLocalAsset(layer.uid)?.size || 0 : 0), 0);
+    if (retainedBytes + bytes > DATA_LIMITS.sessionBytes) throw wholeInstead(limitError("session-memory", "Working layers have reached the session memory budget. Save and remove an unused result before continuing."));
+    this.active = true;
+    try { return await run(); } finally { this.active = null; }
+  }
+  async #run(produce, metadata, { signal, maxFeatures, maxBytes, attach = true, onPhase = () => {} }) {
     const controller = new AbortController();
     this.jobs.add(controller);
     const abort = () => controller.abort();
@@ -68,10 +86,17 @@ export class WorkingStore {
       controller.signal.throwIfAborted();
       const details = await produce(writer, controller.signal);
       controller.signal.throwIfAborted();
-      writer.setMetadata({ name: manifest.title, gismapWorking: { ...manifest, sourceRevision: details.sourceRevision ?? null, warnings: details.warnings || [] } });
       const count = writer.count;
-      if (!count) return { datasetId: null, layer: null, featureCount: 0, complete: true, summary: "Zero matches. No layer was added." };
+      if (!count) return { datasetId: null, layer: null, featureCount: 0, complete: true, ...details, ...(attach ? {} : { collection: { type: "FeatureCollection", features: [] } }), summary: "Zero matches. No layer was added." };
+      onPhase("writing");
+      writer.setMetadata({ name: manifest.title, gismapWorking: workingMetadata({ ...manifest, sourceRevision: details.sourceRevision ?? null, warnings: details.warnings || [], lineage: details.lineage }) });
+      if (!attach) {
+        const { type, features } = JSON.parse(await writer.finish().text());
+        controller.signal.throwIfAborted();
+        return { datasetId: null, layer: null, featureCount: count, complete: manifest.complete, ...details, collection: { type, features } };
+      }
       const file = new File([writer.finish()], `${datasetId}.geojson`, { type: "application/geo+json" });
+      onPhase("adding");
       added = await this.map.addLocalFile(file, `data/${datasetId}/features.geojson`);
       controller.signal.throwIfAborted();
       this.map.setTitle(added.uid, metadata.title);

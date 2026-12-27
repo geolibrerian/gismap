@@ -2,7 +2,7 @@
 // anchor (longitude, latitude, altitude) or from absolute projected coordinates.
 import { loadThreeAddon } from "./three-host.js?v=0.104.0-memory";
 import { localFrame, projectionFor } from "../../geo-frame.js?v=0.102.2-umd-loader";
-import { megabytes, readBuffer } from "../../data/bounded-read.js?v=0.104.0-memory";
+import { megabytes, readBuffer } from "../../data/bounded-read.js?v=0.105.0-select";
 
 const METERS_PER_DEGREE_LAT = 110540;
 const METERS_PER_DEGREE_LON = 111320;

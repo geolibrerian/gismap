@@ -3,7 +3,7 @@ import { lasCrs, parseLas, readLasHeader, readLasPoints } from "../../pointcloud
 import { parseXyz, pointColors } from "../../pointcloud-color.js?v=0.1.0";
 import { localFrame, projectionFor, unitFactor } from "../../geo-frame.js?v=0.102.2-umd-loader";
 import { loadUmdLibrary } from "../../umd-loader.js?v=0.102.2-umd-loader";
-import { megabytes, readBuffer } from "../../data/bounded-read.js?v=0.104.0-memory";
+import { megabytes, readBuffer } from "../../data/bounded-read.js?v=0.105.0-select";
 
 const LAZ_PERF = "https://cdn.jsdelivr.net/npm/laz-perf@0.0.6/lib/web/";
 let lazPerfLoading = null;

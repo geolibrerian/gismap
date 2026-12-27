@@ -1,6 +1,7 @@
 // Tools > Spatial Analysis: choose layers or drawings, draw on the map, add the result as a layer.
-import { saveWorkingFile } from "./data/working-panel.js?v=0.104.0-memory";
-import { SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.104.0-memory";
+import { saveWorkingFile } from "./data/working-panel.js?v=0.105.0-select";
+import { captureSource } from "./data/source-provider.js?v=0.105.0-select";
+import { SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.105.0-select";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 const GEOMETRY_NOTE = { polygon: "polygons", point: "points", any: "any geometry" };
@@ -28,7 +29,9 @@ export function openSpatialAnalysis(ui, analysis, preset = {}) {
       </fieldset>
       <label class="field"><span>Output name</span><input data-analysis-name placeholder="Use the analysis name" /></label>
       <button type="button" class="button--primary" data-analysis-run>Run analysis</button>
+      <button type="button" data-analysis-cancel hidden>Cancel</button>
       <p class="form-note" data-analysis-output role="status"></p>
+      <p class="form-note" data-analysis-progress></p>
       <div class="working-actions" data-analysis-result-actions></div>
       <p class="form-note">Runs in this browser. Nothing is uploaded. Results last for this session: to keep one, save it as GeoJSON or export the project as a .gisx package.</p>
     </div>`,
@@ -103,18 +106,42 @@ export function openSpatialAnalysis(ui, analysis, preset = {}) {
     if (ui.mobileMedia.matches) drawOnMobile(ui);
   }));
   get("clear").addEventListener("click", () => { controller.clearDrawings(); refreshSources(); });
+  /**
+   * Whether a service can be searched near a whole overlay. The result is then complete or an error that
+   * says what to change; other inputs may give a result marked incomplete.
+   */
+  const searchable = (operation, input, overlay) => {
+    if (operation.id !== "select" || input === "drawings" || controller.getLayerConfig?.(overlay)?.workingDataset?.complete === false) return false;
+    try { return Boolean(captureSource(controller, { uid: input }).url); } catch { return false; }
+  };
+  let job = null;
+  const stop = () => job?.abort();
+  get("cancel").addEventListener("click", stop);
+  ui.dialog.addEventListener("close", stop, { once: true });
   get("run").addEventListener("click", async () => {
     const operation = current();
     const output = get("output");
     const options = Object.fromEntries([...root.querySelectorAll("[data-option]")].filter((field) => !field.closest("[hidden]") && (field.type === "checkbox" || field.value !== "")).map((field) => [field.dataset.option, field.type === "checkbox" ? field.checked : field.value]));
     output.textContent = "Running…";
     get("run").disabled = true;
+    get("cancel").hidden = false;
+    job = new AbortController();
+    // The phase is announced; the running counts beside it are not, or a screen reader would read every page.
+    const counts = (value) => value.toLocaleString();
+    const following = ui.events.subscribe("analysis:progress", ({ label, checked, total, matches }) => {
+      if (output.textContent !== `${label}…`) output.textContent = `${label}…`;
+      get("progress").textContent = total === null ? "" : `${counts(checked)} of ${counts(total)} candidates checked · ${counts(matches)} ${matches === 1 ? "match" : "matches"} found`;
+      if (total !== null && !checked) get("progress").scrollIntoView({ block: "nearest" });
+    });
     try {
       // A shape still in progress counts, so Run works without the double-click.
       controller.engine?.finishDrawing?.();
       await new Promise((resolve) => setTimeout(resolve, 50));
       refreshSources();
-      const result = await analysis.run(operation.id, { title: get("name").value.trim() || undefined, input: get("input").value, overlay: operation.overlay && get("overlay").value ? get("overlay").value : undefined, options });
+      const title = get("name").value.trim() || undefined;
+      const input = get("input").value;
+      const overlay = operation.overlay && get("overlay").value ? get("overlay").value : undefined;
+      const result = await analysis.run(operation.id, { title, input, overlay, options, signal: job.signal, ...(searchable(operation, input, overlay) ? { output: { kind: "temporary", title } } : {}) });
       output.textContent = result.layer ? `${result.layer.title} · ${result.featureCount.toLocaleString()} features · Temporary · ${result.truncated ? "Incomplete" : "Complete"}. ${result.summary}` : result.summary;
       const actions = get("result-actions");
       actions.innerHTML = result.layer ? '<button type="button" data-next>Use as input</button> <button type="button" data-overlay>Use as overlay</button> <button type="button" data-table>Table</button> <button type="button" data-save>Save as GeoJSON</button>' : "";
@@ -127,8 +154,12 @@ export function openSpatialAnalysis(ui, analysis, preset = {}) {
       ui.toast(result.summary);
       refreshSources();
     } catch (error) {
-      output.textContent = error.message;
+      output.textContent = error.name === "AbortError" ? "Cancelled. No layer was added." : error.message;
     } finally {
+      following.remove();
+      job = null;
+      get("progress").textContent = "";
+      get("cancel").hidden = true;
       get("run").disabled = false;
     }
   });

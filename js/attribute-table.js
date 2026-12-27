@@ -1,4 +1,4 @@
-import { captureSource, openSource, DATA_LIMITS } from "./data/source-provider.js?v=0.104.0-memory";
+import { captureSource, openSource, DATA_LIMITS } from "./data/source-provider.js?v=0.105.0-select";
 import { formatAttributeValue } from "./attribute-format.js?v=0.18.2";
 
 const DISPLAY_SETTINGS_KEY = "gismap-online:display:v1";

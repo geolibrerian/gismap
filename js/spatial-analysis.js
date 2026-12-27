@@ -1,10 +1,14 @@
 // Browser-side spatial analysis on the version-pinned Turf bundle. Everything runs
 // on the viewer's device: results are local GeoJSON layers, and nothing is uploaded.
-import { captureSource, openSource } from "./data/source-provider.js?v=0.104.0-memory";
+import { PLANS, planAnalysis } from "./data/select-plan.js?v=0.105.0-select";
+import { captureSource, openSource } from "./data/source-provider.js?v=0.105.0-select";
+import { LINEAGE_VERSION, sourceReference } from "./data/working-metadata.js?v=0.105.0-select";
 import { graphicToGeoJSONFeature } from "./export/export-core.js?v=0.18.2";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { BIN_STATISTICS, binPoints } from "./hex-binning.js?v=0.1.0";
 import { randomPointsByValue } from "./random-points.js?v=0.1.0";
+import { family, located, touching } from "./spatial-predicate.js?v=0.105.0-select";
+import { PROGRESS_LABELS, captureOverlay, streamSelect } from "./spatial-select-job.js?v=0.105.0-select";
 import { loadUmdLibrary } from "./umd-loader.js?v=0.102.2-umd-loader";
 
 export const MAX_ANALYSIS_FEATURES = 20000;
@@ -76,17 +80,20 @@ export const SPATIAL_OPERATIONS = Object.freeze([
 
 export const SPATIAL_OPERATION_IDS = Object.freeze(SPATIAL_OPERATIONS.map(({ id }) => id));
 
-const family = (geometry) => /Polygon/.test(geometry?.type) ? "polygon" : /Line/.test(geometry?.type) ? "line" : /Point/.test(geometry?.type) ? "point" : null;
 const invalid = (message) => new GisMapError("INVALID_SPEC", message);
 
 /** Any GeoJSON object as a FeatureCollection of located features. */
 export function toFeatureCollection(value) {
+  return { type: "FeatureCollection", features: featureList(value).filter((feature) => family(feature?.geometry)) };
+}
+
+function featureList(value) {
   const list = value?.type === "FeatureCollection" ? value.features
     : value?.type === "Feature" ? [value]
       : value?.type && value.coordinates ? [{ type: "Feature", properties: {}, geometry: value }]
         : null;
   if (!Array.isArray(list)) throw invalid("Give a layer, drawings, or GeoJSON.");
-  return { type: "FeatureCollection", features: list.filter((feature) => family(feature?.geometry)) };
+  return list;
 }
 
 /** Only the geometry an operation accepts; polygons are flattened to single parts where it needs them. */
@@ -117,13 +124,6 @@ function optionValue(option, value) {
 
 /** The hexbin method; links from before H3 gave only cellKm, and keep their Turf grid. */
 export const hexbinMethod = (options = {}) => options.method ?? (options.cellKm !== undefined ? "turf" : "h3");
-
-const located = (turf, feature) => ({ feature, box: turf.bbox(feature) });
-const boxesTouch = (a, b) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
-const touching = (turf, feature, overlay) => {
-  const box = turf.bbox(feature);
-  return overlay.filter((item) => boxesTouch(box, item.box) && turf.booleanIntersects(feature, item.feature));
-};
 
 /** Keeps a ring that crosses the 180° meridian continuous, so it does not smear across the map. */
 function unwrapped(feature) {
@@ -318,8 +318,8 @@ export async function readLayerFeatures(mapController, uid, limit = MAX_ANALYSIS
  * Up to `limit` features of a captured source, in full detail. When there are more, `truncated`
  * and `total` say so, unless `complete` asks for all of them or an error.
  */
-async function readSnapshot(mapController, snapshot, limit, { complete = false } = {}) {
-  const reader = await openSource(mapController, snapshot, { held: true });
+async function readSnapshot(mapController, snapshot, limit, { complete = false, signal } = {}) {
+  const reader = await openSource(mapController, snapshot, { held: true, signal });
   const features = [];
   let bytes = 0;
   let count = 0;
@@ -330,7 +330,7 @@ async function readSnapshot(mapController, snapshot, limit, { complete = false }
     for (const feature of page.features) features.push(feature);
   }
   const truncated = count > features.length;
-  return { collection: toFeatureCollection({ type: "FeatureCollection", features }), truncated, total: truncated ? { count, atLeast: false } : null, warnings: reader.warnings };
+  return { collection: toFeatureCollection({ type: "FeatureCollection", features }), truncated, total: truncated ? { count, atLeast: false } : null, warnings: reader.warnings, sourceRevision: reader.sourceRevision, objectIdField: reader.field };
 }
 
 /** gisMapOnline.analysis: the same operations the Tools menu runs. `layers` is the in-page layers API. */
@@ -361,7 +361,7 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
     return captureSource(mapController, { uid: layer.id, scope: value.scope || (area === "view" ? "extent" : "filtered"), objectIds: value.objectIds });
   };
   /** An input as it stands now; `read` then loads it. */
-  const prepare = (source, limit, area, strict) => {
+  const prepare = (source, limit, area, strict, signal) => {
     if (source === "drawings") {
       return async () => {
         const drawings = mapController.getDrawings();
@@ -378,13 +378,14 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
     }
     const snapshot = capture(source, area);
     // What was made from part of a dataset stays incomplete, however completely it is read.
-    const incompleteInput = mapController.getLayerConfig?.(snapshot.uid)?.workingDataset?.complete === false;
+    const dataset = mapController.getLayerConfig?.(snapshot.uid)?.workingDataset;
+    const incompleteInput = dataset?.complete === false;
     if (strict && incompleteInput) throw invalid(`${snapshot.title} is incomplete. Choose a complete dataset, or allow an incomplete result.`);
-    return async () => {
+    const read = async () => {
       const about = { title: snapshot.title, where: snapshot.layerWhere };
       let read;
       try {
-        read = await readSnapshot(mapController, snapshot, limit, { complete: strict });
+        read = await readSnapshot(mapController, snapshot, limit, { complete: strict, signal });
       } catch (error) {
         // Existing maps and calls were answered from the map's own copy of the layer, and still are when
         // its source cannot be read in full; chosen records and new-style outputs are never approximated.
@@ -395,6 +396,7 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
       }
       return { ...read, ...about, truncated: read.truncated || incompleteInput, incompleteInput: incompleteInput && !read.truncated };
     };
+    return Object.assign(read, { snapshot, datasetId: dataset?.datasetId, incomplete: incompleteInput });
   };
   /** Colours bins by their statistic and, if asked, raises them by it. Returns a note when 3D is unavailable. */
   const styleBins = async (uid, collection, { styleField, extrude }) => {
@@ -409,30 +411,86 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
       return ` The cells could not be shown in 3D (${error.message}).`;
     }
   };
+  /** Where an input came from, in terms that still mean something after its layer is gone. */
+  const lineageSource = (value, { snapshot, datasetId }, details = {}) => {
+    if (value === "drawings") return { kind: "drawings" };
+    if (!snapshot) return { kind: "geojson" };
+    return { kind: datasetId ? "working-layer" : snapshot.url ? "service" : "local-layer", datasetId, url: snapshot.url, title: snapshot.title, scope: snapshot.scope,
+      where: snapshot.where, capturedAt: snapshot.capturedAt, sourceRevision: details.sourceRevision, objectIdField: details.objectIdField };
+  };
+  const selectLineage = ({ plan, startedAt, input, overlay, candidateCount, matchCount, truncated = false, selected = false }) => ({
+    version: LINEAGE_VERSION, operation: "select", predicate: "intersects", plan, input, overlay, startedAt, finishedAt: new Date().toISOString(), candidateCount, matchCount,
+    completeness: truncated ? "Only part of the data was read and tested."
+      : [input, overlay].some((source) => source.kind === "service") ? `Every ${plan === PLANS.remote ? "candidate the service counted" : "input feature"} was read and tested. A live service can change without changing its count, so this is not a historical snapshot.`
+        : "Every input feature was read and tested.",
+    omitted: ["overlay.geometry", ...(selected ? ["input.objectIds"] : [])],
+  });
+  /** For the short `inputs` list: a dataset ID or service address, never a layer's temporary ID. */
+  const lineageRefs = (...sources) => sources.map((source) => source.datasetId || sourceReference(source.url) || source.title || source.kind);
+
+  /** Select by location in a service, a page at a time. Drawings and GeoJSON are copied before anything is awaited. */
+  const selectInService = async ({ input, overlay, readInput, readOverlay, name, addToMap, startedAt, signal }) => {
+    const { working } = mapController;
+    const { snapshot } = readInput;
+    const shapes = readOverlay.snapshot || captureOverlay(overlay === "drawings" ? mapController.getDrawings() : featureList(overlay));
+    const progress = ({ phase, ...counts }) => working.progress({ operation: "select", phase, label: PROGRESS_LABELS[phase], ...counts });
+    const inputs = lineageRefs(lineageSource(input, readInput), lineageSource(overlay, readOverlay));
+    const { datasetId, crs, geometryType, completeness, layer, featureCount, candidateCount, warnings, collection } = await working.fromProducer(async (writer, jobSignal) => {
+      const details = await streamSelect({ mapController, input: snapshot, overlay: shapes, writer, signal: jobSignal, loadTurf, onProgress: progress });
+      const lineage = selectLineage({ plan: PLANS.remote, startedAt, candidateCount: details.candidateCount, matchCount: writer.count,
+        input: lineageSource(input, readInput, details), overlay: lineageSource(overlay, readOverlay, { sourceRevision: details.overlayRevision }) });
+      return { warnings: details.warnings, sourceRevision: details.sourceRevision, candidateCount: details.candidateCount, lineage };
+    }, { title: name || `Select by location of ${snapshot.title}`.slice(0, 107), operation: "select", inputs, signal, attach: addToMap, onPhase: (phase) => progress({ phase }) });
+    return {
+      operation: "select", featureCount, truncated: false, layer, warnings, candidateCount, ...(layer ? { datasetId, crs, geometryType, completeness } : {}),
+      summary: `${featureCount.toLocaleString("en-US")} of ${candidateCount.toLocaleString("en-US")} candidate features near the overlay touch it.${featureCount ? "" : addToMap ? " No layer was created." : " The result is empty."}`,
+      ...(addToMap ? {} : { collection }),
+    };
+  };
   return Object.freeze({
     operations: () => structuredClone(SPATIAL_OPERATIONS),
     /**
-     * run(operation, { input, overlay, options, addToMap = true, title, output }): input and overlay are a
+     * run(operation, { input, overlay, options, addToMap = true, title, output, signal }): input and overlay are a
      * layer id or title, "drawings", GeoJSON, or a selection snapshot. Over the feature limit the result is
      * labelled "(incomplete)". Naming an `output` ({ kind: "temporary", title }) asks for a complete result
-     * or an error, unless it also says `allowIncomplete: true`.
+     * or an error, unless it also says `allowIncomplete: true`. `signal` cancels while features are read.
+     *
+     * Select by location in a service reads only the features near the overlay, so the layer can be any
+     * size. Where that cannot be done, the whole layer is read as for other operations.
      */
-    async run(operation, { input, overlay, options = {}, addToMap = true, title, output } = {}) {
+    async run(operation, { input, overlay, options = {}, addToMap = true, title, output, signal } = {}) {
+      signal?.throwIfAborted();
       if (output?.kind && output.kind !== "temporary") throw invalid("Choose a temporary output, then save it as GeoJSON or in a .gisx package.");
       const definition = SPATIAL_OPERATIONS.find((item) => item.id === operation);
       const limit = definition?.maxInput || MAX_ANALYSIS_FEATURES;
       const area = definition?.options.some((option) => option.name === "area") && options?.area === "view" ? "view" : "layer";
       const strict = Boolean(output) && !output.allowIncomplete;
-      const readInput = prepare(input, limit, area, strict);
-      const readOverlay = overlay === undefined || overlay === null || overlay === "" ? null : prepare(overlay, MAX_ANALYSIS_FEATURES, "layer", strict);
+      const readInput = prepare(input, limit, area, strict, signal);
+      const readOverlay = overlay === undefined || overlay === null || overlay === "" ? null : prepare(overlay, MAX_ANALYSIS_FEATURES, "layer", strict, signal);
+      const startedAt = new Date().toISOString();
+      let refusal = null;
+      if (readOverlay && !readOverlay.incomplete && mapController.working && planAnalysis({ operation, input: readInput.snapshot }) === PLANS.remote) {
+        if (overlay === "drawings" && !mapController.getDrawings().length) throw invalid("There are no drawings on the map.");
+        try {
+          return await selectInService({ input, overlay, readInput, readOverlay, name: String(output?.title || title || "").slice(0, 107), addToMap, startedAt, signal });
+        } catch (error) {
+          if (error.name === "AbortError" || signal?.aborted || (strict && !error.readWhole)) throw error;
+          refusal = error;
+        }
+      }
+      // The first refusal says more than "too many features" does.
+      const load = async (read) => {
+        try { return await read(); } catch (error) { throw refusal && error.name !== "AbortError" ? refusal : error; }
+      };
       const h3 = operation === "hexbin" && hexbinMethod(options || {}) === "h3" ? await loadH3(documentRef) : null;
       const turf = await loadTurf(documentRef);
-      const source = await readInput();
-      const mask = readOverlay ? await readOverlay() : null;
+      const source = await load(readInput);
+      const mask = readOverlay ? await load(readOverlay) : null;
+      signal?.throwIfAborted();
       const { collection, summary, totals, binning, randomPoints } = runSpatialOperation(turf, operation, { input: source.collection, overlay: mask?.collection, options, h3 });
       const truncated = source.truncated || Boolean(mask?.truncated);
-      const warnings = [...(source.warnings || []), ...(mask?.warnings || [])];
-      const notes = `${source.note || ""}${mask?.note || ""}`;
+      const warnings = [...(source.warnings || []), ...(mask?.warnings || []), ...(refusal ? [`Read the layer from its start instead of searching near the overlay: ${refusal.message}`] : [])];
+      const notes = `${source.note || ""}${mask?.note || ""}${refusal && truncated ? ` ${warnings.at(-1)}` : ""}`;
       // Binned cells say whether they summarise every source feature, in the map and in exports.
       if (binning) for (const feature of collection.features) feature.properties.complete = !truncated;
       const name = `${String(output?.title || title || `${definition.label} of ${source.title}`).slice(0, 107)}${truncated ? " (incomplete)" : ""}`;
@@ -442,7 +500,9 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
       if (addToMap && collection.features.length) {
         let added;
         if (mapController.working) {
-          const result = await mapController.working.fromCollection(collection, { title: name, operation, inputs: [input, overlay].map((value) => value?.layerId || value), complete: !truncated, warnings });
+          const parents = operation === "select" ? [lineageSource(input, readInput, source), lineageSource(overlay, readOverlay, mask)] : null;
+          const lineage = parents ? selectLineage({ plan: PLANS.bounded, startedAt, input: parents[0], overlay: parents[1], candidateCount: source.collection.features.length, matchCount: collection.features.length, truncated, selected: readInput.snapshot?.scope === "selected" }) : undefined;
+          const result = await mapController.working.fromCollection(collection, { title: name, operation, inputs: parents ? lineageRefs(...parents) : [input, overlay].map((value) => value?.layerId || value), complete: !truncated, warnings, lineage, signal });
           workingResult = result;
           layer = result.layer;
           added = { uid: layer.id };

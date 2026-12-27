@@ -5,7 +5,7 @@
 // provider (the ArcGIS AuthController): its token goes on each request, and a
 // "token required" answer asks it to sign in once and retries.
 import { geometryToGeoJSON } from "../../export/export-core.js?v=0.18.2";
-import { readJson } from "../../data/bounded-read.js?v=0.104.0-memory";
+import { readJson } from "../../data/bounded-read.js?v=0.105.0-select";
 
 /** Esri field types in the names the app uses (the ArcGIS SDK's). */
 const FIELD_TYPES = {

@@ -6,6 +6,9 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Select by location in very large services.** Tools → Spatial Analysis → **Select by location** now works on service layers with hundreds of thousands of features, however little of them the map shows. The service narrows its features to the area around your overlay, and your browser checks each one exactly, a page at a time. The panel shows how many have been checked and found. Up to 100,000 features near the overlay can be checked, and up to 20,000 kept. The result records where it came from, without sign-in details.
+  - An overlay that crosses the 180° line, such as the US states with Alaska, reaches a pole, or has more than about 65,000 vertices cannot be searched this way. Layers of up to 20,000 features still give the full answer with it; for a larger one, the panel says what to change.
+  - **Cancel** in Spatial Analysis stops a running analysis while it reads its layers. For scripts: `signal` in `analysis.run`, and `candidateCount` on the result. Calls without an `output`, and shared maps, still get the earlier whole-layer result when the area cannot be searched.
 - **Memory & performance, for phones first.** GISMap Online now chooses how much to load for the device it runs on, and **Tools → Memory & performance** shows what is using memory.
   - The panel lists each layer, the basemap and the query engine with an estimated size. **Free up memory** clears copies the map can fetch or draw again; it never removes a layer. Each layer has **Hide** and **Remove**.
   - **How much to load** offers **Automatic**, **Save memory**, **Balanced** and **Full detail**. The choice stays on the device and is never part of a project or shared map.

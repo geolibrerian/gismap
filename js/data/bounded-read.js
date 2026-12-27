@@ -1,6 +1,6 @@
 // Reads a response only up to a byte limit, so a surprise in size becomes a message
 // rather than a tab that runs out of memory.
-import { limitError } from "./memory-budget.js?v=0.104.0-memory";
+import { limitError } from "./memory-budget.js?v=0.105.0-select";
 
 export const megabytes = (bytes) => `${Math.round(bytes / (1024 * 1024)).toLocaleString("en-US")} MB`;
 

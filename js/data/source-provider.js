@@ -1,4 +1,6 @@
-import { RESPONSE_TOO_LARGE, describeArcGIS, parseQueryUrl, queryGeometry, requestArcGIS } from "../engines/maplibre/arcgis-service.js?v=0.104.0-memory";
+import { RESPONSE_TOO_LARGE, describeArcGIS, parseQueryUrl, queryGeometry, requestArcGIS } from "../engines/maplibre/arcgis-service.js?v=0.105.0-select";
+import { retainedIdBytes } from "./memory-budget.js?v=0.105.0-select";
+import { serviceSpatialReference, wholeInstead } from "./select-plan.js?v=0.105.0-select";
 import { graphicToGeoJSONFeature } from "../export/export-core.js?v=0.18.2";
 import { intersectsBox } from "./box-intersects.js?v=0.101.0-data";
 
@@ -11,12 +13,16 @@ const MiB = 1024 * 1024;
  * `fileBytes` bounds a GeoJSON file and `shapefileBytes` a Shapefile, both written in pieces;
  * `outputBytes` a result that is read back whole to be drawn; `conversionBytes` the data of a
  * KML or KMZ, converted in one piece by the export worker.
+ * Select by location in a service checks at most `candidateRows` features against `overlayRows`.
+ * It reserves `analysisBytes` of `sessionBytes`: `jobDecodedBytes` of estimated decoded data and
+ * `outputBytes` of output. These are allowances, not measured heap.
  */
 export const DATA_LIMITS = Object.freeze({
   pageRows: 2000, outlineRows: 250, pageTarget: 8 * MiB, pageBytes: 32 * MiB, readAhead: 4,
   outputRows: 500000, fileBytes: 512 * MiB,
   conversionRows: 100000, conversionBytes: 256 * MiB, shapefileBytes: 512 * MiB,
   workingRows: 20000, outputBytes: 32 * MiB, selectionRows: 20000,
+  candidateRows: 100000, overlayRows: 20000, overlayDecodedBytes: 16 * MiB, jobDecodedBytes: 64 * MiB, analysisBytes: 96 * MiB, sessionBytes: 128 * MiB,
 });
 /** Features read at a time from a layer already in this browser. */
 const LOCAL_ROWS = 5000;
@@ -61,12 +67,21 @@ export function captureSource(mapController, { uid, scope = "filtered", objectId
     capturedAt: new Date().toISOString(), layer });
 }
 
+/** Says plainly when a service cannot narrow a query to an area. */
+function checkSpatialQuery(json) {
+  const relations = json?.supportedSpatialRelationships;
+  if (typeof json?.capabilities === "string" && !/\bquery\b/i.test(json.capabilities)) throw new Error("This service does not allow queries, so its features cannot be selected by location.");
+  if (!json?.geometryType || (Array.isArray(relations) && relations.length && !relations.includes("esriSpatialRelIntersects"))) throw wholeInstead(new Error("This service cannot search by location. Extract a filtered working layer first, then select from that."));
+}
+
 /**
  * Reads a captured scope. With `held`, features this browser already has are used where
  * they are as good as the service's: points come straight from memory, and lines and
  * polygons, whose copy is simplified, ask the service only for their full outlines.
+ * `spatialFilter(spatialReference)` returns an envelope that narrows a service to candidates: the count,
+ * every page and the ID list carry it, with the snapshot's own filter. `pageBytes` caps one answer.
  */
-export async function openSource(mapController, snapshot, { signal, request = requestArcGIS, describe = describeArcGIS, held = false } = {}) {
+export async function openSource(mapController, snapshot, { signal, request = requestArcGIS, describe = describeArcGIS, held = false, spatialFilter = null, pageBytes = DATA_LIMITS.pageBytes } = {}) {
   const transport = { signal, auth: mapController.authController, background: true };
   signal?.throwIfAborted();
   let copy = snapshot.url && held ? await mapController.heldFeatures?.(snapshot.uid) : null;
@@ -84,7 +99,9 @@ export async function openSource(mapController, snapshot, { signal, request = re
   const paginated = remote ? service.paginated : layer.paginated !== false;
   const localOptions = { signal, layerDefaults: false };
   const base = { where: and(service?.json?.definitionExpression, snapshot.where) };
-  const geometry = snapshot.geometry;
+  if (spatialFilter && (!remote || snapshot.geometry || snapshot.objectIds)) throw new Error("This source already has a scope that a candidate area would replace.");
+  if (spatialFilter) checkSpatialQuery(service.json);
+  const geometry = spatialFilter ? spatialFilter(serviceSpatialReference(service.json)) : snapshot.geometry;
   let fixedIds = snapshot.objectIds;
   if (remote && geometry) {
     const shape = queryGeometry(geometry);
@@ -99,7 +116,7 @@ export async function openSource(mapController, snapshot, { signal, request = re
   } else if (geometry) Object.assign(base, { geometry, spatialRelationship: "intersects" });
   const queryUrl = remote ? new URL(snapshot.url) : null;
   if (queryUrl) queryUrl.pathname = `${queryUrl.pathname.replace(/\/$/, "")}/query`;
-  const ask = (params, options) => request(queryUrl.href, { ...base, ...params }, { ...transport, maxResponseBytes: DATA_LIMITS.pageBytes, ...options });
+  const ask = (params, options) => request(queryUrl.href, { ...base, ...params }, { ...transport, maxResponseBytes: pageBytes, ...options });
   let attributes = remote && copy ? new Map(copy.features.map((feature) => [featureKey(feature.id), feature.properties])) : null;
   const count = async () => {
     signal?.throwIfAborted();
@@ -163,14 +180,22 @@ export async function openSource(mapController, snapshot, { signal, request = re
    * `partial` read up to that many; `total` then says how many there are. A page whose
    * answer is too large is asked for again in quarters, and later pages follow the size
    * of the features seen so far. A service's next pages are requested while one is used.
+   * `rows`, `firstRows`, `target` and `ahead` ask for smaller pages than usual. `onCount(total)` runs
+   * before any feature is read and may refuse the job; `onRetain(bytes)` gets the estimated size of
+   * the IDs kept to prove completeness, before the page they came with is passed on.
    */
-  async function* readPages({ maxFeatures = DATA_LIMITS.outputRows, returnGeometry = true, idsOnly = false, partial = false } = {}) {
+  async function* readPages({ maxFeatures = DATA_LIMITS.outputRows, returnGeometry = true, idsOnly = false, partial = false, rows = size, firstRows = DATA_LIMITS.outlineRows, target = DATA_LIMITS.pageTarget, ahead: most = DATA_LIMITS.readAhead, onCount = () => {}, onRetain = null } = {}) {
     const total = await count();
+    onCount(total);
     if (total > maxFeatures && !partial) throw new Error(`This operation is limited to ${maxFeatures.toLocaleString()} features in memory. Narrow the filter or selection.`);
     const goal = Math.min(total, maxFeatures);
     const seen = new Set(); // Bounded by maxFeatures; never retain geometry between pages.
     const outlines = remote && returnGeometry && !/point/.test(service.geometryType || "point");
-    let num = outlines ? Math.min(size, DATA_LIMITS.outlineRows) : size;
+    const largest = Math.min(size, rows);
+    let num = outlines ? Math.min(largest, firstRows) : largest;
+    let retained = 0;
+    if (onRetain && (fixedIds || !paginated)) for (const id of fixedIds || await listIds()) retained += retainedIdBytes(String(id));
+    onRetain?.(retained);
     const abort = new AbortController();
     const stop = () => abort.abort(signal.reason);
     signal?.addEventListener("abort", stop, { once: true });
@@ -189,7 +214,7 @@ export async function openSource(mapController, snapshot, { signal, request = re
     try {
       while (seen.size < goal) {
         signal?.throwIfAborted();
-        const ahead = remote ? Math.min(DATA_LIMITS.readAhead, mapController.resources?.limits.backgroundRequests ?? Infinity) : 1;
+        const ahead = remote ? Math.min(most, mapController.resources?.limits.backgroundRequests ?? Infinity) : 1;
         for (let index = 0; index < ahead; index += 1) {
           if (!queue[index]) {
             if (next >= goal) break;
@@ -217,11 +242,13 @@ export async function openSource(mapController, snapshot, { signal, request = re
           const key = featureKey(feature.id);
           if (seen.has(key) || (expected && !expected.delete(key))) throw new Error("The source returned repeated or unexpected feature IDs.");
           seen.add(key);
+          if (onRetain) retained += retainedIdBytes(key);
         }
         if (expected?.size || (expected && result.exceededTransferLimit)) throw new Error("Some selected records were not returned. Narrow the selection or retry.");
         if (!expected && goal === total && seen.size === total && result.exceededTransferLimit) throw new Error("The source reports more records than its count. Completeness could not be verified.");
         if (got < want) queue.unshift({ start: start + got, want: want - got }); // Cut short: the rest comes next.
-        if (result.bytes) num = Math.max(1, Math.min(size, num * 2, Math.floor((got * DATA_LIMITS.pageTarget) / result.bytes)));
+        if (result.bytes) num = Math.max(1, Math.min(largest, num * 2, Math.floor((got * target) / result.bytes)));
+        onRetain?.(retained);
         yield { features: result.features, total, completed: seen.size, bytes: result.bytes };
       }
     } finally {
@@ -234,7 +261,7 @@ export async function openSource(mapController, snapshot, { signal, request = re
       if (current.editingInfo?.lastEditDate !== service.json.editingInfo.lastEditDate) throw new Error("The source was edited during retrieval. Retry the operation.");
     }
   }
-  return { snapshot, field, fields: service?.fields || layer.fields, pageSize: size, paginated, count, page, readPages,
+  return { snapshot, geometry, field, fields: service?.fields || layer.fields, pageSize: size, paginated, count, page, readPages,
     warnings: remote ? ["Read from a live service; an unchanged count does not guarantee a consistent historical snapshot."] : [],
     sourceRevision: service?.json?.editingInfo?.lastEditDate ?? null };
 }

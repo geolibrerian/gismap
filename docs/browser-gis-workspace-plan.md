@@ -93,3 +93,11 @@ Run `node --test tests/*.test.mjs`.
 - Shared chart selections, exact hidden-selection counts, map rectangle/lasso tools, table sorting and durable selection sets. Identify's existing transient UI state remains separate from the new explicit selection store.
 
 REST behavior is based on the [ArcGIS feature query reference](https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service-layer/).
+
+### Select by location in large services
+
+Select by location asks a service only for features near the overlay, and checks each page
+in its own worker (`js/spatial-select-worker.js`). Other operations still read their input
+whole and run on the page. See [the specification](browser-gis-next-phase-spec.md) and
+[its validation](browser-gis-select-validation.md). Still pending: streaming storage and a
+check on real phones.
