@@ -43,9 +43,12 @@ async function modules(directory = new URL("js/", root), base = "js/") {
   return files;
 }
 
+/** The app's modules and Field Mode's, which has a page of its own but no map of its own. */
+const appModules = async () => [...await modules(), ...await modules(new URL("field/", root), "field/")];
+
 test("only the engine touches the ArcGIS Maps SDK", async () => {
   const leaks = [];
-  for (const file of await modules()) {
+  for (const file of await appModules()) {
     if (SDK_ALLOWED.has(file)) continue;
     const lines = (await readFile(new URL(file, root), "utf8")).split("\n");
     lines.forEach((line, index) => {
@@ -61,7 +64,7 @@ test("only the engine touches the ArcGIS Maps SDK", async () => {
 
 test("only the MapLibre engine touches MapLibre GL JS", async () => {
   const outside = [];
-  for (const file of await modules()) {
+  for (const file of await appModules()) {
     if (file.startsWith("js/engines/maplibre/")) continue;
     const code = (await readFile(new URL(file, root), "utf8")).split("\n").filter((line) => !/^\s*(?:\/\/|\/?\*)/.test(line)).join("\n");
     if (/maplibregl|maplibre-gl/.test(code)) outside.push(file);

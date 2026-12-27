@@ -1027,7 +1027,7 @@ export class ArcGISEngine {
     this.locationLayer.graphics.filter((graphic) => graphic.attributes?.kind === "map-note").forEach((graphic) => this.locationLayer.remove(graphic));
     for (const point of points) {
       if (!Number.isFinite(point.longitude) || !Number.isFinite(point.latitude)) continue;
-      this.locationLayer.add(new this.modules.Graphic({ geometry: { type: "point", longitude: point.longitude, latitude: point.latitude }, attributes: { kind: "map-note" }, symbol: { type: "simple-marker", style: "circle", size: point.draft ? 16 : 13, color: point.draft ? "#f3ae2b" : "#087c68", outline: { color: "#ffffff", width: 2 } } }));
+      this.locationLayer.add(new this.modules.Graphic({ geometry: { type: "point", longitude: point.longitude, latitude: point.latitude }, attributes: { kind: "map-note" }, symbol: { type: "simple-marker", style: "circle", size: point.draft ? 16 : 13, color: point.draft ? "#f3ae2b" : point.kind === "task" ? "#b8641f" : "#087c68", outline: { color: "#ffffff", width: 2 } } }));
     }
   }
 
@@ -1964,6 +1964,11 @@ export class ArcGISEngine {
    * set before initialize() so the default basemap is never created and then
    * swapped mid-draw (which raced: "Could not draw Topographic … hasLayerViewModule").
    */
+  /** Where the map starts: { center, zoom, heading, tilt }. Set before initialize(), so no other view is loaded first. */
+  setInitialView(view) {
+    if (!this.map) this.defaultViewpoint = { ...this.defaultViewpoint, ...view };
+  }
+
   setInitialBasemap(id) {
     if (this.map || !id) return;
     this.initialBasemapId = String(id);
@@ -2247,6 +2252,19 @@ export class ArcGISEngine {
 
   resize() {
     this.view?.resize?.();
+  }
+
+  /** For a map inside a scrolling page: while on, one finger or the wheel scrolls the page instead of moving the map. */
+  setPageScroll(on = true) {
+    if (!this.view) return;
+    this.view.navigation.browserTouchPanEnabled = !on;
+    this.view.navigation.mouseWheelZoomEnabled = !on;
+  }
+
+  /** Keeps the scene seen from above, for a small map without controls to turn it back. The SDK can still turn it; setView can set north up again. */
+  keepFlat() {
+    // The smallest limit the SDK takes.
+    if (this.view) this.view.constraints.tilt.max = 0.5;
   }
 
   async goToLayer(layerOrUid) {

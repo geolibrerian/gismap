@@ -1,8 +1,12 @@
-// The map inside Field Mode: saved notes and tasks as markers, and a pin for the note
-// being written. It is optional. Nothing here loads until the person asks for the map,
-// and Field Mode works the same without it.
-const NOTE_COLOR = "#14755f";
-const TASK_COLOR = "#b8641f";
+// The map inside Field Mode: saved notes and tasks as markers, and one for the note being
+// written. It is the app's own map, drawn by the same engine on the same basemap as the main
+// map, through the engine interface (js/engines/engine-interface.js). It is optional: the
+// engine loads only when the person asks for the map, and Field Mode works the same without it.
+import { savedEngine } from "../js/engine-preference.js?v=0.52.5";
+import { BASEMAP_IDS } from "../js/basemap-catalog.js?v=0.53.0-gallery1";
+
+const ENGINES = ["maplibre", "arcgis"];
+const DISPLAY_SETTINGS_KEY = "gismap-online:display:v1";
 const onEarth = (coordinates) => Array.isArray(coordinates) && Number.isFinite(coordinates[0]) && Number.isFinite(coordinates[1]) && Math.abs(coordinates[0]) <= 180 && Math.abs(coordinates[1]) <= 90;
 
 /** Saved notes and tasks that have a point, as GeoJSON for the map. */
@@ -17,91 +21,122 @@ export function fieldMapPoints(records = [], tasks = []) {
   };
 }
 
-/** West, south, east, north of the points, or null when there are none. */
-export function pointBounds(collection) {
-  const points = collection.features.map((feature) => feature.geometry.coordinates);
-  if (!points.length) return null;
-  const longitudes = points.map(([longitude]) => longitude);
-  const latitudes = points.map(([, latitude]) => latitude);
-  return [Math.min(...longitudes), Math.min(...latitudes), Math.max(...longitudes), Math.max(...latitudes)];
+const browserStorage = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
+
+/** The basemap the main map opens on, from its display settings. */
+function savedBasemap(storage, prefersDark) {
+  try {
+    const { defaultBasemap, darkBasemapEnabled, appearance } = JSON.parse(storage?.getItem(DISPLAY_SETTINGS_KEY)) ?? {};
+    if (darkBasemapEnabled === true && (appearance === "dark" || (appearance === "system" && prefersDark))) return "navigation-dark-3d";
+    return BASEMAP_IDS.includes(defaultBasemap) ? defaultBasemap : "topo-3d";
+  } catch { return "topo-3d"; }
+}
+
+/**
+ * What the main map is drawn with: the map this tab came from (`kept`, return-map.js), else
+ * the choices saved in this browser. `providers` names who serves the map's tiles.
+ */
+export function mainMapSetup({ kept = null, storage = browserStorage(), prefersDark = globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches } = {}) {
+  const project = kept?.project ?? {};
+  const engine = ENGINES.includes(project.engine) ? project.engine : savedEngine(storage, ENGINES);
+  const basemap = BASEMAP_IDS.includes(project.basemap) ? project.basemap : savedBasemap(storage, prefersDark);
+  const providers = engine === "arcgis" ? "Esri" : basemap === "usgs-imagery" ? "OpenFreeMap, USGS and Mapterhorn" : "OpenFreeMap and Mapterhorn";
+  return { engine, basemap, ground: project.ground ?? null, theme: kept?.theme ?? null, view: project.view ?? null, providers };
 }
 
 /** Where the map opens: the note's own place, the map the person came from, the saved points, then a wide view. */
 export function openingView({ draft = null, view = null, points = { features: [] } } = {}) {
-  if (onEarth(draft)) return { center: draft, zoom: 15 };
-  // The app counts zoom levels for 256-pixel tiles, MapLibre for 512-pixel ones.
-  if (onEarth(view?.center) && Number.isFinite(view.zoom)) return { center: view.center.slice(0, 2), zoom: Math.max(0, view.zoom - 1) };
-  const bounds = pointBounds(points);
-  if (bounds) return { bounds, fitBoundsOptions: { padding: 48, maxZoom: 15 } };
-  return { center: [-98.5, 39.5], zoom: 2.5 };
+  if (onEarth(draft)) return { center: draft, zoom: 16 };
+  if (onEarth(view?.center) && Number.isFinite(view.zoom)) return { center: view.center.slice(0, 2), zoom: view.zoom };
+  if (points.features.length) return { places: points.features.map(({ geometry: { coordinates: [longitude, latitude] } }) => ({ longitude, latitude })) };
+  return { center: [-98.5, 39.5], zoom: 3.5 };
+}
+
+// A finger covers more than a marker, so a tap looks for one within this many pixels.
+const REACH = 22;
+
+/** The saved note or task nearest a tap, or null. `toScreen` gives a place's pixels, as the engine draws it. */
+export function pointAt({ x, y, mapPoint }, collection, toScreen) {
+  const radians = (degrees) => (degrees * Math.PI) / 180;
+  // On a globe, places on the far side have pixels too: only this side can be tapped.
+  const thisSide = ([longitude, latitude]) => Math.sin(radians(latitude)) * Math.sin(radians(mapPoint.latitude))
+    + Math.cos(radians(latitude)) * Math.cos(radians(mapPoint.latitude)) * Math.cos(radians(longitude - mapPoint.longitude)) > 0;
+  let nearest = null;
+  for (const feature of collection.features) {
+    const at = thisSide(feature.geometry.coordinates) ? toScreen(feature.geometry.coordinates) : null;
+    const distance = at ? Math.hypot(at.x - x, at.y - y) : Infinity;
+    if (distance <= (nearest?.distance ?? REACH)) nearest = { feature, distance };
+  }
+  return nearest?.feature ?? null;
 }
 
 /**
- * Draws the map in `container`. `onPick([longitude, latitude])` is a tap on open map,
- * `onOpen(kind, id)` a tap on a saved note or task.
+ * Draws the map in `container`, set up as mainMapSetup() says. `onPick([longitude, latitude])`
+ * is a tap on open map, `onOpen(kind, id)` a tap on a saved note or task.
  */
-export async function createFieldMap({ container, draft = null, view = null, points, onPick, onOpen }) {
-  const [{ loadMaplibre }, { openBasemapFor }] = await Promise.all([
-    import("../js/engines/maplibre/maplibre-loader.js?v=0.102.2-umd-loader"),
-    import("../js/engines/maplibre/basemaps.js?v=0.53.0-gallery1"),
+export async function createFieldMap({ container, setup = mainMapSetup(), draft = null, points, onPick, onOpen }) {
+  const [{ createEngine }, { EventBus }, { ResourceManager }] = await Promise.all([
+    import("../js/engines/engine-registry.js?v=0.108.0-captures"),
+    import("../js/events.js?v=0.18.2"),
+    import("../js/data/resource-manager.js?v=0.104.0-memory"),
   ]);
-  const maplibregl = await loadMaplibre();
-  const map = new maplibregl.Map({
-    container,
-    style: openBasemapFor("open-liberty").style,
-    ...openingView({ draft, view, points }),
-    // One finger scrolls the page past the map; the larger map takes one-finger panning.
-    cooperativeGestures: true,
-    attributionControl: { compact: true },
-    dragRotate: false,
-    pitchWithRotate: false,
-  });
-  map.touchZoomRotate.disableRotation();
-  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-  const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const pin = new maplibregl.Marker({ color: "#c0392b" });
+  const events = new EventBus();
+  // The same memory budget as the main map on this device.
+  const engine = await createEngine(setup.engine, { events, resources: new ResourceManager({ events }) });
+  const { places, ...start } = openingView({ draft, view: setup.view, points });
+  // Set before the map starts, so it never fetches tiles for a view or basemap nobody asked for.
+  engine.setInitialView({ ...start, heading: 0, tilt: 0 });
+  engine.setInitialBasemap(setup.basemap);
+  engine.setBasemapTheme(setup.theme);
+  engine.configureInteractionFeedback({ highlightEnabled: false, clickMarkerEnabled: false });
+  try {
+    await engine.initialize(container);
+  } catch (error) {
+    engine.destroy();
+    container.replaceChildren();
+    throw error;
+  }
+  if (setup.ground && setup.ground !== engine.getGroundId()) engine.setGround(setup.ground);
+  if (places) await engine.goToTaskPlaces(places, { animate: false });
+  // One finger scrolls the page past the map; the larger map takes one-finger panning.
+  engine.setPageScroll(true);
+  engine.keepFlat();
+
+  const animate = !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   let shown = points;
+  let pin = draft;
 
-  function setDraft(coordinates, { move = false } = {}) {
-    if (!onEarth(coordinates)) { pin.remove(); return; }
-    pin.setLngLat(coordinates).addTo(map);
-    pin.getElement().setAttribute("aria-label", "This note’s location");
-    if (move) goTo(coordinates);
+  function drawMarkers() {
+    const marker = ([longitude, latitude], rest) => ({ longitude, latitude, ...rest });
+    engine.setMapNoteMarkers([
+      ...shown.features.map(({ geometry, properties }) => marker(geometry.coordinates, { kind: properties.kind, label: properties.title })),
+      ...(onEarth(pin) ? [marker(pin, { draft: true, label: "This note’s location" })] : []),
+    ]);
   }
-  function setPoints(next) {
-    shown = next;
-    map.getSource("field-points")?.setData(next);
-  }
-  function goTo(coordinates) {
-    const camera = { center: coordinates, zoom: Math.max(map.getZoom(), 14) };
-    if (reduced) map.jumpTo(camera); else map.easeTo({ ...camera, duration: 500 });
+  function showPlace(coordinates) {
+    // A move cut short by the person's own is not an error.
+    return engine.setView({ center: coordinates, zoom: Math.max(engine.getViewState().zoom || 0, 15), heading: 0, tilt: 0 }, { animate }).catch(() => {});
   }
 
-  // A finger covers more than a marker, so a tap looks for one within this many pixels.
-  const reach = 14;
-  map.on("click", (event) => {
-    const { x, y } = event.point;
-    const [hit] = map.getLayer("field-points") ? map.queryRenderedFeatures([[x - reach, y - reach], [x + reach, y + reach]], { layers: ["field-points"] }) : [];
+  events.subscribe("map:click", (click) => {
+    if (!click.mapPoint) return;
+    const hit = pointAt(click, shown, (coordinates) => engine.mapToScreen(coordinates));
     if (hit && onOpen(hit.properties.kind, hit.properties.id)) return;
-    const { lng, lat } = event.lngLat.wrap();
-    onPick([Number(lng.toFixed(6)), Number(lat.toFixed(6))]);
+    const longitude = ((((click.mapPoint.longitude + 180) % 360) + 360) % 360) - 180;
+    onPick([Number(longitude.toFixed(6)), Number(click.mapPoint.latitude.toFixed(6))]);
   });
-
-  map.on("load", () => {
-    map.addSource("field-points", { type: "geojson", data: shown });
-    map.addLayer({
-      id: "field-points", type: "circle", source: "field-points",
-      paint: { "circle-radius": 8, "circle-color": ["match", ["get", "kind"], "task", TASK_COLOR, NOTE_COLOR], "circle-stroke-color": "#ffffff", "circle-stroke-width": 2.5 },
-    });
-  });
-  setDraft(draft);
+  drawMarkers();
 
   return {
-    map, setDraft, setPoints, goTo,
-    setLarge(large) {
-      if (large) map.cooperativeGestures.disable(); else map.cooperativeGestures.enable();
-      map.resize();
+    showPlace,
+    setDraft(coordinates, { move = false } = {}) {
+      pin = coordinates;
+      drawMarkers();
+      if (move && onEarth(coordinates)) showPlace(coordinates);
     },
-    resize: () => map.resize(),
+    setPoints(next) { shown = next; drawMarkers(); },
+    zoom: (direction) => engine.navigate(direction),
+    setLarge(large) { engine.setPageScroll(!large); engine.resize(); },
+    resize: () => engine.resize(),
   };
 }

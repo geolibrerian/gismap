@@ -621,7 +621,7 @@ async function start() {
   if (!sharedEmbed) {
     document.addEventListener("click", (event) => {
       const target = event.target.closest?.("a[href]");
-      if (target?.href === FIELD_MODE_URL && !event.defaultPrevented) rememberMap(projectManager.returnSnapshot());
+      if (target?.href === FIELD_MODE_URL && !event.defaultPrevented) rememberMap(projectManager.returnSnapshot(), { theme: mapController.getBasemapTheme() });
     });
     // The browser kept the page itself, so the copy is not needed.
     window.addEventListener("pageshow", (event) => { if (event.persisted) forgetMap(); });

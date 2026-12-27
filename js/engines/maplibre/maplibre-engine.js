@@ -952,6 +952,20 @@ export class MaplibreEngine {
     this.map?.resize();
   }
 
+  /** For a map inside a scrolling page: while on, one finger or the wheel scrolls the page and two fingers move the map. */
+  setPageScroll(on = true) {
+    if (on) this.map?.cooperativeGestures.enable();
+    else this.map?.cooperativeGestures.disable();
+  }
+
+  /** Keeps the map north up and seen from above, for a small map without controls to turn it back. */
+  keepFlat() {
+    this.map?.dragRotate.disable();
+    this.map?.touchPitch.disable();
+    this.map?.touchZoomRotate.disableRotation();
+    this.map?.keyboard.disableRotation();
+  }
+
   getContainer() {
     return this.map?.getContainer() ?? null;
   }
@@ -990,6 +1004,11 @@ export class MaplibreEngine {
   }
 
   /* ---------------- Basemap ---------------- */
+
+  /** Where the map starts: { center, zoom, heading, tilt }. Set before initialize(), so no other view is loaded first. */
+  setInitialView(view) {
+    if (!this.map) this.defaultView = { ...this.defaultView, ...view };
+  }
 
   setInitialBasemap(id) {
     if (this.map || !id) return;
@@ -3544,8 +3563,8 @@ export class MaplibreEngine {
     for (const point of points) {
       if (!Number.isFinite(point.longitude) || !Number.isFinite(point.latitude)) continue;
       const element = document.createElement("div");
-      element.className = `map-note-marker${point.draft ? " map-note-marker--draft" : ""}`;
-      element.setAttribute("aria-label", point.draft ? "New note location" : "Map note location");
+      element.className = `map-note-marker${point.draft ? " map-note-marker--draft" : point.kind === "task" ? " map-note-marker--task" : ""}`;
+      element.setAttribute("aria-label", point.label || (point.draft ? "New note location" : "Map note location"));
       this.noteMarkers.push(new this.maplibregl.Marker({ element, anchor: "center" }).setLngLat([point.longitude, point.latitude]).addTo(this.map));
     }
   }
