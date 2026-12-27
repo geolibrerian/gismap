@@ -11,9 +11,11 @@ import { readGrid } from "./field.js";
 import { distances, frameAt, fromEcef, RADIUS, solarMoment, sunAt, sunSeen, toEcef } from "./globe.js";
 import { openCloud, reachOf } from "./lidar.js";
 import { isPrivate, mapCamera, readWorldLink, sceneFromLink, writeWorldLink } from "./link.js";
+import { onSkin, openSkins, skinNow, wearSkin } from "./look.js";
 import { BASES, CREDITS } from "./maps.js";
 import { Names } from "./names.js";
 import { Pace } from "./pace.js";
+import { showTool } from "./panel.js";
 import { createRenderer, packSplats } from "./renderer.js";
 import { KIND } from "./shaders.js";
 import { loadSite } from "./site.js";
@@ -29,7 +31,7 @@ const PLACES = [
   ["Matterhorn", { lon: 7.6585, lat: 45.9763, distance: 9000, heading: 200, tilt: 68 }], ["The whole Earth", { lon: -100, lat: 30, distance: 16_000_000, heading: 0, tilt: 0 }],
 ];
 const RIVER = { url: "https://s3.amazonaws.com/hobu-lidar/autzen-classified.copc.laz", title: "Willamette River at Autzen Stadium" };
-const POINT_COLORS = [["photo", "Aerial photo, or the survey's own colors"], ["height", "Height above sea level"], ["over", "Height above ground"], ["class", "Class"], ["intensity", "Intensity"], ["returns", "Return"]];
+const POINT_COLORS = [["photo", "Aerial photo or survey colors"], ["height", "Height above sea level"], ["over", "Height above ground"], ["class", "Class"], ["intensity", "Intensity"], ["returns", "Return"]];
 /** The usual choices. A link carries only what differs. */
 const USUAL = Object.freeze({ base: "satellite", ground: 0, labels: true, buildings: true, yieldBuildings: true, markAssumed: true, lidar: true, auto: true, points: "photo", size: 1, detail: 3, exaggeration: 1, hour: 10, day: "", shadows: true, haze: 1 });
 const settings = { ...USUAL }, EYE = 1.7, REACH = 22_000;
@@ -83,9 +85,9 @@ function look() {
 const photoBase = () => (BASES[settings.base].photo ? settings.base : "satellite");
 const lidarShows = () => settings.lidar && !camera.walking ? camera.distance < REACH : settings.lidar;
 
-/** The parts of the page the panel and buttons cover, so no name is written under them. */
+/** The parts of the picture that buttons, and on phones the panel, cover, so no name is written under them. */
 let rooms = [];
-function measureRooms() { rooms = ["panel", "controls"].map((id) => { const { left, top, right, bottom } = $(id).getBoundingClientRect(); return [left, top, right, bottom]; }); }
+function measureRooms() { const { left: x, top: y } = canvas.getBoundingClientRect(); rooms = ["panel", "controls", "state"].map((id) => { const { left, top, right, bottom } = $(id).getBoundingClientRect(); return [left - x, top - y, right - x, bottom - y]; }); }
 const pace = new Pace();
 let reached = null, measured = 0;
 function frame(now) {
@@ -252,7 +254,7 @@ function legend() {
   else if (settings.points === "returns") html = `<ul class="legend">${RETURN_COLORS.map(([label, color]) => `<li><label><i style="background:${color}"></i>${label}</label></li>`).join("")}</ul>`;
   else if (settings.points === "photo" && shown.length && !shown.some(({ has }) => has.rgb)) html = '<p class="note">This survey has no colors of its own. These come from the aerial picture, taken on another day.</p>';
   // Classes can be hidden in every colouring.
-  if (codes.length > 1 || settings.points === "class") html += `<h2>Classes</h2><ul class="legend">${codes.map((code) => { const { label, color } = classInfo(code), share = (counts[code] / total) * 100; return `<li><label><input type="checkbox" data-class="${code}" ${hiddenClasses.has(code) ? "" : "checked"} /><i style="background:${settings.points === "class" ? color : "transparent"}"></i>${escapeHtml(label)}<span>${share < 1 ? "<1" : Math.round(share)}%</span></label></li>`; }).join("")}</ul>`;
+  if (codes.length > 1 || settings.points === "class") html += `<h2>Classes</h2><ul class="legend">${codes.map((code) => { const { label, color } = classInfo(code), share = (counts[code] / total) * 100; return `<li><label><input type="checkbox" data-class="${code}" ${hiddenClasses.has(code) ? "" : "checked"} />${settings.points === "class" ? `<i style="background:${color}"></i>` : ""}${escapeHtml(label === "User defined" ? `${label} (${code})` : label)}<span>${share < 1 ? "<1" : Math.round(share)}%</span></label></li>`; }).join("")}</ul>`;
   if (html !== legendKey) { legendKey = html; $("legend").innerHTML = html; }
   $("groundLegend").innerHTML = settings.ground === 1 ? rampHtml(metres(low), metres(high)) : settings.ground === 2 ? rampHtml("Level", "60° and steeper") : "";
 }
@@ -261,7 +263,7 @@ $("legend").addEventListener("change", (event) => { const code = Number(event.ta
 /* ---------------- My data ---------------- */
 async function addData(json, title, color, options = {}) {
   const data = readData(json, title), entry = { ...data, color: color || nextColor(datasets.length), field: "", scale: 1, on: true, ...options };
-  datasets.push(entry); $("mine").open = true; await shapeData(entry); listData(); return entry;
+  datasets.push(entry); showTool("mine"); await shapeData(entry); listData(); return entry;
 }
 let shaping = Promise.resolve();
 const shapeData = (entry) => (shaping = shaping.catch(() => {}).then(async () => {
@@ -273,7 +275,7 @@ const shapeData = (entry) => (shaping = shaping.catch(() => {}).then(async () =>
   ground.refresh(); changed();
 }));
 function listData() {
-  $("data").innerHTML = datasets.map((data, i) => `<li><div><label class="check"><input type="checkbox" data-on="${i}" ${data.on ? "checked" : ""} /><strong>${escapeHtml(data.title)}</strong></label><input type="color" data-color="${i}" value="${data.color}" aria-label="Color" style="width:34px;height:28px;padding:2px;border:0" /><button type="button" class="small" data-go="${i}">Go</button><button type="button" class="small" data-drop="${i}" aria-label="Remove ${escapeHtml(data.title)}">×</button></div>
+  $("data").innerHTML = datasets.map((data, i) => `<li><div><label class="check"><input type="checkbox" data-on="${i}" ${data.on ? "checked" : ""} /><strong>${escapeHtml(data.title)}</strong></label><input type="color" data-color="${i}" value="${data.color}" aria-label="Color" /><button type="button" class="small" data-go="${i}">Go</button><button type="button" class="small" data-drop="${i}" aria-label="Remove ${escapeHtml(data.title)}">×</button></div>
     <p class="note">${data.features.length.toLocaleString("en-US")} shapes${data.left ? `, and ${data.left.toLocaleString("en-US")} more left out` : ""}</p>
     ${data.fields.length ? `<label class="field">Raise by <select data-field="${i}"><option value="">Nothing</option>${data.fields.map(({ name: field }) => `<option ${field === data.field ? "selected" : ""}>${escapeHtml(field)}</option>`).join("")}</select></label>` : ""}
     ${data.field ? `<label class="field">Metres for each unit <input type="text" inputmode="decimal" data-scale="${i}" value="${data.scale}" /></label>${(({ low, high }) => rampHtml(low.toLocaleString("en-US"), high.toLocaleString("en-US")))(data.fields.find(({ name: field }) => field === data.field))}` : ""}</li>`).join("");
@@ -386,12 +388,13 @@ async function pick(event) {
   const [lon, lat, raised] = fromEcef(found.place);
   return { lon, lat, height: raised / settings.exaggeration, kind: found.kind };
 }
-let reading = false, readNext = null;
+let reading = false, readNext = null, away = false;
 async function read(event) {
-  readNext = event; if (reading) return; reading = true;
+  readNext = event; away = false; if (reading) return; reading = true;
   try {
     while (readNext) {
       const now = readNext; readNext = null; const found = await pick(now); aimed = found;
+      if (away) break;
       if (!found) { $("reading").textContent = ""; continue; }
       const below = groundHeight(found.lon, found.lat), over = below === null ? 0 : found.height - below, kind = found.kind >= KIND.point ? `LiDAR, ${classInfo(found.kind - KIND.point).label.toLowerCase()}` : LABEL[found.kind] || "";
       const far = camera.distance > 400_000;
@@ -429,6 +432,7 @@ canvas.addEventListener("pointermove", (event) => {
   }
   redraw();
 });
+canvas.addEventListener("pointerleave", () => { away = true; readNext = null; $("reading").textContent = ""; });
 canvas.addEventListener("contextmenu", (event) => event.preventDefault());
 canvas.addEventListener("wheel", (event) => {
   event.preventDefault(); flying = null;
@@ -457,8 +461,9 @@ $("north").addEventListener("click", () => { if (camera.walking) { camera.headin
 $("level").addEventListener("click", () => go({ tilt: camera.tilt > 20 ? 0 : 62 }));
 $("walk").addEventListener("click", () => { if (!camera.walking && camera.distance > 5000) { say("Zoom in to a place first, then walk.", { hold: 5000 }); return; } walk(!camera.walking); canvas.focus(); });
 $("orbit").addEventListener("click", () => { if (turning) { stopTurning(); return; } flying = null; turning = { speed: 9 }; lastTime = 0; $("orbit").setAttribute("aria-pressed", "true"); redraw(); });
-if (matchMedia("(max-width: 700px)").matches) setTimeout(() => $("fold").click());
-$("fold").addEventListener("click", () => { const folded = $("panel").classList.toggle("folded"); $("fold").setAttribute("aria-expanded", String(!folded)); $("fold").title = folded ? "Show the panel" : "Hide the panel"; $("fold").firstElementChild.textContent = folded ? "+" : "–"; $("fold").lastElementChild.textContent = $("fold").title; });
+onSkin(() => { if (written) keepAddress(); });
+/** What the map is about and where it is, for the skins suggested first. */
+for (const button of document.querySelectorAll("[data-skins]")) button.addEventListener("click", () => openSkins({ camera: { center: [camera.lon, camera.lat], zoom: zoomForDistance(camera.distance, canvas.clientHeight, camera.lat) }, layers: datasets.filter(({ on }) => on).map(({ title }) => ({ title, visible: true })) }));
 
 const clockText = (hour) => `${String(Math.floor(hour) % 24).padStart(2, "0")}:${String(Math.round((hour % 1) * 60)).padStart(2, "0")}`;
 function sunText() { const { height, bearing } = sunSeen(sunNow(), camera.lon, camera.lat), from = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][Math.round(bearing / 45) % 8]; $("sunNote").textContent = height > 0 ? `The sun stands ${Math.round(height)}° high in the ${from}. Times are by the sun here, not by the clock.` : "The sun is down here. Times are by the sun here, not by the clock."; }
@@ -503,7 +508,7 @@ $("search").addEventListener("submit", async (event) => {
 });
 
 /* ---------------- Links and pictures ---------------- */
-const worldLink = () => new URL(writeWorldLink({ view: camera.view, ground: camera.height, settings, usual: usualNow, clouds: clouds.filter(({ url, auto, off_ }) => url && !auto && !off_).map(({ url, crs, survey }) => ({ url, crs, id: survey?.id })), walking: Boolean(camera.walking) }), location.href.split("#")[0].split("?")[0]).href;
+const worldLink = () => new URL(writeWorldLink({ view: camera.view, ground: camera.height, settings, usual: usualNow, clouds: clouds.filter(({ url, auto, off_ }) => url && !auto && !off_).map(({ url, crs, survey }) => ({ url, crs, id: survey?.id })), walking: Boolean(camera.walking), skin: skinNow() }), location.href.split("#")[0].split("?")[0]).href;
 let usualNow = USUAL, written = "";
 /** Keeps the address showing the view, so reloading or copying it comes back here. */
 function keepAddress() { if (location.hash.startsWith("#map=") && !camera.moved) return; const url = worldLink(); if (url !== written) { written = url; history.replaceState(null, "", url); } }
@@ -515,7 +520,7 @@ async function mapLink() {
   if (!spec.layers.length) return new URL(`../#at=${spec.camera.center[1]},${spec.camera.center[0]}`, location.href).href;
   return (await createMapSpecLink(spec, { baseUrl: new URL("../", location.href).href, compress: true })).url;
 }
-$("map").addEventListener("click", async (event) => { event.preventDefault(); try { location.href = await mapLink(); } catch (error) { complain(error); } });
+for (const link of document.querySelectorAll(".to-map")) link.addEventListener("click", async (event) => { event.preventDefault(); try { location.href = await mapLink(); } catch (error) { complain(error); } });
 $("copy").addEventListener("click", async () => { const url = worldLink(); try { await navigator.clipboard.writeText(url); say(clouds.some(({ url, off_ }) => url && !off_ && isPrivate(url)) ? "Link copied, without the LiDAR whose address holds a key or token." : "Link copied.", { hold: 5000 }); } catch { prompt("Copy this link:", url); } });
 const save = (blob, file) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); };
 const fileName = (end) => `${$("place").textContent.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "world"}.${end}`;
@@ -551,7 +556,7 @@ async function fromAddress(first) {
   if (!shared) { camera.set({ lon: -100, lat: 34, distance: 14_000_000, heading: 0, tilt: 0 }); if (first) go(PLACES[0][1]); name(PLACES[0][0]); return; }
   // The whole map is kept, so going back to it loses nothing but the old camera.
   linkedMap = shared.kind === "map-spec" ? shared.spec : await decodeMapSpec(new URLSearchParams(location.hash.slice(1)).get("map")).catch(() => null);
-  const scene = sceneFromLink(shared); name(scene.title || "Your map");
+  const scene = sceneFromLink(shared); name(scene.title || "Your map"); if (scene.skin) wearSkin(scene.skin);
   if (scene.camera) { const { lon, lat, zoom, heading, tilt } = scene.camera; camera.set({ lon, lat, heading, tilt, distance: distanceForZoom(zoom ?? 12, canvas.clientHeight, lat) }); }
   redraw();
   let placed = Boolean(scene.camera); const troubles = [];
@@ -566,7 +571,7 @@ async function start() {
   say("Starting…", { hold: 20000 });
   renderer = await createRenderer(canvas, { onLost: (message) => { renderer = null; say(`The graphics card stopped (${message || "no reason given"}). Reload the page.`, { bad: true, hold: 1e9 }); } });
   crew = new Crew(); ground = new Ground({ crew, renderer, settings, onChange: changed }); buildings = new Buildings({ crew, renderer, settings, onChange: changed }); names = new Names({ canvas: $("names"), crew, settings, onChange: redraw });
-  new ResizeObserver(() => { size(); redraw(); }).observe(canvas); const covering = new ResizeObserver(() => { measureRooms(); redraw(); }); covering.observe($("panel")); covering.observe($("controls")); say("");
+  new ResizeObserver(() => { size(); redraw(); }).observe(canvas); const covering = new ResizeObserver(() => { measureRooms(); redraw(); }); for (const id of ["panel", "controls", "state"]) covering.observe($(id)); say("");
   addEventListener("hashchange", () => fromAddress(false).catch(complain));
   canvas.addEventListener("pointerdown", () => { camera.moved = true; }, { once: true }); canvas.addEventListener("wheel", () => { camera.moved = true; }, { once: true });
   await fromAddress(true);
@@ -590,4 +595,4 @@ globalThis.world = {
     return { pixels: [canvas.width, canvas.height], frames, cardMs: card[0] === null ? null : { median: middle(card), p95: worst(card) }, betweenFramesMs: late.length ? { median: middle(late), p95: worst(late) } : null };
   },
 };
-start().catch((error) => { say(error.message, { bad: true, hold: 1e9 }); $("body").hidden = true; });
+start().catch((error) => { say(error.message, { bad: true, hold: 1e9 }); $("body").inert = true; });

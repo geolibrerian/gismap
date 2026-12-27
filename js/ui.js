@@ -26,7 +26,7 @@ import { createShareUrl, parseShareParameters } from "./share.js?v=0.110.2-examp
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.110.2-examples";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.110.2-examples";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.111.0-world";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.112.0-world-look";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.110.0-skins";
@@ -49,7 +49,7 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.111.0-world";
+import { BriefingSlides } from "./briefing-slides.js?v=0.112.0-world-look";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.108.0-captures";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -73,7 +73,7 @@ import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuak
 import { CinematicModeController } from "./cinematic/mode.js?v=0.110.2-examples";
 import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.108.0-captures";
 import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.1.0";
-import { WORLD, bindEnginePickers, engineOptionsMarkup, syncEnginePickers, worldAddress } from "./engine-picker.js?v=0.111.0-world";
+import { WORLD, bindEnginePickers, engineOptionsMarkup, syncEnginePickers, worldAddress } from "./engine-picker.js?v=0.112.0-world-look";
 import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.108.0-captures";
 import { PROVENANCE_STATUSES } from "./cinematic/clock.js?v=0.1.0";
 import { recommendAnimations } from "./cinematic/recommend.js?v=0.108.0-captures";
@@ -1845,7 +1845,7 @@ export class UIController {
     const tab = window.open("", "_blank");
     if (!tab) { this.error("Your browser blocked the new tab. Allow pop-ups for this site to open World."); return; }
     try {
-      const address = await worldAddress({ base: appUrl("world-prototype/"), layers: this.mapController.getAllLayerConfigs(), view: this.mapController.getViewState(), height: innerHeight, share: () => this.#mapShareLink(), onLeftOut: (error) => this.error(`World opened at this place without your layers. ${error.message}`), opening: this.openingLink ? location.hash : "" });
+      const address = await worldAddress({ base: appUrl("world-prototype/"), layers: this.mapController.getAllLayerConfigs(), view: this.mapController.getViewState(), height: innerHeight, share: () => this.#mapShareLink(), onLeftOut: (error) => this.error(`World opened at this place without your layers. ${error.message}`), opening: this.openingLink ? location.hash : "", skin: document.documentElement.dataset.skin });
       tab.opener = null;
       tab.location.replace(address);
     } catch (error) {

@@ -27,6 +27,7 @@ All notable changes to GIS Map Online are documented here. This project follows
   - LiDAR streams from about 3,300 USGS and NOAA surveys. One of the newest at a place loads by itself. Color points by photo, height, height above ground, class, intensity or return, and hide classes.
   - Paste a rockyweb.usgs.gov address to open the streaming copy of that survey. Web pages cannot read rockyweb itself, and about one project folder in five has no copy: for those, download a LAZ file and drop it on the page. COPC and EPT addresses and local LAZ, LAS and GeoJSON files open too.
   - Raise areas and points by any number in your data.
+  - World has the map's header, icon rail, side panel and map buttons, and all 50 interface skins, light or dark, with your own accent colors. It opens in your map's skin and keeps the one you choose there. Skins change the panels and buttons, never the 3D view.
   - Guessed building heights are hatched, and so is estimated ground. **Survey ground** builds the bare ground of a small site and says how close it is to points kept aside.
 - **What's new** shows the new skins: a story, two of them each day under **Try a new look**, and an entry in **Just released**.
 - The names in the **Map engine** menu no longer have dashes: **ArcGIS 3D scenes** and **MapLibre open 3D maps**.
