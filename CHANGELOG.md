@@ -10,6 +10,11 @@ All notable changes to GIS Map Online are documented here. This project follows
   - The row of tabs above the left panel is gone, because the rail already does its job. Choose the open item on the rail again to close the panel and give the map the space.
   - Layer cards keep **Zoom**, **Table** and **Style** in view. Filter, labels, charts, 3D, refresh, **Remove layer** and the rest are in the card's **⋯** menu. **Create from filter** is now called **Save filtered layer**.
   - In **Tours**, click the tour's name to change it. A new tour has one button, **Add chapter**; once it has chapters, **Present** comes first. Chapters can be moved up and down. **Tour settings** and **Share & export** are in the **⋯** menu beside the name.
+- **Clearer dialogs.** **Add data** now shows its two choices as separate cards, **Paste a link** and **Open a file from this device**, each with its own button.
+  - Dialogs share three text sizes: one for the title, one for text and controls, and one for notes. The line above a dialog's title is plain text rather than tiny capitals, and buttons in a dialog are all the same size.
+  - Notes and fields no longer sit against the control below them, and dropdowns in **Animate a layer** keep one height.
+  - In the default skin, panel and dialog headings use the interface font. The serif is kept for titles you write, such as tours and briefings. Other skins keep their own headings.
+- Fixed: in the other skins, secondary buttons such as **Choose a file** showed the browser's gray instead of the skin's colors, and were hard to read in some dark versions.
 - Fixed: after renaming a tour, the first click on another button in its panel was sometimes lost.
 - Fixed: in the **Steeler** skin, main buttons no longer show white text on cream. Tour buttons are easier to read in the dark version of every skin.
 - Fixed: map links, examples and dashboards with a layer of more than 50,000 features, such as the **Historical Quakes** and **NDFD Wind Gusts** examples, no longer open with "Some of this map could not be shown". The layer was on the map all along. A plain notice now says how many features are shown. Layers that really fail are still reported, and a briefing link still needs its whole layer.

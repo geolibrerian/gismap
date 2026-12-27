@@ -22,7 +22,13 @@ test('the welcome panel and data shortcuts remain available without automatic su
   for (const markup of [html, ui]) {
     assert.deepEqual([...markup.matchAll(/data-empty-action="([^"]+)"/g)].map((match) => match[1]), ['data-link', 'data-popular']);
   }
-  assert.match(await readFile(new URL('../js/link-loader-dialog.js', import.meta.url), 'utf8'), /data-link-file/);
+  const addData = await readFile(new URL('../js/link-loader-dialog.js', import.meta.url), 'utf8');
+  // Two separate choices, each holding its own button.
+  const choices = [...addData.matchAll(/<section class="link-loader__choice[\s\S]*?<\/section>/g)].map(([markup]) => markup);
+  assert.equal(choices.length, 2);
+  assert.match(choices[0], /id="link-loader-url"[\s\S]*data-link-add/);
+  assert.doesNotMatch(choices[0], /data-link-file/);
+  assert.match(choices[1], /data-link-file/);
   for (const source of ['data-link', 'data-file', 'data-arcgis', 'data-geojson', 'data-popular']) {
     assert.ok(html.includes(`data-action="${source}"`), 'Data menu remains available after a layer is added');
   }

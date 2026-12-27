@@ -774,3 +774,33 @@ body.briefing-map-select #viewDiv { cursor: crosshair; }
 .briefing-clip label:not(.briefing-check) { display: grid; gap: 4px; }
 .briefing-clip__flags { display: grid; gap: 6px; }
 .briefing-clip__flags label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+
+/* One type scale for dialogs: a title, body and controls, and secondary text. Three sizes, whatever is inside. */
+:root { --type-title: 18px; --type-title-line: 24px; --type-body: 14px; --type-body-line: 20px; --type-meta: 13px; --type-meta-line: 18px; }
+#app-dialog .dialog__header { align-items: center; padding: 16px 24px; }
+#app-dialog #dialog-title { margin: 0; font-size: var(--type-title); font-weight: 700; line-height: var(--type-title-line); letter-spacing: normal; }
+#app-dialog .eyebrow { font-size: var(--type-meta); font-weight: 400; line-height: var(--type-meta-line); letter-spacing: normal; text-transform: none; color: var(--text-muted); }
+#app-dialog #dialog-eyebrow:not(:empty) { display: block; }
+#app-dialog #dialog-eyebrow:empty { display: none; }
+#app-dialog .dialog__content { font-size: var(--type-body); line-height: var(--type-body-line); }
+#app-dialog .dialog__content :is(p, li, dt, dd, h3, h4, h5, strong, b, legend, summary, label, button, input, select, textarea, .field > span) { font-size: var(--type-body); line-height: var(--type-body-line); }
+#app-dialog .dialog__content :is(h3, h4, h5, legend) { font-weight: 700; letter-spacing: normal; text-transform: none; }
+#app-dialog .dialog__content a { font-size: inherit; line-height: inherit; }
+#app-dialog .dialog__content :is(small, .form-note, .form-note :is(b, strong, button), .empty-state, dd, .about-copy dt, th, td, td :is(button, a, strong), .infographic-editor__pager span, .cinematic-needs-data span, .workflow-share-downloads span) { font-size: var(--type-meta); line-height: var(--type-meta-line); }
+#app-dialog .dialog__content .chart-kpi strong { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; }
+#app-dialog .dialog__content :is(code, pre, output) { font-size: var(--type-meta); }
+#app-dialog .dialog__actions button { font-size: var(--type-body); line-height: var(--type-body-line); }
+/* Controls side by side keep their own height when a neighbor has a longer note. */
+:where(#app-dialog .dialog__content) .field { align-content: start; }
+/* A note never touches the control after it. */
+:where(#app-dialog .dialog__content) .form-note:has(+ :is(.field, .field-grid, button, form, div)) { margin-bottom: 14px; }
+/* Phones: larger body text, and 16px fields so the browser does not zoom in on them. */
+@media (max-width: 640px), (max-width: 880px) and (orientation: portrait) { :root { --type-body: 16px; --type-body-line: 22px; } }
+
+/* Every skin gives secondary buttons its own colors; without this they fall back to the browser's gray. */
+:where(.button--secondary, .button--quiet) { border: 1px solid var(--border-subtle); color: var(--text-primary); background: var(--surface-panel); }
+
+/* The serif is for titles people write: maps, tours, briefings and dashboards. The app's own headings use the interface font. */
+:root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) :is(#dialog-title, .dialog__content strong, .panel summary span, .utility-panel h2, .workspace-tool h3, .layer-source h3, .chart-data-starter h3, .insights-overlay h2, .map-note-workspace-head h3, .field-notes-panel .mobile-empty h2, .mobile-menu-drawer__header strong, .mobile-skin-section h2, .sql-panel__heading strong, .table-dialog h2, .dash-top__name, .dash-side__content h3) { font-family: var(--ui-font); }
+:root:is(:not([data-skin]),[data-skin="gismap"]):not(:where([data-layout="classic"])) :is(.panel summary span, .utility-panel h2, .workspace-tool h3, .layer-source h3, .insights-overlay h2, .table-dialog h2) { font-size: var(--type-title); font-weight: 700; line-height: var(--type-title-line); }
+body.fieldwork-desktop #app .sidebar__scroll > .panel > summary span { font-size: var(--type-title); }
