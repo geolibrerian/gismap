@@ -130,7 +130,7 @@ test("the router and app wire assignments, picking and return links", async () =
   assert.match(router, /data-attach-feature/);
   assert.match(router, /openSharedTask\(\{ kind, task: shared \}, focus = \{\}\)/);
   assert.match(router, /kind: "return"/);
-  assert.match(app, /readFieldTaskHash\(location\.hash\)/);
+  assert.match(app, /readFieldTaskHash\(link\.hash\)/);
   assert.match(app, /mobileWorkflowRouter\.openSharedTask\(shared, readFocus\(location\.hash\)\)/);
 });
 

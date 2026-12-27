@@ -150,6 +150,11 @@ export class ProjectManager {
     return Object.keys(style).length ? style : this.current.drawingsStyle ?? null;
   }
 
+  /** The map as it is now, kept in this tab while Field Mode is open (return-map.js). As in a local save, layer keys stay so the layers load again. */
+  returnSnapshot() {
+    return this.#automaticSnapshot();
+  }
+
   /** The current project without credentials, for files that leave this browser. */
   #shareableSnapshot() {
     const { project, removed } = stripProjectCredentials(this.snapshot());

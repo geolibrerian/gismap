@@ -8,12 +8,13 @@ import { MapController } from "./map-controller.js?v=0.106.1-counts";
 import { listEngines } from "./engines/engine-registry.js?v=0.106.1-counts";
 import { chooseEngine } from "./engine-preference.js?v=0.52.5";
 import { BASEMAP_IDS } from "./basemap-catalog.js?v=0.53.0-gallery1";
-import { ProjectManager } from "./project.js?v=0.103.4-markers";
+import { ProjectManager } from "./project.js?v=0.106.4-insight";
+import { FIELD_MODE_URL, forgetMap, rememberMap, takeReturnMap } from "./return-map.js";
 import { IdentifyController } from "./identify.js?v=0.55.0-intel-zoom";
 import { AttributeTableController } from "./attribute-table.js?v=0.105.0-select";
 import { AIController } from "./ai.js?v=0.95.5-ai-menu";
 import { ToolManager } from "./tool-manager.js?v=0.37.0";
-import { UIController } from "./ui.js?v=0.106.3-phone";
+import { UIController } from "./ui.js?v=0.106.4-insight";
 import { ExportController } from "./export/export-controller.js?v=0.105.0-select";
 import { SHARE_BASEMAPS, parseShareParameters } from "./share.js?v=0.71.0-subsurface";
 import { readShareLocation } from "./map-share.js?v=0.102.2-umd-loader";
@@ -25,7 +26,7 @@ import { ApplicationRuntime } from "./application-runtime.js?v=0.104.0-memory";
 import { PanelManager } from "./panel-manager.js?v=0.18.2";
 import { MobilePanelManager } from "./mobile-panel-manager.js?v=0.18.2";
 import { MobileWorkflowRouter } from "./mobile-workflow-router.js?v=0.82.0-geopdf";
-import { createClientApi } from "./briefing-api.js?v=0.106.3-phone";
+import { createClientApi } from "./briefing-api.js?v=0.106.4-insight";
 import { createPrintApi, hasWebgl, registerPrintTools, webglIssue } from "./print-api.js?v=0.104.0-memory";
 import { MAP_TEMPLATES } from "./map-templates.js?v=0.103.7-christmas";
 import { readProjectFromPng } from "./smart-image.js?v=0.82.0-geopdf";
@@ -90,16 +91,19 @@ async function start() {
   const sharedEmbed = launchParams.get("embed") === "1";
   const siPreviewEmbed = sharedEmbed && launchParams.get("embedKind") === "si-preview";
   const siConsoleEmbed = sharedEmbed && launchParams.get("embedKind") === "si-console";
+  // Back from Field Mode: the map as it was left opens instead of what the address asks for.
+  const returned = sharedEmbed ? null : takeReturnMap();
+  const link = returned ? { search: "", hash: "" } : location;
   // MapLibre by default; ?engine=arcgis (or the Display settings choice) selects the ArcGIS engine.
   let sharedState = null;
   let sharedStateError = null;
-  try { sharedState = await readShareLocation(location, { allowHttp }); } catch (error) { sharedStateError = error; }
+  try { if (!returned) sharedState = await readShareLocation(location, { allowHttp }); } catch (error) { sharedStateError = error; }
   // Historical Quakes is an ArcGIS-first briefing. Its third slide explicitly
   // changes to MapLibre for the presentation-only seismic pulse, then the
   // following slide returns to ArcGIS. Do not make that one effect choose the
   // engine for the whole briefing.
-  const historicalQuakesBriefing = launchParams.get("briefingExample") === "historical-quakes";
-  const engineId = sharedState?.engine || (historicalQuakesBriefing && !launchParams.has("engine")
+  const historicalQuakesBriefing = !returned && launchParams.get("briefingExample") === "historical-quakes";
+  const engineId = (listEngines().some((engine) => engine.id === returned?.engine) && returned.engine) || sharedState?.engine || (historicalQuakesBriefing && !launchParams.has("engine")
     ? "arcgis"
     : chooseEngine({ search: location.search, storage: globalThis.localStorage, available: listEngines().map((engine) => engine.id) }));
   document.documentElement.dataset.mapEngine = engineId;
@@ -448,11 +452,11 @@ async function start() {
   let shared = null;
   let sharedError = null;
   try {
-    shared = parseShareParameters(location.search, POPULAR_SERVICES, { allowHttp });
+    shared = parseShareParameters(link.search, POPULAR_SERVICES, { allowHttp });
   } catch (error) {
     sharedError = error;
   }
-  const linkBasemap = shared?.basemap || (sharedState?.kind === "map-spec" ? sharedState.spec?.basemap : sharedState?.basemap) || null;
+  const linkBasemap = returned?.basemap || shared?.basemap || (sharedState?.kind === "map-spec" ? sharedState.spec?.basemap : sharedState?.basemap) || null;
   mapController.setInitialBasemap(SHARE_BASEMAPS.has(linkBasemap) ? linkBasemap : null);
   let consoleBridge = null;
   if (siConsoleEmbed) {
@@ -519,10 +523,14 @@ async function start() {
     events.publish("app:error", { message: error.message });
   }
 
+  if (returned) {
+    try { await within(projectManager.load(returned), 120); } catch (error) { events.publish("app:error", { message: error.message }); }
+  }
+
   // A documented, no-payload launcher for the finished Historical Quakes
   // briefing. Unlike ?example=historical-quakes, it loads the bounded source,
   // slides and presentation-only pulse as one editable briefing.
-  if (!sharedState && launchParams.get("briefingExample") === "historical-quakes") {
+  if (!returned && !sharedState && launchParams.get("briefingExample") === "historical-quakes") {
     const slide = new URLSearchParams(location.hash.replace(/^#/, "")).get("slide");
     await uiController.openHistoricalQuakesBriefingExample({
       startTutorial: launchParams.get("tutorial") === "1",
@@ -550,15 +558,15 @@ async function start() {
     events.publish("app:error", { message: error.message });
   }
 
-  const requestedWorkflow = sharedState ? null : launchParams.get("workflow");
+  const requestedWorkflow = sharedState || returned ? null : launchParams.get("workflow");
   const sharedBriefingIds = launchParams.get("briefing");
   if (requestedWorkflow === "briefing" && sharedBriefingIds && !/^https?:/i.test(sharedBriefingIds)) {
     const layer = mapController.getLayers().find((item) => item.queryable);
     if (layer) projectManager.patchPresentation({ primaryLayerId: layer.uid, briefingSelection: { layerId: layer.uid, ids: sharedBriefingIds.split(",").filter(Boolean), useAll: false } });
   }
-  const fieldTaskPayload = readFieldTaskHash(location.hash);
+  const fieldTaskPayload = readFieldTaskHash(link.hash);
   try {
-    const observation = readFieldNoteHash(location.hash);
+    const observation = readFieldNoteHash(link.hash);
     if (observation) await uiController.previewSharedObservation(observation);
   } catch (error) { events.publish("app:error", { message: error.message }); }
   if (fieldTaskPayload) {
@@ -586,13 +594,13 @@ async function start() {
     mobileWorkflowRouter.navigate(requestedWorkflow);
   }
   // A location link (`#at=lat,lon`, as in PDF reports) opens the map pinned on that place.
-  const sharedPlace = !fieldTaskPayload && readFocus(location.hash).at;
+  const sharedPlace = !fieldTaskPayload && readFocus(link.hash).at;
   if (sharedPlace) {
     mapController.setTaskPin({ kind: "task", label: "Shared location", ...sharedPlace });
     mapController.goToTaskPlaces([sharedPlace], { animate: false }).catch(() => {});
   }
 
-  const tourMatch = location.hash.match(/(?:^#|&)tour=([^&]+)/);
+  const tourMatch = link.hash.match(/(?:^#|&)tour=([^&]+)/);
   if (tourMatch) {
     try {
       const tour = decodeEmbeddedTour(tourMatch[1], new Set(BASEMAP_IDS));
@@ -607,6 +615,16 @@ async function start() {
       });
       if (tour.chapters.some((item) => item.sharedBasemapFallback)) events.publish("app:error", { message: "One or more shared basemaps are unavailable; a supported map was used instead." });
     } catch (error) { events.publish("app:error", { message: error.message }); }
+  }
+
+  // Field Mode is another page: keep the map in this tab so its Map button brings it back.
+  if (!sharedEmbed) {
+    document.addEventListener("click", (event) => {
+      const target = event.target.closest?.("a[href]");
+      if (target?.href === FIELD_MODE_URL && !event.defaultPrevented) rememberMap(projectManager.returnSnapshot());
+    });
+    // The browser kept the page itself, so the copy is not needed.
+    window.addEventListener("pageshow", (event) => { if (event.persisted) forgetMap(); });
   }
 
   // Installed as an app, double-clicking a .gis / .gisx / .gisatlas / .gisbrief / .gisclip file opens it here.

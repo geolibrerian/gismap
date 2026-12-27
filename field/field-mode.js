@@ -7,6 +7,8 @@ import { brandedQrFile } from "../js/pdf-document.js";
 import { fieldRecordFileStem, fieldRecordPdf } from "../js/field-record-report.js";
 import { createSitePack, normalizeSitePack, sitePackEstimate } from "../js/field-site-pack.js";
 import { createOfflineAnalysis, formatOfflineDistance, TURF_VERSION } from "../js/turf-offline.js";
+import { rememberedMap, wayBack } from "../js/return-map.js";
+import { createFieldMap, fieldMapPoints } from "./field-map.js";
 
 const $ = (selector) => document.querySelector(selector);
 const store = new FieldRecordStore();
@@ -28,6 +30,9 @@ let pendingGeoPayload = null;
 let animatedQrIntake = null;
 let animatedQrTimer = null;
 let analysisBuffer = null;
+let currentView = "collect";
+let fieldMap = null;
+let fieldMapLoading = null;
 
 const toast = (message) => { const node = $("[data-toast]"); node.textContent = message; clearTimeout(toast.timer); toast.timer = setTimeout(() => { node.textContent = ""; }, 4200); };
 const escape = (value) => String(value ?? "").replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
@@ -43,6 +48,7 @@ function capabilities() {
   const entries = [["Local storage", Boolean(globalThis.indexedDB)], ["GPS", Boolean(navigator.geolocation)], ["Offline spatial analysis", turf], ["Audio recording", media], ["Browser speech recognition", recognition], ["Camera capture", "capture" in document.createElement("input")], ["Network", navigator.onLine]];
   const offline = navigator.onLine === false;
   $(".field-app").classList.toggle("is-offline", offline);
+  renderMapBar();
   $("[data-status-summary]").textContent = `Local workspace · ${offline ? "offline" : "online"} · ${records.length} note${records.length === 1 ? "" : "s"}`;
   $("[data-capabilities]").innerHTML = `<p><strong>Capture diagnostics</strong></p>${entries.map(([label, yes]) => `<p><b>${escape(label)}</b> ${yes ? "available" : "unavailable"}</p>`).join("")}<p>Dictation from the device keyboard is separate from browser speech recognition. GISMap Online records audio locally but does not claim offline transcription.</p>`;
 }
@@ -113,10 +119,11 @@ function taskCard(task) {
   const actions = [
     state === "incoming" ? `<button type="button" data-start-task="${taskId}">Start task</button>` : "",
     state !== "incoming" ? `<button type="button" data-note-from-task="${taskId}">Add note for task</button>` : "",
+    Number.isFinite(task.longitude) && Number.isFinite(task.latitude) ? `<button type="button" data-map-point="${taskId}">Show on map</button>` : "",
     task.handoffId ? `<button type="button" data-ack-task="${taskId}">Show acknowledgment</button>` : "",
     complete || ready || returned ? `<button type="button" data-return-task="${taskId}">${complete ? "Prepare return" : returned ? "Show return" : "Show return QR"}</button>` : "",
   ].filter(Boolean).join("");
-  return `<article class="record-card"><span class="record-card__meta">${escape(taskStateLabel(state))} · received ${escape(date(task.acceptedAt || task.importedAt || task.createdAt || Date.now()))}</span><h2>${escape(task.title || "Untitled field task")}</h2><p>${escape(task.notes || task.location || "No instructions.")}</p><p class="record-card__meta">${done}/${steps.length} steps complete${task.completedAt ? ` · completed ${escape(date(task.completedAt))}` : ""}${task.returnPreparedAt ? ` · return prepared ${escape(date(task.returnPreparedAt))}` : ""}</p><div class="task-steps">${steps.map((step, index) => `<label><input type="checkbox" data-task-step="${taskId}" value="${index}" ${step.done ? "checked" : ""} ${state !== "active" ? "disabled" : ""} /> ${escape(step.text)}</label>`).join("")}</div><div class="record-card__actions">${actions}</div></article>`;
+  return `<article class="record-card" data-card="${taskId}" tabindex="-1"><span class="record-card__meta">${escape(taskStateLabel(state))} · received ${escape(date(task.acceptedAt || task.importedAt || task.createdAt || Date.now()))}</span><h2>${escape(task.title || "Untitled field task")}</h2><p>${escape(task.notes || task.location || "No instructions.")}</p><p class="record-card__meta">${done}/${steps.length} steps complete${task.completedAt ? ` · completed ${escape(date(task.completedAt))}` : ""}${task.returnPreparedAt ? ` · return prepared ${escape(date(task.returnPreparedAt))}` : ""}</p><div class="task-steps">${steps.map((step, index) => `<label><input type="checkbox" data-task-step="${taskId}" value="${index}" ${step.done ? "checked" : ""} ${state !== "active" ? "disabled" : ""} /> ${escape(step.text)}</label>`).join("")}</div><div class="record-card__actions">${actions}</div></article>`;
 }
 function renderTasks() {
   if (!tasks.length) return '<div class="field-empty"><h2>Field Inbox is empty</h2><p>Scan or paste a self-contained Work Card while offline to receive work here.</p></div>';
@@ -144,8 +151,9 @@ async function refresh() {
   $("[data-record-count]").textContent = String(records.length);
   $("[data-task-count]").textContent = String(tasks.length);
   capabilities();
+  fieldMap?.setPoints(fieldMapPoints(records, tasks));
   const list = $("[data-record-list]");
-  list.innerHTML = records.length ? `<div class="record-selection"><button type="button" data-select-all>${selectedRecordIds.size === records.length ? "Clear selection" : "Select all"}</button><span>${selectedRecordIds.size} selected</span></div>${records.map((record) => `<article class="record-card"><label class="record-card__select"><input type="checkbox" data-select-record="${escape(record.id)}" ${selectedRecordIds.has(record.id) ? "checked" : ""} /> Select for report</label><span class="record-card__meta">${escape(record.collectionId)} · observed ${escape(date(record.observedAt))}${record.geometry ? " · location attached" : " · no location"}</span><h2>${escape(recordName(record))}</h2><p>${escape(record.notes.text || "No notes.")}</p><span class="record-card__meta">Revision ${record.sync.revision} · edited ${escape(date(record.modifiedAt))} · ${record.attachments.length} attachment${record.attachments.length === 1 ? "" : "s"} · ${escape(record.sync.registeredAt ? "registered" : "local only")}</span><div class="record-card__actions"><button type="button" data-edit-record="${escape(record.id)}">Edit</button><button type="button" data-show-qr="${escape(record.id)}">Share &amp; QR</button><button type="button" data-record-pdf="${escape(record.id)}">PDF</button><button type="button" data-delete-record="${escape(record.id)}">Delete</button></div></article>`).join("")}` : '<div class="field-empty"><h2>No observations yet</h2><p>Saved observations stay securely in this browser until you export them.</p></div>';
+  list.innerHTML = records.length ? `<div class="record-selection"><button type="button" data-select-all>${selectedRecordIds.size === records.length ? "Clear selection" : "Select all"}</button><span>${selectedRecordIds.size} selected</span></div>${records.map((record) => `<article class="record-card" data-card="${escape(record.id)}" tabindex="-1"><label class="record-card__select"><input type="checkbox" data-select-record="${escape(record.id)}" ${selectedRecordIds.has(record.id) ? "checked" : ""} /> Select for report</label><span class="record-card__meta">${escape(record.collectionId)} · observed ${escape(date(record.observedAt))}${record.geometry ? " · location attached" : " · no location"}</span><h2>${escape(recordName(record))}</h2><p>${escape(record.notes.text || "No notes.")}</p><span class="record-card__meta">Revision ${record.sync.revision} · edited ${escape(date(record.modifiedAt))} · ${record.attachments.length} attachment${record.attachments.length === 1 ? "" : "s"} · ${escape(record.sync.registeredAt ? "registered" : "local only")}</span><div class="record-card__actions"><button type="button" data-edit-record="${escape(record.id)}">Edit</button>${record.geometry?.type === "Point" ? `<button type="button" data-map-point="${escape(record.id)}">Show on map</button>` : ""}<button type="button" data-show-qr="${escape(record.id)}">Share &amp; QR</button><button type="button" data-record-pdf="${escape(record.id)}">PDF</button><button type="button" data-delete-record="${escape(record.id)}">Delete</button></div></article>`).join("")}` : '<div class="field-empty"><h2>No observations yet</h2><p>Saved observations stay securely in this browser until you export them.</p></div>';
   $("[data-task-list]").innerHTML = renderTasks();
   const packageList = $("[data-site-pack-list]");
   if (packageList) packageList.innerHTML = packages.length ? packages.map((item) => `<p class="field-storage-item"><strong>${escape(item.name)}</strong> · ${item.tasks?.length || 0} task${item.tasks?.length === 1 ? "" : "s"} · ${item.records?.length || 0} note${item.records?.length === 1 ? "" : "s"}<button type="button" data-remove-site-pack="${escape(item.id)}">Remove</button></p>`).join("") : "<p>No portable map packs are stored on this device.</p>";
@@ -154,10 +162,15 @@ async function refresh() {
 }
 
 function switchView(view) {
+  currentView = view;
   document.querySelectorAll("[data-view]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.view === view)));
   document.querySelectorAll("[data-view-panel]").forEach((panel) => { panel.hidden = panel.dataset.viewPanel !== view; });
+  renderMapBar();
+  fieldMap?.resize();
   if (["records", "tasks", "analyze", "transfer"].includes(view)) refresh().catch((error) => toast(error.message));
 }
+
+const LOCATION_SOURCES = { map: "chosen on the map", "device-gps": "device GPS", "field-task": "from the task", manual: "typed in" };
 
 function setLocation(location = null) {
   const form = $("[data-record-form]");
@@ -168,7 +181,143 @@ function setLocation(location = null) {
   form.dataset.locationAltitude = location?.altitudeMeters ?? "";
   form.dataset.locationHeading = location?.headingDegrees ?? "";
   form.dataset.locationSpeed = location?.speedMetersPerSecond ?? "";
-  $("[data-location-status]").textContent = location ? `Location attached: ${location.source}${Number.isFinite(location.accuracyMeters) ? ` · ±${Math.round(location.accuracyMeters)} m` : ""}.` : "No location attached. You can save a text-only observation.";
+  fieldMap?.setDraft(location?.coordinates, { move: Boolean(location) && location.source !== "map" });
+  renderMapBar();
+  $("[data-location-status]").textContent = location ? `Location attached: ${LOCATION_SOURCES[location.source] || location.source}${Number.isFinite(location.accuracyMeters) ? ` · ±${Math.round(location.accuracyMeters)} m` : ""}.` : "No location attached. You can save a text-only observation.";
+}
+
+// The map is optional, so it loads only once someone asks for it. That choice is then kept.
+const MAP_KEY = "gismap-field:map";
+const mapWanted = () => { try { return localStorage.getItem(MAP_KEY) === "on"; } catch { return false; } };
+const wantMap = (on) => { try { if (on) localStorage.setItem(MAP_KEY, "on"); else localStorage.removeItem(MAP_KEY); } catch { /* Not kept. */ } };
+const draftCoordinates = () => {
+  const { longitude, latitude } = $("[data-record-form]").elements;
+  return longitude.value === "" || latitude.value === "" ? null : [Number(longitude.value), Number(latitude.value)];
+};
+
+function renderMapBar() {
+  const open = !$("[data-map-frame]").hidden;
+  const offline = navigator.onLine === false;
+  const located = fieldMapPoints(currentView === "tasks" ? [] : records, currentView === "records" ? [] : tasks).features.length;
+  $("[data-field-map]").hidden = !["collect", "records", "tasks"].includes(currentView);
+  const toggle = $("[data-map-toggle]");
+  toggle.textContent = open ? "Hide map" : "Show map";
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.disabled = !open && offline;
+  $("[data-map-gps]").hidden = currentView !== "collect";
+  $("[data-map-hint]").textContent = !open
+    ? offline ? "The map needs a connection. Notes still save on this device." : "Place notes on a map. Map tiles come from OpenFreeMap."
+    : currentView === "collect" ? draftCoordinates() ? "The red pin is this note’s location." : "Tap the map to place this note."
+      : currentView === "tasks" ? located ? "Tap a marker to find its task." : "None of your tasks has a location."
+        : located ? "Tap a marker to find its note." : "None of your notes has a location yet.";
+}
+
+function showMap() {
+  if (fieldMapLoading) return fieldMapLoading;
+  $("[data-map-frame]").hidden = false;
+  wantMap(true);
+  renderMapBar();
+  if (fieldMap) { fieldMap.resize(); return Promise.resolve(fieldMap); }
+  fieldMapLoading = createFieldMap({
+    container: $("[data-map-canvas]"), draft: draftCoordinates(), view: rememberedMap()?.project.view, points: fieldMapPoints(records, tasks), onPick: pickOnMap, onOpen: openFromMap,
+  }).then((map) => {
+    fieldMap = map;
+    // Both may have changed while the map was loading.
+    map.setPoints(fieldMapPoints(records, tasks)); map.setDraft(draftCoordinates());
+    return map;
+  }).catch((error) => { hideMap(); toast(error.message || "The map could not load."); return null; }).finally(() => { fieldMapLoading = null; });
+  return fieldMapLoading;
+}
+
+function hideMap() {
+  setMapSize(false);
+  $("[data-map-frame]").hidden = true;
+  wantMap(false);
+  renderMapBar();
+}
+
+function setMapSize(large) {
+  const button = $("[data-map-size]");
+  button.setAttribute("aria-pressed", String(large));
+  button.textContent = large ? "Smaller map" : "Larger map";
+  $("[data-map-frame]").classList.toggle("is-large", large);
+  fieldMap?.setLarge(large);
+  // At the top of the screen the larger map still leaves a strip of page below it to scroll by.
+  if (large) $("[data-field-map]").scrollIntoView({ block: "start" });
+}
+
+function pickOnMap(coordinates) {
+  if (currentView !== "collect") return;
+  const source = $("[data-record-form]").dataset.locationSource;
+  // A stray tap must not replace a GPS fix or a task's place.
+  if (draftCoordinates() && source !== "map") { toast("This note already has a location. Choose Remove location first to place it on the map."); return; }
+  setLocation({ coordinates, source: "map" });
+}
+
+/** A marker was tapped. False while a note is being written, so the tap places the note instead. */
+function openFromMap(kind, id) {
+  if (currentView === "collect") return false;
+  const view = kind === "task" ? "tasks" : "records";
+  if (view !== currentView) switchView(view);
+  const card = [...document.querySelectorAll("[data-card]")].find((item) => item.dataset.card === id);
+  setMapSize(false);
+  card?.scrollIntoView({ block: "center" });
+  card?.focus({ preventScroll: true });
+  return true;
+}
+
+async function showOnMap(id) {
+  const record = records.find((item) => item.id === id);
+  const task = tasks.find((item) => item.id === id);
+  const coordinates = record?.geometry?.coordinates || (task && [task.longitude, task.latitude]);
+  if (!coordinates) return;
+  if (!fieldMap && navigator.onLine === false) { toast("The map needs a connection."); return; }
+  const map = await showMap();
+  if (!map) return;
+  map.goTo(coordinates);
+  $("[data-field-map]").scrollIntoView({ block: "start" });
+}
+
+// A note being written stays in this tab while the person looks at the main map.
+const DRAFT_KEY = "gismap-field:draft";
+const DRAFT_FIELDS = ["recordId", "collectionId", "title", "category", "priority", "observedAt", "notes", "longitude", "latitude"];
+const DRAFT_BLANKS = { collectionId: "default", priority: "normal" };
+
+function forgetDraft() { try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* Nothing was kept. */ } }
+
+function keepDraft() {
+  const form = $("[data-record-form]");
+  const fields = Object.fromEntries(DRAFT_FIELDS.map((name) => [name, form.elements[name].value]));
+  const started = attachmentDrafts.length || drawing.length || form.dataset.taskId || DRAFT_FIELDS.some((name) => fields[name] !== (DRAFT_BLANKS[name] || ""));
+  if (!started) { forgetDraft(); return true; }
+  try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ fields, dataset: { ...form.dataset }, attachments: attachmentDrafts, drawing })); return true; } catch { return false; }
+}
+
+function restoreDraft() {
+  let draft = null;
+  try { draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY)); } catch { /* No draft. */ }
+  if (!draft?.fields) return;
+  if (draft.fields.recordId && records.some((record) => record.id === draft.fields.recordId)) editRecord(draft.fields.recordId);
+  const form = $("[data-record-form]");
+  DRAFT_FIELDS.forEach((name) => { form.elements[name].value = draft.fields[name] ?? ""; });
+  const { locationSource, locationAccuracy, locationAltitude, locationHeading, locationSpeed, taskId } = draft.dataset || {};
+  const number = (value) => value === "" || value == null ? null : Number(value);
+  const coordinates = draftCoordinates();
+  if (coordinates) setLocation({ coordinates, source: locationSource || "manual", accuracyMeters: number(locationAccuracy), altitudeMeters: number(locationAltitude), headingDegrees: number(locationHeading), speedMetersPerSecond: number(locationSpeed) });
+  if (taskId) form.dataset.taskId = taskId;
+  attachmentDrafts = draft.attachments || []; drawing = draft.drawing || []; paintSketch(); renderDraftAttachments();
+  if (!draft.fields.recordId) { $("[data-cancel-edit]").textContent = "Clear this note"; $("[data-cancel-edit]").hidden = false; }
+  toast("The note you were writing is still here.");
+}
+
+/** Back to the map the person left, with their layers and view. */
+function backToMap(event) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+  event.preventDefault();
+  if (navigator.onLine === false) { toast("The main map needs a connection. Your notes stay here on this device."); return; }
+  if (!keepDraft() && !confirm("This note cannot be kept while you look at the map. Leave without saving it?")) return;
+  const way = wayBack();
+  if (way.history) history.back(); else location.assign(way.href);
 }
 
 async function saveAttachment(file, type) {
@@ -188,7 +337,8 @@ function resetEditor() {
   const form = $("[data-record-form]"); form.reset(); form.elements.collectionId.value = "default"; form.elements.recordId.value = "";
   attachmentDrafts = []; drawing = []; paintSketch(); setLocation(); renderDraftAttachments();
   delete form.dataset.taskId;
-  $("[data-editor-intro]").textContent = "Works without a map or a connection. Records stay on this device until you export them.";
+  forgetDraft();
+  $("[data-editor-intro]").textContent = "Works without the map or a connection. Records stay on this device until you export them.";
   $("[data-save-record]").textContent = "Save local observation"; $("[data-cancel-edit]").hidden = true;
 }
 
@@ -201,7 +351,7 @@ function editRecord(id) {
   setLocation(record.geometry?.type === "Point" ? { coordinates: record.geometry.coordinates, source: record.location.source, accuracyMeters: record.location.accuracyMeters, altitudeMeters: record.location.altitudeMeters, headingDegrees: record.location.headingDegrees, speedMetersPerSecond: record.location.speedMetersPerSecond } : null);
   attachmentDrafts = structuredClone(record.attachments); drawing = structuredClone(record.sketch?.strokes || []); paintSketch(); renderDraftAttachments();
   $("[data-editor-intro]").textContent = `Editing revision ${record.sync.revision}. The original collection time and record ID will be retained.`;
-  $("[data-save-record]").textContent = "Save changes"; $("[data-cancel-edit]").hidden = false; switchView("collect"); window.scrollTo({ top: 0, behavior: "smooth" });
+  $("[data-save-record]").textContent = "Save changes"; $("[data-cancel-edit]").textContent = "Cancel edit"; $("[data-cancel-edit]").hidden = false; switchView("collect"); window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function pointFromEvent(event, canvas) {
@@ -617,17 +767,29 @@ function wire() {
     event.target.value = "";
   });
   $("[data-analysis-nearest]").addEventListener("click", () => { try { nearbyFieldNotes(); } catch (error) { toast(error.message); } });
-  $("[data-capture-gps]").addEventListener("click", () => {
+  const captureGps = () => {
     if (!navigator.geolocation) { toast("GPS is unavailable in this browser."); return; }
     $("[data-location-status]").textContent = "Requesting device GPS…";
     navigator.geolocation.getCurrentPosition((position) => setLocation({ coordinates: [position.coords.longitude, position.coords.latitude], accuracyMeters: position.coords.accuracy, altitudeMeters: position.coords.altitude, headingDegrees: position.coords.heading, speedMetersPerSecond: position.coords.speed, source: "device-gps" }), (error) => { $("[data-location-status]").textContent = "GPS was not attached."; toast(error.message || "GPS could not get a location."); }, { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 });
-  });
+  };
+  ["[data-capture-gps]", "[data-map-gps]"].forEach((selector) => $(selector).addEventListener("click", captureGps));
+  // Typed coordinates replace whatever the GPS or the map gave, accuracy included.
+  ["longitude", "latitude"].forEach((name) => $("[data-record-form]").elements[name].addEventListener("change", () => {
+    const { longitude, latitude } = $("[data-record-form]").elements;
+    if (longitude.value !== "" && latitude.value !== "" && longitude.validity.valid && latitude.validity.valid) setLocation({ coordinates: [Number(longitude.value), Number(latitude.value)], source: "manual" });
+  }));
+  $("[data-map-toggle]").addEventListener("click", () => { if ($("[data-map-frame]").hidden) showMap(); else hideMap(); });
+  $("[data-map-size]").addEventListener("click", () => setMapSize($("[data-map-size]").getAttribute("aria-pressed") !== "true"));
+  document.querySelectorAll("[data-back-to-map]").forEach((link) => link.addEventListener("click", backToMap));
+  window.addEventListener("pagehide", keepDraft);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") keepDraft(); });
   $("[data-clear-location]").addEventListener("click", () => setLocation());
   $("[data-clear-sketch]").addEventListener("click", () => { drawing = []; paintSketch(); });
   ["photo", "cameraPhoto"].forEach((name) => $("[data-record-form]").elements[name].addEventListener("change", async (event) => { const [file] = event.target.files; if (!file) return; try { await saveAttachment(file, "photo"); } catch (error) { toast(error.message); } event.target.value = ""; }));
   $("[data-toggle-audio]").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
     if (capture) { capture.stop(); return; }
-    try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); const chunks = []; capture = new MediaRecorder(stream); capture.ondataavailable = (item) => item.data.size && chunks.push(item.data); capture.onstop = async () => { const mime = capture?.mimeType || "audio/webm"; stream.getTracks().forEach((track) => track.stop()); try { await saveAttachment(new File([new Blob(chunks, { type: mime })], `voice-${Date.now()}.webm`, { type: mime }), "audio"); } catch (error) { toast(error.message); } capture = null; event.currentTarget.textContent = "Record voice"; $("[data-audio-status]").textContent = "Voice recording saved locally; no transcription was created."; }; capture.start(); event.currentTarget.textContent = "Stop recording"; $("[data-audio-status]").textContent = "Recording voice locally…"; } catch (error) { $("[data-audio-status]").textContent = `Audio recording unavailable: ${error.message || "permission was denied"}. Device keyboard dictation may still work in Notes.`; }
+    try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); const chunks = []; capture = new MediaRecorder(stream); capture.ondataavailable = (item) => item.data.size && chunks.push(item.data); capture.onstop = async () => { const mime = capture?.mimeType || "audio/webm"; stream.getTracks().forEach((track) => track.stop()); try { await saveAttachment(new File([new Blob(chunks, { type: mime })], `voice-${Date.now()}.webm`, { type: mime }), "audio"); } catch (error) { toast(error.message); } capture = null; button.textContent = "Record voice"; $("[data-audio-status]").textContent = "Voice recording saved locally; no transcription was created."; }; capture.start(); button.textContent = "Stop recording"; $("[data-audio-status]").textContent = "Recording voice locally…"; } catch (error) { $("[data-audio-status]").textContent = `Audio recording unavailable: ${error.message || "permission was denied"}. Device keyboard dictation may still work in Notes.`; }
   });
   $("[data-record-form]").addEventListener("submit", async (event) => {
     event.preventDefault(); const form = event.currentTarget; const fields = form.elements; const longitude = Number(fields.longitude.value); const latitude = Number(fields.latitude.value);
@@ -645,7 +807,7 @@ function wire() {
   $("[data-cancel-edit]").addEventListener("click", resetEditor);
   $("[data-draft-attachments]").addEventListener("click", (event) => { const target = event.target.closest("button[data-remove-attachment]"); if (!target) return; attachmentDrafts.splice(Number(target.dataset.removeAttachment), 1); renderDraftAttachments(); });
   $("[data-record-list]").addEventListener("change", (event) => { const input = event.target; if (!input.matches("[data-select-record]")) return; if (input.checked) selectedRecordIds.add(input.dataset.selectRecord); else selectedRecordIds.delete(input.dataset.selectRecord); refresh().catch((error) => toast(error.message)); });
-  $("[data-record-list]").addEventListener("click", async (event) => { const target = event.target.closest("button"); if (!target) return; try { if (target.dataset.selectAll !== undefined) { selectedRecordIds = selectedRecordIds.size === records.length ? new Set() : new Set(records.map((record) => record.id)); await refresh(); return; } if (target.dataset.editRecord) { editRecord(target.dataset.editRecord); return; } if (target.dataset.showQr) await showQr(target.dataset.showQr); if (target.dataset.recordPdf) { const record = records.find((item) => item.id === target.dataset.recordPdf); download(`${fieldRecordFileStem(record)}.pdf`, await reportFile([record]), "application/pdf"); } if (target.dataset.deleteRecord) { const record = records.find((item) => item.id === target.dataset.deleteRecord); if (record && confirm(`Delete “${recordName(record)}” from this device?`)) { const usedElsewhere = new Set(records.filter((item) => item.id !== record.id).flatMap((item) => item.attachments.map((attachment) => attachment.localAssetId))); await store.deleteRecord(record.id); await store.deleteAssets(record.attachments.map((id) => id.localAssetId).filter((id) => !usedElsewhere.has(id))); selectedRecordIds.delete(record.id); await refresh(); toast("Observation deleted."); } } } catch (error) { toast(error.message); } });
+  $("[data-record-list]").addEventListener("click", async (event) => { const target = event.target.closest("button"); if (!target) return; try { if (target.dataset.selectAll !== undefined) { selectedRecordIds = selectedRecordIds.size === records.length ? new Set() : new Set(records.map((record) => record.id)); await refresh(); return; } if (target.dataset.editRecord) { editRecord(target.dataset.editRecord); return; } if (target.dataset.mapPoint) { await showOnMap(target.dataset.mapPoint); return; } if (target.dataset.showQr) await showQr(target.dataset.showQr); if (target.dataset.recordPdf) { const record = records.find((item) => item.id === target.dataset.recordPdf); download(`${fieldRecordFileStem(record)}.pdf`, await reportFile([record]), "application/pdf"); } if (target.dataset.deleteRecord) { const record = records.find((item) => item.id === target.dataset.deleteRecord); if (record && confirm(`Delete “${recordName(record)}” from this device?`)) { const usedElsewhere = new Set(records.filter((item) => item.id !== record.id).flatMap((item) => item.attachments.map((attachment) => attachment.localAssetId))); await store.deleteRecord(record.id); await store.deleteAssets(record.attachments.map((id) => id.localAssetId).filter((id) => !usedElsewhere.has(id))); selectedRecordIds.delete(record.id); await refresh(); toast("Observation deleted."); } } } catch (error) { toast(error.message); } });
   $("[data-task-list]").addEventListener("change", async (event) => { const input = event.target; if (!input.matches("[data-task-step]")) return; const task = tasks.find((item) => item.id === input.dataset.taskStep); if (!task) return; const steps = taskSteps(task).map((step, index) => ({ ...step, done: index === Number(input.value) ? input.checked : step.done })); const complete = steps.length && steps.every((step) => step.done); const state = complete ? "completed" : "active"; await store.saveTask({ ...task, steps, status: state, completedAt: complete ? (task.completedAt || new Date().toISOString()) : null, updatedAt: new Date().toISOString(), revision: (task.revision || 1) + 1 }); await updateHandoff(task.handoffId, { status: state, completedAt: complete ? (task.completedAt || new Date().toISOString()) : null }); await refresh(); });
   $("[data-task-list]").addEventListener("click", async (event) => {
     const target = event.target.closest("button"); if (!target) return;
@@ -653,6 +815,7 @@ function wire() {
       if (target.dataset.startTask) { const task = tasks.find((item) => item.id === target.dataset.startTask); if (!task) return; const startedAt = new Date().toISOString(); await store.saveTask({ ...task, status: "active", startedAt, updatedAt: startedAt, revision: (task.revision || 1) + 1 }); await updateHandoff(task.handoffId, { status: "active", startedAt }); await refresh(); toast("Task started locally."); return; }
       if (target.dataset.ackTask) { const task = tasks.find((item) => item.id === target.dataset.ackTask); if (task) await showTaskAcknowledgment(task); return; }
       if (target.dataset.returnTask) { const task = tasks.find((item) => item.id === target.dataset.returnTask); if (task) await prepareTaskReturn(task); return; }
+      if (target.dataset.mapPoint) { await showOnMap(target.dataset.mapPoint); return; }
       if (!target.dataset.noteFromTask) return;
       const task = tasks.find((item) => item.id === target.dataset.noteFromTask); if (!task) return; resetEditor(); const fields = $("[data-record-form]").elements; fields.collectionId.value = "task-notes"; fields.title.value = task.title || ""; fields.notes.value = task.notes || ""; if (Number.isFinite(task.longitude) && Number.isFinite(task.latitude)) setLocation({ coordinates: [task.longitude, task.latitude], source: "field-task", accuracyMeters: null }); $("[data-record-form]").dataset.taskId = task.id; switchView("collect");
     } catch (error) { toast(error.message); }
@@ -705,6 +868,8 @@ function wire() {
 async function initialize() {
   capabilities(); setupSketch(); wire();
   try { await store.open(); await refresh(); } catch (error) { toast(error.message); }
+  restoreDraft();
+  if (mapWanted() && navigator.onLine !== false) showMap();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("./service-worker.js").catch(() => { /* Field Mode remains usable online without a cache. */ });
 }
 initialize();

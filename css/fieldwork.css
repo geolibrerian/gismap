@@ -600,7 +600,7 @@ body.fieldwork-desktop #app #layers-panel > summary > #layer-count { font: inher
 :root[data-skin="steeler"][data-theme="dark"] .menu-bar { background: linear-gradient(90deg, #2b2f37 0 72%, #343944); border-bottom-color: #555b67; }
 :root[data-skin="steeler"][data-theme="dark"] :is(.panel summary, .application-panel > header, .dialog__header, .insights-overlay > header) { background: linear-gradient(90deg, rgb(43 47 55 / 96%), rgb(58 63 73 / 94%)); }
 :root[data-skin="steeler"][data-theme="dark"] :is(.eyebrow, .menu__label) { color: #9fb0c9; }
-:root[data-skin="steeler"][data-theme="dark"] :is(button, input, select, textarea, .insight-panel, .bookmark-editor, .application-builder__instance) { border-color: #5d6370; background-color: #30343c; }
+:root[data-skin="steeler"][data-theme="dark"] :is(button, :where(.mobile-panel-nav a), input, select, textarea, .insight-panel, .bookmark-editor, .application-builder__instance) { border-color: #5d6370; background-color: #30343c; }
 :root[data-skin="steeler"][data-theme="dark"] :is(button:hover, .presentation-card.is-selected, .skin-card.is-selected) { border-color: #9fb0c9; box-shadow: inset 0 0 0 1px #9fb0c9; }
 :root[data-skin="steeler"][data-theme="dark"] :is(.atlas-chapter-overlay, .atlas-chapter-description) { border-color: #555b67; background: rgb(43 47 55 / 94%); box-shadow: 0 14px 30px rgb(0 0 0 / 40%); }
 :root[data-skin="steeler"][data-theme="dark"] :is(.atlas-chapter-overlay__navigation button, .map-nav button) { border-color: #5d6370; color: #e6e3de; background: linear-gradient(145deg, #353a43, #2b2f37); }
