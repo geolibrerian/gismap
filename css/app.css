@@ -20,6 +20,12 @@
   --surface-hover: color-mix(in srgb, var(--green-2) 16%, var(--surface));
   --surface-tint: color-mix(in srgb, var(--green-2) 10%, var(--surface));
   --surface-glass: color-mix(in srgb, var(--paper) 94%, transparent);
+  /* What floats on the map: the phone bars and sheets, Map Insight and the readout. Pair it with the
+     blur written out in full: Safari before 18 ignores a variable in -webkit-backdrop-filter. Text on
+     it is --glass-ink, which stays readable over light and dark maps; the accent colours do not. */
+  --glass: var(--surface);
+  --glass-ink: color-mix(in srgb, var(--ink) 72%, var(--muted));
+  --glass-line: color-mix(in srgb, var(--ink) 14%, transparent);
   --shadow: 0 18px 50px rgb(17 39 33 / 14%);
   --sidebar: clamp(320px, 25vw, 400px);
   --ui-radius: 10px;
@@ -33,6 +39,9 @@
   color: var(--ink);
   background: var(--paper);
 }
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) { :root { --glass: color-mix(in srgb, var(--surface) 76%, transparent); } }
+@media (prefers-reduced-transparency: reduce) { :root { --glass: var(--surface); } }
 
 /* Presentation skins are complete interface systems. They deliberately do not
    alter layer renderers or classifications; only the opt-in "skin" basemap
@@ -134,9 +143,9 @@
 :root[data-skin="steeler"] .menu-bar { background:linear-gradient(90deg,#f7f3eb 0 72%,#e4dfd7); border-bottom-color:#858997; }
 :root[data-skin="steeler"] :is(.panel summary,.application-panel > header,.dialog__header,.insights-overlay > header) { background:linear-gradient(90deg,rgb(247 243 235 / 96%),rgb(210 204 201 / 94%)); }
 :root[data-skin="steeler"] :is(.eyebrow,.menu__label) { color:#56647a; }
-:root[data-skin="steeler"] :is(button,:where(.mobile-panel-nav a),input,select,textarea,.insight-panel,.bookmark-editor,.application-builder__instance) { border-color:#9b9ba3; background-color:#f8f5ee; }
+:root[data-skin="steeler"] :is(button:not(:where(.mobile-panel-nav, .mobile-map-tool-strip) > *),input,select,textarea,.insight-panel,.bookmark-editor,.application-builder__instance) { border-color:#9b9ba3; background-color:#f8f5ee; }
 :root[data-skin="steeler"] :is(button:hover,.presentation-card.is-selected,.skin-card.is-selected) { border-color:#58667c; box-shadow:inset 0 0 0 1px #58667c; }
-:root[data-skin="steeler"] :is(.atlas-present-action button,.button--primary,.dialog__actions .button--primary,.insight-tabs button[aria-selected="true"],.application-bottom-tabs button[aria-selected="true"],.mobile-panel-nav button.is-active,.mobile-map-tool-strip button.is-active) { border-color:#4f5d73; color:#fffdf7; background:linear-gradient(180deg,#627086,#4d5b71); }
+:root[data-skin="steeler"] :is(.atlas-present-action button,.button--primary,.dialog__actions .button--primary,.insight-tabs button[aria-selected="true"],.application-bottom-tabs button[aria-selected="true"]) { border-color:#4f5d73; color:#fffdf7; background:linear-gradient(180deg,#627086,#4d5b71); }
 :root[data-skin="steeler"] .atlas-chapter-overlay { border:1px solid #858997; border-left:8px solid #5b687d; background:rgb(248 245 238 / 94%); box-shadow:0 3px 0 rgb(255 255 255 / 70%) inset,0 14px 30px rgb(41 45 55 / 22%); backdrop-filter:blur(12px); }
 :root[data-skin="steeler"] .atlas-chapter-description { border:1px solid #858997; border-top:8px solid #b1a8aa; background:rgb(248 245 238 / 95%); box-shadow:0 3px 0 rgb(255 255 255 / 70%) inset,0 14px 30px rgb(41 45 55 / 22%); backdrop-filter:blur(12px); }
 :root[data-skin="steeler"] .atlas-chapter-overlay__navigation button { border-color:#737887; color:#374153; background:#f8f5ee; }
@@ -1548,8 +1557,7 @@ body.si-preview-embed .si-embed-rail { display:grid; }
     gap: 6px;
     padding: 5px 8px;
     overflow: hidden;
-    border-top: 1px solid var(--line);
-    background: var(--paper);
+    border-top: 1px solid var(--glass-line);
   }
   body.mobile-map-route .mobile-map-tool-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
   .mobile-action-bar { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; }
@@ -1558,10 +1566,8 @@ body.si-preview-embed .si-embed-rail { display:grid; }
   .mobile-action-bar button.is-primary { color: var(--on-accent, #fff); background: var(--green); }
   .mobile-action-bar button:disabled { opacity: .45; }
   body.mobile-action-bar-open #presentation-dashboard :is(.atlas-actions, .presentation-empty > div) { display: none; }
-  .mobile-map-tool-strip button { display:grid; min-width:0; place-items:center; gap:3px; min-height:48px; padding:5px 1px; border:0; border-radius:9px; color:var(--green-2); background:transparent; }
   .mobile-map-tool-strip button svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
-  .mobile-map-tool-strip button.is-active { color:white; background:var(--green); }
-  .mobile-map-tool-strip small { min-width:0; max-width:100%; overflow:hidden; font:600 10px/1 var(--ui-font); text-overflow:ellipsis; }
+  .mobile-map-tool-strip small { min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
   body.mobile-menu-open :is(.mobile-map-tool-strip,.mobile-action-bar), body.mobile-workflow-open .mobile-map-tool-strip, body.mobile-atlas-presenting :is(.mobile-map-tool-strip,.mobile-action-bar) { display:none; }
   body.mobile-workflow-open:not(.mobile-action-bar-open) .mobile-action-bar { display:none; }
   /* Task screens hand their main buttons to the docked bar and end just above it. */
@@ -1620,6 +1626,8 @@ body.map-tools-collapsed .map-nav__toggle { width:38px; height:32px; }
    it rises by --readout-lift, measured, to clear the attribution and "Made with" credit; on the left,
    toasts and a lower-left Map Insight rise above it. */
 .map-status { margin-bottom: var(--readout-lift, 0px); }
+/* Map Insight beside it: the readout moves over into the map that is left, and wraps if that is narrow. */
+.map-status { margin-left: var(--readout-shift, 0px); max-width: var(--readout-room, none); }
 body[data-readout-position="lower-right"] .map-status { left: auto; right: 12px; }
 body[data-readout-position="hidden"] .map-status { display: none; }
 body[data-readout-position="lower-left"] .toast-region { margin-bottom: calc(var(--readout-lift, 0px) + 32px); }
@@ -1631,11 +1639,10 @@ body[data-insights-position="lower-left"] .insights-overlay { top: auto; bottom:
 body[data-insights-position="bottom"] .insights-overlay { inset: auto 14px 14px; width: auto; max-height: min(44vh, 470px); }
 /* Frosted glass: the map shows through, blurred enough to read over. Docked beside the map on a computer, it is solid. */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  body #insights-overlay { background-color: color-mix(in srgb, var(--surface) 76%, transparent); background-image: none; -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); }
+  body #insights-overlay { background-color: var(--glass); background-image: none; -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); }
   body #insights-overlay :is(.insight-panel, .insight-note-actions > button) { background: none; }
-  #insights-overlay :is(dt, .insight-note-actions > button, .insight-attributes summary) { color: color-mix(in srgb, var(--ink) 72%, var(--muted)); }
+  #insights-overlay :is(dt, .insight-note-actions > button, .insight-attributes summary) { color: var(--glass-ink); }
 }
-@media (prefers-reduced-transparency: reduce) { body #insights-overlay#insights-overlay { background-color: var(--surface); } }
 /* The title scrolls away with the attributes; the feature tabs stay pinned at the top. */
 .insights-overlay > header { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 6px 4px 14px; }
 #insights-overlay > header { background: none; }
@@ -2335,15 +2342,25 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
     gap: 7px;
     height: var(--mobile-brand-height);
     padding: env(safe-area-inset-top) 12px 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+    border-bottom: 1px solid var(--glass-line);
     color: var(--ink);
-    background: color-mix(in srgb, var(--surface) 94%, transparent);
-    box-shadow: 0 3px 12px rgb(17 39 33 / 10%);
-    backdrop-filter: blur(14px);
     pointer-events: none;
   }
+  /* One frosted surface for everything that floats on the map: header, bars, the sheets and menus that
+     open from them, and the readout. Written once so they cannot drift apart; Map Insight has its own rule
+     because it is glass on computers too. */
+  .mobile-map-brand, .mobile-panel-nav, .mobile-map-tool-strip, .mobile-action-bar, .map-nav, body #sidebar, #mobile-menu-drawer, body #map-status {
+    background-color: var(--glass);
+    background-image: none;
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+  }
+  /* Quiet text on the sheets, too, and nothing ghosting through from under them. */
+  #sidebar, #mobile-menu-drawer { --muted:var(--glass-ink); }
+  #sidebar .eyebrow { color:var(--glass-ink); }
+  body:is(:not(.sidebar-collapsed), .mobile-menu-open) :is(#map-status, .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left, .esri-attribution) { visibility:hidden; }
   .mobile-map-brand span { width:7px; height:7px; border-radius:50%; background:var(--amber); box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 16%,transparent); }
-  .mobile-map-brand strong { font:700 12px/1 var(--ui-font); letter-spacing:.02em; }
+  .mobile-map-brand strong { font:700 14px/1 var(--ui-font); letter-spacing:-.01em; }
   .mobile-menu-drawer:not([hidden]) {
     position: fixed;
     z-index: 67;
@@ -2359,16 +2376,15 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     border: 0;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--glass-line);
     border-radius: 0;
-    background: var(--surface);
-    box-shadow: var(--shadow);
   }
-  .mobile-menu-drawer__header { display:flex; align-items:center; justify-content:space-between; min-height:48px; padding:8px 14px; border-bottom:1px solid var(--line); background:var(--surface-2); }
+  .mobile-menu-drawer__header { display:flex; align-items:center; justify-content:space-between; min-height:48px; padding:8px 14px; border-bottom:1px solid var(--glass-line); }
   .mobile-menu-drawer__header strong { font:600 20px/1.1 var(--ui-heading); }
   .mobile-menu-drawer__header button { width:36px; height:36px; padding:0; border:1px solid var(--line); border-radius:50%; color:var(--ink); background:var(--surface); cursor:pointer; font-size:24px; line-height:1; }
   .mobile-menu-drawer .menu-bar { display:grid; grid-template-columns:1fr; align-content:start; min-height:0; padding:6px 10px 18px; overflow-y:auto; overscroll-behavior:contain; border:0; -webkit-overflow-scrolling:touch; }
-  .mobile-menu-drawer .menu { border-bottom: 1px solid var(--line); }
+  #mobile-menu-drawer :is(.menu-bar, .menu__content) { background:none; }
+  .mobile-menu-drawer .menu { border-bottom: 1px solid var(--glass-line); }
   .mobile-menu-drawer .menu:last-child { border-bottom: 0; }
   .mobile-menu-drawer .menu__trigger { justify-content:space-between; min-height:54px; padding:14px 10px; font-size:16px; }
   .mobile-menu-drawer .menu-bar__discover { justify-content:space-between; min-height:54px; padding:14px 10px; border-bottom:1px solid var(--line); font-size:16px; }
@@ -2384,8 +2400,7 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
   }
   /* Mobile menus must remain readable regardless of the presentation skin
      that was active when the drawer opened. */
-  :root[data-skin="clean-light"] .mobile-menu-drawer { color:var(--ink); background:var(--surface); }
-  :root[data-skin="clean-light"] .mobile-menu-drawer__header { color:var(--ink); background:var(--surface-2); }
+  :root[data-skin="clean-light"] :is(.mobile-menu-drawer, .mobile-menu-drawer__header) { color:var(--ink); }
   :root[data-skin="clean-light"] .mobile-menu-drawer .menu__trigger,
   :root[data-skin="clean-light"] .mobile-menu-drawer .menu__content :is(button,.menu__link) { color:var(--ink); }
   :root[data-skin="clean-light"] .mobile-menu-drawer .menu.is-open > .menu__trigger,
@@ -2394,7 +2409,21 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
   .mobile-menu-drawer .mobile-workflows-menu .menu__content :is(button,.menu__link) { font-weight:700; }
   .app-shell,
   body.sidebar-collapsed .app-shell { grid-template-columns: 1fr; }
-  .map-workspace { position:absolute; inset:calc(34px + env(safe-area-inset-top)) 0 0; height:auto; }
+  .map-workspace { position:absolute; inset:var(--mobile-brand-height) 0 0; height:auto; }
+  /* The map fills the screen and shows through the header and the bars; everything placed over it still starts below the header. */
+  #viewDiv, .flow-draw-layer { top:calc(-1 * var(--mobile-brand-height)); }
+  .flow-draw-layer { height:auto; }
+  /* The attribution and credit stand clear of the header and bars instead of showing through them. */
+  body { --map-bottom:var(--mobile-sheet-bottom); }
+  body:is(.briefing-presenting, .mobile-atlas-presenting, .shared-tour-only, .shared-embed) { --map-bottom:env(safe-area-inset-bottom); }
+  #viewDiv :is(.maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right) { bottom:var(--map-bottom); }
+  #viewDiv .maplibregl-ctrl-attrib.maplibregl-compact { color:var(--glass-ink); background-color:var(--glass); font:11px/1.45 var(--ui-font); }
+  #viewDiv .maplibregl-ctrl-attrib.maplibregl-compact a { color:inherit; }
+  #viewDiv .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) { background-color:transparent; }
+  #viewDiv :is(.maplibregl-ctrl-top-left, .maplibregl-ctrl-top-right) { top:var(--mobile-brand-height); }
+  /* ArcGIS places its corners with inline styles, and its attribution strip on its own. */
+  #viewDiv .esri-ui { inset:var(--mobile-brand-height) 0 var(--map-bottom) !important; height:auto; }
+  #viewDiv .esri-attribution { top:auto; bottom:var(--map-bottom); }
   .sidebar {
     position: fixed;
     inset: auto 0 calc(64px + env(safe-area-inset-bottom));
@@ -2408,8 +2437,6 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
     grid-template-rows: minmax(0, 1fr);
     grid-template-areas: "mobile-content";
     padding: 0;
-    background: color-mix(in srgb, var(--paper) 94%, transparent);
-    backdrop-filter: blur(16px);
     transform: translateY(0);
     transition: none;
   }
@@ -2421,21 +2448,23 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
     z-index: 65;
     inset: auto 0 0;
     height: calc(64px + env(safe-area-inset-bottom));
-    background: var(--paper);
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 2px;
     width: 100%;
     padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
     overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: none;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--glass-line);
   }
   .mobile-panel-nav::-webkit-scrollbar { display: none; }
-  .mobile-panel-nav :is(button,a) { display: grid; min-width: 0; place-items: center; gap: 4px; height: 54px; padding: 5px 1px; border: 0; border-radius: 10px; background: transparent; color: var(--green-2); cursor: pointer; font-weight: 600; text-decoration:none; }
+  /* Both bars share one button. The mode or sheet that is open has a soft tint and a heavier name, not a solid block. */
+  .mobile-panel-nav :is(button,a), .mobile-map-tool-strip button { display: grid; min-width: 0; place-items: center; align-content: center; gap: 5px; height: 50px; padding: 4px 1px; border: 0; border-radius: 10px; background: transparent; color: var(--glass-ink); cursor: pointer; text-decoration:none; }
+  .mobile-panel-nav :is(button,a) small, .mobile-map-tool-strip button small { font: 500 11px/1.2 var(--ui-font); letter-spacing: 0; }
+  :is(.mobile-panel-nav, .mobile-map-tool-strip) button.is-active { color: var(--ink); background: color-mix(in srgb, var(--green-2) 18%, transparent); }
+  :is(.mobile-panel-nav, .mobile-map-tool-strip) button.is-active small { font-weight: 700; }
   .mobile-panel-nav :is(button,a) svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .mobile-panel-nav :is(button,a) small { font-size: 9px; font-weight: 600; letter-spacing: 0; }
-  .mobile-panel-nav button.is-active { color: white; background: var(--green); }
   .sidebar__scroll {
     grid-area: mobile-content;
     max-height: calc(28dvh - 65px);
@@ -2505,6 +2534,7 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
     background:var(--paper);
   }
   .map-status { bottom: calc(70px + env(safe-area-inset-bottom)); }
+  body #map-status { border:1px solid var(--glass-line); border-radius:8px; color:var(--glass-ink); font:500 11px/1.3 var(--ui-font); font-variant-numeric:tabular-nums; letter-spacing:0; }
   .toast-region { position:fixed; z-index:75; top:calc(42px + env(safe-area-inset-top)); right:10px; bottom:auto; left:10px; justify-items:center; }
   .toast { max-width:min(420px,100%); }
   body #sidebar-open.sidebar__open,
@@ -2518,9 +2548,7 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
     overflow-y: auto;
     border: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
     border-radius: 12px;
-    background: color-mix(in srgb, var(--surface) 70%, transparent);
     box-shadow: -7px 7px 24px rgb(17 39 33 / 18%);
-    backdrop-filter: blur(14px);
   }
   .map-nav button { width: 42px; height: 42px; box-shadow: none; }
   .map-nav__toggle,
@@ -2531,13 +2559,12 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
     right:8px;
     width:44px;
     height:26px;
-    border:1px solid color-mix(in srgb, var(--line) 85%, transparent);
+    border:1px solid var(--glass-line);
     border-radius:7px;
     box-shadow:none;
-    background:var(--surface);
+    background:transparent;
   }
-  .map-nav__toggle::before { content:""; position:absolute; top:2px; bottom:2px; left:-9px; width:1px; background:var(--line); }
-  body.mobile-map-tools-open .map-nav__toggle { color:var(--surface); background:var(--green); border-color:var(--green); }
+  body.mobile-map-tools-open .map-nav__toggle { background:color-mix(in srgb, var(--green-2) 18%, transparent); }
   body.mobile-map-tools-open .map-nav { display:grid; }
   body:not(.mobile-map-route) .map-nav-shell { display:none; }
   /* Map Insight is a left side panel: one third of the map, slides open to full screen. */
@@ -2568,21 +2595,23 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
   .insights-expand-button { display: inline-grid; place-items: center; }
   .insights-resizer {
     display: block;
-    inset: 0 -12px 0 auto;
-    width: 24px;
+    /* Inside the edge: hanging over it would give the panel something to scroll sideways to. */
+    inset: 0 0 0 auto;
+    width: 12px;
     cursor: ew-resize;
   }
   /* No grip: it reads as a scroll slider. The edge can still be dragged, and the button opens the panel to full screen. */
   .insights-resizer::after { content: none; }
-  body.insights-expanded .insights-resizer { inset: 0 0 0 auto; }
   .insights-overlay > header { gap: 2px; padding: 4px 4px 2px 8px; }
   .insights-actions .icon-button { width: 38px; }
-  #insights-overlay #insights-title { font-size: 12px; letter-spacing: -.01em; line-height: 1.15; }
+  #insights-overlay #insights-title { font: 600 12px/1.2 var(--ui-font); -webkit-line-clamp: 3; }
   /* With three buttons there is no room left for a title beside them. */
   body:not(.insights-expanded) #insights-overlay > header:has(#insights-ai:not([hidden])) #insights-title { font-size: 0; }
   body:not(.insights-expanded) .insight-panel dl div { grid-template-columns: minmax(0, 1fr); gap: 1px; }
   #insights-content { display: flex; min-height: 0; flex-direction: column; padding: 0 6px 6px; overflow: hidden; }
-  #insights-content .insight-panel { min-height: 0; overflow: hidden auto; border: 0; border-radius: 0; background: none; }
+  /* Up and down only, with no slider: the last lines fade out while there is more below. */
+  #insights-content .insight-panel { min-height: 0; padding-bottom: 14px; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; border: 0; border-radius: 0; background: none; -webkit-mask-image: linear-gradient(to top, transparent, #000 22px); mask-image: linear-gradient(to top, transparent, #000 22px); }
+  :is(#insights-content .insight-panel, .insight-tabs)::-webkit-scrollbar { display: none; }
   .insight-tabs { order: 2; flex: 0 0 auto; scrollbar-width: none; }
   #insights-overlay #insights-content > .insight-tabs { position: static; margin: 0; padding: 6px 0 0; background: none; }
   .insight-tabs button { min-height: 36px; padding: 5px 10px; font-size: 13px; }
@@ -2591,8 +2620,11 @@ body.sidebar-collapsed .table-dialog { left: 14px; }
   .insight-panel > header:not(:has(label)) { display: none; }
   .insight-panel > header > span { display: none; }
   .insight-panel dl { padding: 0 4px 4px; }
-  .insight-panel dl div { padding: 4px 0; border-top-color: color-mix(in srgb, var(--line) 60%, transparent); font-size: 13px; line-height: 1.3; }
-  #insights-content .insight-attributes summary { min-height: 40px; padding: 10px 4px; font-size: 13px; }
+  /* The name is small and quiet, the value is what you came to read. */
+  .insight-panel dl div { padding: 6px 0; border-top-color: var(--glass-line); font-variant-numeric: tabular-nums; }
+  .insight-panel dt { font-size: 12px; line-height: 1.25; }
+  .insight-panel dd { font-size: 14px; font-weight: 500; line-height: 1.3; }
+  #insights-content .insight-attributes summary { min-height: 40px; padding: 10px 4px; font-size: 13px; line-height: 1.3; }
   body.table-open[data-table-position="dock-top"] .table-dialog { inset: var(--mobile-brand-height) 0 auto; width: 100%; height: min(var(--table-dock-height, 420px), 45dvh - var(--mobile-brand-height)); margin: 0; border: 0; border-radius: 0 0 14px 14px; resize: none; }
   body.table-open[data-table-position="dock-top"] .table-resizer { display: block; inset: auto 0 -10px; height: 20px; cursor: ns-resize; }
   body.table-open[data-table-position="dock-top"] .table-resizer::after { content: ""; position: absolute; right: calc(50% - 22px); bottom: 7px; width: 44px; height: 4px; border-radius: 999px; background: var(--scrollbar-thumb); }

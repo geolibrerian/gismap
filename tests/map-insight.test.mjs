@@ -15,9 +15,15 @@ test("on phones the panel's edge has no grip that looks like a slider", () => {
 });
 
 test("Map Insight is see-through with a blur, and solid when docked or when the reader asks", () => {
-  assert.match(css, /body #insights-overlay \{ background-color: color-mix\([^}]*transparent\);[^}]*backdrop-filter: blur\(/);
+  assert.match(css, /:root \{ --glass: color-mix\([^}]*transparent\); \}/);
+  assert.match(css, /body #insights-overlay \{ background-color: var\(--glass\);[^}]*backdrop-filter: blur\(/);
   assert.match(css, /\[data-insights-position\^="dock-"\] #insights-overlay \{ background-color: var\(--surface\);[^}]*backdrop-filter: none/);
   assert.match(css, /prefers-reduced-transparency: reduce/);
+});
+
+test("on phones the attributes scroll up and down with no slider, and fade while there is more", () => {
+  assert.match(css, /#insights-content \.insight-panel \{[^}]*overflow: hidden auto;[^}]*scrollbar-width: none;[^}]*mask-image: linear-gradient/);
+  assert.match(css, /:is\(#insights-content \.insight-panel, \.insight-tabs\)::-webkit-scrollbar \{ display: none; \}/);
 });
 
 test("on phones Map Insight is only as tall as its contents", () => {

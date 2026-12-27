@@ -6,6 +6,11 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **More map on phones.** The map now fills the screen and shows, softly blurred, through the top bar, both bottom bars and the sheets and menus that open from them, to match Map Insight. If your device asks for reduced transparency, they stay solid.
+  - The mode or tool that is open has a soft tint and a bolder name instead of a solid block. Fixed: the current mode lost its mark after you chose something in **Menu**.
+  - The coordinates and zoom move over when Map Insight reaches down beside them, instead of being covered.
+  - In Map Insight, values now stand out from their names, and attributes scroll without a slider; the last lines fade while there is more below.
+  - Map credits now sit above the bottom bars, where they were hidden before. In the MapLibre engine they fold into an **i** button after a few seconds.
 - **Stream large point clouds.** Add a COPC file (`.copc.laz`) or an EPT dataset (its `ept.json` address) and the map loads only the detail the view needs, so clouds of billions of points open in about a second. A COPC file on your computer streams the same way, without being uploaded or read whole.
   - Point clouds are now decoded in the background, so the map keeps moving while a large LAZ file is read.
   - **Style** on a point cloud changes color, point size and shape, classes and elevation limits at once, with no reload. Colors can also follow the return number. The panel sets heights and the coordinate system too.

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { READOUT_POSITIONS, DEFAULT_READOUT_POSITION, normalizeReadoutPosition, applyReadoutPosition, readoutLift } from '../js/map-readout.js';
+import { READOUT_POSITIONS, DEFAULT_READOUT_POSITION, normalizeReadoutPosition, applyReadoutPosition, readoutLift, readoutShift } from '../js/map-readout.js';
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -50,4 +50,25 @@ test('the readout lifts just clear of whatever runs under it, and no further', (
   assert.equal(readoutLift(readout, [{ left: 0, right: 375, top: 738, bottom: 802 }, { left: 0, right: 375, top: 688, bottom: 748 }, { left: 0, right: 0, top: 0, bottom: 0 }]), 62);
   // Something wholly above it is not in the way.
   assert.equal(readoutLift(readout, [{ left: 0, right: 400, top: 500, bottom: 700 }]), 0);
+});
+
+test('the readout keeps rising until nothing is in its way', () => {
+  // Phone bars, then the map credits standing on top of them.
+  const readout = { left: 12, right: 292, top: 716, bottom: 742 };
+  const bars = { left: 0, right: 375, top: 688, bottom: 748 };
+  const credits = { left: 10, right: 365, top: 634, bottom: 678 };
+  assert.equal(readoutLift(readout, [bars]), 60);
+  assert.equal(readoutLift(readout, [credits, bars]), 114, 'clears both, whatever their order');
+});
+
+test('the readout moves over when Map Insight comes down beside it', async () => {
+  const map = { left: 0, right: 375, top: 34, bottom: 812 };
+  const readout = { left: 12, right: 200, top: 656, bottom: 682 };
+  const panel = { left: 0, right: 150, top: 34, bottom: 688 };
+  assert.deepEqual(readoutShift(readout, panel, map), { shift: 144, room: 213 });
+  // A panel that ends above it, none at all, or one on the far side leaves it in its corner.
+  for (const other of [{ ...panel, bottom: 455 }, null, { left: 220, right: 375, top: 34, bottom: 688 }]) assert.deepEqual(readoutShift(readout, other, map), { shift: 0, room: null });
+  // Map Insight opened to the full screen covers the map and the readout with it.
+  assert.deepEqual(readoutShift(readout, { ...panel, right: 375 }, map), { shift: 0, room: null });
+  assert.match(await read('css/app.css'), /\.map-status \{ margin-left: var\(--readout-shift, 0px\); max-width: var\(--readout-room, none\); \}/);
 });
