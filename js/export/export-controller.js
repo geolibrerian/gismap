@@ -1,4 +1,4 @@
-import { captureSource, openSource } from "../data/source-provider.js?v=0.104.0-memory";
+import { captureSource, openSource } from "../data/source-provider.js?v=0.105.0-select";
 import { graphicToGeoJSONFeature, safeExportName } from "./export-core.js?v=0.18.2";
 
 const DRAWINGS_UID = "__gismap_drawings__";
@@ -71,7 +71,7 @@ export class ExportController {
       this.#assertActive(job);
       const source = snapshot ? await this.#wait(job, openSource(this.mapController, snapshot, { signal: abortController.signal })) : null;
       this.#assertActive(job);
-      worker = job.worker = new Worker(new URL("./export-worker.js?v=0.104.0-memory", import.meta.url), { type: "module" });
+      worker = job.worker = new Worker(new URL("./export-worker.js?v=0.105.0-select", import.meta.url), { type: "module" });
       const workerFailed = (event) => {
         job.error = new Error(event.message || "The export worker failed.");
         abortController.abort();

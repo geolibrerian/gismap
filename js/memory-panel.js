@@ -1,7 +1,7 @@
 // Tools > Map tools > Memory & performance, and the notice that brings it up when a device runs
 // short. Built for a phone first: one large button, 44-pixel targets, plain words, and nothing
 // that needs hovering. The figures and the freeing are js/data/resource-manager.js.
-import { megabytes } from "./data/bounded-read.js?v=0.104.0-memory";
+import { megabytes } from "./data/bounded-read.js?v=0.105.0-select";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 const REFRESH_MS = 2000;

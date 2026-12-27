@@ -1,4 +1,4 @@
-import { DATA_LIMITS, featureKey } from "./source-provider.js?v=0.104.0-memory";
+import { DATA_LIMITS, featureKey } from "./source-provider.js?v=0.105.0-select";
 
 /** Explicit selections contain only stable keys, never feature geometries. */
 export class SelectionStore {

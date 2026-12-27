@@ -18,8 +18,8 @@ import { spatialChartArcgis } from "../../spatial-chart-arcgis.js?v=0.71.0-subsu
 import { readPointColumns } from "../../point-columns.js?v=0.103.2-point-columns";
 import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, subsurfaceArcgis } from "../../subsurface.js?v=0.103.4-markers";
 import { legendForLayer } from "../maplibre/legend.js?v=0.103.4-markers";
-import { queryGeometry } from "../maplibre/arcgis-service.js?v=0.104.0-memory";
-import { workingMetadata } from "../../data/working-metadata.js?v=0.101.0-data";
+import { queryGeometry } from "../maplibre/arcgis-service.js?v=0.105.0-select";
+import { workingMetadata } from "../../data/working-metadata.js?v=0.105.0-select";
 
 // GISMap Online's own symbols are stored as "/assets/…" so projects move between hosts;
 // they load from wherever this app is installed (it may live in a subfolder).

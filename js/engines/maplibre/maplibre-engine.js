@@ -47,22 +47,22 @@ const LAYER_EFFECT_VIEW_FIRST = 800;
 const SETTLED_EDGES_PREFIX = "cinematic-edges:";
 // Native animated effects (Rise, Reveal) use this source/layer prefix.
 const NATIVE_EFFECT_PREFIX = "cinematic-native:";
-import { MAX_FEATURES, describeArcGIS, featureServiceLayers, fetchFeatures, fetchGeometries, queryServiceIds, requestArcGIS, serviceLegend, setArcGISAuth, withHeldToken } from "./arcgis-service.js?v=0.104.0-memory";
+import { MAX_FEATURES, describeArcGIS, featureServiceLayers, fetchFeatures, fetchGeometries, queryServiceIds, requestArcGIS, serviceLegend, setArcGISAuth, withHeldToken } from "./arcgis-service.js?v=0.105.0-select";
 import { OBJECT_ID_FIELD, boundsIntersect, boundsOf, expandBounds, geometryTypeOf, inferFields, normalizeFeatures, regroupPolygon, representativePoint } from "./geojson.js?v=0.104.0-memory";
 import { loadMaplibre } from "./maplibre-loader.js?v=0.102.2-umd-loader";
 import { HILLSHADE_LAYER_ID, HILLSHADE_SOURCE_ID, MAPLIBRE_GROUNDS, TERRAIN_SOURCE_ID, isTerrainTileFailure, hillshadeLayer, maplibreGround, terrainSource } from "./terrain.js?v=0.43.0";
 import { SPATIAL_CHART_DIM, normalizeSpatialChart, spatialChartAxis, spatialChartLayerSpecs, spatialChartLegend } from "../../spatial-chart.js?v=0.71.0-subsurface";
 import { terracedSurface } from "../../terraced-surface.js?v=0.72.0-terraces";
-import { loadTurf } from "../../spatial-analysis.js?v=0.104.0-memory";
-import { workingMetadata } from "../../data/working-metadata.js?v=0.101.0-data";
+import { loadTurf } from "../../spatial-analysis.js?v=0.105.0-select";
+import { workingMetadata } from "../../data/working-metadata.js?v=0.105.0-select";
 import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "../../scene3d.js?v=0.1.0";
 import { THREE_LAYER_ID, ThreeHost, loadThree } from "../three/three-host.js?v=0.104.0-memory";
 import { DeckHost, loadDeck } from "../deck/deck-host.js?v=0.104.0-memory";
 import { VIEW3D_TYPES, buildView3d, normalizeView3d, view3dProblem } from "../../view3d.js?v=0.1.0";
 import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, parseColor, rendererColorResolver, subsurfaceSummary } from "../../subsurface.js?v=0.103.4-markers";
 import { DEFAULT_LIMITS } from "../../data/memory-profile.js?v=0.104.0-memory";
-import { estimateFeaturesBytes } from "../../data/memory-budget.js?v=0.104.0-memory";
-import { readJson, megabytes } from "../../data/bounded-read.js?v=0.104.0-memory";
+import { estimateFeaturesBytes } from "../../data/memory-budget.js?v=0.105.0-select";
+import { readJson, megabytes } from "../../data/bounded-read.js?v=0.105.0-select";
 
 export const MAPLIBRE_CAPABILITIES = Object.freeze(["view-2d", "view-3d", "spatial-chart-3d", "three-3d", "deck-3d", "basemaps", "basemap-themes", "ground", "layers-arcgis", "layers-files", "query", "feature-filter", "renderer-spec", "renderer-native", "identify", "highlight", "capture", "geocode", "buildings-3d", "subsurface", "draw", "measurement", "legend", "tour-markers", "native"]);
 
@@ -1961,8 +1961,8 @@ export class MaplibreEngine {
     const options = normalizeScene3d(config.scene3d, type);
     const THREE = await loadThree();
     this.three ??= new ThreeHost({ map: this.map, THREE, notify: (message) => this.events.publish("app:error", { message }) });
-    const { buildPointCloud } = type === "pointcloud" ? await import("../three/point-cloud.js?v=0.104.0-memory") : {};
-    const { buildModel } = type === "model" ? await import("../three/model.js?v=0.104.0-memory") : {};
+    const { buildPointCloud } = type === "pointcloud" ? await import("../three/point-cloud.js?v=0.105.0-select") : {};
+    const { buildModel } = type === "model" ? await import("../three/model.js?v=0.105.0-select") : {};
     // The limits apply to this visit only; the layer keeps the options it was given.
     const maxPoints = Math.min(options.maxPoints ?? Infinity, this.limits.points);
     const built = await (type === "pointcloud" ? buildPointCloud : buildModel)(THREE, { ...(file ? { file } : { url: config.url }), maxBytes: this.limits.pointFileBytes }, type === "pointcloud" ? { ...options, maxPoints } : options);
