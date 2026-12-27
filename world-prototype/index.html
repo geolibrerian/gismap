@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>World prototype | GISMap Online</title>
+  <link rel="icon" href="../assets/favicon.ico" />
+  <link rel="stylesheet" href="world.css" />
+  <script type="module" src="world.js"></script>
+</head>
+<body>
+  <canvas id="view" tabindex="0" aria-label="3D view of the site. Drag to turn, scroll to move closer."></canvas>
+  <aside id="panel" aria-label="World prototype">
+    <header><p class="eyebrow">GISMap Online · World prototype</p><h1 id="place">Loading</h1><p id="status" role="status"></p><progress id="progress" max="1" value="0"></progress></header>
+    <section id="loaded" hidden>
+      <label class="field">Color <select id="mode"><option value="photo">From the survey</option><option value="shaded">Plain ground</option><option value="height">Height</option><option value="source">Measured or estimated</option></select></label>
+      <label class="check"><input type="checkbox" id="survey" checked /> Trees, buildings and other survey points</label>
+      <label class="check"><input type="checkbox" id="estimated" checked /> Estimated ground <span class="hatch" aria-hidden="true"></span></label>
+      <div class="row"><button type="button" id="walk" aria-pressed="false">Walk</button><button type="button" id="reset">Reset view</button></div>
+      <h2>How close it is to the survey</h2>
+      <div id="accuracy"></div>
+      <p><a id="map">Show this view on the map</a></p>
+    </section>
+    <form id="link"><label class="field">Open another place <input name="link" type="url" placeholder="Paste a GISMap Online link" autocomplete="off" /></label><button>Open</button></form>
+  </aside>
+  <p id="reading" role="status"></p>
+  <p id="keys"></p>
+</body>
+</html>
