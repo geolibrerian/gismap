@@ -167,6 +167,8 @@ function layerHandle(record) {
     get loadStatus() { return "loaded"; },
     get loadError() { return record.loadFailed ?? null; },
     get truncated() { return Boolean(record.truncated); },
+    get dataLoading() { return Boolean(record.dataLoading); },
+    get dataRevision() { return record.dataRevision || 0; },
     get queryable() { return record.kind === "vector"; },
     get countable() { return record.kind === "vector"; },
     get objectIdQueryable() { return record.kind === "vector"; },
@@ -379,6 +381,8 @@ export class MaplibreEngine {
     Object.assign(record, { features: loaded.features, bytes: loaded.bytes ?? estimateFeaturesBytes(loaded.features), truncated: Boolean(loaded.truncated), deviceLimited: Boolean(loaded.deviceLimited), serviceTotal: loaded.total ?? null, serverWhere: Boolean(loaded.serverWhere), overviewDetail: loaded.overviewDetail ?? null });
     record.detail = null;
     record.boxQuery = null;
+    record.dataRevision = (record.dataRevision || 0) + 1;
+    record.dataLoading = false;
   }
 
   /** Why a layer shows only part of its features, and what to do about it. */
@@ -1713,6 +1717,7 @@ export class MaplibreEngine {
       minScale: service.minScale,
       maxScale: service.maxScale,
       where,
+      dataLoading: true,
     });
     const record = this.#record(handle);
     record.loadAbort = new AbortController();
@@ -1756,6 +1761,7 @@ export class MaplibreEngine {
     }).catch((error) => {
       if (error.name === "AbortError" || !this.#records.has(record.uid)) return;
       record.loadFailed = error;
+      record.dataLoading = false;
       this.events.publish("app:error", { message: `${record.title}: ${error.message}` });
     });
     // A layer that cannot be read at all fails the add, as on ArcGIS.
@@ -2237,6 +2243,7 @@ export class MaplibreEngine {
       record.filterError = null;
       // Share/export callers must wait for the new subset, not the original load.
       this.#stopLoading(record);
+      record.dataLoading = true;
       record.loadAbort = new AbortController();
       record.loaded = this.#loadFeatures(record, value, { signal: record.loadAbort.signal }).then((loaded) => {
         if (record.filterRequest !== request || !this.#records.has(record.uid)) return;
@@ -2251,6 +2258,7 @@ export class MaplibreEngine {
         record.where = record.filterCommitted.where;
         record.config.definitionExpression = record.filterCommitted.configWhere;
         record.filterError = error;
+        record.dataLoading = false;
         this.#refresh(record, { data: true });
         this.events.publish("layer:changed", { uid: record.uid });
         this.events.publish("app:error", { message: `${record.title}: ${error.message}` });

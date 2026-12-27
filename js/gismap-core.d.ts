@@ -246,6 +246,7 @@ export type LayerInfo = {
   minScale: number;
   maxScale: number;
   ignoreServiceScaleRange: boolean;
+  /** null while the features are still loading, or when they cannot be counted. */
   featureCount: number | null;
   /** The layer has more features than this device holds; featureCount then counts only those held. */
   truncated: boolean;

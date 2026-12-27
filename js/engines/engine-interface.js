@@ -180,6 +180,8 @@ export const ENGINE_EVENTS = Object.freeze([
  * @property {"not-loaded"|"loading"|"loaded"|"failed"} loadStatus
  * @property {{ name: string, message: string }|null} loadError
  * @property {boolean} queryable     queryFeatures works on it
+ * @property {boolean} [dataLoading] the engine is still fetching the features it counts and queries (MapLibre service layers)
+ * @property {number} [dataRevision] goes up each time those features are replaced; a layer:changed follows
  * @property {boolean} countable     queryFeatureCount works on it
  * @property {boolean} objectIdQueryable queryObjectIds works on it
  * @property {boolean} filterable    setDefinitionExpression works on it
