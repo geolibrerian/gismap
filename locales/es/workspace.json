@@ -80,7 +80,9 @@
   "project": {
     "details": "Detalles del proyecto y exportación",
     "local": "Local",
-    "saved": "Guardado"
+    "saved": "Guardado",
+    "changed": "Cambios sin guardar",
+    "kept": "Guardado automático"
   },
   "rail": {
     "ai": "Preguntar a GISMap Online",

@@ -15,10 +15,10 @@
 import { createConsoleBridge } from "./console-overlay.js?v=0.67.0-si-console";
 import { tourChapterPoint, tourMarkerDataUrl } from "../tour-markers.js?v=0.65.9-tourpins";
 import { madeWithForPage, madeWithHtml } from "../../made-with.js?v=0.65.8-made-with";
-import { localSourceType, parseLocalVectorFile } from "../../local-vector-import.js?v=0.114.1-vector-files";
+import { localSourceType, parseLocalVectorFile } from "../../local-vector-import.js?v=0.116.0-autosave";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
 import { compactMedia } from "../../viewport.js?v=0.18.2";
-import { unsupported } from "../engine-interface.js?v=0.114.1-vector-files";
+import { unsupported } from "../engine-interface.js?v=0.116.0-autosave";
 import { openBasemapFor, withUsgsImagery } from "./basemaps.js?v=0.53.0-gallery1";
 import { mountBasemapGallery } from "./basemap-gallery.js?v=0.53.0-gallery1";
 import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0.53.0-gallery1";
@@ -49,7 +49,7 @@ const SETTLED_EDGES_PREFIX = "cinematic-edges:";
 // Native animated effects (Rise, Reveal) use this source/layer prefix.
 const NATIVE_EFFECT_PREFIX = "cinematic-native:";
 import { MAX_FEATURES, describeArcGIS, featureServiceLayers, fetchFeatures, fetchGeometries, queryServiceIds, requestArcGIS, serviceLegend, setArcGISAuth, withHeldToken } from "./arcgis-service.js?v=0.105.0-select";
-import { OBJECT_ID_FIELD, boundsIntersect, boundsOf, expandBounds, geometryTypeOf, inferFields, normalizeFeatures, regroupPolygon, representativePoint } from "./geojson.js?v=0.115.0-stac";
+import { OBJECT_ID_FIELD, boundsIntersect, boundsOf, expandBounds, geometryTypeOf, inferFields, normalizeFeatures, regroupPolygon, representativePoint } from "./geojson.js?v=0.116.0-autosave";
 import { loadMaplibre } from "./maplibre-loader.js?v=0.102.2-umd-loader";
 import { HILLSHADE_LAYER_ID, HILLSHADE_SOURCE_ID, MAPLIBRE_GROUNDS, TERRAIN_SOURCE_ID, isTerrainTileFailure, hillshadeLayer, maplibreGround, terrainSource } from "./terrain.js?v=0.43.0";
 import { SPATIAL_CHART_DIM, normalizeSpatialChart, spatialChartAxis, spatialChartLayerSpecs, spatialChartLegend } from "../../spatial-chart.js?v=0.71.0-subsurface";

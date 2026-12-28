@@ -80,7 +80,9 @@
   "project": {
     "details": "Project details and export",
     "local": "Local",
-    "saved": "Saved"
+    "saved": "Saved",
+    "changed": "Unsaved changes",
+    "kept": "Autosaved"
   },
   "rail": {
     "ai": "Ask GISMap Online",

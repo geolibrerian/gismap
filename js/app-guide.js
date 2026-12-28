@@ -23,6 +23,7 @@ export const DISPLAY_SETTINGS = Object.freeze({
 export const APP_GUIDE = Object.freeze([
   // Project menu
   { path: "Project → Select project · Create project · Save project", keywords: "project open new save", text: "Projects keep layers, styles, views, briefings and tours. Save project stores the current map in this browser." },
+  { path: "Project → Select project → Recent sessions", keywords: "recover restore autosave unsaved lost crash closed tab reload recent session draft version", text: "Unsaved work is kept in this browser by itself: the last 5 maps that were not saved as projects, and the latest version of a saved project beside its saved version, with what differs. Open either one. Local files up to 64 MB are kept as copies; for larger ones you may be asked to choose the file again." },
   { path: "Project → Delete projects…", keywords: "delete remove erase clean up saved projects bulk several", text: "Deletes projects saved in this browser, after a confirmation. With more than 10 saved, tick several (or Select all) and delete them together. It can't be undone; download a project first to keep a copy." },
   { path: "Project → Copy share link", keywords: "share link url copy", text: "Copies a link that opens the map as it is now." },
   { path: "Tools → Dashboard Studio · Create dashboard", keywords: "dashboard studio charts metrics table builder", text: "Opens Dashboard Studio: build a dashboard of the map, numbers, charts and a table from the current map or a template, saved in this browser and exported as a .gisdashboard file." },

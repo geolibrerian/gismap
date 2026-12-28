@@ -6,6 +6,14 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Your work is kept, even if you forget to save.** Close or reload the tab, and the app offers your last map when you come back. Everything it kept is in **Project → Select project**.
+  - **Recent sessions** holds the last 5 maps you did not save as projects.
+  - A saved project you changed without saving is listed twice, as **Latest version, Not saved** and **Saved version**, with the time of each and what differs. Opening the latest version never overwrites the saved one: only **Save project** does.
+  - Next to the project's name, the app now says **Autosaved**, **Saved** or **Unsaved changes**.
+  - Local files come back too, in sessions and in saved projects. Files up to 64 MB are kept as copies in your browser. Chrome and Edge can open larger ones from your disk again after asking; other browsers ask you to choose the file, and the layer returns with its style.
+  - A map opened from a Smart image, a project file or a picture of a QR code is listed with that file's name.
+  - Fixed: opening or creating another project, or changing the map engine, could empty the saved project that was open.
+  - All of this stays in your browser. You can delete it, or turn it off, in the same list. Embedded maps keep nothing.
 - **Search STAC catalogs of imagery.** Open **Tools → Search STAC catalogs…** and pick a server: Earth Search, Microsoft Planetary Computer, Copernicus Data Space, NASA VEDA, or the address of another. Choose a collection, an area, dates and the most cloud cover, see the scenes found, and add their footprints to the map.
   - A STAC link pasted under **Add data** opens the same search. The link of a collection or of a finished search fills in what it names.
   - Footprints are an ordinary GeoJSON layer that repeats the search, so they save, share and refresh. They show where and when scenes were taken; the images themselves are not drawn.

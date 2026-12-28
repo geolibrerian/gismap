@@ -1,7 +1,7 @@
 // Tools › Search STAC catalogs, and Add data from a link › a STAC API: search a
 // server's scenes by area, date and cloud cover, then add their footprints as a
 // GeoJSON layer that loads the search itself. Catalog text is untrusted: it only ever reaches the page as text.
-import { PLAIN_SCENE_LIMIT, SCENE_LIMITS, STAC_SERVERS, bboxFromExtent, listStacCollections, openStacApi, parseStacLink, searchStac, validateBbox } from "./stac-client.js?v=0.115.1-stac-menu";
+import { PLAIN_SCENE_LIMIT, SCENE_LIMITS, STAC_SERVERS, bboxFromExtent, listStacCollections, openStacApi, parseStacLink, searchStac, validateBbox } from "./stac-client.js?v=0.116.0-autosave";
 
 const LISTED_SCENES = 100;
 /** Enough collections that finding one by eye is slow. */

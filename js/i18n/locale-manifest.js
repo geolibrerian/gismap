@@ -5,11 +5,11 @@ export const LOCALE_MANIFEST = Object.freeze({
     "en/common.json": "fe196c03b5a2d8bfe640f759e5ad8efb49ee5fa819bb9dc6ff5c50090736cecd",
     "en/menu.json": "8ab7640a568bccf7c4145659fd7ca5b97141dbf637bacbae91ea7b6fe90907bf",
     "en/settings.json": "d9cf6794f12ba6741e36825a85097abe8c74860ead8cc2f8b9795f83b30426e4",
-    "en/workspace.json": "9551968c46102ad544cd0e108f89d4e74d32f08163ce9c6cf440c94f84dde2dc",
-    "es/_trust.json": "56b83e9ec8006eff3e21c9373f72e741ee937b3d8aac4481f5728e1c4b37cc9d",
+    "en/workspace.json": "ef3a84dcf02ce2bca700e1a6c1929e6e9ce51029815c2f7f78bb444219ce402a",
+    "es/_trust.json": "58b941accc7d25fa1606a6ae8ccf8c67a2e968414571c3800f10cdf8389bcf0c",
     "es/common.json": "f6ee3fad1d4e68aa8ce54f14ab908cd0f8f74bc402f1230a94825a3a30cadecb",
     "es/menu.json": "eb17e56a554850e31a058335e2f2d8b91f5ad4c02f62722c00be54ce078a84ff",
     "es/settings.json": "fc673b7c0c4513da8e9fa63890e94559ac324f5ca9d8528ed861684ef346ad89",
-    "es/workspace.json": "9bc0a3be3713c583bcb802bf03c1f9b94e2c0642e9751d91dc0164cf8d7235c8"
+    "es/workspace.json": "37f48f55f7747b623924ad354f8f74ed914da4482ed749057c3be94ab2d2e0e5"
   }),
 });

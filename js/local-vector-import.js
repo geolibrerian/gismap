@@ -21,7 +21,7 @@ export const localSourceType = (extension) => SOURCE_TYPES[extension] || extensi
  * `collectionKey` is the one part wanted from a file of several, where reading only that part is possible.
  * `crs` is the coordinate system a person named for a file that does not say.
  */
-export async function parseLocalVectorFile(file, { maxBytes = MAX_FILE, collectionKey = null, crs = null, zipLibrary = globalThis.JSZip, loadKml = () => import('https://cdn.jsdelivr.net/npm/@tmcw/togeojson@7.1.2/+esm'), loadShp = () => import('https://cdn.jsdelivr.net/npm/shpjs@6.2.0/+esm'), loadGeoPackage = () => import('./geopackage.js?v=0.114.1-vector-files'), loadVectorFiles = () => import('./vector-files.js?v=0.114.1-vector-files') } = {}) {
+export async function parseLocalVectorFile(file, { maxBytes = MAX_FILE, collectionKey = null, crs = null, zipLibrary = globalThis.JSZip, loadKml = () => import('https://cdn.jsdelivr.net/npm/@tmcw/togeojson@7.1.2/+esm'), loadShp = () => import('https://cdn.jsdelivr.net/npm/shpjs@6.2.0/+esm'), loadGeoPackage = () => import('./geopackage.js?v=0.116.0-autosave'), loadVectorFiles = () => import('./vector-files.js?v=0.116.0-autosave') } = {}) {
   const extension = String(file?.name || '').split('.').pop().toLowerCase();
   if (file.size > MAX_FILE) throw new Error('File exceeds the 100 MB browser import limit. Use a smaller dataset.');
   if (file.size > maxBytes) throw new Error(`This file is ${Math.ceil(file.size / 1048576)} MB, more than the ${Math.round(maxBytes / 1048576)} MB this device can open safely. Use a smaller file or a computer, or allow more under Tools → Memory & performance.`);

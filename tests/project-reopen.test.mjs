@@ -62,6 +62,29 @@ test("a layer added again after it failed to load is saved once", async () => {
   assert.deepEqual(stored(saved.id).layers.map((layer) => layer.title), ["b", "c"]);
 });
 
+test("opening or creating another project does not write over the one that was open", async () => {
+  const { visit, stored } = setup();
+  const { map, manager } = visit();
+  // As in the app: a change of the underground view saves a saved project by itself.
+  map.setUndergroundView = async () => { manager.persistCurrentIfSaved(); };
+  await map.addService({ url: "https://a.test/0", title: "A" });
+  const saved = manager.save("First");
+  await manager.load({ ...saved, id: "other", name: "Other", layers: [] });
+  assert.equal(stored(saved.id).layers.length, 1);
+  await manager.loadSaved(saved.id);
+  assert.equal(stored(saved.id).layers.length, 1);
+  await manager.create("Blank");
+  assert.equal(stored(saved.id).layers.length, 1);
+  await manager.loadSaved(saved.id);
+  manager.addBookmark({ name: "Here" });
+  assert.equal(stored(saved.id).bookmarks.length, 1, "automatic saves go on afterwards");
+  // While the engine changes, the layers are taken off and put back.
+  map.switching = true;
+  await map.clearOperationalLayers();
+  manager.persistCurrentIfSaved();
+  assert.equal(stored(saved.id).layers.length, 1);
+});
+
 test("a saved project opens only when it is chosen", async () => {
   const { data, visit } = setup();
   const first = visit();
@@ -79,7 +102,7 @@ test("a saved project opens only when it is chosen", async () => {
   const app = await readFile(new URL("../js/app.js", import.meta.url), "utf8");
   // The one exception is the way back from Field Mode, which reopens the map this tab just left.
   assert.match(app, /const returned = sharedEmbed \? null : takeReturnMap\(\);/);
-  assert.doesNotMatch(app.replace("projectManager.load(returned)", ""), /reopenLast|loadSaved|projectManager\.(?:list|load)\(/);
+  assert.doesNotMatch(app.replace("autosave.reopen(returned)", ""), /reopenLast|loadSaved|autosave\.(?:open|reopen)|projectManager\.(?:list|load)\(/);
 });
 
 test("deleting saved projects removes only those, and the open one is not saved again", () => {

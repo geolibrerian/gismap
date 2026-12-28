@@ -3,7 +3,7 @@ import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.106.0-simplify";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { renderNotesHub } from "./notes-hub.js?v=0.55.0-fieldwork1";
-import { bindPhoneMenu, closePhoneMenuFolds, foldPhoneMenu } from "./phone-menu.js?v=0.115.1-stac-menu";
+import { bindPhoneMenu, closePhoneMenuFolds, foldPhoneMenu } from "./phone-menu.js?v=0.116.0-autosave";
 import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
 import { openDataMapNotesPanel } from "./data-map-notes-panel.js?v=0.73.0-si-notes";
 import { refreshMapNoteWorkflow } from "./map-note-workflow-ui.js?v=0.1.0";
@@ -17,16 +17,16 @@ import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
-import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.115.1-stac-menu";
-import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.115.1-stac-menu";
-import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.115.1-stac-menu";
-import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.115.1-stac-menu";
+import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.116.0-autosave";
+import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.116.0-autosave";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.116.0-autosave";
+import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.116.0-autosave";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.110.2-examples";
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.114.0-analysis-units";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.110.2-examples";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.115.1-stac-menu";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.116.0-autosave";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.110.0-skins";
@@ -49,7 +49,7 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.115.1-stac-menu";
+import { BriefingSlides } from "./briefing-slides.js?v=0.116.0-autosave";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.108.0-captures";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -95,8 +95,9 @@ import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummar
 import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.65.0-paths";
 import { normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
+import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.116.0-autosave";
 import { defaultRun } from "./text-boxes.js?v=0.65.0-paths";
-import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.115.1-stac-menu";
+import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.116.0-autosave";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 /** Local file formats whose stored name is not how they are written. */
@@ -881,9 +882,8 @@ export class UIController {
     projectDropTarget.addEventListener("drop", (event) => {
       event.preventDefault();
       projectDropTarget.classList.remove("is-project-drop-target");
-      void this.#importDroppedFiles([...event.dataTransfer?.files || []]);
+      void droppedFiles(this, event.dataTransfer).then((files) => this.#importDroppedFiles(files));
     });
-    document.querySelector("#data-file-input").addEventListener("change", (event) => this.#addFiles(event));
     document.querySelector("#tool-file-input").addEventListener("change", (event) => this.#loadTool(event));
     document.querySelector("#atlas-chapter-previous")?.addEventListener("click", () => this.#stepAtlasChapter(-1));
     document.querySelector("#atlas-chapter-next")?.addEventListener("click", () => this.#stepAtlasChapter(1));
@@ -1240,7 +1240,8 @@ export class UIController {
       this.#renderBookmarks();
       this.#renderLayers();
       if (missingFiles?.length) {
-        this.error(`Reattach local file${missingFiles.length === 1 ? "" : "s"}: ${missingFiles.join(", ")}`);
+        if (this.autosave) openMissingFilesDialog(this, [...new Set(missingFiles)]);
+        else this.error(`Reattach local file${missingFiles.length === 1 ? "" : "s"}: ${missingFiles.join(", ")}`);
       }
     });
     this.events.subscribe("project:deleted", ({ ids }) => {
@@ -1249,9 +1250,10 @@ export class UIController {
       this.#syncBriefingSave();
     });
     this.events.subscribe("project:saved", ({ project, automatic }) => {
-      this.#showProject(project, "Saved");
-      if (!automatic) this.toast(project.layers?.some((layer) => layer.workingDataset) ? "Project references saved. Temporary data requires a .gisx package or GeoJSON file." : "Project saved in this browser.");
+      this.#showProject(project);
+      if (!automatic) this.toast(project.layers?.some((layer) => layer.workingDataset) ? "Project saved in this browser. To move its temporary layers to another one, download a .gisx package or save them as GeoJSON." : "Project saved in this browser.");
     });
+    this.events.subscribe("autosave:changed", ({ state }) => this.#showSaveState(state));
     this.events.subscribe("presentation:changed", ({ presentation }) => {
       if (!this.projectManager.current.application) this.#applyPresentation(presentation);
     });
@@ -2121,7 +2123,7 @@ export class UIController {
           break;
         }
         case "project-select":
-          this.#selectProjectDialog();
+          await openProjectsDialog(this);
           break;
         case "project-create":
           this.#createProjectDialog();
@@ -2163,7 +2165,7 @@ export class UIController {
           this.#applicationSettingsDialog();
           break;
         case "data-file":
-          document.querySelector("#data-file-input").click();
+          await this.#chooseDataFiles();
           break;
         case "data-link":
           void this.#openLinkLoader();
@@ -2202,7 +2204,7 @@ export class UIController {
           break;
         }
         case "tools-stac-search": {
-          const { openStacSearch } = await import("./stac-search-panel.js?v=0.115.1-stac-menu");
+          const { openStacSearch } = await import("./stac-search-panel.js?v=0.116.0-autosave");
           openStacSearch(this);
           break;
         }
@@ -2479,27 +2481,6 @@ export class UIController {
     fillFields();
   }
 
-  #selectProjectDialog() {
-    const projects = this.projectManager.list();
-    this.openDialog({
-      eyebrow: "Local projects",
-      title: "Select a project",
-      content: projects.length
-        ? `<div class="project-list">${projects.map((project) => `
-            <button class="project-card" data-project-id="${escapeHtml(project.id)}">
-              <strong>${escapeHtml(project.name)}</strong>
-              <span>${escapeHtml(new Date(project.updatedAt).toLocaleString())} · ${project.layers?.length ?? 0} layers</span>
-            </button>`).join("")}</div>`
-        : '<div class="empty-state">No projects are saved in this browser yet.</div>',
-    });
-    this.dialog.querySelectorAll("[data-project-id]").forEach((button) =>
-      button.addEventListener("click", async () => {
-        this.dialog.close();
-        await this.projectManager.loadSaved(button.dataset.projectId);
-      }),
-    );
-  }
-
   /**
    * Deletes saved projects: one at a time, or several at once when the list is
    * long (more than BULK_DELETE_THRESHOLD). `selected` keeps the ticks when the
@@ -2556,7 +2537,7 @@ export class UIController {
       title: one ? "Delete this project?" : `Delete ${projects.length} projects?`,
       content: `<ul class="project-delete-names">${projects.map((project) => `<li>${escapeHtml(project.name)}</li>`).join("")}</ul>
         <p><strong>This can't be undone.</strong> To keep a copy, cancel, open the project and choose Project → Download project… first.</p>
-        ${openNow ? '<p class="form-note">The project that is open now stays on the map, but it will no longer be saved.</p>' : ""}`,
+        ${openNow ? '<p class="form-note">The project that is open now stays on the map, but it is no longer a saved project.</p>' : ""}`,
       actions: [
         { label: "Cancel", handler: () => this.#deleteProjectsDialog({ selected }) },
         { label: one ? "Delete project" : `Delete ${projects.length} projects`, danger: true, handler: () => {
@@ -2590,7 +2571,7 @@ export class UIController {
     this.openDialog({
       eyebrow: "Browser storage",
       title: "Save project",
-      content: `<label class="field"><span>Project name</span><input id="save-project-name" value="${escapeHtml(this.projectManager.current.name)}" /></label><p class="form-note">Service settings persist in localStorage. Browser security prevents saved projects from silently reopening local files; use a project package when those files must travel with the map.</p>`,
+      content: `<label class="field"><span>Project name</span><input id="save-project-name" value="${escapeHtml(this.projectManager.current.name)}" /></label><p class="form-note">The project is saved in this browser, on this device. Local files up to 64 MB are kept with it as copies; for larger ones you may be asked to choose the file again. To move the map to another browser with its files, download a project package.</p>`,
       actions: [{ label: "Save locally", primary: true, handler: () => {
         this.projectManager.save(this.dialog.querySelector("#save-project-name").value);
         this.dialog.close();
@@ -4061,7 +4042,6 @@ export class UIController {
       else if (source === "geo-url") this.#serviceDialog("geojson", reopenBuilder);
       else if (source === "popular") this.#popularDataDialog(reopenBuilder);
       else if (source === "local") {
-        const input = document.querySelector("#data-file-input");
         const existingLayerIds = new Set(this.mapController.getLayers().map((layer) => layer.uid));
         let settled = false;
         const subscription = this.events.subscribe("layer:added", ({ layer }) => {
@@ -4070,8 +4050,7 @@ export class UIController {
           subscription.remove();
           void reopenBuilder();
         });
-        input?.addEventListener("cancel", () => subscription.remove(), { once: true });
-        input?.click();
+        void this.#chooseDataFiles().then((count) => { if (!count) subscription.remove(); });
       }
     };
     const startExample = async (button) => {
@@ -5090,7 +5069,7 @@ export class UIController {
 
   /** Data › Add data from a link: detect the link's type, then use the loader GISMap has for it. */
   async #openLinkLoader(prefill = "") {
-    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.115.1-stac-menu");
+    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.116.0-autosave");
     const fillAndRun = (url) => {
       const field = this.dialog.querySelector("[data-connection-url]");
       if (!field) return;
@@ -5152,7 +5131,7 @@ export class UIController {
         fillAndRun(url.replace(/\/collections(\/.*)?$/i, ""));
       },
       openStac: async (url) => {
-        const { openStacSearch } = await import("./stac-search-panel.js?v=0.115.1-stac-menu");
+        const { openStacSearch } = await import("./stac-search-panel.js?v=0.116.0-autosave");
         openStacSearch(this, url);
       },
       openPmtiles: async (url) => {
@@ -7534,7 +7513,7 @@ export class UIController {
   #syncBriefingSave() {
     const button = document.querySelector(".briefing-data-dock__actions [data-dock-save]");
     if (!button) return;
-    const saved = this.projectManager.isSaved();
+    const saved = this.projectManager.isSaved() && !this.projectManager.holdSaves;
     button.textContent = saved ? "Saved ✓" : "Save";
     button.classList.toggle("is-saved", saved);
     button.title = saved ? "Saved in this browser; slides save automatically as you edit" : "Save this project and its slides in this browser";
@@ -9558,6 +9537,7 @@ export class UIController {
         const opened = await this.projectManager.importFile(file);
         if (!opened) return; // Kept the current project.
         const { project } = opened;
+        this.autosave?.openedFrom({ kind: "smart-image", name: file.name });
         this.toast(`${project.name} opened from its Smart image.`);
         return;
       } catch (error) {
@@ -9571,6 +9551,7 @@ export class UIController {
     const target = gisMapLinkFrom(text);
     if (!target) throw new Error(`This QR code is not a GISMap Online link${/^https?:/i.test(text) ? ` (it opens ${new URL(text).hostname})` : ""}, so it was not opened.`);
     this.toast(`Opening the ${describeGisMapLink(target)} from the QR code…`);
+    this.autosave?.openingLink({ name: file.name, link: target });
     setTimeout(() => openGisMapLink(target), 400);
   }
 
@@ -9587,6 +9568,7 @@ export class UIController {
       const opened = await this.projectManager.importFile(file);
       if (!opened) return; // Kept the current project.
       const { project } = opened;
+      this.autosave?.openedFrom({ kind: /\.(?:zip|gisx|gmop|gismap)$/i.test(file.name) ? "package" : "project", name: file.name });
       this.toast(`${project.name} imported from ${/\.png$/i.test(file.name) ? "Smart Image" : "project file"}.`);
     } catch (error) {
       this.error(error.message);
@@ -9660,8 +9642,7 @@ export class UIController {
       const response = await fetch(url).catch(() => null);
       const text = response?.ok ? await response.text() : "";
       if (!text || /^\s*<!doctype html/i.test(text)) throw new Error("That sheet could not be read. Set its sharing to Anyone with the link can view.");
-      const event = { target: { files: [new File([text], "Google Sheet.csv", { type: "text/csv" })], value: "" } };
-      await this.#addFiles(event);
+      await this.#addFiles([new File([text], "Google Sheet.csv", { type: "text/csv" })]);
     } catch (error) {
       this.events.publish("app:error", { message: error.message });
     }
@@ -9687,7 +9668,7 @@ export class UIController {
       return;
     }
     if (project) await this.importProjectFile(project);
-    if (data.length) await this.#addFiles({ target: { files: data, value: "" } });
+    if (data.length) await this.#addFiles(data);
   }
 
   async #isProjectFile(file) {
@@ -9700,14 +9681,21 @@ export class UIController {
     }
   }
 
-  async #addFiles(event) {
-    const files = [...event.target.files];
-    event.target.value = "";
+  /** Add data → Choose a file. Returns how many were chosen. */
+  async #chooseDataFiles() {
+    const files = await pickFiles(this, document.querySelector("#data-file-input"));
+    if (files.length) await this.#addFiles(files);
+    return files.length;
+  }
+
+  async #addFiles(files) {
     for (let file of files) {
       try {
         if (isSpreadsheetName(file.name)) {
+          const original = file.name;
           file = await this.#spreadsheetAsGeoJson(file);
           if (!file) continue;
+          this.autosave?.rememberSource(file, { original });
         }
         const { isParquetName, addGeoParquetLayer } = await import("./geoparquet-layer.js?v=0.54.0-queryui1");
         const result = isParquetName(file.name) ? await addGeoParquetLayer(this, { file }) : null;
@@ -9728,7 +9716,7 @@ export class UIController {
         }
         if (layer.type === "splat") { this.toast(`${layer.title} added in the middle of the map. Open Style to place, turn and size it.`); await this.#goToCapture(layer); continue; }
         if (layer.type === "pointcloud" || layer.type === "model") { this.toast(`${layer.title} added in 3D. Tilt the map to see it.`); await this.mapController.goToLayer(layer).catch(() => {}); continue; }
-        this.toast(result?.truncated ? `Showing the first ${result.limit} features; SQL can query the full source. Local files require a project package for restoration.` : `${layer.title} added.${result ? " Local files require a project package for restoration." : ""}`);
+        this.toast(result?.truncated ? `Showing the first ${result.limit} features; SQL can query the full source.` : `${layer.title} added.`);
         await this.mapController.goToLayerOnInitialLoad(layer).catch(() => {});
       } catch (error) {
         this.error(`${file.name}: ${error.message}`);
@@ -11450,11 +11438,24 @@ export class UIController {
     if (this.projectManager.current.charts?.length) this.projectManager.setCharts?.([]);
   }
 
-  #showProject(project, state = "Local") {
+  #showProject(project) {
     document.querySelector("#project-name").textContent = project.name;
+    this.#showSaveState(this.autosave?.state ?? (this.projectManager.isSaved() ? "saved" : "local"));
+  }
+
+  /** Beside the project's name: whether the saved version is what is on the map. */
+  #showSaveState(state) {
+    const [key, text, title] = {
+      saved: ["workspace:project.saved", "Saved", ""],
+      changed: ["workspace:project.changed", "Unsaved changes", "The saved version of this project is different. Both are in Project → Select project until you save."],
+      kept: ["workspace:project.kept", "Autosaved", "Kept in this browser as a recent session, in Project → Select project. Save the project to keep it for good."],
+      local: ["workspace:project.local", "Local", ""],
+    }[state];
     const saveState = document.querySelector("#save-state");
-    saveState.dataset.i18n = state === "Saved" ? "workspace:project.saved" : "workspace:project.local";
-    saveState.textContent = state;
+    saveState.dataset.state = state;
+    saveState.dataset.i18n = key;
+    saveState.textContent = text;
+    saveState.title = title;
   }
 
   #showNotesHub() {
@@ -11489,7 +11490,7 @@ export class UIController {
         else { this.#syncUtilityPanel("data-notes"); document.querySelector('#utility-data-notes-content [data-note-view="compose"]')?.click(); }
         return;
       }
-      if (action === "projects") { this.#selectProjectDialog(); return; }
+      if (action === "projects") { void openProjectsDialog(this); return; }
       if (action === "qr") { this.openImagePicker(); return; }
       if (action === "pdf") { if (!this.mapNotesModeActive) openMapNotesPanel(this); else this.#syncUtilityPanel("notes"); document.querySelector("#utility-notes-content [data-note-pdf]")?.click(); return; }
       if (action === "workspace" || action === "item") {

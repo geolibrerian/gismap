@@ -1,4 +1,4 @@
-import { fromProviderResponse, toProviderRequest } from "./map-assistant.js?v=0.115.1-stac-menu";
+import { fromProviderResponse, toProviderRequest } from "./map-assistant.js?v=0.116.0-autosave";
 
 const CONFIG_KEY = "gismap-online:ai-config:v2";
 const LEGACY_CONFIG_KEY = "gismap-online:ai-config:v1";

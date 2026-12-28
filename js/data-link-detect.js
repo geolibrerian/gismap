@@ -8,7 +8,7 @@
 // can explain itself and the person can override it. Everything here is pure
 // except the injected fetch.
 
-import { describeStacJson, parseStacLink } from "./stac-client.js?v=0.115.1-stac-menu";
+import { describeStacJson, parseStacLink } from "./stac-client.js?v=0.116.0-autosave";
 
 export const LINK_TYPES = Object.freeze({
   "arcgis-service": { label: "ArcGIS service", action: "Add layer", loader: "service", serviceType: "arcgis-auto", refresh: true },

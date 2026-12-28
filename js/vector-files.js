@@ -1,7 +1,7 @@
 // Reads GPX, FlatGeobuf, TopoJSON, GML and DXF files as GeoJSON in longitude and latitude. DuckDB's
 // spatial extension (GDAL inside it) does the parsing, in a database of its own that closes afterwards,
 // so a file never appears among the tables of the SQL workspace and its memory is given back.
-import { plural, readWkb, tableProjection } from "./geopackage.js?v=0.114.1-vector-files";
+import { plural, readWkb, tableProjection } from "./geopackage.js?v=0.116.0-autosave";
 import { DuckDBBrowserClient } from "./duckdb-client.js?v=0.104.0-memory";
 
 const text = (bytes, length = 65536) => new TextDecoder().decode(bytes.subarray(0, length));
