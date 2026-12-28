@@ -1,11 +1,14 @@
 // "Add data from a link": work out what a pasted URL is before loading it.
 //
 // Stage 1 reads the link itself (host, path, query, tile templates, file
-// extension) with no network. Stage 2 asks an ArcGIS server to describe
-// itself with ?f=json. Later stages (reading a file's first bytes) can slot in
-// as more probes. The result names the best guess, the evidence for it and
-// the alternatives, so the dialog can explain itself and the person can
-// override it. Everything here is pure except the injected fetch.
+// extension) with no network. Stage 2 asks the server: an ArcGIS address to
+// describe itself with ?f=json, a possible STAC API for its landing page. Later
+// stages (reading a file's first bytes) can slot in as more probes. The result
+// names the best guess, the evidence for it and the alternatives, so the dialog
+// can explain itself and the person can override it. Everything here is pure
+// except the injected fetch.
+
+import { describeStacJson, parseStacLink } from "./stac-client.js?v=0.115.0-stac";
 
 export const LINK_TYPES = Object.freeze({
   "arcgis-service": { label: "ArcGIS service", action: "Add layer", loader: "service", serviceType: "arcgis-auto", refresh: true },
@@ -13,6 +16,8 @@ export const LINK_TYPES = Object.freeze({
   wms: { label: "WMS service", action: "Add layer", loader: "service", serviceType: "wms", refresh: true },
   wfs: { label: "WFS service", action: "Add layer", loader: "service", serviceType: "wfs", refresh: true, wfsName: true },
   "ogc-api": { label: "OGC API Features", action: "Browse collections", loader: "ogc-api" },
+  stac: { label: "STAC API", action: "Search scenes", loader: "stac" },
+  "stac-files": { label: "STAC catalog (files)", action: null, loader: null, unsupported: "This STAC catalog is stored as files and has no search, so GISMap can't list its scenes. Paste a STAC API address, or the link of one item." },
   geojson: { label: "GeoJSON", action: "Add layer", loader: "service", serviceType: "geojson", refresh: true },
   geoparquet: { label: "GeoParquet", action: "Add layer", loader: "geoparquet" },
   "vector-tiles": { label: "Vector tiles (XYZ or TileJSON)", action: "Add layer", loader: "service", serviceType: "vector-tiles", sourceLayer: true },
@@ -79,6 +84,12 @@ export function classifyLink(raw) {
   if (service === "wms" || /\/wms\/?$/i.test(p)) add("wms", service === "wms" ? 0.95 : 0.7, service === "wms" ? "The query says SERVICE=WMS." : "The path ends in /wms.");
   if (service === "wfs" || /\/wfs\/?$/i.test(p) || (q.has("typenames") || q.has("typename"))) add("wfs", service === "wfs" ? 0.95 : 0.7, service === "wfs" ? "The query says SERVICE=WFS." : "A /wfs path or a typeNames parameter.");
   if (/\/collections(\/[^/]+(\/items)?)?\/?$/i.test(p)) add("ogc-api", 0.82, "An OGC API /collections path.");
+  const stac = parseStacLink(href);
+  const stacLike = /(^|\/)stac(-server|-api)?(\/|$)/i.test(p) || /^(stac|earth-search)[.-]/i.test(url.hostname);
+  if (stac.kind === "item") add("geojson", 0.6, "One item of a collection, which is GeoJSON.");
+  else if (stac.kind === "search" && (q.has("collections") || q.has("bbox") || stacLike)) add("stac", 0.88, "A STAC /search address.");
+  else if (stacLike && !/\.[a-z]{2,8}$/i.test(p)) add("stac", 0.86, "The address names STAC, a catalog of imagery and other scenes.");
+  if (["items", "search"].includes(stac.kind) && candidates.some((candidate) => candidate.type === "stac")) add("geojson", 0.5, "The link's own results, loaded as they are.");
   if (/\.pmtiles$/i.test(p)) add("pmtiles", 0.95, "The file ends in .pmtiles.");
   if (/\/ept\.json$/i.test(p)) add("pointcloud", 0.95, "An Entwine point cloud (ept.json), streamed for the view.");
   else if (/\.copc\.laz$/i.test(p)) add("pointcloud", 0.95, "A cloud-optimized point cloud (.copc.laz), streamed for the view.");
@@ -127,6 +138,37 @@ export function describeArcGisJson(json) {
   return null;
 }
 
+/**
+ * Stage 2 for STAC: read the landing page above the link. Resolves
+ * { type, summary, evidence }, { blocked, evidence } or null when it is not STAC.
+ */
+export async function probeStac(url, { fetchImpl = globalThis.fetch, signal, timeoutMs = 6000 } = {}) {
+  const root = parseStacLink(url)?.root;
+  if (!root) return null;
+  const timeout = AbortSignal.timeout(timeoutMs);
+  try {
+    const response = await fetchImpl(root, { signal: signal ? AbortSignal.any([signal, timeout]) : timeout, credentials: "omit" });
+    if (response.status === 401 || response.status === 403) return { blocked: "auth", evidence: `The server answered ${response.status}: it needs a sign-in, which GISMap does not support for STAC.` };
+    if (!response.ok) return null;
+    const about = describeStacJson(await response.json().catch(() => null));
+    if (!about) return null;
+    return about.type === "api"
+      ? { type: "stac", summary: about.title, evidence: "The server described a STAC API you can search by area, date and cloud cover." }
+      : { type: "stac-files", summary: about.title, evidence: "The file describes a STAC catalog." };
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return { blocked: "network", evidence: "The server could not be asked directly. It may not allow other sites to read it (CORS)." };
+  }
+}
+
+/** Links worth asking about STAC: ones that look like it, OGC API paths it shares, catalog files, and links nothing else explains. */
+function mayBeStac(url, candidates) {
+  const [best] = candidates;
+  const p = path(new URL(url));
+  if (!best) return !/\.[a-z\d]{2,8}$/i.test(p);
+  return best.type === "stac" || best.type === "ogc-api" || /\/(catalog|collection)\.json$/i.test(p);
+}
+
 const ARCGIS_TYPES = new Set(["arcgis-service", "arcgis-directory"]);
 
 /** Ask an ArcGIS address to describe itself. Resolves null when it does not answer as ArcGIS. */
@@ -153,7 +195,7 @@ export async function probeArcGis(url, { fetchImpl = globalThis.fetch, signal, t
 
 /**
  * Detect a link: stage 1 always, then the ArcGIS probe when the link looks
- * like ArcGIS. Returns { url, notes, best, alternatives, verified, details }.
+ * like ArcGIS, or the STAC probe when it may be STAC. Returns { url, notes, best, alternatives, verified, details }.
  * `best` is null when nothing matched; the dialog then asks for a type.
  */
 export async function detectLink(raw, { fetchImpl = globalThis.fetch, signal } = {}) {
@@ -171,6 +213,19 @@ export async function detectLink(raw, { fetchImpl = globalThis.fetch, signal } =
     } else if (probe?.blocked) {
       details = probe;
       candidates = candidates.map((candidate) => (ARCGIS_TYPES.has(candidate.type) ? { ...candidate, reason: `${candidate.reason} ${probe.evidence}` } : candidate));
+    }
+  }
+  if (!verified && mayBeStac(classified.url, candidates)) {
+    const probe = await probeStac(classified.url, { fetchImpl, signal });
+    if (probe?.type) {
+      verified = true;
+      details = probe;
+      candidates = [{ type: probe.type, score: 1, reason: probe.evidence }, ...candidates.filter((candidate) => candidate.type !== "stac")];
+      // A finished search is also plain GeoJSON, for loading exactly what the link asks.
+      if (["items", "search"].includes(parseStacLink(classified.url).kind) && !candidates.some((candidate) => candidate.type === "geojson")) candidates.push({ type: "geojson", score: 0.5, reason: "The link's own results, loaded as they are." });
+    } else if (probe?.blocked && candidates[0]?.type === "stac") {
+      details = probe;
+      candidates = candidates.map((candidate) => (candidate.type === "stac" ? { ...candidate, reason: `${candidate.reason} ${probe.evidence}` } : candidate));
     }
   }
   const [best = null, ...alternatives] = candidates;

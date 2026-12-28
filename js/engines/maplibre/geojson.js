@@ -29,7 +29,9 @@ export function normalizeFeatures(json, { objectIdField = null, firstIndex = 0 }
     const own = objectIdField ? Number(feature.properties?.[objectIdField] ?? feature.id) : NaN;
     if (Number.isFinite(own)) return { type: "Feature", id: own, geometry: feature.geometry ?? null, properties: { ...(feature.properties || {}), [objectIdField]: own } };
     const id = firstIndex + index + 1;
-    return { type: "Feature", id, geometry: feature.geometry ?? null, properties: { ...(feature.properties || {}), [OBJECT_ID_FIELD]: id } };
+    // A STAC item's name is outside its properties, and is what its images are looked up by.
+    const scene = typeof feature.id === "string" && typeof feature.collection === "string" ? { id: feature.id, collection: feature.collection } : {};
+    return { type: "Feature", id, geometry: feature.geometry ?? null, properties: { ...scene, ...(feature.properties || {}), [OBJECT_ID_FIELD]: id } };
   });
 }
 

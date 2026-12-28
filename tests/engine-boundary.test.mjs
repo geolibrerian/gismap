@@ -183,6 +183,20 @@ test("MapController switches renderers in place and carries portable map state",
   assert.ok(published.some(([topic, payload]) => topic === "engine:changed" && payload.from === "arcgis" && payload.engine === "maplibre"));
 });
 
+test("switching engines keeps each layer's type, which its address need not show", async () => {
+  const added = [];
+  const url = "https://stac.example/search?collections=s2";
+  const engine = (id) => Object.assign(Object.fromEntries(ENGINE_METHODS.map((name) => [name, () => undefined])), {
+    id, getCapabilities: () => [], getDrawings: () => [], initialize: async () => {}, getUndergroundView: () => ({ enabled: false }),
+    getLayers: () => [{ uid: `${id}-1` }], getLayerConfig: () => ({ uid: `${id}-1`, title: "Footprints", url, sourceType: "geojson" }),
+    addService: async (config) => { added.push([id, config.serviceType, config.url]); return { uid: `${id}-1` }; },
+  });
+  const controller = new MapController({ publish() {} }, null, { engineId: "maplibre", engineFactory: async (id) => engine(id) });
+  await controller.initialize("map-host");
+  await controller.switchEngine("arcgis");
+  assert.deepEqual(added, [["arcgis", "geojson", url]]);
+});
+
 test("the ArcGIS engine implements the small renderer contract and the controller owns the app facade", () => {
   for (const name of ENGINE_METHODS) assert.equal(typeof ArcGISEngine.prototype[name], "function", `ArcGISEngine.${name}`);
   for (const name of MAP_CONTROLLER_METHODS) assert.equal(typeof MapController.prototype[name], "function", `MapController.${name}`);
