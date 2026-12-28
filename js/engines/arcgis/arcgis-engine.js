@@ -5,12 +5,12 @@
 // out, for custom tools and the in-page API's escape hatches.
 import { madeWithForPage, madeWithHtml } from "../../made-with.js?v=0.65.8-made-with";
 import { tourChapterPoint, tourMarkerDataUrl } from "../tour-markers.js?v=0.65.9-tourpins";
-import { parseLocalVectorFile } from "../../local-vector-import.js?v=0.113.0-geopackage";
+import { localSourceType, parseLocalVectorFile } from "../../local-vector-import.js?v=0.114.0-vector-files";
 import { arcgisMetadata } from "../../source-inspector.js?v=0.110.2-examples";
 import { MARKER_SYMBOLS, chooseStyleField, compileRenderer, markerSymbolName, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.103.4-markers";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
 import { DEFAULT_LIMITS } from "../../data/memory-profile.js?v=0.104.0-memory";
-import { ENGINE_CAPABILITIES, unsupported } from "../engine-interface.js?v=0.108.0-captures";
+import { ENGINE_CAPABILITIES, unsupported } from "../engine-interface.js?v=0.114.0-vector-files";
 import { loadArcGISRuntime } from "./arcgis-loader.js?v=0.38.0";
 import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0.53.0-gallery1";
 import { normalizeSpatialChart } from "../../spatial-chart.js?v=0.71.0-subsurface";
@@ -740,7 +740,7 @@ export class ArcGISEngine {
   }
 
   async addLocalFile(file, projectPath = null, options = {}) {
-    const parsed = await parseLocalVectorFile(file, { maxBytes: this.limits.importBytes, collectionKey: options.collectionKey });
+    const parsed = await parseLocalVectorFile(file, { maxBytes: this.limits.importBytes, collectionKey: options.collectionKey, crs: options.crs });
     const parts = options.collectionKey != null ? parsed.collections.filter((part) => part.key === options.collectionKey) : parsed.collections;
     if (!parts.length) throw new Error("The requested layer was not found in the file.");
     let first;
@@ -748,7 +748,7 @@ export class ArcGISEngine {
       const url = URL.createObjectURL(["json", "geojson"].includes(parsed.extension) && part.key == null ? file : new Blob([JSON.stringify(part.data)], { type: "application/geo+json" }));
       try {
         const layer = new this.modules.GeoJSONLayer({ url, title: part.key ? `${file.name} — ${part.key}` : file.name, opacity: 0.9, popupEnabled: false });
-        const added = await this.#addLayer(layer, { sourceType: { zip: "shapefile", gpkg: "geopackage" }[parsed.extension] || parsed.extension, fileName: file.name, projectPath: projectPath || `data/${file.name}`, collectionKey: part.key, workingDataset: workingMetadata(part.data.gismapWorking), local: true });
+        const added = await this.#addLayer(layer, { sourceType: localSourceType(parsed.extension), fileName: file.name, projectPath: projectPath || `data/${file.name}`, collectionKey: part.key, crs: options.crs || null, workingDataset: workingMetadata(part.data.gismapWorking), local: true });
         this.localAssets.set(added.uid, file); this.localAssetUrls.set(added.uid, url); first ||= added;
       } catch (error) { URL.revokeObjectURL(url); throw error; }
     }
@@ -1184,6 +1184,7 @@ export class ArcGISEngine {
       projectPath: source.projectPath ?? null,
       workingDataset: source.workingDataset ?? null,
       collectionKey: source.collectionKey ?? null,
+      crs: source.crs ?? null,
       local: Boolean(source.local),
       visible: layer.visible,
       opacity: layer.opacity,

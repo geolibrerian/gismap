@@ -583,7 +583,7 @@ export function agentRecipes(links) {
       question: "Can an AI agent hand me a GISMap Online project when the map uses data it derived itself, like call counts joined to neighborhoods?",
       answer: "Yes, from a running GISMap Online page. Links only reference public URLs, so derived data travels in a .gisx project package: the agent loads the file into GISMap Online, styles it, calls gisMapOnline.project.exportPackage() to get the package GISMap Online itself writes, checks the archive, reimports it into a fresh page and returns that exact file. A ZIP the agent assembled by hand is not a project package.",
       triggers: ["Join these two years of 311 calls to neighborhoods and give me the GISMap Online project", "Send me this map as a .gisx file", "Package the derived layer so I can open it in GISMap Online"],
-      inputTypes: ["Derived GeoJSON", "Local spatial file (GeoJSON, shapefile ZIP, KML, CSV, GeoPackage)", "Public layers mixed with local ones"],
+      inputTypes: ["Derived GeoJSON", "Local spatial file (GeoJSON, shapefile ZIP, KML, CSV, GeoPackage, GPX, FlatGeobuf, TopoJSON, GML, DXF)", "Public layers mixed with local ones"],
       inputs: {
         required: [{ name: "data", description: "The local or derived file, written by the agent from real queried values." }, { name: "title", description: "The project name; it becomes the .gisx file name." }],
         optional: [{ name: "style", description: "Renderer, palette and 3D settings applied in the app." }, { name: "description", description: "Method and caveats, such as excluded records or what an extrusion height means." }],

@@ -13,7 +13,7 @@
   ],
   "inputTypes": [
     "Derived GeoJSON",
-    "Local spatial file (GeoJSON, shapefile ZIP, KML, CSV, GeoPackage)",
+    "Local spatial file (GeoJSON, shapefile ZIP, KML, CSV, GeoPackage, GPX, FlatGeobuf, TopoJSON, GML, DXF)",
     "Public layers mixed with local ones"
   ],
   "inputs": {

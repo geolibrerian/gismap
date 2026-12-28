@@ -7,7 +7,7 @@ import { loadUmdLibrary } from "./umd-loader.js?v=0.102.2-umd-loader";
 
 const SQLITE_URL = "https://cdn.jsdelivr.net/npm/sql.js@1.17.0/dist/";
 const quoted = (name) => `"${String(name).replaceAll('"', '""')}"`;
-const plural = (count, noun) => `${count.toLocaleString("en-US")} ${noun}${count === 1 ? "" : "s"}`;
+export const plural = (count, noun) => `${count.toLocaleString("en-US")} ${noun}${count === 1 ? "" : "s"}`;
 
 /** Opens SQLite file bytes: { rows(sql) → iterator of row objects, close() }. */
 export async function openSqlite(bytes) {
@@ -37,7 +37,7 @@ COLLECTIONS[15] = COLLECTIONS[6]; // PolyhedralSurface
 COLLECTIONS[16] = COLLECTIONS[6]; // TIN
 
 /** One geometry from ISO or extended WKB. Empty shapes are null; `forward(x, y)` gives [lon, lat]. */
-function readWkb(view, start, forward) {
+export function readWkb(view, start, forward) {
   let offset = start;
   const read = () => {
     const little = view.getUint8(offset) === 1;

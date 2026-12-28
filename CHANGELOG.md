@@ -6,6 +6,10 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Open GPX, FlatGeobuf, TopoJSON, GML and DXF files.** Drag one onto the map, or choose **Add data → Choose a file** in the Layers panel, on both map engines. The first one takes a little longer, while the reader downloads.
+  - A file with several layers, or with points, lines and areas mixed together, becomes several map layers. GPX files give waypoints, routes and tracks.
+  - DXF drawings do not say where on Earth they are, so the app asks for their coordinate system, and remembers it in the project.
+  - TopoJSON saved as `.json` is recognized too. Files are read in your browser and are not uploaded.
 - **Open GeoPackage files.** Drag a `.gpkg` file onto the map, or choose **Add data → Choose a file** in the Layers panel. Each vector layer in it becomes a map layer, on both map engines.
   - Files in other coordinate systems are converted for you. A message says when a layer uses an older system that may be drawn out of place, and when something in the file was left out.
   - The file is read in your browser and is not uploaded. For less common coordinate systems, only the system's code is looked up online.
