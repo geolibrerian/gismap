@@ -12,9 +12,9 @@ import { ProjectManager } from "./project.js?v=0.114.1-vector-files";
 import { FIELD_MODE_URL, forgetMap, rememberMap, takeReturnMap } from "./return-map.js";
 import { IdentifyController } from "./identify.js?v=0.55.0-intel-zoom";
 import { AttributeTableController } from "./attribute-table.js?v=0.105.0-select";
-import { AIController } from "./ai.js?v=0.115.0-stac";
+import { AIController } from "./ai.js?v=0.115.1-stac-menu";
 import { ToolManager } from "./tool-manager.js?v=0.37.0";
-import { UIController } from "./ui.js?v=0.115.0-stac";
+import { UIController } from "./ui.js?v=0.115.1-stac-menu";
 import { ExportController } from "./export/export-controller.js?v=0.105.0-select";
 import { SHARE_BASEMAPS, parseShareParameters } from "./share.js?v=0.110.2-examples";
 import { readShareLocation } from "./map-share.js?v=0.110.2-examples";
@@ -26,7 +26,7 @@ import { ApplicationRuntime } from "./application-runtime.js?v=0.110.2-examples"
 import { PanelManager } from "./panel-manager.js?v=0.18.2";
 import { MobilePanelManager } from "./mobile-panel-manager.js?v=0.18.2";
 import { MobileWorkflowRouter } from "./mobile-workflow-router.js?v=0.110.2-examples";
-import { createClientApi } from "./briefing-api.js?v=0.115.0-stac";
+import { createClientApi } from "./briefing-api.js?v=0.115.1-stac-menu";
 import { createPrintApi, hasWebgl, registerPrintTools, webglIssue } from "./print-api.js?v=0.104.0-memory";
 import { MAP_TEMPLATES } from "./map-templates.js?v=0.103.7-christmas";
 import { readProjectFromPng } from "./smart-image.js?v=0.110.2-examples";
@@ -45,7 +45,7 @@ import { LOCATION_REPORT_SECTIONS, locationReportPrompt, normalizeLocationReport
 import { MAP_TUTORIALS } from "./workspace-walkthrough.js?v=0.110.1-world";
 import { GisMapError, ERROR_CODES } from "./gismap-errors.js?v=0.54.0-print";
 import { createAeoMeasurement } from "./aeo-measurement.js?v=0.1.0";
-import { startInterfaceLanguage } from "./i18n/index.js?v=0.109.1-phone";
+import { startInterfaceLanguage } from "./i18n/index.js?v=0.115.1-stac-menu";
 
 import { loadSharedLayer } from "./shared-layer-loader.js?v=0.106.0-partial";
 import { probeArcGisDirectory } from "./enterprise-catalog.js?v=0.71.0-subsurface";

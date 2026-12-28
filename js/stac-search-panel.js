@@ -1,7 +1,7 @@
-// Add data from a link › a STAC API: search its scenes by area, date and cloud
-// cover, then add their footprints as a GeoJSON layer that loads the search
-// itself. Catalog text is untrusted: it only ever reaches the page as text.
-import { PLAIN_SCENE_LIMIT, SCENE_LIMITS, bboxFromExtent, listStacCollections, openStacApi, parseStacLink, searchStac, validateBbox } from "./stac-client.js?v=0.115.0-stac";
+// Tools › Search STAC catalogs, and Add data from a link › a STAC API: search a
+// server's scenes by area, date and cloud cover, then add their footprints as a
+// GeoJSON layer that loads the search itself. Catalog text is untrusted: it only ever reaches the page as text.
+import { PLAIN_SCENE_LIMIT, SCENE_LIMITS, STAC_SERVERS, bboxFromExtent, listStacCollections, openStacApi, parseStacLink, searchStac, validateBbox } from "./stac-client.js?v=0.115.1-stac-menu";
 
 const LISTED_SCENES = 100;
 /** Enough collections that finding one by eye is slow. */
@@ -10,6 +10,7 @@ const MANY_COLLECTIONS = 20;
 const FOOTPRINT_STYLE = { type: "simple", color: "#1b7f6a05", outline: "#1b7f6a" };
 const CORNERS = ["west", "south", "east", "north"];
 
+const isKnown = (root) => STAC_SERVERS.some(({ url }) => url === root);
 const count = (value, noun) => `${value.toLocaleString("en-US")} ${noun}${value === 1 ? "" : "s"}`;
 
 /** What a finished search found, in a sentence or two. */
@@ -23,13 +24,15 @@ export function describeSearch({ scenes, total, more, overCloud, reduced }, { cl
   return parts.join(" ");
 }
 
-export function openStacSearch(ui, link, { fetchImpl = globalThis.fetch } = {}) {
-  const start = parseStacLink(link);
+/** Opens the panel on the server a link names, or without a link on the first of the known servers. */
+export function openStacSearch(ui, link = "", { fetchImpl = globalThis.fetch } = {}) {
+  let start = parseStacLink(link || STAC_SERVERS[0].url);
   ui.openDialog({
-    eyebrow: "Add data",
+    eyebrow: link ? "Add data" : "Tools",
     title: "Search STAC scenes",
     content: `<div class="stac-search" data-stac-search>
-      <p class="form-note" data-stac-server></p>
+      <label class="field"><span>Server</span><select data-stac-server></select></label>
+      <div class="stac-search__other" data-stac-other hidden><label class="field"><span>STAC address</span><input type="url" data-stac-address placeholder="https://…" autocomplete="off" spellcheck="false"></label><div class="connection-actions"><button type="button" data-stac-connect>Connect</button></div></div>
       <label class="field" data-stac-find-field hidden><span>Find a collection</span><input type="search" data-stac-find autocomplete="off"></label>
       <label class="field"><span>Collection</span><select data-stac-collection disabled><option value="">Loading…</option></select></label>
       <p class="form-note" data-stac-extent></p>
@@ -55,6 +58,7 @@ export function openStacSearch(ui, link, { fetchImpl = globalThis.fetch } = {}) 
   const alive = () => ui.dialog.open && root.isConnected && (session === undefined || ui.dialogSession === session);
   const closing = new AbortController();
   ui.dialog.addEventListener("close", () => closing.abort(), { once: true });
+  let connection = null;
   let api = null;
   let collections = [];
   let searching = null;
@@ -146,7 +150,7 @@ export function openStacSearch(ui, link, { fetchImpl = globalThis.fetch } = {}) 
     $("go").disabled = true;
     status("Searching…");
     try {
-      const result = await searchStac(api, terms, { fetchImpl, signal: AbortSignal.any([mine.signal, closing.signal]) });
+      const result = await searchStac(api, terms, { fetchImpl, signal: AbortSignal.any([mine.signal, connection.signal, closing.signal]) });
       if (mine !== searching || !alive()) return;
       status(describeSearch(result, { cloud: terms.cloud, sorted: api.sort }), result.overCloud > 0);
       if (!result.scenes.length) return;
@@ -188,7 +192,7 @@ export function openStacSearch(ui, link, { fetchImpl = globalThis.fetch } = {}) 
   }
 
   const changed = () => { if (searching || found) { forget(); status("The search changed. Search again to see its scenes."); } };
-  root.addEventListener("input", (event) => { if (!event.target.matches("[data-stac-find]")) changed(); });
+  root.addEventListener("input", (event) => { if (!event.target.matches("[data-stac-find], [data-stac-server], [data-stac-address]")) changed(); });
   $("find").addEventListener("input", showCollections);
   $("collection").addEventListener("change", showExtent);
   $("area").addEventListener("change", () => { $("box").hidden = $("area").value !== "box"; });
@@ -197,44 +201,104 @@ export function openStacSearch(ui, link, { fetchImpl = globalThis.fetch } = {}) 
   root.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" || !event.target.matches("input")) return;
     event.preventDefault();
-    if (!$("go").disabled && !event.target.matches("[data-stac-find]")) void search();
+    if (event.target.matches("[data-stac-address]")) connectAddress();
+    else if (!$("go").disabled && !event.target.matches("[data-stac-find]")) void search();
   });
   $("add").addEventListener("click", () => void add());
 
-  // The link's own search terms are the starting values.
-  $("server").textContent = new URL(start.root).hostname;
-  $("from").value = start.from;
-  $("to").value = start.to;
-  if (start.cloud != null) $("cloud").value = String(start.cloud);
-  if (start.bbox) {
+  /** The server menu: the known servers, one that a link named, and a way to type another. */
+  function showServers() {
+    $("server").replaceChildren(
+      ...(isKnown(start.root) ? [] : [new Option(new URL(start.root).hostname, start.root)]),
+      ...STAC_SERVERS.map(({ title, url }) => new Option(title, url)),
+      new Option("Another server…", "other"),
+    );
+    $("server").value = start.root;
+    $("other").hidden = true;
+  }
+
+  /** Puts the link's own search terms in the form. Terms it leaves out keep what the person entered. */
+  function useTerms() {
+    if (start.from || start.to) { $("from").value = start.from; $("to").value = start.to; }
+    if (start.cloud != null) $("cloud").value = String(start.cloud);
+    if (!start.bbox) return;
     $("area").value = "box";
     $("box").hidden = false;
     CORNERS.forEach((corner, index) => { root.querySelector(`[data-stac-corner="${corner}"]`).value = String(start.bbox[index]); });
   }
 
-  return (async () => {
+  /** Leaves the server in use: its answers still on the way no longer count. */
+  function disconnect() {
+    connection?.abort();
+    connection = null;
+    api = null;
+    collections = [];
+    forget();
+    $("find").value = "";
+    $("find-field").hidden = true;
+    $("collection").replaceChildren(new Option("Loading…", ""));
+    $("collection").disabled = true;
+    $("extent").textContent = "";
+    $("unlisted").textContent = "";
+  }
+
+  async function connect(target) {
+    disconnect();
+    start = target;
+    const mine = connection = new AbortController();
+    const current = () => mine === connection && alive();
+    showServers();
+    useTerms();
+    status("Reading the server…");
     try {
-      const options = { fetchImpl, signal: closing.signal };
+      const options = { fetchImpl, signal: AbortSignal.any([mine.signal, closing.signal]) };
       const opened = await openStacApi(start.root, options);
-      if (!alive()) return;
-      $("server").textContent = `${opened.title} · ${new URL(start.root).hostname}`;
-      $("limit").replaceChildren(...SCENE_LIMITS.filter((limit) => opened.fields || limit <= PLAIN_SCENE_LIMIT).map((limit) => new Option(String(limit), String(limit))));
-      $("limit").value = String(PLAIN_SCENE_LIMIT);
-      if (!opened.cloud) {
-        $("cloud").disabled = true;
-        $("cloud").value = "";
-        $("cloud-note").textContent = "not offered by this server";
-      }
+      if (!current()) return;
+      const limit = $("limit").value || String(PLAIN_SCENE_LIMIT);
+      $("limit").replaceChildren(...SCENE_LIMITS.filter((size) => opened.fields || size <= PLAIN_SCENE_LIMIT).map((size) => new Option(String(size), String(size))));
+      $("limit").value = limit;
+      if (!$("limit").value) $("limit").value = String(PLAIN_SCENE_LIMIT);
+      $("cloud").disabled = !opened.cloud;
+      if (!opened.cloud) $("cloud").value = "";
+      $("cloud-note").textContent = opened.cloud ? "optional" : "not offered by this server";
       const ready = () => { if (!api) { api = opened; $("go").disabled = false; status("Choose what to look for, then search."); } };
       // A link that names its collection can be searched before the list arrives.
       if (start.collection) { showCollections(); ready(); }
-      const listed = await listStacCollections(opened, { ...options, onPage: (soFar) => { if (alive()) { collections = soFar; showCollections(); ready(); } } });
-      if (alive() && !listed.complete) $("unlisted").textContent = `Only ${count(listed.collections.length, "collection")} could be listed; this server has more. To search another, paste its own link under Add data.`;
+      const listed = await listStacCollections(opened, { ...options, onPage: (soFar) => { if (current()) { collections = soFar; showCollections(); ready(); } } });
+      if (current() && !listed.complete) $("unlisted").textContent = `Only ${count(listed.collections.length, "collection")} could be listed; this server has more. To search another, choose Another server and paste that collection's link.`;
     } catch (error) {
-      if (closing.signal.aborted || !alive()) return;
+      if (!current()) return;
       // Without the list, a collection named by the link can still be searched.
       if (api) $("unlisted").textContent = `The list of collections could not be read. ${error.message}`;
-      else { $("collection").replaceChildren(new Option("Not available", "")); status(error.message || "The server could not be read.", true); }
+      else {
+        $("collection").replaceChildren(new Option("Not available", ""));
+        status(error.message || "The server could not be read.", true);
+        // An address that was typed or pasted stays in reach, to be corrected.
+        if (!isKnown(start.root)) {
+          $("address").value ||= start.root;
+          $("server").value = "other";
+          $("other").hidden = false;
+        }
+      }
     }
-  })();
+  }
+
+  function connectAddress() {
+    const target = parseStacLink($("address").value.trim());
+    if (!target || !/^https?:/.test(target.root)) { status("Enter the address of a STAC server, starting with https://.", true); return; }
+    void connect(target);
+  }
+
+  $("connect").addEventListener("click", connectAddress);
+  $("server").addEventListener("change", () => {
+    const { value } = $("server");
+    if (value !== "other") { void connect(parseStacLink(value)); return; }
+    disconnect();
+    $("collection").replaceChildren(new Option("Connect to a server first", ""));
+    $("other").hidden = false;
+    $("address").focus();
+    status("Paste the address of a STAC server, or of one of its collections.");
+  });
+
+  return connect(start);
 }

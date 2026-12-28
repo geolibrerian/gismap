@@ -1,6 +1,6 @@
 # STAC search
 
-**Add data → Paste a link** recognises STAC APIs and opens a search panel. Scenes found are added as footprints: a `geojson` layer whose URL is the search itself. There is no `stac` layer type in map-v1, and no imagery is drawn.
+**Tools → Search STAC catalogs…** opens the search panel on a list of known servers (`STAC_SERVERS` in `js/stac-client.js`), or on another server's address. **Add data → Paste a link** recognises STAC APIs and opens the same panel. Scenes found are added as footprints: a `geojson` layer whose URL is the search itself. There is no `stac` layer type in map-v1, and no imagery is drawn.
 
 ## Detection
 

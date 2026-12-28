@@ -5,6 +5,14 @@
 // Pure except for the injected fetch.
 import { readJson } from "./data/bounded-read.js?v=0.105.0-select";
 
+/** Servers offered by name: public, free of sign-in, and readable from a web page (checked 27 December 2026). */
+export const STAC_SERVERS = Object.freeze([
+  { title: "Earth Search: Sentinel, Landsat, NAIP", url: "https://earth-search.aws.element84.com/v1" },
+  { title: "Microsoft Planetary Computer", url: "https://planetarycomputer.microsoft.com/api/stac/v1" },
+  { title: "Copernicus Data Space", url: "https://stac.dataspace.copernicus.eu/v1" },
+  { title: "NASA VEDA", url: "https://openveda.cloud/api/stac" },
+].map(Object.freeze));
+
 export const SCENE_LIMITS = Object.freeze([50, 100, 250, 500]);
 /** Without the fields extension each scene arrives with all its file links, about 20 KB apiece. */
 export const PLAIN_SCENE_LIMIT = 100;
