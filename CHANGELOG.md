@@ -6,6 +6,10 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Open GPX, FlatGeobuf, TopoJSON, GML and DXF files.** Drag one onto the map, or choose **Add data → Choose a file** in the Layers panel, on both map engines. The first one takes a little longer, while the reader downloads.
+  - A file with several layers, or with points, lines and areas mixed together, becomes several map layers. GPX files give waypoints, routes and tracks.
+  - DXF drawings do not say where on Earth they are, so the app asks for their coordinate system, and remembers it in the project.
+  - TopoJSON saved as `.json` is recognized too. Files are read in your browser and are not uploaded.
 - **Choose the unit for distances in Spatial Analysis.** Buffer, Density clusters and the hexagon side in Hexagon binning now take kilometers, meters, miles or feet. Changing the unit converts the number you typed, and the result message uses the same unit. The choice stays until you reload the page.
 - **Spatial Analysis errors are hard to miss.** When an analysis cannot run, a warning at the top of the panel says which one and why, and a red band runs down the panel's right side. Both go away when you change the form or run it again. Before, the message was small gray text under the button.
 - **Open GeoPackage files.** Drag a `.gpkg` file onto the map, or choose **Add data → Choose a file** in the Layers panel. Each vector layer in it becomes a map layer, on both map engines.

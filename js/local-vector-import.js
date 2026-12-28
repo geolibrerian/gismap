@@ -13,17 +13,27 @@ function archiveEntries(zip, maxExpanded) {
   }
   return entries;
 }
+/** The source type a layer keeps, for the extensions that are not already a format's name. */
+const SOURCE_TYPES = { zip: 'shapefile', gpkg: 'geopackage', fgb: 'flatgeobuf' };
+export const localSourceType = (extension) => SOURCE_TYPES[extension] || extension;
 /**
  * `maxBytes` is this device's import limit; never more than the browser import limit.
  * `collectionKey` is the one part wanted from a file of several, where reading only that part is possible.
+ * `crs` is the coordinate system a person named for a file that does not say.
  */
-export async function parseLocalVectorFile(file, { maxBytes = MAX_FILE, collectionKey = null, zipLibrary = globalThis.JSZip, loadKml = () => import('https://cdn.jsdelivr.net/npm/@tmcw/togeojson@7.1.2/+esm'), loadShp = () => import('https://cdn.jsdelivr.net/npm/shpjs@6.2.0/+esm'), loadGeoPackage = () => import('./geopackage.js?v=0.113.0-geopackage') } = {}) {
+export async function parseLocalVectorFile(file, { maxBytes = MAX_FILE, collectionKey = null, crs = null, zipLibrary = globalThis.JSZip, loadKml = () => import('https://cdn.jsdelivr.net/npm/@tmcw/togeojson@7.1.2/+esm'), loadShp = () => import('https://cdn.jsdelivr.net/npm/shpjs@6.2.0/+esm'), loadGeoPackage = () => import('./geopackage.js?v=0.114.1-vector-files'), loadVectorFiles = () => import('./vector-files.js?v=0.114.1-vector-files') } = {}) {
   const extension = String(file?.name || '').split('.').pop().toLowerCase();
   if (file.size > MAX_FILE) throw new Error('File exceeds the 100 MB browser import limit. Use a smaller dataset.');
   if (file.size > maxBytes) throw new Error(`This file is ${Math.ceil(file.size / 1048576)} MB, more than the ${Math.round(maxBytes / 1048576)} MB this device can open safely. Use a smaller file or a computer, or allow more under Tools → Memory & performance.`);
-  if (extension === 'json' || extension === 'geojson') return { extension, collections: [{ key: null, data: JSON.parse(await file.text()) }], warnings: [] };
+  const readVectorFile = async (kind) => ({ extension: kind, ...await (await loadVectorFiles()).readVectorFile(await file.arrayBuffer(), kind, { only: collectionKey, crs }) });
+  if (extension === 'json' || extension === 'geojson') {
+    const data = JSON.parse(await file.text());
+    if (data?.type === 'Topology') return readVectorFile('topojson'); // TopoJSON is often saved as .json
+    return { extension, collections: [{ key: null, data }], warnings: [] };
+  }
+  if (['gpx', 'fgb', 'topojson', 'gml', 'dxf'].includes(extension)) return readVectorFile(extension);
   if (extension === 'gpkg') return { extension, ...await (await loadGeoPackage()).readGeoPackage(await file.arrayBuffer(), { only: collectionKey }) };
-  if (!['kml', 'kmz', 'zip'].includes(extension)) throw new Error('Unsupported file. Use GeoJSON, JSON, KML, KMZ, GeoPackage, or a zipped shapefile.');
+  if (!['kml', 'kmz', 'zip'].includes(extension)) throw new Error('Unsupported file. Use GeoJSON, TopoJSON, KML, KMZ, GPX, GML, GeoPackage, FlatGeobuf, DXF, or a zipped shapefile.');
   let entries = []; let zip;
   if (extension === 'zip' || extension === 'kmz') {
     if (!zipLibrary) throw new Error('The ZIP library did not load.');

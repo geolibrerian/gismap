@@ -283,7 +283,7 @@ export class ProjectManager {
             unrestored.push({ index, layer });
             continue;
           }
-          const added = await this.mapController.addLocalFile(packaged, layer.projectPath, { collectionKey: layer.collectionKey, scene3d: layer.scene3d });
+          const added = await this.mapController.addLocalFile(packaged, layer.projectPath, { collectionKey: layer.collectionKey, crs: layer.crs, scene3d: layer.scene3d });
           restored = true;
           await this.#restoreLayerPresentation(added, layer);
         } else if (layer.url) {
