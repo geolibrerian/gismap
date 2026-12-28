@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bboxFromExtent, datetimeRange, describeStacJson, listStacCollections, openStacApi, parseStacLink, searchStac, stacSearchUrl, validateBbox } from "../js/stac-client.js";
+import { STAC_SERVERS, bboxFromExtent, datetimeRange, describeStacJson, listStacCollections, openStacApi, parseStacLink, searchStac, stacSearchUrl, validateBbox } from "../js/stac-client.js";
 import { classifyLink, detectLink, linkTypeOptions } from "../js/data-link-detect.js";
 import { describeSearch } from "../js/stac-search-panel.js";
 import { normalizeFeatures } from "../js/engines/maplibre/geojson.js";
@@ -189,4 +190,16 @@ test("a scene keeps its name on the map; other GeoJSON is unchanged", () => {
   assert.deepEqual([stac.properties.id, stac.properties.collection, stac.id], ["S2B_10SEG", "s2", 1]);
   const [quake] = normalizeFeatures({ type: "FeatureCollection", features: [{ type: "Feature", id: "us7000", geometry: null, properties: { mag: 5 } }] });
   assert.equal("id" in quake.properties, false);
+});
+
+test("the Tools menu opens the search on the known servers", () => {
+  const file = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
+  assert.match(file("index.html"), /data-action="tools-stac-search">Search STAC catalogs…</);
+  assert.match(file("js/ui.js"), /case "tools-stac-search": \{[\s\S]{0,160}openStacSearch\(this\);/);
+  for (const { title, url } of STAC_SERVERS) {
+    assert.ok(title);
+    // The panel matches a link's server to this list by its root.
+    assert.equal(parseStacLink(url).root, url);
+    assert.equal(parseStacLink(`${url}/collections/a/items?limit=1`).root, url);
+  }
 });

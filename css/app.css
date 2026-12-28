@@ -1845,7 +1845,7 @@ button.enterprise-row:hover { border-color: var(--green-2); }
 .project-delete-row strong, .project-delete-names { overflow-wrap: anywhere; }
 .project-delete-row small { color: var(--muted); font-size: 10px; }
 /* The list scrolls inside the dialog, with Select all and Delete selected kept in reach above it. */
-.app-dialog:not(.app-dialog--docked) .dialog__shell:has(.project-delete-all) { grid-template-rows: auto minmax(0, 1fr) auto; }
+.app-dialog:not(.app-dialog--docked) .dialog__shell:has(.project-delete-all, .stac-search) { grid-template-rows: auto minmax(0, 1fr) auto; }
 .project-delete-all { position: sticky; z-index: 1; top: -20px; display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 12px 0 0; padding: 8px 14px; background: var(--paper); box-shadow: 0 -8px 0 var(--paper); font-size: 12px; font-weight: 700; }
 .project-delete-all label { display: flex; gap: 11px; align-items: center; cursor: pointer; }
 .project-delete-names { max-height: 220px; margin: 0 0 14px; padding: 12px 12px 12px 30px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
@@ -3623,6 +3623,8 @@ body.briefing-v2 .briefing-data-dock :is(.briefing-select__add-slides, .briefing
 .stac-search [hidden], .stac-search .form-note:empty { display: none; }
 .stac-search :is(.field, .form-note) { margin: 0; }
 .stac-search .field-grid { gap: 12px; }
+.stac-search__other { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.stac-search__other .connection-actions { margin: 0; }
 .stac-search__box { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; }
 .stac-search__box legend { padding: 0 0 6px; color: var(--muted); font-size: 12px; }
 .stac-search__results { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: var(--ui-radius-small, 6px); background: var(--surface); }

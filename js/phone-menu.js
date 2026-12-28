@@ -37,7 +37,7 @@ export const PHONE_MENU = {
       fold('<span data-i18n="menu:tools.databaseTools">Database tools</span>', ["tools-spatial-analysis", "tools-sql-workspace", "tools-duckdb-query", "data-duckdb", "data-postgis"]),
       fold('<span data-i18n="menu:tools.chartTools">Chart tools</span>', ["tools-chart-line-area", "tools-chart-bar-column", "tools-chart-scatter-bubble", "tools-chart-distribution-composition", "tools-chart-3d", "tools-chart-map", "tools-chart-custom", "tools-infographics"]),
       fold('<span data-i18n="menu:phone.guides">Guides</span>', ["tools-walkthrough", "welcome-toggle", "guide-cinematic"]),
-      fold('<span data-i18n="menu:phone.more">More</span>', ["tools-connections", "tools-custom", "game-dragons"]),
+      fold('<span data-i18n="menu:phone.more">More</span>', ["tools-connections", "tools-stac-search", "tools-custom", "game-dragons"]),
     ],
   },
 };

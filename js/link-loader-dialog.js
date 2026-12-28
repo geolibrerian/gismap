@@ -3,7 +3,7 @@
 // it looks like and why, and the add button hands it to the loader GISMap
 // already has for that type. "Open as" overrides the guess.
 
-import { LINK_TYPES, detectLink, linkTypeOptions } from "./data-link-detect.js?v=0.115.0-stac";
+import { LINK_TYPES, detectLink, linkTypeOptions } from "./data-link-detect.js?v=0.115.1-stac-menu";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 

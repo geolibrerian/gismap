@@ -1037,6 +1037,10 @@
     "phone.more": {
       "status": "checked",
       "src": "d47d7cb0e4f8"
+    },
+    "tools.searchStacCatalogs": {
+      "status": "checked",
+      "src": "3df53207db09"
     }
   }
 }

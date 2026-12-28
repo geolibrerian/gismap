@@ -6,8 +6,8 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
-- **Search STAC catalogs of imagery.** Paste the address of a STAC API, such as `https://earth-search.aws.element84.com/v1`, under **Add data → Paste a link**. Choose a collection, an area, dates and the most cloud cover, see the scenes found, and add their footprints to the map.
-  - The link of a collection or of a finished search works too, and fills in what it names.
+- **Search STAC catalogs of imagery.** Open **Tools → Search STAC catalogs…** and pick a server: Earth Search, Microsoft Planetary Computer, Copernicus Data Space, NASA VEDA, or the address of another. Choose a collection, an area, dates and the most cloud cover, see the scenes found, and add their footprints to the map.
+  - A STAC link pasted under **Add data** opens the same search. The link of a collection or of a finished search fills in what it names.
   - Footprints are an ordinary GeoJSON layer that repeats the search, so they save, share and refresh. They show where and when scenes were taken; the images themselves are not drawn.
   - The search says when a server holds more scenes than were loaded, ignored the cloud limit, or can't be read from a web page.
 - **Fixed: switching the map engine could lose a layer.** GeoJSON and WMS layers whose address does not show their type, such as a search or an API, disappeared with a message about an invalid ArcGIS resource.
