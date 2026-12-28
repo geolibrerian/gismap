@@ -3,7 +3,7 @@
 // it looks like and why, and the add button hands it to the loader GISMap
 // already has for that type. "Open as" overrides the guess.
 
-import { LINK_TYPES, detectLink, linkTypeOptions } from "./data-link-detect.js?v=0.108.0-captures";
+import { LINK_TYPES, detectLink, linkTypeOptions } from "./data-link-detect.js?v=0.115.0-stac";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
@@ -29,7 +29,7 @@ const wfsTypeName = (url) => { try { const params = new URL(url).searchParams; r
 /**
  * Open the dialog. `loaders` are the app's existing paths:
  * { chooseFile(), addService(config), addGeoParquet(url, title), addCsv(url, name),
- *   browseArcGisDirectory(url), openOgcApi(url), openPmtiles(url), afterAdd(layer) }.
+ *   browseArcGisDirectory(url), openOgcApi(url), openStac(url), openPmtiles(url), afterAdd(layer) }.
  */
 export function openLinkLoader(ui, loaders, { prefill = "", fetchImpl = globalThis.fetch } = {}) {
   ui.openDialog({
@@ -39,7 +39,7 @@ export function openLinkLoader(ui, loaders, { prefill = "", fetchImpl = globalTh
     content: `<div class="link-loader" data-link-loader>
       <section class="link-loader__choice" aria-labelledby="link-loader-link-title">
       <header><h3 id="link-loader-link-title">Paste a link</h3>
-        <p class="form-note" id="link-loader-link-hint">ArcGIS, WMS, WFS, OGC API Features, GeoJSON, GeoParquet, vector tiles, PMTiles, point clouds, photographic captures, CSV or a Google Sheet.</p></header>
+        <p class="form-note" id="link-loader-link-hint">ArcGIS, WMS, WFS, OGC API Features, STAC, GeoJSON, GeoParquet, vector tiles, PMTiles, point clouds, photographic captures, CSV or a Google Sheet.</p></header>
       <input id="link-loader-url" class="link-loader__url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" aria-labelledby="link-loader-link-title" aria-describedby="link-loader-link-hint">
       <p class="form-note" data-link-notes hidden></p>
       <div class="link-loader__card" data-link-card aria-live="polite"></div>
@@ -198,6 +198,7 @@ export function openLinkLoader(ui, loaders, { prefill = "", fetchImpl = globalTh
       }
       if (info.loader === "arcgis-directory") { await loaders.browseArcGisDirectory(url); return; }
       if (info.loader === "ogc-api") { await loaders.openOgcApi(url); return; }
+      if (info.loader === "stac") { await loaders.openStac(url); return; }
       if (info.loader === "pmtiles") { await loaders.openPmtiles(url); return; }
     } catch (error) {
       if (alive()) status(error.message || "The data could not be added.", true);

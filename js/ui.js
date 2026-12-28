@@ -17,16 +17,16 @@ import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
-import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.114.1-vector-files";
-import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.114.1-vector-files";
-import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.114.1-vector-files";
-import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.114.1-vector-files";
+import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.115.0-stac";
+import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.115.0-stac";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.115.0-stac";
+import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.115.0-stac";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.110.2-examples";
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.114.0-analysis-units";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.110.2-examples";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.114.1-vector-files";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.115.0-stac";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.110.0-skins";
@@ -49,7 +49,7 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.114.1-vector-files";
+import { BriefingSlides } from "./briefing-slides.js?v=0.115.0-stac";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.108.0-captures";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -5085,7 +5085,7 @@ export class UIController {
 
   /** Data › Add data from a link: detect the link's type, then use the loader GISMap has for it. */
   async #openLinkLoader(prefill = "") {
-    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.114.1-vector-files");
+    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.115.0-stac");
     const fillAndRun = (url) => {
       const field = this.dialog.querySelector("[data-connection-url]");
       if (!field) return;
@@ -5145,6 +5145,10 @@ export class UIController {
         // OGC API landing page: strip /collections… so the panel discovers every collection.
         openPostgisPanel(this);
         fillAndRun(url.replace(/\/collections(\/.*)?$/i, ""));
+      },
+      openStac: async (url) => {
+        const { openStacSearch } = await import("./stac-search-panel.js?v=0.115.0-stac");
+        openStacSearch(this, url);
       },
       openPmtiles: async (url) => {
         const { openPmtilesPanel } = await import("./data-connections-panel.js?v=0.95.4-menus");

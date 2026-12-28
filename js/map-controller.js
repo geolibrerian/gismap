@@ -1,7 +1,7 @@
 // Stable application-facing map facade. It owns engine selection and the
 // higher-level workflows that can be expressed with provider-neutral
 // primitives. Renderer adapters stay focused on drawing and interaction.
-import { createEngine, getEngineDefinition, listEngines } from "./engines/engine-registry.js?v=0.114.1-vector-files";
+import { createEngine, getEngineDefinition, listEngines } from "./engines/engine-registry.js?v=0.115.0-stac";
 import { MAP_CONTROLLER_METHODS, METHOD_CAPABILITIES, unsupported } from "./engines/engine-interface.js?v=0.114.1-vector-files";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { TextBoxLayer } from "./text-boxes.js?v=0.65.0-paths";
@@ -132,7 +132,9 @@ export class MapController {
     if (!getEngineDefinition(target)) throw new GisMapError("UNKNOWN_ENGINE", `Unknown map engine: ${target}.`);
     if (!this.engine) throw new GisMapError("NOT_READY", "The map engine has not been initialized yet.");
 
-    const configs = this.getAllLayerConfigs();
+    // Engines report a layer's type as sourceType and take it as serviceType. Without it they guess
+    // from the address, and a GeoJSON or WMS address need not look like one.
+    const configs = this.getAllLayerConfigs().map((config) => ({ ...config, serviceType: config.serviceType || config.sourceType }));
     const local = configs.find((config) => config.local || this.geoParquetSources.has(config.uid));
     if (local) throw new GisMapError("UNSUPPORTED_LAYER_TYPE", `“${local.title || "A local layer"}” is stored only in this browser and cannot move between map engines.`);
 

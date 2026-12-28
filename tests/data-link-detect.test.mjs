@@ -98,14 +98,16 @@ test("stage 2 confirms ArcGIS, reports sign-in and CORS failures, and never send
   assert.equal(directory.best.type, "arcgis-directory");
 });
 
-test("non-ArcGIS links are not probed", async () => {
+test("a link its own ending explains is not probed; an unknown one is asked once whether it is a STAC server", async () => {
   let calls = 0;
   const result = await detectLink("https://earthquake.usgs.gov/feed/all_week.geojson", { fetchImpl: async () => { calls += 1; throw new Error("no"); } });
   assert.equal(calls, 0);
   assert.equal(result.best.type, "geojson");
   assert.equal(result.verified, false);
   const unknown = await detectLink("https://example.org/page", { fetchImpl: async () => { calls += 1; } });
+  assert.equal(calls, 1);
   assert.equal(unknown.best, null);
+  assert.equal(unknown.details, null, "a page that can't be read stays simply unknown");
 });
 
 test("a superseded detection can be cancelled", async () => {

@@ -3618,6 +3618,25 @@ body.briefing-v2 .briefing-data-dock :is(.briefing-select__add-slides, .briefing
 .link-loader__layers small, .link-loader__alternatives { color: var(--muted); }
 .link-loader .is-error, [data-link-status].is-error { color: var(--danger, #b42318); }
 
+/* STAC search: the terms, the scenes found, then the button that adds them. */
+.stac-search { display: grid; gap: 12px; }
+.stac-search [hidden], .stac-search .form-note:empty { display: none; }
+.stac-search :is(.field, .form-note) { margin: 0; }
+.stac-search .field-grid { gap: 12px; }
+.stac-search__box { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; }
+.stac-search__box legend { padding: 0 0 6px; color: var(--muted); font-size: 12px; }
+.stac-search__results { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: var(--ui-radius-small, 6px); background: var(--surface); }
+.stac-search__results:focus-visible { outline: 2px solid var(--green-2); outline-offset: 2px; }
+.stac-search__results table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.stac-search__results :is(th, td) { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.stac-search__results th { position: sticky; top: 0; color: var(--muted); background: var(--surface); }
+.stac-search__results .form-note { padding: 8px 10px; }
+.stac-search .is-error { color: var(--danger, #b42318); }
+@media (max-width: 600px) {
+  .stac-search__box { grid-template-columns: 1fr 1fr; }
+  .stac-search .connection-actions button { flex: 1 1 100%; min-height: 44px; }
+}
+
 /* Flow Map on the live map: legend and controls for the 3D arcs */
 .flow-map-card { position: absolute; left: max(14px, env(safe-area-inset-left, 0px)); bottom: 36px; z-index: 6; width: min(290px, calc(100% - 28px)); max-height: min(58%, 420px); overflow-y: auto; display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: var(--ui-radius, 10px); background: var(--surface); color: var(--ink); box-shadow: var(--ui-panel-shadow, 0 12px 30px rgb(0 0 0 / 18%)); font: 13px/1.45 var(--ui-font, sans-serif); }
 .flow-map-card header { display: grid; gap: 2px; }

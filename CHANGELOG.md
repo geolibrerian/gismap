@@ -6,6 +6,11 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Search STAC catalogs of imagery.** Paste the address of a STAC API, such as `https://earth-search.aws.element84.com/v1`, under **Add data → Paste a link**. Choose a collection, an area, dates and the most cloud cover, see the scenes found, and add their footprints to the map.
+  - The link of a collection or of a finished search works too, and fills in what it names.
+  - Footprints are an ordinary GeoJSON layer that repeats the search, so they save, share and refresh. They show where and when scenes were taken; the images themselves are not drawn.
+  - The search says when a server holds more scenes than were loaded, ignored the cloud limit, or can't be read from a web page.
+- **Fixed: switching the map engine could lose a layer.** GeoJSON and WMS layers whose address does not show their type, such as a search or an API, disappeared with a message about an invalid ArcGIS resource.
 - **Open GPX, FlatGeobuf, TopoJSON, GML and DXF files.** Drag one onto the map, or choose **Add data → Choose a file** in the Layers panel, on both map engines. The first one takes a little longer, while the reader downloads.
   - A file with several layers, or with points, lines and areas mixed together, becomes several map layers. GPX files give waypoints, routes and tracks.
   - DXF drawings do not say where on Earth they are, so the app asks for their coordinate system, and remembers it in the project.

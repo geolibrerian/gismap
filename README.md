@@ -227,6 +227,7 @@ versions are independent and need not match the application version.
 - `js/gismap-core.js` — pure client-side API for briefing documents, filters, statistics, source inspection, and share encoding
 - `js/briefing-api.js` — binds the pure API to the active GISMap Online project and camera as `globalThis.gisMapOnline.briefing`
 - `js/smart-image.js` — renders portable map PNGs and safely embeds or restores versioned GISMap Online project manifests
+- `js/stac-client.js`, `js/stac-search-panel.js` — search a STAC API by area, date and cloud cover, and add the footprints; see [STAC search](docs/stac-search.md)
 - `js/vector-files.js` — reads local GPX, FlatGeobuf, TopoJSON, GML and DXF files with DuckDB's spatial extension (loaded when needed)
 - `js/geopackage.js` — reads the vector layers of a local GeoPackage with SQLite (sql.js, loaded when needed)
 - `js/duckdb-client.js` — optional, lazily loaded DuckDB-Wasm execution for browser feature records and HTTPS analytical sources
