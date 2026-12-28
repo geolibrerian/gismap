@@ -6,7 +6,7 @@
 // (js/charting-tools.js), so they save with the project and can be edited by hand.
 // Pure apart from the tool handlers, which reach the app through `host`.
 
-import { createAssistantTools, findLayer, textToolInstructions } from "./map-assistant.js?v=0.114.0-vector-files";
+import { createAssistantTools, findLayer, textToolInstructions } from "./map-assistant.js?v=0.114.1-vector-files";
 import { AGGREGATIONS, CHART_PALETTES, CHART_PANEL_PLACEMENTS, CHART_SORTS, CHART_THEMES, CHART_TYPES, chartFields, chartSummary, displayChartRows, recommendCharts } from "./charting-tools.js?v=0.110.2-examples";
 import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.110.0-skins";
 
