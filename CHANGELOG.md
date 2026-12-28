@@ -6,6 +6,8 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Choose the unit for distances in Spatial Analysis.** Buffer, Density clusters and the hexagon side in Hexagon binning now take kilometers, meters, miles or feet. Changing the unit converts the number you typed, and the result message uses the same unit. The choice stays until you reload the page.
+- **Spatial Analysis errors are hard to miss.** When an analysis cannot run, a warning at the top of the panel says which one and why, and a red band runs down the panel's right side. Both go away when you change the form or run it again. Before, the message was small gray text under the button.
 - **Open GeoPackage files.** Drag a `.gpkg` file onto the map, or choose **Add data → Choose a file** in the Layers panel. Each vector layer in it becomes a map layer, on both map engines.
   - Files in other coordinate systems are converted for you. A message says when a layer uses an older system that may be drawn out of place, and when something in the file was left out.
   - The file is read in your browser and is not uploaded. For less common coordinate systems, only the system's code is looked up online.

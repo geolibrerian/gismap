@@ -3,9 +3,10 @@
 import { PLANS, planAnalysis } from "./data/select-plan.js?v=0.105.0-select";
 import { captureSource, openSource } from "./data/source-provider.js?v=0.105.0-select";
 import { LINEAGE_VERSION, sourceReference } from "./data/working-metadata.js?v=0.105.0-select";
+import { formatDistance, formatDistanceLimits } from "./distance-units.js?v=0.114.0-analysis-units";
 import { graphicToGeoJSONFeature } from "./export/export-core.js?v=0.18.2";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
-import { BIN_STATISTICS, binPoints } from "./hex-binning.js?v=0.1.0";
+import { BIN_STATISTICS, binPoints } from "./hex-binning.js?v=0.114.0-analysis-units";
 import { randomPointsByValue } from "./random-points.js?v=0.1.0";
 import { family, located, touching } from "./spatial-predicate.js?v=0.105.0-select";
 import { PROGRESS_LABELS, captureOverlay, streamSelect } from "./spatial-select-job.js?v=0.105.0-select";
@@ -103,16 +104,16 @@ function usable(turf, collection, wanted, label) {
   return wanted === "point" ? turf.flatten(turf.featureCollection(features)) : turf.featureCollection(features);
 }
 
-function number(option, value) {
+function number(option, value, distanceUnit) {
   if (option.optional && (value === undefined || value === null || value === "")) return null;
   const parsed = Number(value ?? option.default);
-  if (!Number.isFinite(parsed) || parsed < option.min || parsed > option.max) throw invalid(`${option.label} must be between ${option.min} and ${option.max}.`);
+  if (!Number.isFinite(parsed) || parsed < option.min || parsed > option.max) throw invalid(`${option.label} must be ${option.unit === "km" ? formatDistanceLimits(option, distanceUnit) : `between ${option.min} and ${option.max}`}.`);
   if (option.integer && !Number.isInteger(parsed)) throw invalid(`${option.label} must be a whole number.`);
   return parsed;
 }
 
-function optionValue(option, value) {
-  if (option.type === "number") return number(option, value);
+function optionValue(option, value, distanceUnit) {
+  if (option.type === "number") return number(option, value, distanceUnit);
   if (option.type === "boolean") return value === undefined || value === null || value === "" ? option.default : value === true || value === "true";
   if (option.type === "choice") {
     const chosen = value ?? option.default;
@@ -145,11 +146,14 @@ function mergeAll(turf, polygons) {
   return turf.union(polygons);
 }
 
-/** Runs one operation on GeoJSON. Returns { collection, summary } with a plain-language summary. */
-export function runSpatialOperation(turf, id, { input, overlay, options = {}, h3 = null } = {}) {
+/**
+ * Runs one operation on GeoJSON. Returns { collection, summary } with a plain-language summary.
+ * Distances in `options` are always kilometers; `distanceUnit` (km, m, mi or ft) is the unit messages use.
+ */
+export function runSpatialOperation(turf, id, { input, overlay, options = {}, h3 = null, distanceUnit = "km" } = {}) {
   const operation = SPATIAL_OPERATIONS.find((item) => item.id === id);
   if (!operation) throw invalid(`Unknown analysis "${id}". Use one of: ${SPATIAL_OPERATION_IDS.join(", ")}.`);
-  const values = Object.fromEntries(operation.options.map((option) => [option.name, optionValue(option, option.name === "method" && id === "hexbin" ? hexbinMethod(options) : options[option.name])]));
+  const values = Object.fromEntries(operation.options.map((option) => [option.name, optionValue(option, option.name === "method" && id === "hexbin" ? hexbinMethod(options) : options[option.name], distanceUnit)]));
   const source = usable(turf, toFeatureCollection(input), operation.input, operation.label);
   const count = source.features.length;
   let others = null;
@@ -175,7 +179,7 @@ export function runSpatialOperation(turf, id, { input, overlay, options = {}, h3
       return done(source.features.map((feature) => {
         const zone = turf.buffer(feature, values.distanceKm, { units: "kilometers", steps: 16 });
         return zone && { ...unwrapped(zone), properties: { ...feature.properties } };
-      }), `Buffered ${count} features by ${values.distanceKm} km.`);
+      }), `Buffered ${count} features by ${formatDistance(values.distanceKm, distanceUnit)}.`);
     case "dissolve": {
       const flat = turf.flatten(source);
       if (values.field && !flat.features.some((feature) => Object.hasOwn(feature.properties || {}, values.field))) throw invalid(`No feature has the field "${values.field}".`);
@@ -210,7 +214,7 @@ export function runSpatialOperation(turf, id, { input, overlay, options = {}, h3
       return done(result.features, `${clusters.size} clusters from ${count} points; ${result.features.filter((feature) => feature.properties.dbscan === "noise").length} are noise.`);
     }
     case "hexbin": {
-      const result = binPoints({ turf, h3, points: source, area: others, method: values.method, resolution: values.resolution, cellKm: values.cellKm, statistic: values.statistic, field: values.field, keepEmpty: values.keepEmpty });
+      const result = binPoints({ turf, h3, points: source, area: others, method: values.method, resolution: values.resolution, cellKm: values.cellKm, distanceUnit, statistic: values.statistic, field: values.field, keepEmpty: values.keepEmpty });
       return { ...result, binning: { ...result.metadata, styleField: result.styleField, extrude: values.extrude } };
     }
     case "random-points": {
@@ -450,15 +454,16 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
   return Object.freeze({
     operations: () => structuredClone(SPATIAL_OPERATIONS),
     /**
-     * run(operation, { input, overlay, options, addToMap = true, title, output, signal }): input and overlay are a
+     * run(operation, { input, overlay, options, addToMap = true, title, output, signal, distanceUnit }): input and overlay are a
      * layer id or title, "drawings", GeoJSON, or a selection snapshot. Over the feature limit the result is
      * labelled "(incomplete)". Naming an `output` ({ kind: "temporary", title }) asks for a complete result
      * or an error, unless it also says `allowIncomplete: true`. `signal` cancels while features are read.
+     * Distances in `options` are kilometers; `distanceUnit` (km, m, mi or ft) is the unit the summary and errors use.
      *
      * Select by location in a service reads only the features near the overlay, so the layer can be any
      * size. Where that cannot be done, the whole layer is read as for other operations.
      */
-    async run(operation, { input, overlay, options = {}, addToMap = true, title, output, signal } = {}) {
+    async run(operation, { input, overlay, options = {}, addToMap = true, title, output, signal, distanceUnit } = {}) {
       signal?.throwIfAborted();
       if (output?.kind && output.kind !== "temporary") throw invalid("Choose a temporary output, then save it as GeoJSON or in a .gisx package.");
       const definition = SPATIAL_OPERATIONS.find((item) => item.id === operation);
@@ -487,7 +492,7 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
       const source = await load(readInput);
       const mask = readOverlay ? await load(readOverlay) : null;
       signal?.throwIfAborted();
-      const { collection, summary, totals, binning, randomPoints } = runSpatialOperation(turf, operation, { input: source.collection, overlay: mask?.collection, options, h3 });
+      const { collection, summary, totals, binning, randomPoints } = runSpatialOperation(turf, operation, { input: source.collection, overlay: mask?.collection, options, h3, distanceUnit });
       const truncated = source.truncated || Boolean(mask?.truncated);
       const warnings = [...(source.warnings || []), ...(mask?.warnings || []), ...(refusal ? [`Read the layer from its start instead of searching near the overlay: ${refusal.message}`] : [])];
       const notes = `${source.note || ""}${mask?.note || ""}${refusal && truncated ? ` ${warnings.at(-1)}` : ""}`;

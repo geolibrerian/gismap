@@ -3,7 +3,9 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 import { runSpatialOperation, SPATIAL_OPERATIONS, toFeatureCollection } from "../js/spatial-analysis.js";
+import { DISTANCE_UNITS, distanceLimits, formatDistance, fromKilometers, startingDistance, toKilometers } from "../js/distance-units.js";
 import { validateMapSpec } from "../js/map-spec.js";
+import { analysisAlert } from "../js/spatial-analysis-panel.js";
 
 const sandbox = {};
 sandbox.globalThis = sandbox; sandbox.self = sandbox;
@@ -75,4 +77,64 @@ test("map specs keep valid analysis steps and warn about the rest", () => {
   ] });
   assert.equal(spec.analysis.length, 1);
   assert.equal(issues.filter((issue) => issue.path.startsWith("analysis")).length, 2);
+});
+
+test("distances convert between units, and back to the same kilometers", () => {
+  assert.equal(toKilometers(5, "mi"), 8.04672);
+  assert.equal(fromKilometers(1, "mi"), 0.621371);
+  assert.equal(fromKilometers(12, "m"), 12000);
+  assert.equal(fromKilometers(1.5, "km"), 1.5);
+  for (const { id } of DISTANCE_UNITS) for (const typed of [0.5, 1, 12, 500, 1234.5]) assert.equal(fromKilometers(toKilometers(typed, id), id), typed, `${typed} ${id}`);
+  assert.equal(startingDistance(1, "mi"), 0.6);
+  assert.equal(startingDistance(10, "m"), 10000);
+  assert.equal(formatDistance(20000, "ft"), "65,616,798 ft", "whole digits are not rounded away");
+  assert.throws(() => toKilometers(1, "furlong"), /km, m, mi, ft/);
+});
+
+test("distance limits hold in every unit", () => {
+  const options = SPATIAL_OPERATIONS.flatMap((operation) => operation.options.filter((option) => option.unit === "km").map((option) => [operation, option]));
+  assert.deepEqual(options.map(([operation]) => operation.id), ["buffer", "dbscan", "hexbin"]);
+  const [, buffer] = options[0];
+  for (const { id } of DISTANCE_UNITS) {
+    const { min, max } = distanceLimits(buffer, id);
+    assert.ok(toKilometers(min, id) >= buffer.min && toKilometers(min, id) < buffer.min * 1.001, `smallest ${id}`);
+    assert.ok(toKilometers(max, id) <= buffer.max && toKilometers(max, id) > buffer.max * 0.999, `largest ${id}`);
+    run("buffer", points, { options: { distanceKm: toKilometers(min, id) }, distanceUnit: id });
+  }
+  assert.throws(() => run("buffer", points, { options: { distanceKm: toKilometers(30000, "mi") }, distanceUnit: "mi" }), /Distance must be between 0\.000621372 and 24,854\.8 mi\./);
+  assert.throws(() => run("kmeans", points, { options: { clusters: 1 } }), /Clusters must be between 2 and 100\./);
+});
+
+test("results are described in the chosen unit and measured in kilometers", () => {
+  const miles = run("buffer", points, { options: { distanceKm: toKilometers(5, "mi") }, distanceUnit: "mi" });
+  assert.equal(miles.summary, "Buffered 4 features by 5 mi.");
+  assert.deepEqual(miles.collection, run("buffer", points, { options: { distanceKm: 8.04672 } }).collection);
+  assert.equal(run("buffer", points, { options: { distanceKm: 5 } }).summary, "Buffered 4 features by 5 km.");
+  const bins = run("hexbin", points, { options: { cellKm: toKilometers(200, "mi") }, distanceUnit: "mi" });
+  assert.match(bins.summary, /side 200 mi/);
+  assert.equal(bins.collection.features[0].properties.cell_side_mi, 200);
+  assert.equal(bins.collection.features[0].properties.cell_side_km, toKilometers(200, "mi"));
+  assert.ok(!("cell_side_mi" in run("hexbin", points, { options: { cellKm: 300 } }).collection.features[0].properties));
+});
+
+test("a failed run shows a warning at the top, and cancelling does not", () => {
+  const host = { innerHTML: "", scrolled: 0, scrollIntoView() { this.scrolled += 1; } };
+  const alert = analysisAlert(host);
+  let failure;
+  try { run("hexbin", polygons); } catch (error) { failure = error; }
+  assert.equal(alert.show("Hexagon binning", failure), true);
+  assert.match(host.innerHTML, /<svg[^>]*aria-hidden="true"/);
+  assert.match(host.innerHTML, /<strong>Hexagon binning could not run<\/strong><p>Hexagon binning needs point features\.<\/p>/);
+  assert.equal(host.scrolled, 1);
+  alert.clear();
+  assert.equal(host.innerHTML, "");
+  assert.equal(alert.show("Buffer", new DOMException("Stopped", "AbortError")), false);
+  assert.equal(host.innerHTML, "");
+  alert.show("Buffer", new Error("<img src=x>"));
+  assert.ok(!host.innerHTML.includes("<img"));
+
+  const panel = readFileSync(new URL("../js/spatial-analysis-panel.js", import.meta.url), "utf8");
+  assert.match(panel, /<div class="workspace-tool spatial-analysis">\s*<div class="spatial-analysis__alert" data-analysis-alert role="alert"><\/div>/, "the warning comes first");
+  const css = readFileSync(new URL("../css/app.css", import.meta.url), "utf8");
+  assert.match(css, /\.dialog__content:has\(\.spatial-analysis__alert:not\(:empty\)\) \{[^}]*var\(--danger\)[^}]*box-shadow: inset/);
 });

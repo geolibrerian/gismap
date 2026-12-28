@@ -3498,6 +3498,17 @@ body.briefing-v2 .briefing-data-dock :is(.briefing-select__add-slides, .briefing
 
 .spatial-analysis { display: grid; gap: 10px; }
 .spatial-analysis__draw { border: 1px solid var(--line, #8884); border-radius: 6px; padding: 8px; }
+.spatial-analysis__distance { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 10em); gap: 8px; }
+/* Empty, the warning stays in the page for screen readers but takes no row. */
+.spatial-analysis__alert:empty { position: absolute; }
+.spatial-analysis__alert:not(:empty) { display: flex; gap: 10px; padding: 12px; border: 1px solid var(--analysis-danger); border-radius: var(--ui-radius-small, 8px); background: color-mix(in srgb, var(--analysis-red) 18%, var(--surface)); scroll-margin: 24px; }
+.spatial-analysis__alert svg { flex: none; color: var(--analysis-danger); }
+.spatial-analysis__alert strong { display: block; color: var(--ink); }
+.spatial-analysis__alert p { margin: 2px 0 0; color: var(--ink); overflow-wrap: anywhere; }
+/* The band is on the scrolling box, so it runs the panel's full height and stays put as the form scrolls.
+   Some dark skins have a peach --danger, which fades to beige as a tint, and some a deep one, which is faint
+   as a line: so the fills lean toward red, and the lines toward the text color. */
+.dialog__content:has(.spatial-analysis__alert:not(:empty)) { --analysis-red: color-mix(in srgb, var(--danger), #e0243a); --analysis-danger: color-mix(in srgb, var(--analysis-red) 80%, var(--ink)); box-shadow: inset -4px 0 0 var(--analysis-danger), inset -12px 0 0 color-mix(in srgb, var(--analysis-red) 45%, var(--surface)); }
 .spatial-analysis__done { position: fixed; z-index: 60; left: 50%; bottom: 24px; transform: translateX(-50%); }
 
 /* Map link loading: one stage per layer and analysis step, with real counts (load-progress.js). */

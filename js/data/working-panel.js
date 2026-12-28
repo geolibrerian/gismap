@@ -52,7 +52,7 @@ export function openWorkingDialog(ui, { uid, scope = "selected", where } = {}) {
         { label: "Save as GeoJSON", handler: () => saveWorkingFile(map, added) },
         { label: "Table", handler: () => { close(); ui.events.publish("table:open", { uid: added }); } },
         { label: "Use in analysis", handler: async () => {
-          const { openSpatialAnalysis } = await import("../spatial-analysis-panel.js?v=0.105.0-select");
+          const { openSpatialAnalysis } = await import("../spatial-analysis-panel.js?v=0.114.0-analysis-units");
           openSpatialAnalysis(ui, globalThis.gisMapOnline.analysis, { input: added });
         } },
         { label: "Done", primary: true, handler: close },
