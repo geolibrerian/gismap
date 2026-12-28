@@ -6,6 +6,7 @@
 // a number, and value_count, how many did. A cell with no numbers has null
 // statistics, never zero. Density divides by the cell's own area, which is never
 // clipped, so H3 cells stay true to their IDs.
+import { formatDistance, fromKilometers } from "./distance-units.js?v=0.114.0-analysis-units";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 
 export const BIN_METHODS = Object.freeze(["h3", "turf"]);
@@ -69,7 +70,7 @@ function bucketIndex(boxes) {
  * an optional FeatureCollection of polygons that limits the study area.
  * Returns { collection, summary, styleField, metadata }.
  */
-export function binPoints({ turf, h3, points, area = null, method = "h3", resolution = 7, cellKm = 10, statistic = "count", field = "", keepEmpty = false }) {
+export function binPoints({ turf, h3, points, area = null, method = "h3", resolution = 7, cellKm = 10, distanceUnit = "km", statistic = "count", field = "", keepEmpty = false }) {
   if (!BIN_METHODS.includes(method)) throw invalidMessage(`Method must be one of: ${BIN_METHODS.join(", ")}.`);
   if (!BIN_STATISTICS.includes(statistic)) throw invalidMessage(`Statistic must be one of: ${BIN_STATISTICS.join(", ")}.`);
   field = String(field || "").trim();
@@ -148,7 +149,7 @@ export function binPoints({ turf, h3, points, area = null, method = "h3", resolu
     }
     if (keepEmpty) grid.forEach((_, index) => cellFor(index));
     geometryOf = (index) => grid[index].geometry;
-    identity = (index) => ({ cell_id: `hex-${index}`, cell_side_km: cellKm });
+    identity = (index) => ({ cell_id: `hex-${index}`, cell_side_km: cellKm, ...(distanceUnit === "km" ? {} : { [`cell_side_${distanceUnit}`]: fromKilometers(cellKm, distanceUnit) }) });
     cellArea = (index) => turf.area(grid[index]) / 1e6;
   }
 
@@ -171,7 +172,7 @@ export function binPoints({ turf, h3, points, area = null, method = "h3", resolu
     return { type: "Feature", properties, geometry: geometryOf(key) };
   });
   const emptyCells = features.filter((feature) => feature.properties.point_count === 0).length;
-  const scale = method === "h3" ? `H3 resolution ${resolution}, about ${round(h3.getHexagonAreaAvg(resolution, "km2"), 3).toLocaleString("en-US")} km² each` : `side ${cellKm} km`;
+  const scale = method === "h3" ? `H3 resolution ${resolution}, about ${round(h3.getHexagonAreaAvg(resolution, "km2"), 3).toLocaleString("en-US")} km² each` : `side ${formatDistance(cellKm, distanceUnit)}`;
   const notes = [
     skipped.invalidCoordinates && `${plural(skipped.invalidCoordinates, "point")} had invalid coordinates`,
     skipped.outsideArea && `${plural(skipped.outsideArea, "point")} fell outside the study area`,

@@ -1,13 +1,33 @@
 // Tools > Spatial Analysis: choose layers or drawings, draw on the map, add the result as a layer.
-import { saveWorkingFile } from "./data/working-panel.js?v=0.105.0-select";
+import { saveWorkingFile } from "./data/working-panel.js?v=0.114.0-analysis-units";
 import { captureSource } from "./data/source-provider.js?v=0.105.0-select";
-import { SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.105.0-select";
+import { DISTANCE_UNITS, distanceLimits, fromKilometers, startingDistance, toKilometers } from "./distance-units.js?v=0.114.0-analysis-units";
+import { SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.114.0-analysis-units";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 const GEOMETRY_NOTE = { polygon: "polygons", point: "points", any: "any geometry" };
 const MULTI_CLICK_HINT = "Click to add points, then double-click to finish.";
 const DRAW_HINTS = { point: "Click the map to place the point.", polyline: MULTI_CLICK_HINT, polygon: MULTI_CLICK_HINT, rectangle: "Drag on the map to draw the rectangle." };
 const DRAW_TYPES = [["point", "Point"], ["polyline", "Line"], ["polygon", "Polygon"], ["rectangle", "Rectangle"]];
+const ALERT_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19L12 3.5Z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>';
+/** The unit distances are typed in, kept until the page is reloaded. */
+let distanceUnit = "km";
+
+/**
+ * The warning at the top of the panel; css/app.css also draws the red band beside the form while it has
+ * content. `show` returns false for a cancelled run, which is not an error.
+ */
+export function analysisAlert(host) {
+  return {
+    clear: () => { if (host.innerHTML) host.innerHTML = ""; },
+    show: (label, error) => {
+      if (error?.name === "AbortError") return false;
+      host.innerHTML = `${ALERT_ICON}<div><strong>${escapeHtml(label)} could not run</strong><p>${escapeHtml(error?.message || "Something went wrong. Check the inputs and try again.")}</p></div>`;
+      host.scrollIntoView({ block: "nearest" });
+      return true;
+    },
+  };
+}
 
 /** `preset` picks the operation and input to start with, as a layer card's Hexagon map does. */
 export function openSpatialAnalysis(ui, analysis, preset = {}) {
@@ -17,6 +37,7 @@ export function openSpatialAnalysis(ui, analysis, preset = {}) {
     eyebrow: "Tools",
     title: "Spatial Analysis",
     content: `<div class="workspace-tool spatial-analysis">
+      <div class="spatial-analysis__alert" data-analysis-alert role="alert"></div>
       <label class="field"><span>Analysis</span><select data-analysis-operation>${operationOptions}</select></label>
       <p class="form-note" data-analysis-description></p>
       <label class="field"><span>Input</span><select data-analysis-input></select></label>
@@ -41,6 +62,7 @@ export function openSpatialAnalysis(ui, analysis, preset = {}) {
   const root = ui.dialog.querySelector(".spatial-analysis");
   const get = (name) => root.querySelector(`[data-analysis-${name}]`);
   const controller = ui.mapController;
+  const alert = analysisAlert(get("alert"));
   const current = () => SPATIAL_OPERATIONS.find((item) => item.id === get("operation").value);
   const sources = (optional = false) => {
     const count = controller.getDrawings().length;
@@ -59,9 +81,34 @@ export function openSpatialAnalysis(ui, analysis, preset = {}) {
     if (option.type === "field") return `<input ${data} type="text" list="spatial-analysis-fields" autocomplete="off" />`;
     return `<input ${data} type="text" />`;
   };
-  const optionMarkup = (option) => option.type === "boolean"
+  // Distances are typed in the chosen unit. `data-km` keeps the exact kilometers behind a converted
+  // number, so changing the unit back and forth does not wear it down; typing replaces it.
+  const isDistance = (option) => option?.unit === "km";
+  const distanceMarkup = (option) => {
+    const id = `spatial-analysis-${option.name}`;
+    const { min, max } = distanceLimits(option, distanceUnit);
+    return `<div class="field" data-option-row="${option.name}"><span><label for="${id}">${escapeHtml(option.label)}</label></span><div class="spatial-analysis__distance">
+      <input id="${id}" data-option="${option.name}" data-distance type="number" value="${startingDistance(option.default, distanceUnit)}" min="${min}" max="${max}" step="any" />
+      <select data-distance-unit aria-label="${escapeHtml(option.label)} unit">${DISTANCE_UNITS.map((unit) => `<option value="${unit.id}"${unit.id === distanceUnit ? " selected" : ""}>${unit.label}</option>`).join("")}</select>
+    </div></div>`;
+  };
+  const distanceKm = (field) => (field.dataset.km ? Number(field.dataset.km) : toKilometers(Number(field.value), distanceUnit));
+  const setDistance = (field, km) => {
+    field.value = fromKilometers(km, distanceUnit);
+    field.dataset.km = km;
+  };
+  const changeUnit = (unit) => {
+    const fields = [...get("options").querySelectorAll("[data-distance]")];
+    const distances = fields.map((field) => (field.value === "" ? null : distanceKm(field)));
+    distanceUnit = unit;
+    fields.forEach((field, index) => {
+      Object.assign(field, distanceLimits(current().options.find((option) => option.name === field.dataset.option), unit));
+      if (distances[index] !== null) setDistance(field, distances[index]);
+    });
+  };
+  const optionMarkup = (option) => isDistance(option) ? distanceMarkup(option) : option.type === "boolean"
     ? `<label class="display-checkbox" data-option-row="${option.name}"><input data-option="${option.name}" type="checkbox"${option.default ? " checked" : ""} /><span>${escapeHtml(option.label)}</span></label>`
-    : `<label class="field" data-option-row="${option.name}"><span>${escapeHtml(option.label)}${option.unit ? ` (${option.unit})` : ""}</span>${optionInput(option)}</label>`;
+    : `<label class="field" data-option-row="${option.name}"><span>${escapeHtml(option.label)}</span>${optionInput(option)}</label>`;
   // An option with `when` shows only while the options it depends on have one of the listed values.
   const syncOptions = () => {
     for (const option of current().options.filter((item) => item.when)) {
@@ -96,7 +143,14 @@ export function openSpatialAnalysis(ui, analysis, preset = {}) {
     // An optional overlay starts at None, whatever the last operation's overlay was.
     if (current().overlayOptional) get("overlay").value = "";
   });
-  get("options").addEventListener("change", syncOptions);
+  get("options").addEventListener("change", (event) => {
+    if (event.target.matches("[data-distance-unit]")) changeUnit(event.target.value);
+    syncOptions();
+  });
+  get("options").addEventListener("input", (event) => { if (event.target.matches("[data-distance]")) delete event.target.dataset.km; });
+  // A warning is about the form as it was run, so any change to the form takes it away.
+  for (const type of ["input", "change"]) root.addEventListener(type, alert.clear);
+  root.addEventListener("click", (event) => { if (event.target.closest("[data-analysis-draw], [data-analysis-clear], [data-next], [data-overlay]")) alert.clear(); });
   get("input").addEventListener("change", refreshFields);
   root.querySelectorAll("[data-analysis-draw]").forEach((button) => button.addEventListener("click", () => {
     controller.draw(button.dataset.analysisDraw);
@@ -121,7 +175,10 @@ export function openSpatialAnalysis(ui, analysis, preset = {}) {
   get("run").addEventListener("click", async () => {
     const operation = current();
     const output = get("output");
-    const options = Object.fromEntries([...root.querySelectorAll("[data-option]")].filter((field) => !field.closest("[hidden]") && (field.type === "checkbox" || field.value !== "")).map((field) => [field.dataset.option, field.type === "checkbox" ? field.checked : field.value]));
+    const options = Object.fromEntries([...root.querySelectorAll("[data-option]")].filter((field) => !field.closest("[hidden]") && (field.type === "checkbox" || field.value !== "")).map((field) => [field.dataset.option, field.type === "checkbox" ? field.checked : field.matches("[data-distance]") ? distanceKm(field) : field.value]));
+    const unit = distanceUnit;
+    alert.clear();
+    get("result-actions").innerHTML = "";
     output.textContent = "Running…";
     get("run").disabled = true;
     get("cancel").hidden = false;
@@ -141,7 +198,7 @@ export function openSpatialAnalysis(ui, analysis, preset = {}) {
       const title = get("name").value.trim() || undefined;
       const input = get("input").value;
       const overlay = operation.overlay && get("overlay").value ? get("overlay").value : undefined;
-      const result = await analysis.run(operation.id, { title, input, overlay, options, signal: job.signal, ...(searchable(operation, input, overlay) ? { output: { kind: "temporary", title } } : {}) });
+      const result = await analysis.run(operation.id, { title, input, overlay, options, distanceUnit: unit, signal: job.signal, ...(searchable(operation, input, overlay) ? { output: { kind: "temporary", title } } : {}) });
       output.textContent = result.layer ? `${result.layer.title} · ${result.featureCount.toLocaleString()} features · Temporary · ${result.truncated ? "Incomplete" : "Complete"}. ${result.summary}` : result.summary;
       const actions = get("result-actions");
       actions.innerHTML = result.layer ? '<button type="button" data-next>Use as input</button> <button type="button" data-overlay>Use as overlay</button> <button type="button" data-table>Table</button> <button type="button" data-save>Save as GeoJSON</button>' : "";
@@ -154,7 +211,7 @@ export function openSpatialAnalysis(ui, analysis, preset = {}) {
       ui.toast(result.summary);
       refreshSources();
     } catch (error) {
-      output.textContent = error.name === "AbortError" ? "Cancelled. No layer was added." : error.message;
+      output.textContent = alert.show(operation.label, error) ? "" : "Cancelled. No layer was added.";
     } finally {
       following.remove();
       job = null;
@@ -171,7 +228,8 @@ export function openSpatialAnalysis(ui, analysis, preset = {}) {
   refreshFields();
   for (const [name, value] of Object.entries(preset.options || {})) {
     const input = root.querySelector(`[data-option="${name}"]`);
-    if (input) input.value = value;
+    if (input?.matches("[data-distance]")) setDistance(input, Number(value));
+    else if (input) input.value = value;
   }
   const refresh = setInterval(() => {
     if (!root.isConnected) clearInterval(refresh);
