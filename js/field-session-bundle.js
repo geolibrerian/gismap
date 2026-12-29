@@ -1,6 +1,6 @@
 // Portable, versioned field-session representation. No browser storage details
 // or attachments are included. Validate every field before modifying a project.
-import { normalizeNotes } from './map-notes.js?v=0.110.2-examples';
+import { normalizeNotes } from './map-notes.js?v=0.121.0-skin-name';
 export const FIELD_BUNDLE_VERSION = '1.0';
 const SESSION_KEYS = ['id', 'title', 'description', 'collector', 'projectId', 'createdAt', 'updatedAt'];
 function string(value, name, max, required = false) {

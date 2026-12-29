@@ -3,10 +3,10 @@ import { isDateField } from "./briefing-timeline-dates.js?v=0.108.0-captures";
 import { generateTimeline } from "./briefing-timeline.js?v=0.108.0-captures";
 import { extentToBounds, generateGridAtlas } from "./briefing-grid-atlas.js?v=0.108.0-captures";
 import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.108.0-captures";
-import core, { normalizeBriefing, updateSlide, validateBriefingDocument } from "./gismap-core.js?v=0.114.0-analysis-units";
-import { createShareLink } from "./map-share.js?v=0.117.0-glass";
+import core, { normalizeBriefing, updateSlide, validateBriefingDocument } from "./gismap-core.js?v=0.121.0-skin-name";
+import { createShareLink } from "./map-share.js?v=0.121.0-skin-name";
 import { GisMapError, layerLoadError, toGisMapError } from "./gismap-errors.js?v=0.54.0-print";
-import { featureLayerUrl } from "./field-task-share.js?v=0.110.2-examples";
+import { featureLayerUrl } from "./field-task-share.js?v=0.121.0-skin-name";
 import { brandedQrFile, printPalette } from "./pdf-document.js?v=0.110.0-skins";
 
 const clone = (value) => structuredClone(value);

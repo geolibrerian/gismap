@@ -25,7 +25,7 @@ export const BASEMAPS = Object.freeze([
   { id: "open-positron", label: "Positron (light)", group: "OpenFreeMap", engine: "maplibre", arcgis: "gray-vector" },
   { id: "open-dark", label: "Dark", group: "OpenFreeMap", engine: "maplibre", arcgis: "dark-gray-vector" },
   { id: "open-fiord", label: "Fiord", group: "OpenFreeMap", engine: "maplibre", arcgis: "dark-gray-vector" },
-  { id: "skin", label: "Skin (follows the look)", group: "Styled by the skin", engine: "any" },
+  { id: "skin", label: "Match Interface Skin", group: "Interface Skin", engine: "any" },
 ].map((entry) => Object.freeze(entry)));
 
 export const BASEMAP_IDS = Object.freeze(BASEMAPS.map(({ id }) => id));

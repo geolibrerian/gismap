@@ -6,13 +6,13 @@
 import { madeWithForPage, madeWithHtml } from "../../made-with.js?v=0.65.8-made-with";
 import { tourChapterPoint, tourMarkerDataUrl } from "../tour-markers.js?v=0.65.9-tourpins";
 import { localSourceType, parseLocalVectorFile } from "../../local-vector-import.js?v=0.116.0-autosave";
-import { arcgisMetadata } from "../../source-inspector.js?v=0.110.2-examples";
+import { arcgisMetadata } from "../../source-inspector.js?v=0.121.0-skin-name";
 import { MARKER_SYMBOLS, chooseStyleField, compileRenderer, markerSymbolName, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.103.4-markers";
 import { GisMapError } from "../../gismap-errors.js?v=0.54.0-print";
 import { DEFAULT_LIMITS } from "../../data/memory-profile.js?v=0.104.0-memory";
 import { ENGINE_CAPABILITIES, unsupported } from "../engine-interface.js?v=0.116.0-autosave";
 import { loadArcGISRuntime } from "./arcgis-loader.js?v=0.38.0";
-import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0.53.0-gallery1";
+import { basemapOnEngine, basemapsForEngine } from "../../basemap-catalog.js?v=0.121.0-skin-name";
 import { normalizeSpatialChart } from "../../spatial-chart.js?v=0.71.0-subsurface";
 import { spatialChartArcgis } from "../../spatial-chart-arcgis.js?v=0.71.0-subsurface";
 import { readPointColumns } from "../../point-columns.js?v=0.103.2-point-columns";

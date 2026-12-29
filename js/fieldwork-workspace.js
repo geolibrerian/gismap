@@ -1,4 +1,4 @@
-import { basemapsForEngine, basemapEntry } from './basemap-catalog.js?v=0.53.0-gallery1';
+import { basemapsForEngine, basemapEntry } from './basemap-catalog.js?v=0.121.0-skin-name';
 import { createWorkspacePreferences } from './workspace-preferences.js?v=2';
 
 // One icon family for the shell; all icon-only buttons also have accessible names.

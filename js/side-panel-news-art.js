@@ -96,4 +96,28 @@ function skins() {
   return frame(`<rect class="land" width="${WIDTH}" height="${HEIGHT}"/>${Object.entries(drawings).map(window).join("")}`);
 }
 
-export const STORY_ART = Object.freeze({ skins, trees, vehicles, columns, ai, course });
+/** A map kept in the browser, on top of two earlier ones, with the line that says it was saved. */
+function saving() {
+  const card = (x, y, content = "") => `<g transform="translate(${x} ${y})"><rect class="card" width="188" height="112" rx="7"/><path class="card-line" d="M12 13h52"/>${content}</g>`;
+  const map = `<svg x="8" y="24" width="172" height="80" viewBox="0 0 172 80"><rect class="land" width="172" height="80"/>
+    <g class="contour">${contours(122, 34, 5, 12, 1.4)}</g><path class="river" d="M52-10c-12 26 18 38 4 60s-6 26-10 44"/>
+    <path class="trail" d="M14 62C40 40 70 66 92 46s26-18 40-14"/></svg>${marker("conifer", 24, 80, 28)}${marker("lookout", 142, 52, 30)}`;
+  return frame(`<rect class="land" width="${WIDTH}" height="${HEIGHT}"/><g class="contour">${contours(40, 150, 6, 15, 0.4)}</g>
+    <g opacity=".5">${card(134, 12)}</g><g opacity=".78">${card(110, 23)}</g>${card(86, 34, map)}
+    <rect class="card" x="104" y="130" width="152" height="28" rx="14"/><circle class="saved" cx="121" cy="144" r="7"/><path class="saved-tick" d="m117.5 144 2.5 2.7 4.5-5"/><text class="saved-text" x="135" y="148.5">Local autosaved</text>`);
+}
+
+/** One map across the whole window, softened where the header and side panel lie over it. */
+function glass() {
+  const map = `<rect class="land" width="${WIDTH}" height="${HEIGHT}"/><path class="field" d="M20 96h74l-8 60-78 8Z"/>
+    <g class="contour">${contours(262, 86, 8, 13, 1.8)}</g>
+    <path class="river" d="M96-10c-16 44 34 60 14 104s-20 40-14 84"/>
+    <path class="road-edge" d="M-10 62C60 44 110 74 180 58s110-44 190-22"/><path class="road" d="M-10 62C60 44 110 74 180 58s110-44 190-22"/>
+    <circle class="quake" cx="52" cy="112" r="17"/><circle class="quake" cx="118" cy="34" r="11"/><circle class="quake" cx="206" cy="104" r="12"/><circle class="quake" cx="284" cy="72" r="19"/><circle class="quake" cx="322" cy="130" r="9"/>`;
+  return frame(`<defs><filter id="news-glass-blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4"/></filter><clipPath id="news-glass-panels"><path d="M0 0H${WIDTH}V24H132V${HEIGHT}H0Z"/></clipPath></defs>
+    ${map}<g clip-path="url(#news-glass-panels)"><g filter="url(#news-glass-blur)">${map}</g><rect class="pane" width="${WIDTH}" height="${HEIGHT}"/></g>
+    <path class="pane-edge" d="M${WIDTH} 24H132V${HEIGHT}M0 24H132"/>
+    <rect class="pane-accent" x="12" y="9" width="34" height="6" rx="3"/><path class="pane-line" d="M286 12h22M322 12h22M14 44h52M14 66h92M14 80h74M14 94h84"/><rect class="pane-accent" x="13" y="116" width="58" height="18" rx="5"/>`);
+}
+
+export const STORY_ART = Object.freeze({ saving, glass, skins, trees, vehicles, columns, ai, course });
