@@ -167,6 +167,7 @@ export class ArcGISEngine {
     this.authController = authController;
     this.map = null;
     this.view = null;
+    this.viewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
     this.drawLayer = null;
     this.tourLayer = null;
     this.clickFeedbackLayer = null;
@@ -1080,9 +1081,7 @@ export class ArcGISEngine {
       const started = Date.now();
       while (this.view.updating && Date.now() - started < 8000) await new Promise((resolve) => setTimeout(resolve, 150));
       // A 4:3 crop around the centre keeps the pins in frame on tall phone screens.
-      const width = this.view.width;
-      const height = Math.min(this.view.height, Math.round(width * 0.75));
-      const capture = await this.view.takeScreenshot({ format: "jpg", quality: 82, width: 1200, area: { x: 0, y: Math.round((this.view.height - height) / 2), width, height } });
+      const capture = await this.view.takeScreenshot({ format: "jpg", quality: 82, width: 1200, ...this.#captureArea((width, height) => Math.max(4 / 3, width / height)) });
       return capture?.dataUrl && capture?.data ? { dataUrl: capture.dataUrl, width: capture.data.width, height: capture.data.height } : null;
     } finally {
       this.locationLayer?.graphics.filter((graphic) => graphic.attributes?.kind === "task").forEach((graphic) => this.locationLayer.remove(graphic));
@@ -1109,11 +1108,8 @@ export class ArcGISEngine {
           const started = Date.now();
           await new Promise((resolve) => setTimeout(resolve, 120));
           while (this.view.updating && Date.now() - started < 8000) await new Promise((resolve) => setTimeout(resolve, 150));
-          const viewWidth = this.view.width;
-          const viewHeight = this.view.height;
-          const cropWidth = Math.min(viewWidth, Math.round(viewHeight * aspect));
-          const cropHeight = Math.min(viewHeight, Math.round(cropWidth / aspect));
-          const capture = await this.view.takeScreenshot({ format: "jpg", quality: 84, width: Math.min(width, cropWidth * 2), area: { x: Math.round((viewWidth - cropWidth) / 2), y: Math.round((viewHeight - cropHeight) / 2), width: cropWidth, height: cropHeight } });
+          const crop = this.#captureArea(() => aspect);
+          const capture = await this.view.takeScreenshot({ format: "jpg", quality: 84, width: Math.min(width, crop.area.width * 2), ...crop });
           images.push(capture?.dataUrl && capture?.data ? { dataUrl: capture.dataUrl, width: capture.data.width, height: capture.data.height } : null);
         } catch {
           images.push(null);
@@ -2052,15 +2048,24 @@ export class ArcGISEngine {
     };
   }
 
+  /** Screenshot options for a centred crop, shaped by `shapeOf(width, height)`, of the part of the map no panel covers. */
+  #captureArea(shapeOf) {
+    const { top, right, bottom, left } = this.viewInsets;
+    const width = Math.max(1, this.view.width - left - right), height = Math.max(1, this.view.height - top - bottom);
+    const shape = shapeOf(width, height);
+    const cropWidth = Math.min(width, Math.round(height * shape));
+    const cropHeight = Math.min(height, Math.round(cropWidth / shape));
+    // Without ignorePadding, the SDK stretches an area taken in a padded view.
+    return { ignorePadding: true, area: { x: Math.round(left + (width - cropWidth) / 2), y: Math.round(top + (height - cropHeight) / 2), width: cropWidth, height: cropHeight } };
+  }
+
   async captureImage({ format = "jpg", quality = 82, width = 1200, height = null, aspect = null } = {}) {
     if (!this.view?.takeScreenshot) return null;
     const options = { format, width };
     if (format !== "png") options.quality = quality;
     if (Number.isFinite(aspect) && aspect > 0 && this.view.width && this.view.height) {
-      const cropWidth = Math.min(this.view.width, Math.round(this.view.height * aspect));
-      const cropHeight = Math.min(this.view.height, Math.round(cropWidth / aspect));
-      options.width = Math.min(width, cropWidth * 2);
-      options.area = { x: Math.round((this.view.width - cropWidth) / 2), y: Math.round((this.view.height - cropHeight) / 2), width: cropWidth, height: cropHeight };
+      Object.assign(options, this.#captureArea(() => aspect));
+      options.width = Math.min(width, options.area.width * 2);
     } else if (Number.isFinite(height)) options.height = height;
     const capture = await this.view.takeScreenshot(options);
     return capture?.dataUrl && capture?.data
@@ -2141,13 +2146,21 @@ export class ArcGISEngine {
     return target;
   }
 
-  /** The padding (pixels) the view centres within, or null. */
+  /** The padding (pixels) callers asked the view to centre within, without what panels cover, or null. */
   getViewPadding() {
-    return this.view?.padding ? { ...this.view.padding } : null;
+    const padding = this.view?.padding;
+    return padding ? Object.fromEntries(Object.entries(this.viewInsets).map(([side, inset]) => [side, Math.max(0, (padding[side] || 0) - inset)])) : null;
   }
 
   setViewPadding(padding) {
-    if (this.view) this.view.padding = padding || { top: 0, right: 0, bottom: 0, left: 0 };
+    if (this.view) this.view.padding = Object.fromEntries(Object.entries(this.viewInsets).map(([side, inset]) => [side, (padding?.[side] || 0) + inset]));
+  }
+
+  /** What panels cover of each side: always part of the view's padding. */
+  setViewInsets(insets) {
+    const padding = this.getViewPadding();
+    this.viewInsets = { top: 0, right: 0, bottom: 0, left: 0, ...insets };
+    this.setViewPadding(padding);
   }
 
   /** The element the map draws into. */

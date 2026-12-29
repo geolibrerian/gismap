@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
-const [ui, html, css] = await Promise.all([read("js/ui.js"), read("index.html"), read("css/fieldwork.css")]);
+const [ui, html, css, appCss] = await Promise.all([read("js/ui.js"), read("index.html"), read("css/fieldwork.css"), read("css/app.css")]);
 const dialog = ui.slice(ui.indexOf('<div class="display-settings">'), ui.indexOf('t("settings:display.save"'));
 
 test("every tab has its pane, and every setting saved is in one of them", () => {
@@ -24,7 +24,7 @@ test("a row that waits for another names a checkbox in the dialog", () => {
 });
 
 test("Save stays in view: only the settings scroll, in the window and in the right panel", () => {
-  assert.match(css, /\.app-dialog:has\(\.display-settings\) \.dialog__shell \{ grid-template-rows: auto minmax\(0, 1fr\) auto; \}/);
+  assert.match(appCss, /\n\.dialog__shell \{ display: grid; grid-template-rows: auto minmax\(0, 1fr\) auto; max-height:/, "Every dialog scrolls its content, not itself.");
   assert.match(css, /\.app-dialog--docked:has\(\.display-settings\) \.dialog__shell \{ grid-template-rows: minmax\(0, 1fr\) auto; \}/);
 });
 

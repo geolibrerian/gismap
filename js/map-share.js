@@ -9,7 +9,7 @@ import { normalizeBriefing } from "./briefing-document.js?v=0.108.0-captures";
 import { SHARE_BASEMAPS, SHARE_LAYER_TYPES, sanitizeSharedResourceUrl } from "./share.js?v=0.110.2-examples";
 import { normalizeSkin } from "./skin-catalog.js?v=0.110.0-skins";
 import { decodeBriefing } from "./briefing-share.js?v=0.108.0-captures";
-import { normalizeTextBoxes } from "./text-boxes.js?v=0.65.0-paths";
+import { normalizeTextBoxes } from "./text-boxes.js?v=0.117.0-glass";
 
 const MAX_TEXT_BOXES = 50;
 

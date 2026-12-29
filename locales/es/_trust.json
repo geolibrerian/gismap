@@ -321,6 +321,14 @@
     "display.tabPanels": {
       "status": "checked",
       "src": "d010ff390617"
+    },
+    "display.panelTransparency": {
+      "status": "checked",
+      "src": "ec3c1c0729c3"
+    },
+    "display.panelTransparencyNote": {
+      "status": "checked",
+      "src": "2f42f15b4613"
     }
   },
   "workspace": {

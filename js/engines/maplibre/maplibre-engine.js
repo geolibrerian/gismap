@@ -218,6 +218,8 @@ export class MaplibreEngine {
     setArcGISAuth(authController);
     this.maplibregl = null;
     this.map = null;
+    this.viewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+    this.settlePadding = null;
     this.defaultView = { center: [-98.5, 39.5], zoom: 4, heading: 0, tilt: 0 };
     this.defaultBasemapId = "topo-3d";
     this.basemapId = "topo-3d";
@@ -3661,12 +3663,37 @@ export class MaplibreEngine {
     };
   }
 
+  /** The padding callers asked for, without what panels cover (setViewInsets). */
   getViewPadding() {
-    return this.map ? { ...this.map.getPadding() } : null;
+    if (!this.map) return null;
+    const padding = this.settlePadding || this.map.getPadding();
+    return Object.fromEntries(Object.entries(this.viewInsets).map(([side, inset]) => [side, Math.max(0, (padding[side] || 0) - inset)]));
   }
 
   setViewPadding(padding) {
-    this.map?.setPadding(padding || { top: 0, right: 0, bottom: 0, left: 0 });
+    this.settlePadding = null;
+    this.map?.setPadding(this.#withInsets(padding));
+  }
+
+  /** What panels cover of each side: always part of the view's padding. */
+  setViewInsets(insets) {
+    const padding = this.getViewPadding();
+    this.viewInsets = { top: 0, right: 0, bottom: 0, left: 0, ...insets };
+    if (!this.map) return;
+    if (!this.map.isEasing?.()) { this.setViewPadding(padding); return; }
+    // Setting the padding would stop a camera move where it is, so it waits for the end.
+    const waiting = Boolean(this.settlePadding);
+    this.settlePadding = this.#withInsets(padding);
+    if (!waiting) this.map.once("moveend", () => {
+      const settled = this.settlePadding;
+      this.settlePadding = null;
+      if (settled) this.map?.easeTo({ padding: settled, duration: 200 });
+    });
+  }
+
+  #withInsets(padding) {
+    const own = typeof padding === "number" ? { top: padding, right: padding, bottom: padding, left: padding } : padding || {};
+    return Object.fromEntries(Object.entries(this.viewInsets).map(([side, inset]) => [side, (own[side] || 0) + inset]));
   }
 
   geographicCoordinates(geometry) {
@@ -3704,7 +3731,7 @@ export class MaplibreEngine {
 
   async #move(camera, { animate = true, duration, padding, motion = "pan" } = {}) {
     if (!this.map) return;
-    const options = { ...camera, ...(padding !== undefined ? { padding: typeof padding === "number" ? { top: padding, right: padding, bottom: padding, left: padding } : padding } : {}) };
+    const options = { ...camera, ...(padding !== undefined ? { padding: this.#withInsets(padding) } : {}) };
     if (animate === false) {
       this.map.jumpTo(options);
       // MapLibre 5 holds the view's ground height during an animated move and never lets go of it, so a jump to
@@ -3915,9 +3942,13 @@ export class MaplibreEngine {
       new Promise((resolve) => setTimeout(resolve, 1000)),
     ]);
     const canvas = this.map.getCanvas();
-    const shape = Number.isFinite(aspect) && aspect > 0 ? aspect : Number.isFinite(height) && height > 0 ? width / height : canvas.width / canvas.height;
-    const cropWidth = Math.min(canvas.width, Math.round(canvas.height * shape));
-    const cropHeight = Math.min(canvas.height, Math.round(cropWidth / shape));
+    // Only the part of the map that no panel covers, in the canvas's own pixels.
+    const { top, right, bottom, left } = this.viewInsets;
+    const density = canvas.clientWidth ? canvas.width / canvas.clientWidth : 1;
+    const seen = { x: left * density, y: top * density, width: Math.max(1, Math.round(canvas.width - (left + right) * density)), height: Math.max(1, Math.round(canvas.height - (top + bottom) * density)) };
+    const shape = Number.isFinite(aspect) && aspect > 0 ? aspect : Number.isFinite(height) && height > 0 ? width / height : seen.width / seen.height;
+    const cropWidth = Math.min(seen.width, Math.round(seen.height * shape));
+    const cropHeight = Math.min(seen.height, Math.round(cropWidth / shape));
     const outputWidth = Math.max(1, Math.round(Math.min(width, Number.isFinite(aspect) ? cropWidth : width)));
     const outputHeight = Number.isFinite(height) && height > 0 && !Number.isFinite(aspect) ? Math.round(height) : Math.max(1, Math.round(outputWidth / shape));
     const output = document.createElement("canvas");
@@ -3928,7 +3959,7 @@ export class MaplibreEngine {
       context.fillStyle = "#ffffff";
       context.fillRect(0, 0, outputWidth, outputHeight);
     }
-    context.drawImage(canvas, Math.round((canvas.width - cropWidth) / 2), Math.round((canvas.height - cropHeight) / 2), cropWidth, cropHeight, 0, 0, outputWidth, outputHeight);
+    context.drawImage(canvas, Math.round(seen.x + (seen.width - cropWidth) / 2), Math.round(seen.y + (seen.height - cropHeight) / 2), cropWidth, cropHeight, 0, 0, outputWidth, outputHeight);
     const dataUrl = output.toDataURL(format === "png" ? "image/png" : "image/jpeg", Math.max(0, Math.min(1, quality / 100)));
     // Phones count canvases against the page until they are collected; an empty one costs nothing.
     output.width = output.height = 0;

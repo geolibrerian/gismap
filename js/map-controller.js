@@ -1,11 +1,11 @@
 // Stable application-facing map facade. It owns engine selection and the
 // higher-level workflows that can be expressed with provider-neutral
 // primitives. Renderer adapters stay focused on drawing and interaction.
-import { createEngine, getEngineDefinition, listEngines } from "./engines/engine-registry.js?v=0.116.0-autosave";
+import { createEngine, getEngineDefinition, listEngines } from "./engines/engine-registry.js?v=0.117.0-glass";
 import { MAP_CONTROLLER_METHODS, METHOD_CAPABILITIES, unsupported } from "./engines/engine-interface.js?v=0.116.0-autosave";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
-import { TextBoxLayer } from "./text-boxes.js?v=0.65.0-paths";
-import { LayerLabeler, normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
+import { TextBoxLayer } from "./text-boxes.js?v=0.117.0-glass";
+import { LayerLabeler, normalizeLabeling } from "./layer-labels.js?v=0.117.0-glass";
 
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 const nothing = () => undefined;
@@ -74,6 +74,8 @@ export class MapController {
     this.engineFactory = engineFactory;
     this.engine = null;
     this.container = null;
+    // How much of each side of the map see-through panels cover (js/panel-glass.js).
+    this.viewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
     this.initialBasemapId = null;
     this.defaultBasemapId = null;
     this.groundId = "world-elevation";
@@ -86,6 +88,7 @@ export class MapController {
         mapToScreen: (coordinates) => this.engine?.mapToScreen?.(coordinates) ?? null,
         screenToMap: (x, y) => this.engine?.screenToMap?.(x, y) ?? null,
         container: () => this.#containerElement(),
+        frame: () => this.getViewFrame(),
         zoom: () => { try { return this.engine?.getCamera?.()?.zoom ?? null; } catch { return null; } },
       },
     });
@@ -113,7 +116,9 @@ export class MapController {
   async initialize(container = "viewDiv") {
     this.container = container;
     await this.prepare();
-    return this.engine.initialize(container);
+    const result = await this.engine.initialize(container);
+    this.engine.setViewInsets?.(this.viewInsets);
+    return result;
   }
 
   /**
@@ -164,6 +169,7 @@ export class MapController {
       const engine = await this.engineFactory(target, { events: this.events, authController: this.authController, resources: this.resources });
       this.engine = engine;
       await engine.initialize(container);
+      engine.setViewInsets?.(this.viewInsets);
       if (this.defaultBasemapId) engine.setDefaultBasemap?.(this.defaultBasemapId);
       if (basemap) await Promise.resolve(engine.setBasemap?.(basemap)).catch(() => {});
       if (ground) await Promise.resolve(this.setGround(ground)).catch(() => {});
@@ -198,6 +204,7 @@ export class MapController {
         const engine = await this.engineFactory(oldEngineId, { events: this.events, authController: this.authController, resources: this.resources });
         this.engine = engine;
         await engine.initialize(container);
+      engine.setViewInsets?.(this.viewInsets);
         if (basemap) await Promise.resolve(engine.setBasemap?.(basemap)).catch(() => {});
         if (ground) await Promise.resolve(this.setGround(ground)).catch(() => {});
         for (const config of configs) {
@@ -342,6 +349,20 @@ export class MapController {
   /** The map container's size in CSS pixels. */
   getContainerSize() { const element = this.#containerElement(); return element ? { width: element.clientWidth, height: element.clientHeight } : null; }
 
+  /** Panels cover this much (px) of each side. The view centres, zooms and captures within the rest. */
+  setViewInsets(insets) {
+    this.viewInsets = { top: 0, right: 0, bottom: 0, left: 0, ...insets };
+    this.engine?.setViewInsets?.(this.viewInsets);
+  }
+
+  /** The part of the map no panel covers, in container CSS pixels: { left, top, width, height }. */
+  getViewFrame() {
+    const size = this.getContainerSize();
+    if (!size) return null;
+    const { top, right, bottom, left } = this.viewInsets;
+    return { left, top, width: Math.max(1, size.width - left - right), height: Math.max(1, size.height - top - bottom) };
+  }
+
   /** The engine's capture with text boxes drawn in, so exports match the screen. */
   async captureImage(options = {}) {
     const capture = await this._delegate("captureImage", [options]);
@@ -476,6 +497,8 @@ export class MapController {
 
   _delegate(name, args) {
     const engine = this.#requireEngine();
+    // A panel that has just opened covers more than the view last knew.
+    if (/^(?:setView$|goTo|restoreView|navigate|capture)/.test(name)) this.syncViewInsets?.();
     if (typeof engine[name] !== "function" && FALLBACKS[name]) return FALLBACKS[name](...args);
     if (typeof engine[name] !== "function") throw unsupported(METHOD_CAPABILITIES[name] || name, `${engine.id || this.engineId} does not support ${name}.`);
     return engine[name](...args);

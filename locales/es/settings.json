@@ -45,6 +45,8 @@
     "language": "Idioma",
     "tabGeneral": "General",
     "tabMap": "Mapa",
-    "tabPanels": "Paneles"
+    "tabPanels": "Paneles",
+    "panelTransparency": "Transparencia de los paneles",
+    "panelTransparencyNote": "Por encima del 0 %, el mapa ocupa toda la ventana detrás de los paneles esmerilados."
   }
 }

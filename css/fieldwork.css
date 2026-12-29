@@ -969,7 +969,6 @@ body.fieldwork-desktop:not(.shared-embed, .shared-tour-only) #app:is(:not([data-
 
 /* Display settings: four short tabs of rows, each a name on the left and its control on the right.
    The rows fit the docked panel and phones as they are; only the controls narrow. */
-.app-dialog:has(.display-settings) .dialog__shell { grid-template-rows: auto minmax(0, 1fr) auto; }
 .app-dialog--docked:has(.display-settings) .dialog__shell { grid-template-rows: minmax(0, 1fr) auto; }
 #app-dialog .dialog__content:has(> .display-settings) { padding-top: 0; }
 .display-settings { min-height: 410px; container-type: inline-size; }
@@ -993,3 +992,37 @@ body.fieldwork-desktop:not(.shared-embed, .shared-tour-only) #app:is(:not([data-
 .display-settings .settings-color output { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .display-settings .settings-color input { width: 56px; height: 40px; padding: 4px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--surface-panel); cursor: pointer; }
 .display-settings .form-note { margin: 12px 0 0; }
+
+/* See-through panels (Display settings, js/panel-glass.js). The map takes the whole window and what docks
+   around it is frosted glass over it. The glass is a layer of its own behind each panel: a backdrop-filter
+   on the panel would trap the menus and fixed bars inside it. The insets are the space the panels cover. */
+@media (min-width: 881px), (min-width: 641px) and (orientation: landscape) {
+  /* Quiet text is nearly as dark as the rest, to stay readable over any map. */
+  body.fieldwork-desktop.glass-panels { --panel-ink: color-mix(in srgb, var(--ink) 90%, var(--muted)); }
+  body.fieldwork-desktop.glass-panels #app .map-workspace > #viewDiv { position: fixed; inset: 0; }
+  body.fieldwork-desktop.glass-panels .flow-draw-layer { inset: calc(-1 * var(--map-inset-top, 0px)) auto auto calc(-1 * var(--map-inset-left, 0px)); height: auto; }
+  body.fieldwork-desktop.glass-panels #viewDiv :is(.maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right) { bottom: var(--map-inset-bottom, 0px); max-width: calc(100% - var(--map-inset-left, 0px) - var(--map-inset-right, 0px)); }
+  body.fieldwork-desktop.glass-panels #viewDiv :is(.maplibregl-ctrl-top-left, .maplibregl-ctrl-top-right) { top: var(--map-inset-top, 0px); }
+  body.fieldwork-desktop.glass-panels #viewDiv :is(.maplibregl-ctrl-top-left, .maplibregl-ctrl-bottom-left) { left: var(--map-inset-left, 0px); }
+  body.fieldwork-desktop.glass-panels #viewDiv :is(.maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-right) { right: var(--map-inset-right, 0px); }
+
+  /* ArcGIS keeps its corners clear of the view's padding, but not its attribution strip. */
+  body.fieldwork-desktop.glass-panels #viewDiv .esri-attribution { right: var(--map-inset-right, 0px); bottom: var(--map-inset-bottom, 0px); left: var(--map-inset-left, 0px); width: auto; }
+
+  body.fieldwork-desktop.glass-panels :is(.studio-header, .workspace-rail, #sidebar, #utility-panel, #table-dialog) { --panel-fill: var(--surface-panel); --muted: var(--panel-ink); --text-muted: var(--panel-ink); background-color: transparent; }
+  body.fieldwork-desktop.glass-panels :is(#sidebar, #utility-panel) { --panel-fill: var(--surface-app); }
+  body.fieldwork-desktop.glass-panels :is(.studio-header, .workspace-rail, #sidebar, #utility-panel, #table-dialog)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: color-mix(in srgb, var(--panel-fill) var(--panel-opacity, 100%), transparent); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); pointer-events: none; }
+  /* The rail has glass of its own. */
+  body.fieldwork-desktop.glass-panels #sidebar::before { left: 52px; }
+  body.fieldwork-desktop.glass-panels :is(#sidebar .sidebar__footer, #utility-panel > header, #utility-panel .utility-tabs, #utility-panel .utility-content, #utility-panel .app-dialog--docked, #utility-panel .dialog__shell, #utility-panel .dialog__actions, #sidebar .application-dock, #sidebar .application-panel, #table-dialog .dialog__header) { background-color: transparent; }
+  /* These scroll or sit inside the map's own area, so they carry the glass themselves. */
+  body.fieldwork-desktop.glass-panels #application-right-dock { position: relative; z-index: 20; }
+  body.fieldwork-desktop.glass-panels :is(#application-right-dock, #application-bottom-dock), body.fieldwork-desktop.glass-panels[data-insights-position^="dock-"] #insights-overlay { --muted: var(--panel-ink); --text-muted: var(--panel-ink); background-color: color-mix(in srgb, var(--surface) var(--panel-opacity, 100%), transparent); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); }
+  body.fieldwork-desktop.glass-panels :is(#application-right-dock, #application-bottom-dock) :is(.application-panel, .application-bottom-tabs) { background-color: transparent; }
+}
+.settings-range { display: flex; gap: 10px; align-items: center; }
+.settings-range input { width: 150px; }
+.settings-range output { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* The map no longer makes room for them. */
+body.fieldwork-desktop.glass-panels .display-settings [data-i18n="settings:display.dockNote"] { display: none; }
