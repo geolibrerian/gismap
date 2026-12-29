@@ -3,7 +3,7 @@
 // map, through the engine interface (js/engines/engine-interface.js). It is optional: the
 // engine loads only when the person asks for the map, and Field Mode works the same without it.
 import { savedEngine } from "../js/engine-preference.js?v=0.52.5";
-import { BASEMAP_IDS } from "../js/basemap-catalog.js?v=0.53.0-gallery1";
+import { BASEMAP_IDS } from "../js/basemap-catalog.js?v=0.121.0-skin-name";
 
 const ENGINES = ["maplibre", "arcgis"];
 const DISPLAY_SETTINGS_KEY = "gismap-online:display:v1";
@@ -76,7 +76,7 @@ export function pointAt({ x, y, mapPoint }, collection, toScreen) {
  */
 export async function createFieldMap({ container, setup = mainMapSetup(), draft = null, points, onPick, onOpen }) {
   const [{ createEngine }, { EventBus }, { ResourceManager }] = await Promise.all([
-    import("../js/engines/engine-registry.js?v=0.119.0-still-map"),
+    import("../js/engines/engine-registry.js?v=0.121.0-skin-name"),
     import("../js/events.js?v=0.18.2"),
     import("../js/data/resource-manager.js?v=0.104.0-memory"),
   ]);

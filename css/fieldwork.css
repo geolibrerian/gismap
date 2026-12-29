@@ -963,6 +963,15 @@ body.fieldwork-desktop:not(.shared-embed, .shared-tour-only) #app:is(:not([data-
 .side-news__art .skin-window .wave--deep { stroke: var(--preview-second); }
 .side-news__art .skin-window .lines { fill: none; stroke: var(--preview-ink); stroke-width: 2.5; stroke-linecap: round; opacity: .55; }
 .side-news__art .skin-window .edge { fill: none; stroke: color-mix(in srgb, var(--ink) 28%, transparent); }
+.side-news__art .card { fill: var(--surface); stroke: color-mix(in srgb, var(--ink) 30%, var(--surface)); }
+.side-news__art .card-line { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; opacity: .45; }
+.side-news__art .saved { fill: var(--green-2); }
+.side-news__art .saved-tick { fill: none; stroke: var(--surface); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.side-news__art .saved-text { fill: var(--ink); font: 600 12.5px/1 var(--ui-font); }
+.side-news__art .pane { fill: var(--surface); fill-opacity: .5; }
+.side-news__art .pane-edge { fill: none; stroke: color-mix(in srgb, var(--ink) 34%, transparent); }
+.side-news__art .pane-line { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; opacity: .6; }
+.side-news__art .pane-accent { fill: var(--green-2); }
 .side-news__art .night-land { fill: #101a26; }
 .side-news__art .night-street path { fill: none; stroke: #26374a; stroke-width: 2.5; }
 .side-news__art .night-water { fill: #17405c; }

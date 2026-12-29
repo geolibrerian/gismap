@@ -7,7 +7,7 @@
 // The "skin" basemap is Positron restyled with the active skin's theme
 // (basemap-theme.js), so it has the fewest layers to recolour.
 import { SKIN_BASEMAP } from "../../basemap-themes.js?v=0.40.0";
-import { basemapEntry, basemapOnEngine } from "../../basemap-catalog.js?v=0.53.0-gallery1";
+import { basemapEntry, basemapOnEngine } from "../../basemap-catalog.js?v=0.121.0-skin-name";
 
 const OPENFREEMAP = "https://tiles.openfreemap.org/styles";
 

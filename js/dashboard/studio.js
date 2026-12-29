@@ -15,7 +15,7 @@ import { widgetFilterLabel } from "./filters.js?v=0.4.0-styles";
 import { COLOR_ROLES, COLOR_VAR, EFFECTS, FONT_ROLES, FONTS, fontsHref, LOOKS, styleWarnings } from "./theme.js?v=0.4.0-styles";
 import { createFilterBuilder } from "../filter-builder.js?v=0.1.0";
 import { brandName } from "../brand.js";
-import { BASEMAPS } from "../basemap-catalog.js?v=0.53.0-gallery1";
+import { BASEMAPS } from "../basemap-catalog.js?v=0.121.0-skin-name";
 import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.4.0-styles";
 
 const BASEMAP_IDS = new Set(BASEMAPS.map(({ id }) => id));

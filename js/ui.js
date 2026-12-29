@@ -1,33 +1,33 @@
 import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.114.0-analysis-units";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { MAX_PANEL_TRANSPARENCY, createPanelGlass, normalizePanelTransparency } from "./panel-glass.js?v=0.119.0-still-map";
-import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.106.0-simplify";
+import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.121.0-skin-name";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { renderNotesHub } from "./notes-hub.js?v=0.55.0-fieldwork1";
 import { bindPhoneMenu, closePhoneMenuFolds, foldPhoneMenu } from "./phone-menu.js?v=0.116.0-autosave";
 import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
 import { openDataMapNotesPanel } from "./data-map-notes-panel.js?v=0.73.0-si-notes";
 import { refreshMapNoteWorkflow } from "./map-note-workflow-ui.js?v=0.1.0";
-import { noteFeatureReference } from './map-note-feature.js?v=0.110.2-examples';
-import { openMapNotesPanel } from "./map-notes-panel.js?v=0.110.2-examples";
+import { noteFeatureReference } from './map-note-feature.js?v=0.121.0-skin-name';
+import { openMapNotesPanel } from "./map-notes-panel.js?v=0.121.0-skin-name";
 import { refreshNoteRelationships } from "./note-relationships-ui.js?v=0.1.0";
 import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
 import { POPULAR_SERVICES } from "./catalog.js?v=0.110.2-examples";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
-import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.110.2-examples";
+import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.121.0-skin-name";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
-import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.116.0-autosave";
-import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.116.0-autosave";
-import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.116.0-autosave";
-import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.116.0-autosave";
+import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.121.0-skin-name";
+import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.121.0-skin-name";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.121.0-skin-name";
+import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.121.0-skin-name";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
-import { createShareUrl, parseShareParameters } from "./share.js?v=0.110.2-examples";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.114.0-analysis-units";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.117.0-glass";
+import { createShareUrl, parseShareParameters } from "./share.js?v=0.121.0-skin-name";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.121.0-skin-name";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.121.0-skin-name";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.118.0-save-time";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.121.0-skin-name";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.110.0-skins";
@@ -45,12 +45,12 @@ import { BRAND_LOGO, PdfDocument, brandedMapImage, brandedQrCanvas, imageToJpeg,
 import { fitsMercator } from "./geo-fit.js?v=0.110.0-skins";
 import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImage, renderTemplate, templateCompact, templateMapAspect } from "./map-templates.js?v=0.103.7-christmas";
 import { withLegendPictures } from "./legend-pictures.js?v=0.103.7-christmas";
-import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.110.2-examples";
+import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.121.0-skin-name";
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.118.0-save-time";
+import { BriefingSlides } from "./briefing-slides.js?v=0.121.0-skin-name";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.108.0-captures";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -64,11 +64,11 @@ import { bindSplatControls, splatControlsMarkup } from "./splat-controls.js?v=0.
 import { bindSubsurfaceControls, canDrawBelowGround, subsurfaceControlsMarkup } from "./subsurface-controls.js?v=0.103.4-markers";
 import { listedOrder, spatialChartColor, spatialChartGroupColor, spreadColors } from "./spatial-chart.js?v=0.71.0-subsurface";
 import { saveEngine } from "./engine-preference.js?v=0.52.1";
-import { BASEMAPS } from "./basemap-catalog.js?v=0.53.0-gallery1";
+import { BASEMAPS } from "./basemap-catalog.js?v=0.121.0-skin-name";
 import { initializeStudioTabs } from "./studio-tabs.js?v=0.55.0-fieldwork1";
 import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.108.0-captures";
 import { extrusionRoute, fitPointColumns, readPointColumns } from "./point-columns.js?v=0.103.2-point-columns";
-import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=8";
+import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=0.121.0-skin-name";
 import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.110.1-world";
 import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.108.0-captures";
 import { CinematicModeController } from "./cinematic/mode.js?v=0.110.2-examples";
@@ -2332,6 +2332,9 @@ export class UIController {
         case "tools-display":
           this.#displaySettingsDialog();
           break;
+        case "display-panels":
+          this.#displaySettingsDialog("panels");
+          break;
         case "map-presentation":
           this.#presentationDialog();
           break;
@@ -4506,7 +4509,7 @@ export class UIController {
     if (locale !== interfaceLanguage()) await setInterfaceLanguage(locale);
   }
 
-  #displaySettingsDialog() {
+  #displaySettingsDialog(tab = "general") {
     const current = this.#readDisplaySettings();
     const { insightPosition, tablePosition } = current;
     const defaultBasemap = this.mapController.getDefaultBasemapId();
@@ -4608,7 +4611,7 @@ export class UIController {
       event.currentTarget.nextElementSibling.value = event.currentTarget.value.toUpperCase();
     });
     const settings = this.dialog.querySelector(".display-settings");
-    tabs = initializeStudioTabs(settings, { id: "display-settings" });
+    tabs = initializeStudioTabs(settings, { id: "display-settings", initial: tab });
     // A setting that only matters while another is on waits for it.
     settings.querySelectorAll("[data-needs]").forEach((row) => {
       const toggle = settings.querySelector(`#${row.dataset.needs}`);
@@ -8989,7 +8992,7 @@ export class UIController {
   /** Dashboard Studio (js/dashboard/) loads only when it is first opened. */
   async #openDashboardStudio(intent = "start", shared = null) {
     try {
-      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.5.0-start");
+      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.121.0-skin-name");
       await openDashboardStudio({ mapController: this.mapController, projectManager: this.projectManager, events: this.events, intent, shared, share: (parts) => this.#shareDashboard(parts), addData: (action) => {
         // A dialog docked beside the map would open behind the studio.
         if (this.dialog.open) this.dialog.close();
@@ -9055,7 +9058,7 @@ export class UIController {
     this.openDialog({
       eyebrow: "Appearance",
       title: "Interface Skin",
-      content: `<div class="presentation-picker"><p class="form-note">Choose a look for the app's panels and menus, and on MapLibre the Skin basemap. Your mode, layers, map symbols, and camera stay as they are.</p><fieldset class="skin-gallery"><legend>Interface skin</legend>${skinGalleryMarkup(gallery())}<select id="presentation-skin" hidden>${skinOptionsMarkup(current.skin)}</select></fieldset><fieldset class="skin-customize"><legend>Customize skin colors</legend><p class="form-note">Adjust the interface accents. Colors are saved with this project.</p><div>${["primary", "secondary", "tertiary"].map((name) => `<label><span>${name[0].toUpperCase() + name.slice(1)}</span><input type="color" data-skin-color="${name}" aria-label="${name} color"></label>`).join("")}</div><button type="button" class="button--quiet" data-skin-reset>Reset colors</button></fieldset>${maplibre ? `<fieldset class="skin-customize map-color-customize"><legend>Customize map colors</legend><p class="form-note">Choose which components to override for this skin. These colors apply to the MapLibre Skin basemap, including 3D buildings—not imagery, other basemaps, or your data layers. Colors are saved with this project. Selecting the Skin basemap changes the map immediately, even if you cancel. Check label contrast after changing colors.</p><button type="button" class="button--quiet" data-use-skin-basemap>Use Skin basemap</button><div>${Object.entries(MAP_COLOR_COMPONENTS).map(([key, label]) => `<label><input type="checkbox" data-map-toggle="${key}"><span>${label}</span><input type="color" data-map-color="${key}" aria-label="${label} color"></label>`).join("")}</div><button type="button" class="button--quiet" data-map-reset>Reset map colors</button></fieldset>` : `<fieldset class="skin-customize map-engine-offer"><legend>Customize map colors</legend><p class="form-note">Map colors for land, water, roads, buildings, parks and labels can be set on the MapLibre engine. Switching keeps this page, your layers and the camera; layers stored only in this browser stay on ArcGIS.</p><button type="button" class="button--quiet" data-switch-maplibre>Switch to MapLibre</button></fieldset>`}</div>`,
+      content: `<div class="presentation-picker"><p class="form-note">Choose a look for the app's panels and menus. On MapLibre, the Match Interface Skin basemap takes its colors too. Your mode, layers, map symbols, and camera stay as they are.</p><fieldset class="skin-gallery"><legend>Interface skin</legend>${skinGalleryMarkup(gallery())}<select id="presentation-skin" hidden>${skinOptionsMarkup(current.skin)}</select></fieldset><fieldset class="skin-customize"><legend>Customize skin colors</legend><p class="form-note">Adjust the interface accents. Colors are saved with this project.</p><div>${["primary", "secondary", "tertiary"].map((name) => `<label><span>${name[0].toUpperCase() + name.slice(1)}</span><input type="color" data-skin-color="${name}" aria-label="${name} color"></label>`).join("")}</div><button type="button" class="button--quiet" data-skin-reset>Reset colors</button></fieldset>${maplibre ? `<fieldset class="skin-customize map-color-customize"><legend>Customize map colors</legend><p class="form-note">Choose which components to override for this skin. These colors apply to the Match Interface Skin basemap on MapLibre, including 3D buildings—not imagery, other basemaps, or your data layers. Colors are saved with this project. Selecting the Skin basemap changes the map immediately, even if you cancel. Check label contrast after changing colors.</p><button type="button" class="button--quiet" data-use-skin-basemap>Match basemap to skin</button><div>${Object.entries(MAP_COLOR_COMPONENTS).map(([key, label]) => `<label><input type="checkbox" data-map-toggle="${key}"><span>${label}</span><input type="color" data-map-color="${key}" aria-label="${label} color"></label>`).join("")}</div><button type="button" class="button--quiet" data-map-reset>Reset map colors</button></fieldset>` : `<fieldset class="skin-customize map-engine-offer"><legend>Customize map colors</legend><p class="form-note">Map colors for land, water, roads, buildings, parks and labels can be set on the MapLibre engine. Switching keeps this page, your layers and the camera; layers stored only in this browser stay on ArcGIS.</p><button type="button" class="button--quiet" data-switch-maplibre>Switch to MapLibre</button></fieldset>`}</div>`,
       actions: [
         { label: "Cancel", handler: () => this.dialog.close() },
         { label: "Apply", primary: true, handler: () => {
@@ -9135,7 +9138,7 @@ export class UIController {
       this.dialog.querySelector("[data-map-reset]").addEventListener("click", () => { delete mapPalettes[skin.value]; chooseSkin(skin.value); });
       this.dialog.querySelector("[data-use-skin-basemap]").addEventListener("click", () => {
         this.mapController.setBasemap(SKIN_BASEMAP);
-        this.toast("Skin basemap selected.");
+        this.toast("The basemap now matches the Interface Skin.");
       });
     } else {
       this.dialog.querySelector("[data-switch-maplibre]").addEventListener("click", async () => {
@@ -11588,7 +11591,7 @@ export class UIController {
         { label: "Import observation", primary: true, handler: async (event) => {
           const button = event.currentTarget; button.disabled = true;
           try {
-            const { FieldSessionController } = await import("./field-session-store.js?v=0.110.2-examples");
+            const { FieldSessionController } = await import("./field-session-store.js?v=0.121.0-skin-name");
             const field = this.fieldSessionController ||= new FieldSessionController(this.projectManager, this.events);
             await field.importBundle(bundle);
             this.dialog.close();

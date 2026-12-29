@@ -1,4 +1,4 @@
-import { sanitizeSharedResourceUrl } from './share.js?v=0.110.2-examples';
+import { sanitizeSharedResourceUrl } from './share.js?v=0.121.0-skin-name';
 
 // A generated renderer object ID is not a durable feature identity. Preserve
 // only an advertised ID field and never copy a credential-bearing service URL.

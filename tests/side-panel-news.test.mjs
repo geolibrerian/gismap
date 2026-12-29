@@ -37,9 +37,19 @@ test("the new skins story counts them right", () => {
   for (const [, id] of STORY_ART.skins().matchAll(/skin-card--([\w-]+)/g)) assert.ok(INTERFACE_SKINS.some((skin) => skin.id === id), id);
 });
 
+test("the news on saving and glass panels opens what it describes", () => {
+  assert.match(ui, /case "display-panels":\s+this\.#displaySettingsDialog\("panels"\)/);
+  assert.match(ui, /initializeStudioTabs\(settings, \{ id: "display-settings", initial: tab \}\)/);
+  assert.match(ui, /data-studio-pane="panels">(?:(?!<\/section>)[\s\S])*id="panel-transparency"/);
+  for (const action of ["project-select", "display-panels"]) {
+    assert.ok(STORIES.some(({ go }) => go.action === action), action);
+    assert.ok(UPDATES.some(({ go }) => go.action === action), action);
+  }
+});
+
 test("a dated story leads while it lasts, then drops out", () => {
   const during = newsFor(new Date(2027, 0, 6, 23, 59)).stories;
-  assert.deepEqual(during.slice(0, 2).map(({ id }) => id), ["new-skins", "christmas-trees"]);
+  assert.deepEqual(during.slice(0, 4).map(({ id }) => id), ["autosave", "glass-panels", "new-skins", "christmas-trees"]);
   assert.equal(during.length, STORIES.length);
   assert.ok(!newsFor(new Date(2027, 0, 7)).stories.some(({ id }) => id === "christmas-trees"));
 });

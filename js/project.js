@@ -1,9 +1,9 @@
 import { BRAND } from "./brand.js";
 import { APP_VERSION } from "./version.js?v=0.54.0-print";
-import { DataMapNotesRegistry, normalizeDataMapNotes } from "./data-map-notes.js?v=0.110.2-examples";
+import { DataMapNotesRegistry, normalizeDataMapNotes } from "./data-map-notes.js?v=0.121.0-skin-name";
 import { NoteRelationshipsRegistry, normalizeNoteRelationships } from "./note-relationships.js?v=0.2.0";
 import { previewMapNoteTasks, prepareMapNoteTasks } from "./map-note-task-planner.js?v=0.1.0";
-import { MapNotesRegistry, normalizeNotes } from "./map-notes.js?v=0.110.2-examples";
+import { MapNotesRegistry, normalizeNotes } from "./map-notes.js?v=0.121.0-skin-name";
 import { applicationToLegacyPresentation, normalizeApplicationConfig } from "./application-config.js?v=0.68.0-charts1";
 import { normalizeDataCatalog } from "./data-catalog.js?v=0.18.2";
 import { normalizeSkin, normalizeSkinColors } from "./skin-catalog.js?v=0.110.0-skins";
@@ -12,7 +12,7 @@ import { normalizeMobileWorkflow } from "./mobile-feed-store.js?v=0.18.7";
 import { normalizeBriefing } from "./briefing-document.js?v=0.108.0-captures";
 import { importCinematicSpec } from "./cinematic/state.js?v=0.108.0-captures";
 import { normalizeCinematicClips } from "./cinematic/clip-model.js?v=0.108.0-captures";
-import { composeSmartImage, embedProjectInPng, readProjectFromPng } from "./smart-image.js?v=0.110.2-examples";
+import { composeSmartImage, embedProjectInPng, readProjectFromPng } from "./smart-image.js?v=0.121.0-skin-name";
 import { normalizeCharts } from "./charting-tools.js?v=0.110.2-examples";
 import { stripProjectCredentials } from "./project-privacy.js?v=0.62.7-save-all";
 

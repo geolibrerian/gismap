@@ -8,7 +8,7 @@
 
 import { describeArcgisLayer, describeFields, isArcgisLayerUrl, summarizeArcgisField } from "./layer-insight.js?v=0.50.1";
 import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.110.0-skins";
-import { DISPLAY_SETTINGS, guideOutline, searchGuide, validateDisplaySetting } from "./app-guide.js?v=0.116.0-autosave";
+import { DISPLAY_SETTINGS, guideOutline, searchGuide, validateDisplaySetting } from "./app-guide.js?v=0.121.0-skin-name";
 
 const MAX_RESULT = 6000;
 const STEP_LIMIT = 10;
@@ -38,7 +38,7 @@ export const ASSISTANT_TOOLS = Object.freeze([
   { name: "set_basemap", description: "Change the background map.", parameters: { type: "object", required: ["basemap"], properties: { basemap: { enum: BASEMAPS } } } },
   {
     name: "create_instant_dashboard",
-    description: "Create a linked Instant Dashboard for one loaded feature layer. It applies a matching interface skin and basemap, adds a data-aware chart panel, and makes chart marks filter and select the corresponding map data. Inspect the layer first; use the Skin basemap when the selected skin should also colour the basemap.",
+    description: "Create a linked Instant Dashboard for one loaded feature layer. It applies a matching interface skin and basemap, adds a data-aware chart panel, and makes chart marks filter and select the corresponding map data. Inspect the layer first; use the Match Interface Skin basemap (id: skin) when the selected skin should also colour the basemap.",
     parameters: { type: "object", required: ["layer"], properties: {
       layer: layerRef,
       title: { type: "string", description: "Short dashboard and chart title." },
@@ -73,7 +73,7 @@ export const ASSISTANT_TOOLS = Object.freeze([
   { name: "get_display_settings", description: "The current display settings (Map → Layout & display…): appearance, navigation, panel positions, and map click feedback such as the selection style.", parameters: { type: "object", properties: {} } },
   { name: "change_display_setting", description: "Change one display setting for the user, such as the selection style (highlightStyle: fill or outline), the feedback colour or dark mode.", parameters: { type: "object", required: ["setting", "value"], properties: { setting: { enum: Object.keys(DISPLAY_SETTINGS) }, value: { type: ["string", "boolean"], description: Object.entries(DISPLAY_SETTINGS).map(([key, definition]) => `${key}: ${Array.isArray(definition.values) ? definition.values.join("|") : definition.values}`).join("; ") } } } },
   { name: "set_mode", description: "Switch the app's mode: briefing (slides), tours (guided tours), tasks (field tasks) or map (the standard map).", parameters: { type: "object", required: ["mode"], properties: { mode: { enum: ["briefing", "tours", "tasks", "map"] } } } },
-  { name: "set_skin", description: "Change the interface skin (the app's look, also used by the Skin basemap on MapLibre). Kept with the project.", parameters: { type: "object", required: ["skin"], properties: { skin: { enum: INTERFACE_SKINS.map(({ id }) => id), description: INTERFACE_SKINS.map(({ id, label, description }) => `${id} = ${label} (${description})`).join("; ") } } } },
+  { name: "set_skin", description: "Change the interface skin (the app's look, also used by the Match Interface Skin basemap on MapLibre). Kept with the project.", parameters: { type: "object", required: ["skin"], properties: { skin: { enum: INTERFACE_SKINS.map(({ id }) => id), description: INTERFACE_SKINS.map(({ id, label, description }) => `${id} = ${label} (${description})`).join("; ") } } } },
   { name: "save_project", description: "Save the current map as a project in this browser, optionally under a new name.", parameters: { type: "object", properties: { name: { type: "string" } } } },
   { name: "open_share_menu", description: "Open the Share & export dialog for the user (links, QR code, exports).", parameters: { type: "object", properties: {} } },
   { name: "download", description: "Download the map for the user: pdf (Map PDF), smart-image (a PNG that opens as the project), gis (project file) or gisx (project package with local files).", parameters: { type: "object", required: ["format"], properties: { format: { enum: ["pdf", "smart-image", "gis", "gisx"] } } } },

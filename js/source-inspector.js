@@ -1,4 +1,4 @@
-import { sanitizeSharedResourceUrl } from "./share.js?v=0.110.2-examples";
+import { sanitizeSharedResourceUrl } from "./share.js?v=0.121.0-skin-name";
 import { GisMapError, toGisMapError } from "./gismap-errors.js?v=0.54.0-print";
 
 const MAX_FIELDS = 500;

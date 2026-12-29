@@ -11,10 +11,22 @@ import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
 import { INTERFACE_SKINS, normalizeSkin } from "./skin-catalog.js?v=0.110.0-skins";
 import { appUrl } from "./app-root.js";
 import { BRAND, brandName } from "./brand.js";
-import { STORY_ART } from "./side-panel-news-art.js?v=0.110.1-world";
+import { STORY_ART } from "./side-panel-news-art.js?v=0.121.0-skin-name";
 
 /** Large cards, one at a time. `go` is what the button does: { example }, { action } or { href }. */
 export const STORIES = Object.freeze([
+  {
+    id: "autosave", art: "saving", kicker: "Saving", until: "2027-01-31",
+    title: "Your work now saves itself",
+    text: "Closed the tab by accident? Your last map is waiting when you come back, with your other recent ones. It all stays in this browser.",
+    label: "See saved work", go: { action: "project-select" },
+  },
+  {
+    id: "glass-panels", art: "glass", kicker: "New look", until: "2027-01-31",
+    title: "Panels like frosted glass",
+    text: "The map fills the whole window behind them, and stays put as they open and close. Choose how much shows through, or make them solid.",
+    label: "Adjust the glass", go: { action: "display-panels" },
+  },
   {
     id: "new-skins", art: "skins", kicker: "New skins", until: "2027-01-31",
     title: "A look for every map",
@@ -64,6 +76,8 @@ export const DATA_PICKS = Object.freeze([
 
 /** Release news, newest first. `date` is the day the change was released. */
 export const UPDATES = Object.freeze([
+  { date: "2026-12-28", title: "Automatic saving", text: "The time of the last save is at the bottom of this panel.", go: { action: "project-select" } },
+  { date: "2026-12-28", title: "Glass panels", text: "See the map behind them, or make them solid.", go: { action: "display-panels" } },
   { date: "2026-12-27", title: "37 new skins", text: "For seven continents and twelve map subjects.", go: { action: "map-presentation" } },
   { date: "2026-12-26", title: "Field Mode has a map", text: "See your notes and tasks where they belong.", go: { href: "field/" } },
   { date: "2026-12-26", title: "See what uses memory", text: "Free up space without losing a layer.", go: { action: "tools-memory" } },
