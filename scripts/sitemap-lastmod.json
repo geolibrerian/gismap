@@ -1,10 +1,10 @@
 {
   "/": {
-    "hash": "dc792dfee825a8f8",
+    "hash": "5041ecae76250203",
     "lastmod": "2026-12-29"
   },
   "/discover/": {
-    "hash": "e6af9addd8e9199b",
+    "hash": "6373720b0ea2afb3",
     "lastmod": "2026-12-29"
   },
   "/discover/examples/3d-strata/": {
@@ -44,7 +44,11 @@
     "lastmod": "2026-12-28"
   },
   "/discover/about/": {
-    "hash": "b0b6328fe3fbc65d",
+    "hash": "7e06426a0f39d902",
+    "lastmod": "2026-12-29"
+  },
+  "/discover/about/silas-toms/": {
+    "hash": "b9ac4fe9981a296f",
     "lastmod": "2026-12-29"
   },
   "/discover/get-involved/": {
@@ -484,11 +488,11 @@
     "lastmod": "2026-12-21"
   },
   "/llms.txt": {
-    "hash": "4d8c51ecc1d38be0",
+    "hash": "b9de8f0b1b9aa4fa",
     "lastmod": "2026-12-29"
   },
   "/llms-full.txt": {
-    "hash": "1a298a641106e5c3",
+    "hash": "cf7371cb4f009c07",
     "lastmod": "2026-12-29"
   },
   "/api/catalog.json": {
