@@ -29,6 +29,7 @@ import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
 import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.121.0-skin-name";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
+import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.120.0-tour-guide";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.110.0-skins";
 import { formatAttributeValue } from "./attribute-format.js?v=0.18.2";
@@ -98,7 +99,7 @@ import { normalizeLabeling } from "./layer-labels.js?v=0.117.0-glass";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
 import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.118.0-save-time";
 import { defaultRun } from "./text-boxes.js?v=0.117.0-glass";
-import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.118.0-save-time";
+import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.120.0-tour-guide";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 /** Local file formats whose stored name is not how they are written. */
@@ -1389,7 +1390,7 @@ export class UIController {
       this.#renderIntelligenceContents();
       this.error(`Identify failed: ${error.message}`);
     });
-    this.events.subscribe("ai:configured", () => { this.assistant.render(); this.analysisAssistant.render(); this.chartsAssistant.render(); });
+    this.events.subscribe("ai:configured", () => { this.assistant.render(); this.analysisAssistant.render(); this.chartsAssistant.render(); this.#fillAssistantDraft(); });
     this.events.subscribe("ai:start", () => {
       this.aiPending = true;
       this.lastAIResponseText = null;
@@ -3450,14 +3451,26 @@ export class UIController {
    * a briefing's features, or anything else with coordinates.
    * `places` are { title, body, latitude, longitude, zoom, address }.
    */
-  /** Opens the Map assistant in the right panel. */
-  openAssistant() {
+  /** Opens the Map assistant in the right panel, with `draft` in its message box to check and send. */
+  openAssistant(draft = "") {
     const pane = document.querySelector("#utility-assistant-content");
     if (!pane) return;
     if (this.assistant.host !== pane) this.assistant.mount(pane);
     this.utilityAssistantOpen = true;
     this.#syncUtilityPanel("assistant");
-    requestAnimationFrame(() => pane.querySelector("[data-assistant-input]")?.focus());
+    if (draft) this.assistantDraft = draft;
+    requestAnimationFrame(() => {
+      this.#fillAssistantDraft();
+      pane.querySelector("[data-assistant-input]")?.focus();
+    });
+  }
+
+  /** Until an AI model is connected there is no message box, so the draft waits for it. */
+  #fillAssistantDraft() {
+    const input = document.querySelector("#utility-assistant-content [data-assistant-input]");
+    if (!input || !this.assistantDraft) return;
+    input.value = this.assistantDraft;
+    this.assistantDraft = "";
   }
 
   /** Opens the Analysis assistant (Spatial Analyst tools and SQL) in the right panel. */
@@ -6930,15 +6943,26 @@ export class UIController {
     const modeButton = `<button type="button" class="button--primary" data-atlas-mode data-bar-label="${presenting ? "Edit" : "Present"}">${presenting ? "Edit tour" : "Present"}</button>`;
     const addButton = `<button type="button" class="${chapters.length ? "button--secondary" : "button--primary"}" data-atlas-capture>Add chapter</button>`;
     const actions = presenting ? modeButton : chapters.length ? `${modeButton}${addButton}` : addButton;
+    // Open on an empty tour, where there is room for it; after that, as the author left it.
+    const guide = presenting ? "" : tourGuideMarkup({ open: this.tourGuideOpen ?? (!chapters.length && !this.mobileMedia.matches), request: this.tourGuideRequest });
     const row = (chapter, index) => {
       const name = chapter.title || `Chapter ${index + 1}`;
       const detail = [chapter.reverseAddress || chapter.body || "Saved map view", showLinger && chapter.lingerSeconds ? `${chapter.lingerSeconds}s` : ""].filter(Boolean).join(" · ");
       const more = actionMenuMarkup(`More for ${name}`, `<button type="button" data-atlas-move="-1" data-index="${index}" ${index ? "" : "disabled"}>Move up</button><button type="button" data-atlas-move="1" data-index="${index}" ${index < chapters.length - 1 ? "" : "disabled"}>Move down</button><button type="button" data-atlas-delete="${index}">Delete chapter</button>`);
       return `<article class="atlas-chapter"><button type="button" data-atlas-go="${index}"${current === index ? ' aria-current="step"' : ""}><span>${index + 1}</span><strong>${escapeHtml(name)}</strong><small title="${escapeHtml(detail)}">${escapeHtml(detail)}</small></button>${presenting ? "" : `<div><button type="button" data-atlas-rename="${index}" aria-label="Edit ${escapeHtml(name)}">Edit</button>${more}</div>`}</article>`;
     };
-    root.innerHTML = `<section class="mode-dashboard mode-dashboard--atlas"><header><span class="eyebrow">Tour</span></header><div class="atlas-title-control">${title}${menu}</div>${chapters.length ? "" : '<p class="atlas-empty">Frame the first stop.</p>'}<div class="atlas-actions">${actions}</div>${chapters.length ? `<div class="mode-records">${chapters.map(row).join("")}</div>` : ""}</section>`;
+    root.innerHTML = `<section class="mode-dashboard mode-dashboard--atlas"><header><span class="eyebrow">Tour</span></header><div class="atlas-title-control">${title}${menu}</div>${chapters.length ? "" : '<p class="atlas-empty">Frame the first stop.</p>'}<div class="atlas-actions">${actions}</div>${chapters.length ? `<div class="mode-records">${chapters.map(row).join("")}</div>` : ""}${guide}</section>`;
     this.#addPresentationDockControl(root);
     bindActionMenus(root);
+    bindTourGuide(root, {
+      onOpen: (open) => { this.tourGuideOpen = open; },
+      onRequest: (text) => { this.tourGuideRequest = text; },
+      onAssistant: (request) => this.openAssistant(request),
+      onCopy: async (prompt) => {
+        try { await navigator.clipboard.writeText(prompt); this.toast("AI prompt copied. Paste it into your AI chat."); }
+        catch { this.error("The prompt could not be copied. Open “Read the AI prompt” and copy it from there."); }
+      },
+    });
     root.querySelector("[data-atlas-mode]")?.addEventListener("click", async () => {
       if (this.mobileAtlasSettingsOpen) {
         this.presentationState.atlasPresent = true;

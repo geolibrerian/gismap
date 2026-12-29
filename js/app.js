@@ -47,7 +47,7 @@ import { LOCATION_REPORT_SECTIONS, locationReportPrompt, normalizeLocationReport
 import { MAP_TUTORIALS } from "./workspace-walkthrough.js?v=0.110.1-world";
 import { GisMapError, ERROR_CODES } from "./gismap-errors.js?v=0.54.0-print";
 import { createAeoMeasurement } from "./aeo-measurement.js?v=0.1.0";
-import { startInterfaceLanguage } from "./i18n/index.js?v=0.118.0-save-time";
+import { startInterfaceLanguage } from "./i18n/index.js?v=0.120.0-tour-guide";
 
 import { loadSharedLayer } from "./shared-layer-loader.js?v=0.106.0-partial";
 import { probeArcGisDirectory } from "./enterprise-catalog.js?v=0.71.0-subsurface";
