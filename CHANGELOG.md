@@ -6,7 +6,7 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
-- **Who makes GISMap Online.** The About page now introduces its creator, Silas Toms, and Discover has a short version. Both are described in structured data and `llms.txt`, so search engines and AI assistants can say who is behind it.
+- **Who makes GISMap Online.** A new page, linked from About, introduces its creator, Silas Toms, and Discover has a short version. He is also described in structured data and `llms.txt`, so search engines and AI assistants can say who is behind it.
 - **How to make a tour, in the Tour panel.** An empty tour now opens with a short guide. It folds away once the tour has a chapter.
   - **Make it yourself** gives the five steps, from the first chapter to sharing.
   - **Ask an AI to make it** takes a description of your tour and either puts it in the Map assistant for you to send, or copies a prompt for any other AI chat. The prompt tells the AI how to write the tour as a link that opens here.
