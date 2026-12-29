@@ -182,7 +182,7 @@ export function visibleAtZoom(box, zoom) {
 /** Keeps the boxes, draws them over the map, and composites them into captures. */
 export class TextBoxLayer {
   constructor({ project, events } = {}) {
-    this.project = project; // { mapToScreen([lon, lat, z]), screenToMap(x, y), container(), zoom() }
+    this.project = project; // { mapToScreen([lon, lat, z]), screenToMap(x, y), container(), frame(), zoom() }
     this.events = events;
     this.boxes = [];
     this.canvas = null;
@@ -387,8 +387,10 @@ export class TextBoxLayer {
     canvas.height = capture.height || image.naturalHeight;
     const context = canvas.getContext("2d");
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const { scale, offsetX, offsetY } = captureTransform(container.clientWidth, container.clientHeight, canvas.width, canvas.height);
-    this.#drawAll(context, (point) => [(point.x - offsetX) * scale, (point.y - offsetY) * scale], scale, canvas);
+    // A capture shows the part of the map that no panel covers.
+    const frame = this.project.frame?.() || { left: 0, top: 0, width: container.clientWidth, height: container.clientHeight };
+    const { scale, offsetX, offsetY } = captureTransform(frame.width, frame.height, canvas.width, canvas.height);
+    this.#drawAll(context, (point) => [(point.x - frame.left - offsetX) * scale, (point.y - frame.top - offsetY) * scale], scale, canvas);
     const dataUrl = canvas.toDataURL(format === "png" ? "image/png" : "image/jpeg", Math.max(0, Math.min(1, quality / 100)));
     return { ...capture, dataUrl, width: canvas.width, height: canvas.height };
   }

@@ -45,6 +45,8 @@
     "language": "Language",
     "tabGeneral": "General",
     "tabMap": "Map",
-    "tabPanels": "Panels"
+    "tabPanels": "Panels",
+    "panelTransparency": "Panel transparency",
+    "panelTransparencyNote": "Above 0%, the map fills the window behind frosted panels."
   }
 }

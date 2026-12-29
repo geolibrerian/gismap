@@ -1,5 +1,6 @@
 import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.114.0-analysis-units";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
+import { MAX_PANEL_TRANSPARENCY, createPanelGlass, normalizePanelTransparency } from "./panel-glass.js?v=0.117.0-glass";
 import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.106.0-simplify";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { renderNotesHub } from "./notes-hub.js?v=0.55.0-fieldwork1";
@@ -24,9 +25,9 @@ import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.110.2-examples";
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.114.0-analysis-units";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.110.2-examples";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.117.0-glass";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.116.0-autosave";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.117.0-glass";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.110.0-skins";
@@ -88,16 +89,16 @@ const PROVENANCE_HELP = Object.freeze({
 });
 import { numericFieldCandidates, temporalFieldCandidates, textFieldCandidates } from "./cinematic/temporal-adapter.js?v=0.4.0-sequence";
 import { buildClipPackage, clipToCinematicSpec, createCinematicClip, exportCinematicClip, normalizeCinematicClip } from "./cinematic/clip-model.js?v=0.108.0-captures";
-import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, exportCinematicVideo, observationIndexAt, renderClipPoster } from "./cinematic/clip-export.js?v=0.110.2-examples";
+import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, exportCinematicVideo, observationIndexAt, renderClipPoster } from "./cinematic/clip-export.js?v=0.117.0-glass";
 import { CHART_PANEL_PLACEMENTS, CHART_TYPES, PRESENTATION_TARGETS, chartFields, chartOption, createChartSpec, displayChartRows, loadECharts, queryChart, recommendCharts, renderChartFallback, rowsAsCsv } from "./charting-tools.js?v=0.110.2-examples";
 import { MapChartOverlayController } from "./map-chart-tools.js?v=0.110.2-examples";
-import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummary } from "./text-box-editor.js?v=0.65.0-paths";
-import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.65.0-paths";
-import { normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
+import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummary } from "./text-box-editor.js?v=0.117.0-glass";
+import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.117.0-glass";
+import { normalizeLabeling } from "./layer-labels.js?v=0.117.0-glass";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
 import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.116.0-autosave";
-import { defaultRun } from "./text-boxes.js?v=0.65.0-paths";
-import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.116.0-autosave";
+import { defaultRun } from "./text-boxes.js?v=0.117.0-glass";
+import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.117.0-glass";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 /** Local file formats whose stored name is not how they are written. */
@@ -3143,19 +3144,19 @@ export class UIController {
    * edgeTicks. Null in a tilted view.
    */
   #viewCrop(aspect = null) {
-    const size = this.mapController.getContainerSize();
+    const size = this.mapController.getViewFrame();
     let camera = null;
     try { camera = this.mapController.getCamera(); } catch { /* Flat default. */ }
     if (!size || (camera?.tilt || 0) >= 3) return null;
     const shape = aspect || size.width / size.height;
     const cropWidth = Math.min(size.width, size.height * shape);
     const cropHeight = cropWidth / shape;
-    const left = (size.width - cropWidth) / 2;
-    const top = (size.height - cropHeight) / 2;
-    const west = this.mapController.screenToMap(left, size.height / 2);
-    const east = this.mapController.screenToMap(left + cropWidth, size.height / 2);
-    const north = this.mapController.screenToMap(size.width / 2, top);
-    const south = this.mapController.screenToMap(size.width / 2, top + cropHeight);
+    const left = size.left + (size.width - cropWidth) / 2;
+    const top = size.top + (size.height - cropHeight) / 2;
+    const west = this.mapController.screenToMap(left, top + cropHeight / 2);
+    const east = this.mapController.screenToMap(left + cropWidth, top + cropHeight / 2);
+    const north = this.mapController.screenToMap(left + cropWidth / 2, top);
+    const south = this.mapController.screenToMap(left + cropWidth / 2, top + cropHeight);
     let groundWidth = null;
     if (west && east) {
       const radians = Math.PI / 180;
@@ -4398,10 +4399,17 @@ export class UIController {
         observationsPanelVisible: saved.observationsPanelVisible === true,
         readoutPosition: normalizeReadoutPosition(saved.readoutPosition),
         sidePanelNewsEnabled: saved.sidePanelNewsEnabled !== false,
+        panelTransparency: normalizePanelTransparency(saved.panelTransparency),
       };
     } catch {
-      return { insightDismissEnabled: true, insightDismissMiles: 75, insightPosition: "upper-left", defaultBasemap: "topo-3d", insightDockWidth: 420, insightDockHeight: 360, tablePosition: "overlay-bottom", tableDockWidth: 520, tableDockHeight: 420, highlightEnabled: true, clickMarkerEnabled: true, highlightColor: "#00b8d9", highlightStyle: "fill", navigationLayout: "side", utilityPanelWidth: 360, appearance: "light", darkBasemapEnabled: false, bookmarksPanelVisible: false, drawPanelVisible: false, readoutPosition: "lower-left", sidePanelNewsEnabled: true };
+      return { insightDismissEnabled: true, insightDismissMiles: 75, insightPosition: "upper-left", defaultBasemap: "topo-3d", insightDockWidth: 420, insightDockHeight: 360, tablePosition: "overlay-bottom", tableDockWidth: 520, tableDockHeight: 420, highlightEnabled: true, clickMarkerEnabled: true, highlightColor: "#00b8d9", highlightStyle: "fill", navigationLayout: "side", utilityPanelWidth: 360, appearance: "light", darkBasemapEnabled: false, bookmarksPanelVisible: false, drawPanelVisible: false, readoutPosition: "lower-left", panelTransparency: 0, sidePanelNewsEnabled: true };
     }
+  }
+
+  /** The see-through panels, made on first use. */
+  #panelGlass() {
+    this.panelGlass ||= createPanelGlass({ mapController: this.mapController });
+    return this.panelGlass;
   }
 
   #applyDisplaySettings(settings) {
@@ -4422,6 +4430,7 @@ export class UIController {
     document.body.style.setProperty("--insights-dock-height", `${settings.insightDockHeight ?? 360}px`);
     document.body.dataset.tablePosition = tablePosition;
     document.body.dataset.navigationLayout = settings.navigationLayout ?? "side";
+    this.#panelGlass().apply(settings.panelTransparency);
     applyReadoutPosition(settings.readoutPosition);
     this.sidePanelNews?.setEnabled(settings.sidePanelNewsEnabled !== false);
     this.#setOptionalPanelVisibility("bookmarks-panel", settings.bookmarksPanelVisible, false);
@@ -4523,6 +4532,8 @@ export class UIController {
           <label class="settings-row"><span data-i18n="settings:display.darkBasemap">Dark basemap in dark mode</span><input id="dark-basemap-enabled" type="checkbox" ${current.darkBasemapEnabled ? "checked" : ""} /></label>
         </section>
         <section data-studio-pane="panels">
+          <!-- Phones always have see-through bars, and classic mode is solid. -->
+          ${document.body.classList.contains("fieldwork-desktop") ? `<label class="settings-row"><span class="settings-row__text"><span data-i18n="settings:display.panelTransparency">Panel transparency</span><small data-i18n="settings:display.panelTransparencyNote">Above 0%, the map fills the window behind frosted panels.</small></span><span class="settings-range"><input id="panel-transparency" type="range" min="0" max="${MAX_PANEL_TRANSPARENCY}" step="5" value="${current.panelTransparency}" /><output>${current.panelTransparency}%</output></span></label>` : ""}
           <label class="field settings-row"><span data-i18n="settings:display.navigation">Application navigation</span><select id="navigation-layout"><option value="side" data-i18n="settings:display.sidePanel">Side panel</option><option value="top" data-i18n="settings:display.topBar">Top navigation bar</option></select></label>
           <label class="field settings-row"><span data-i18n="settings:display.insightPosition">Map Insight position</span><select id="insight-position"><optgroup label="Floating" data-i18n-label="settings:display.floating"><option value="upper-left" data-i18n="settings:display.upperLeft">Upper left</option><option value="lower-left" data-i18n="settings:display.lowerLeft">Lower left</option><option value="bottom" data-i18n="settings:display.bottomOverlay">Bottom overlay</option></optgroup><optgroup label="Dashboard" data-i18n-label="settings:display.dashboard"><option value="dock-left" data-i18n="settings:display.dockLeft">Dock left</option><option value="dock-right" data-i18n="settings:display.dockRight">Dock right</option><option value="dock-top" data-i18n="settings:display.dockTop">Dock top</option><option value="dock-bottom" data-i18n="settings:display.dockBottom">Dock bottom</option></optgroup></select></label>
           <label class="field settings-row"><span data-i18n="settings:display.tablePosition">Attribute table position</span><select id="table-position"><option value="overlay-bottom" data-i18n="settings:display.bottomOverlay">Bottom overlay</option><option value="dock-left" data-i18n="settings:display.dockLeft">Dock left</option><option value="dock-right" data-i18n="settings:display.dockRight">Dock right</option><option value="dock-top" data-i18n="settings:display.dockTop">Dock top</option><option value="dock-bottom" data-i18n="settings:display.dockBottom">Dock bottom</option></select></label>
@@ -4556,7 +4567,7 @@ export class UIController {
         const insightDismissMiles = milesValid ? typedMiles : base.insightDismissMiles;
         // Appearance belongs to the active skin; "System" follows the device for any skin.
         const skinChoice = skinTone(activeSkin) === "auto" ? {} : { skinAppearance: { ...base.skinAppearance, [activeSkin]: appearance === "system" ? (this.systemThemeMedia.matches ? "dark" : "light") : appearance } };
-        const settings = { ...base, ...skinChoice, insightDismissEnabled, insightDismissMiles, insightPosition, tablePosition, readoutPosition, navigationLayout, appearance: skinTone(activeSkin) === "auto" ? appearance : base.appearance, defaultBasemap, darkBasemapEnabled: this.dialog.querySelector("#dark-basemap-enabled").checked, sidePanelNewsEnabled: this.dialog.querySelector("#side-panel-news-enabled")?.checked ?? base.sidePanelNewsEnabled, highlightEnabled: this.dialog.querySelector("#highlight-enabled").checked, clickMarkerEnabled: this.dialog.querySelector("#click-marker-enabled")?.checked ?? base.clickMarkerEnabled, highlightColor: this.dialog.querySelector("#highlight-color").value, highlightStyle: this.dialog.querySelector("#highlight-style").value === "outline" ? "outline" : "fill" };
+        const settings = { ...base, ...skinChoice, insightDismissEnabled, insightDismissMiles, insightPosition, tablePosition, readoutPosition, navigationLayout, appearance: skinTone(activeSkin) === "auto" ? appearance : base.appearance, defaultBasemap, darkBasemapEnabled: this.dialog.querySelector("#dark-basemap-enabled").checked, panelTransparency: normalizePanelTransparency(Number(this.dialog.querySelector("#panel-transparency")?.value ?? base.panelTransparency)), sidePanelNewsEnabled: this.dialog.querySelector("#side-panel-news-enabled")?.checked ?? base.sidePanelNewsEnabled, highlightEnabled: this.dialog.querySelector("#highlight-enabled").checked, clickMarkerEnabled: this.dialog.querySelector("#click-marker-enabled")?.checked ?? base.clickMarkerEnabled, highlightColor: this.dialog.querySelector("#highlight-color").value, highlightStyle: this.dialog.querySelector("#highlight-style").value === "outline" ? "outline" : "fill" };
         localStorage.setItem(DISPLAY_SETTINGS_KEY, JSON.stringify(settings));
         this.#applyDisplaySettings(settings);
         if (this.dialog.querySelector("#apply-default-basemap").checked) {
@@ -4579,6 +4590,20 @@ export class UIController {
     this.dialog.querySelector("#navigation-layout").value = current.navigationLayout;
     const dialogSkin = normalizeSkin(document.documentElement.dataset.skin);
     this.dialog.querySelector("#appearance").value = skinTone(dialogSkin) === "auto" ? current.appearance : document.documentElement.dataset.theme || "light";
+    const transparency = this.dialog.querySelector("#panel-transparency");
+    if (transparency) {
+      // Shown at once behind the dialog; closing without saving puts back what was saved.
+      transparency.addEventListener("input", () => {
+        transparency.nextElementSibling.value = `${transparency.value}%`;
+        this.#panelGlass().apply(Number(transparency.value));
+      });
+      // Docking the dialog closes and reopens it, so this listens until another dialog takes its place.
+      const restore = () => {
+        this.#panelGlass().apply(this.#readDisplaySettings().panelTransparency);
+        if (!transparency.isConnected) this.dialog.removeEventListener("close", restore);
+      };
+      this.dialog.addEventListener("close", restore);
+    }
     this.dialog.querySelector("#highlight-color").addEventListener("input", (event) => {
       event.currentTarget.nextElementSibling.value = event.currentTarget.value.toUpperCase();
     });

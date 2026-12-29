@@ -284,6 +284,17 @@ async function imageFromDataUrl(dataUrl) {
   return image;
 }
 
+/** The canvas, or a copy of the part that see-through panels leave uncovered (js/panel-glass.js). */
+function seenPart(canvas, insets) {
+  if (!insets || !(insets.top || insets.right || insets.bottom || insets.left)) return canvas;
+  const density = canvas.clientWidth ? canvas.width / canvas.clientWidth : 1;
+  const part = document.createElement("canvas");
+  part.width = Math.max(1, Math.round(canvas.width - (insets.left + insets.right) * density));
+  part.height = Math.max(1, Math.round(canvas.height - (insets.top + insets.bottom) * density));
+  part.getContext("2d").drawImage(canvas, -insets.left * density, -insets.top * density);
+  return part;
+}
+
 /**
  * A function that returns the current map frame as a drawable source once the
  * renderer has drawn the latest state. MapLibre's canvas is read directly
@@ -298,7 +309,7 @@ function frameReader(mapController, { width, height }) {
         map.once("idle", () => { clearTimeout(timer); resolve(); });
         map.triggerRepaint();
       });
-      return map.getCanvas();
+      return seenPart(map.getCanvas(), mapController.viewInsets);
     };
   }
   return async () => {
