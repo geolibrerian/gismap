@@ -6,14 +6,16 @@
 
 /** Past this, text on the panels is hard to read over a dark or busy map. */
 export const MAX_PANEL_TRANSPARENCY = 50;
+export const DEFAULT_PANEL_TRANSPARENCY = 50;
 export const NO_INSETS = Object.freeze({ top: 0, right: 0, bottom: 0, left: 0 });
 const SIDES = ["top", "right", "bottom", "left"];
 // What can dock inside the map's own area, taking one side of it.
 const DOCKS = "#application-bottom-dock, #insights-overlay";
 
-/** A saved transparency (percent) as a whole number from 0 to the most allowed; 0 when missing. */
-export function normalizePanelTransparency(value) {
-  return Number.isFinite(value) ? Math.round(Math.min(MAX_PANEL_TRANSPARENCY, Math.max(0, value))) : 0;
+/** A saved transparency (percent) as a whole number from 0 to the most allowed. Until one is saved it is the default, or solid for someone whose device asks for less transparency. */
+export function normalizePanelTransparency(value, { reduced = Boolean(globalThis.matchMedia?.("(prefers-reduced-transparency: reduce)").matches) } = {}) {
+  if (!Number.isFinite(value)) return reduced ? 0 : DEFAULT_PANEL_TRANSPARENCY;
+  return Math.round(Math.min(MAX_PANEL_TRANSPARENCY, Math.max(0, value)));
 }
 
 /**
@@ -51,6 +53,7 @@ export function createPanelGlass({ mapController, documentRef = document }) {
   const workspace = documentRef.querySelector(".map-workspace");
   const map = documentRef.querySelector("#viewDiv");
   let last = "";
+  let wasOn = false;
   const sync = () => {
     // Phones, classic mode and the dashboard studio lay the map out themselves.
     const on = body.classList.contains("glass-panels") && body.classList.contains("fieldwork-desktop") && map.parentElement === workspace;
@@ -58,10 +61,14 @@ export function createPanelGlass({ mapController, documentRef = document }) {
       ? mapInsets(map.getBoundingClientRect(), workspace.getBoundingClientRect(), [...workspace.querySelectorAll(DOCKS)].map((dock) => dock.getBoundingClientRect()))
       : { ...NO_INSETS };
     const key = SIDES.map((side) => insets[side]).join();
+    // A panel that opens, closes or is dragged wider slides over a map that stays put. When the
+    // glass itself goes on or off the map changes size, and its centre is what stays.
+    const still = on && wasOn;
+    wasOn = on;
     if (key === last) return;
     last = key;
     SIDES.forEach((side) => body.style.setProperty(`--map-inset-${side}`, `${insets[side]}px`));
-    mapController.setViewInsets(insets);
+    mapController.setViewInsets(insets, { still });
   };
   mapController.syncViewInsets = sync;
   const sizes = new ResizeObserver(sync);

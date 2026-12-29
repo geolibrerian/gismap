@@ -149,6 +149,8 @@ function layerHandle(engine, layer) {
   });
 }
 
+const SIDES = ["top", "right", "bottom", "left"];
+
 export class ArcGISEngine {
   #handles = new WeakMap();
   #handleLayers = new WeakMap();
@@ -168,6 +170,8 @@ export class ArcGISEngine {
     this.map = null;
     this.view = null;
     this.viewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+    this.ownPadding = { top: 0, right: 0, bottom: 0, left: 0 };
+    this.paddingDue = false; // The insets have changed, but the view's padding has not.
     this.drawLayer = null;
     this.tourLayer = null;
     this.clickFeedbackLayer = null;
@@ -2147,21 +2151,39 @@ export class ArcGISEngine {
   }
 
   /** The padding (pixels) callers asked the view to centre within, without what panels cover, or null. */
-  getViewPadding() {
-    const padding = this.view?.padding;
-    return padding ? Object.fromEntries(Object.entries(this.viewInsets).map(([side, inset]) => [side, Math.max(0, (padding[side] || 0) - inset)])) : null;
-  }
+  getViewPadding() { return this.view ? { ...this.ownPadding } : null; }
 
   setViewPadding(padding) {
-    if (this.view) this.view.padding = Object.fromEntries(Object.entries(this.viewInsets).map(([side, inset]) => [side, (padding?.[side] || 0) + inset]));
+    this.ownPadding = Object.fromEntries(SIDES.map((side) => [side, padding?.[side] || 0]));
+    this.paddingDue = false;
+    if (this.view) this.view.padding = this.#padding();
   }
 
-  /** What panels cover of each side: always part of the view's padding. */
-  setViewInsets(insets) {
-    const padding = this.getViewPadding();
+  /**
+   * What panels cover of each side: always part of the view's padding. With `still`, for a panel that
+   * opens or closes, the padding waits for the next move to a place (settleViewInsets): the SDK keeps
+   * its camera and slides the picture when the padding changes, and no other camera on a globe shows
+   * the same picture.
+   */
+  setViewInsets(insets, { still = false } = {}) {
     this.viewInsets = { top: 0, right: 0, bottom: 0, left: 0, ...insets };
-    this.setViewPadding(padding);
+    if (!still) { this.setViewPadding(this.ownPadding); return; }
+    this.paddingDue = true;
+    // The SDK's own corners (credit, native widgets) stay clear of the panels meanwhile.
+    const corners = this.view?.ui?.container;
+    if (corners?.style) corners.style.inset = SIDES.map((side) => `${this.#padding()[side]}px`).join(" ");
   }
+
+  /** Before a move to a place: that place has to end up between the panels as they are now. */
+  settleViewInsets() {
+    if (!this.view || !this.paddingDue) return;
+    const { top, right, bottom, left } = this.#padding();
+    const middle = this.view.toMap?.({ x: (left + this.view.width - right) / 2, y: (top + this.view.height - bottom) / 2 });
+    this.setViewPadding(this.ownPadding);
+    if (middle) this.view.center = middle; // The move starts from (nearly) the same picture.
+  }
+
+  #padding() { return Object.fromEntries(SIDES.map((side) => [side, this.ownPadding[side] + this.viewInsets[side]])); }
 
   /** The element the map draws into. */
   getContainer() {

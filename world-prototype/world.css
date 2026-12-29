@@ -2,7 +2,7 @@
    map. They sit in a layer: World's few rules below always win, whatever their order. The tags
    match index.html (tests/world-look.test.mjs). */
 @layer base, site;
-@import url("../css/app.css?v=0.117.0-glass") layer(site);
+@import url("../css/app.css?v=0.118.0-save-time") layer(site);
 @import url("../css/fieldwork.css?v=0.117.0-glass") layer(site);
 @import url("../css/place-data-skins.css?v=0.110.0-skins") layer(site);
 

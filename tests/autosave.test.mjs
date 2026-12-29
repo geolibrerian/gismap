@@ -98,6 +98,45 @@ test("a map that is no project is kept as a session, and opens again in a later 
   assert.equal(store.kinds("session")[0].project.layers.length, 3);
 });
 
+test("each finished save gives its time, and one that failed gives none", async () => {
+  const { store, visit } = browser();
+  const { events, map, projects, autosave, save } = visit();
+  const shown = [];
+  events.subscribe("autosave:changed", ({ state, savedAt }) => shown.push([state, savedAt]));
+  assert.equal(autosave.savedAt, null);
+  await map.addService(service("Roads"));
+  await save();
+  const [first] = store.kinds("session");
+  assert.deepEqual(shown.at(-1), ["kept", first.savedAt]);
+  assert.ok(shown.slice(0, -1).every(([state, savedAt]) => state === "local" && !savedAt), "not autosaved until it is written");
+
+  await map.addService(service("Rivers"));
+  await save();
+  const [second] = store.kinds("session");
+  assert.ok(second.savedAt > first.savedAt);
+  assert.deepEqual(shown.at(-1), ["kept", second.savedAt]);
+
+  const again = visit();
+  await again.autosave.open(second.id);
+  assert.equal(again.autosave.savedAt, second.savedAt, "a session that was opened has the time it was kept");
+
+  const { write } = store;
+  store.write = async () => { throw new Error("QuotaExceededError"); };
+  await map.addService(service("Lakes"));
+  await save();
+  assert.deepEqual(shown.at(-1), ["local", null]);
+  store.write = write;
+  await save();
+  assert.equal(shown.at(-1)[0], "kept", "and it says so when saving works again");
+
+  const project = projects.save("City");
+  await autosave.flush();
+  assert.deepEqual(shown.at(-1), ["saved", project.updatedAt]);
+  await map.addService(service("Parks"));
+  await save();
+  assert.deepEqual(shown.at(-1), ["changed", store.kinds("draft")[0].savedAt]);
+});
+
 test("only the last five sessions stay", async () => {
   const { store, visit } = browser();
   for (const name of ["1", "2", "3", "4", "5", "6", "7"]) {

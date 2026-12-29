@@ -1,6 +1,6 @@
 // The dialogs that give work back: saved projects with their unsaved versions, recent
 // sessions, and the files a map is missing. What is kept, and when, is in autosave.js.
-import { describeChanges } from "./autosave.js?v=0.116.0-autosave";
+import { describeChanges } from "./autosave.js?v=0.118.0-save-time";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 const when = (value) => new Date(value).toLocaleString();

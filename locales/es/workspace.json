@@ -82,7 +82,7 @@
     "local": "Local",
     "saved": "Guardado",
     "changed": "Cambios sin guardar",
-    "kept": "Guardado automático"
+    "kept": "Autoguardado local"
   },
   "rail": {
     "ai": "Preguntar a GISMap Online",

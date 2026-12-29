@@ -6,14 +6,15 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
-- **See-through panels.** Under **Display settings → Panels**, **Panel transparency** turns the header, side panels and docks into frosted glass, with the map filling the window behind them. At 0%, as before, the panels are solid and the map keeps to the space between them. The most is 50%, so text stays readable over dark imagery.
+- **See-through panels.** Under **Display settings → Panels**, **Panel transparency** turns the header, side panels and docks into frosted glass, with the map filling the window behind them. It starts at 50%, which is also the most, so text stays readable over dark imagery. At 0% the panels are solid and the map keeps to the space between them; that is also the start on a device set to reduce transparency.
+  - Opening, closing or widening a see-through panel leaves the map where it is, instead of moving it over.
   - The map still centers on, zooms to and exports the part the panels leave uncovered, on both map engines.
   - It applies to the computer layout. Phones already have see-through bars, and classic mode stays solid.
 - **Fixed: long dialogs showed a shaded break across the middle.** Now only the content scrolls, and the title, the close button and the buttons at the bottom stay in reach.
 - **Your work is kept, even if you forget to save.** Close or reload the tab, and the app offers your last map when you come back. Everything it kept is in **Project → Select project**.
   - **Recent sessions** holds the last 5 maps you did not save as projects.
   - A saved project you changed without saving is listed twice, as **Latest version, Not saved** and **Saved version**, with the time of each and what differs. Opening the latest version never overwrites the saved one: only **Save project** does.
-  - Next to the project's name, the app now says **Autosaved**, **Saved** or **Unsaved changes**.
+  - The bottom of the side panel says **Local autosaved**, **Saved** or **Unsaved changes**, with the time of the latest save.
   - Local files come back too, in sessions and in saved projects. Files up to 64 MB are kept as copies in your browser. Chrome and Edge can open larger ones from your disk again after asking; other browsers ask you to choose the file, and the layer returns with its style.
   - A map opened from a Smart image, a project file or a picture of a QR code is listed with that file's name.
   - Fixed: opening or creating another project, or changing the map engine, could empty the saved project that was open.

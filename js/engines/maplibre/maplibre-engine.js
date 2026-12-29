@@ -188,6 +188,9 @@ function layerHandle(record) {
   });
 }
 
+const NO_PADDING = Object.freeze({ top: 0, right: 0, bottom: 0, left: 0 });
+const allSides = (padding) => (typeof padding === "number" ? { top: padding, right: padding, bottom: padding, left: padding } : Object.fromEntries(Object.keys(NO_PADDING).map((side) => [side, padding?.[side] || 0])));
+
 export class MaplibreEngine {
   #records = new Map();
   // Each asynchronous effect build receives a revision. Clearing or replacing
@@ -218,8 +221,9 @@ export class MaplibreEngine {
     setArcGISAuth(authController);
     this.maplibregl = null;
     this.map = null;
-    this.viewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
-    this.settlePadding = null;
+    this.viewInsets = { ...NO_PADDING };
+    this.ownPadding = { ...NO_PADDING };
+    this.paddingDue = null; // "still" or "centred": how the insets still have to reach the map.
     this.defaultView = { center: [-98.5, 39.5], zoom: 4, heading: 0, tilt: 0 };
     this.defaultBasemapId = "topo-3d";
     this.basemapId = "topo-3d";
@@ -3664,37 +3668,61 @@ export class MaplibreEngine {
   }
 
   /** The padding callers asked for, without what panels cover (setViewInsets). */
-  getViewPadding() {
-    if (!this.map) return null;
-    const padding = this.settlePadding || this.map.getPadding();
-    return Object.fromEntries(Object.entries(this.viewInsets).map(([side, inset]) => [side, Math.max(0, (padding[side] || 0) - inset)]));
-  }
+  getViewPadding() { return this.map ? { ...this.ownPadding } : null; }
 
   setViewPadding(padding) {
-    this.settlePadding = null;
-    this.map?.setPadding(this.#withInsets(padding));
+    this.ownPadding = allSides(padding);
+    this.paddingDue = null;
+    this.map?.setPadding(this.#padding());
   }
 
-  /** What panels cover of each side: always part of the view's padding. */
-  setViewInsets(insets) {
-    const padding = this.getViewPadding();
-    this.viewInsets = { top: 0, right: 0, bottom: 0, left: 0, ...insets };
+  /**
+   * What panels cover of each side: always part of the view's padding. With `still`, for a panel
+   * that opens or closes, the map stays where it is on the screen and only its centre is another
+   * place; without it, the centre stays the same place and the map moves under it.
+   */
+  setViewInsets(insets, { still = false } = {}) {
+    this.viewInsets = { ...NO_PADDING, ...insets };
     if (!this.map) return;
-    if (!this.map.isEasing?.()) { this.setViewPadding(padding); return; }
-    // Setting the padding would stop a camera move where it is, so it waits for the end.
-    const waiting = Boolean(this.settlePadding);
-    this.settlePadding = this.#withInsets(padding);
-    if (!waiting) this.map.once("moveend", () => {
-      const settled = this.settlePadding;
-      this.settlePadding = null;
-      if (settled) this.map?.easeTo({ padding: settled, duration: 200 });
-    });
+    this.paddingDue = still ? "still" : "centred";
+    this.#applyDuePadding();
   }
 
-  #withInsets(padding) {
-    const own = typeof padding === "number" ? { top: padding, right: padding, bottom: padding, left: padding } : padding || {};
-    return Object.fromEntries(Object.entries(this.viewInsets).map(([side, inset]) => [side, (own[side] || 0) + inset]));
+  /** Before a move to a place: that place has to end up between the panels as they are now. */
+  settleViewInsets() {
+    if (!this.map || !this.paddingDue) return;
+    if (this.paddingDue === "still") this.#recentre();
+    else this.setViewPadding(this.ownPadding);
   }
+
+  #applyDuePadding(eased = false) {
+    if (!this.map || !this.paddingDue) return;
+    // Setting the padding would stop a camera move where it is, so it waits for the end. A tilted map
+    // waits as well: its perspective hangs on the padding, so it cannot change without being seen.
+    const still = this.paddingDue === "still";
+    if (this.map.isEasing?.() || (still && this.map.getPitch() > 0.01)) {
+      if (this.paddingWaits) return;
+      this.paddingWaits = true;
+      this.map.once("moveend", () => { this.paddingWaits = false; this.#applyDuePadding(true); });
+      return;
+    }
+    if (still) { this.#recentre(); return; }
+    this.paddingDue = null;
+    if (eased) this.map.easeTo({ padding: this.#padding(), duration: 200 });
+    else this.map.setPadding(this.#padding());
+  }
+
+  /** Takes the new padding with the place that is already in the middle of it, so nothing moves on the screen. */
+  #recentre() {
+    this.paddingDue = null;
+    const padding = this.#padding();
+    const { clientWidth: width, clientHeight: height } = this.map.getContainer();
+    const center = this.map.unproject([(padding.left + width - padding.right) / 2, (padding.top + height - padding.bottom) / 2]);
+    this.map.jumpTo({ center, padding });
+    this.map._elevationFreeze = false; // As in #move.
+  }
+
+  #padding() { return Object.fromEntries(Object.entries(this.viewInsets).map(([side, inset]) => [side, this.ownPadding[side] + inset])); }
 
   geographicCoordinates(geometry) {
     const point = representativePoint(geometry);
@@ -3731,7 +3759,12 @@ export class MaplibreEngine {
 
   async #move(camera, { animate = true, duration, padding, motion = "pan" } = {}) {
     if (!this.map) return;
-    const options = { ...camera, ...(padding !== undefined ? { padding: this.#withInsets(padding) } : {}) };
+    const options = { ...camera };
+    if (padding !== undefined) {
+      this.ownPadding = allSides(padding);
+      this.paddingDue = null;
+      options.padding = this.#padding();
+    }
     if (animate === false) {
       this.map.jumpTo(options);
       // MapLibre 5 holds the view's ground height during an animated move and never lets go of it, so a jump to
