@@ -6,6 +6,10 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **How to make a tour, in the Tour panel.** An empty tour now opens with a short guide. It folds away once the tour has a chapter.
+  - **Make it yourself** gives the five steps, from the first chapter to sharing.
+  - **Ask an AI to make it** takes a description of your tour and either puts it in the Map assistant for you to send, or copies a prompt for any other AI chat. The prompt tells the AI how to write the tour as a link that opens here.
+  - The Map assistant can now answer how to make a tour, step by step.
 - **See-through panels.** Under **Display settings → Panels**, **Panel transparency** turns the header, side panels and docks into frosted glass, with the map filling the window behind them. It starts at 50%, which is also the most, so text stays readable over dark imagery. At 0% the panels are solid and the map keeps to the space between them; that is also the start on a device set to reduce transparency.
   - Opening, closing or widening a see-through panel leaves the map where it is, instead of moving it over.
   - The map still centers on, zooms to and exports the part the panels leave uncovered, on both map engines.
