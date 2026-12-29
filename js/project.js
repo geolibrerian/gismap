@@ -64,6 +64,12 @@ export class ProjectManager {
     this.current = this.#blank("Untitled project");
     // Layers of the open project that could not be loaded (offline, or a local file), with their place in the list.
     this.unrestoredLayers = [];
+    // Unsaved work opened from an autosave: the saved version stays as it is until the person saves.
+    this.holdSaves = false;
+    // While another map takes the open one's place, the layers on the map are not the open project's.
+    this.replacing = false;
+    // Set by the app (autosave.js). It keeps the open map before another replaces it.
+    this.autosave = null;
     // Preserve project.notes and the historical .notes API without guessing
     // whether legacy records were intended as data or field observations.
     this.notes = new MapNotesRegistry({ project: () => this.current, events, persist: () => this.persistCurrentIfSaved() });
@@ -112,21 +118,32 @@ export class ProjectManager {
 
   async create(name = "Untitled project") {
     if (this.mapController.working && !this.mapController.working.confirmReplace()) return null;
-    await this.mapController.clearOperationalLayers();
-    this.mapController.clearDrawings?.();
-    this.mapController.clearTextBoxes?.();
-    this.mapController.setBasemap(this.mapController.getDefaultBasemapId());
-    this.mapController.setGround("world-elevation");
-    await Promise.resolve(this.mapController.setUndergroundView?.({ enabled: false })).catch(() => {});
-    await this.mapController.restoreView({ center: [-98.5, 39.5], zoom: 4, heading: 0, tilt: 35 });
+    await this.autosave?.leave();
+    this.replacing = true;
+    try {
+      await this.mapController.clearOperationalLayers();
+      this.mapController.clearDrawings?.();
+      this.mapController.clearTextBoxes?.();
+      this.mapController.setBasemap(this.mapController.getDefaultBasemapId());
+      this.mapController.setGround("world-elevation");
+      await Promise.resolve(this.mapController.setUndergroundView?.({ enabled: false })).catch(() => {});
+      await this.mapController.restoreView({ center: [-98.5, 39.5], zoom: 4, heading: 0, tilt: 35 });
+    } catch (error) {
+      this.holdSaves = true; // Only part of the open project is still on the map.
+      this.autosave?.settle();
+      throw error;
+    } finally {
+      this.replacing = false;
+    }
     this.current = this.#blank(name.trim() || "Untitled project");
     this.unrestoredLayers = [];
+    this.holdSaves = false;
     this.events.publish("project:loaded", { project: this.current, missingFiles: [] });
     return this.current;
   }
 
-  snapshot() {
-    this.current = {
+  #compose() {
+    return {
       ...this.current,
       updatedAt: new Date().toISOString(),
       basemap: this.mapController.getBasemapId(),
@@ -141,12 +158,24 @@ export class ProjectManager {
       textBoxes: this.mapController.getTextBoxes?.() ?? [],
       connections: this.authController?.exportConnections() ?? this.current.connections ?? [],
     };
+  }
+
+  snapshot() {
+    this.current = this.#compose();
     return structuredClone(this.current);
+  }
+
+  /** The map as an automatic save would keep it, without touching the open project (others may be halfway through changing it). */
+  peek() {
+    return this.#withUnrestored(structuredClone(this.#compose()));
   }
 
   /** A snapshot for automatic saves: layers that failed to load stay in the saved project. */
   #automaticSnapshot() {
-    const project = this.snapshot();
+    return this.#withUnrestored(this.snapshot());
+  }
+
+  #withUnrestored(project) {
     // One the user has added again since is already in the snapshot.
     const source = (layer) => layer.local ? `file:${layer.fileName}` : layer.url;
     const onMap = new Set(project.layers.map(source));
@@ -180,6 +209,7 @@ export class ProjectManager {
     store[project.id] = project;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
     this.unrestoredLayers = [];
+    this.holdSaves = false;
     this.events.publish("project:saved", { project });
     return project;
   }
@@ -189,7 +219,11 @@ export class ProjectManager {
     return Boolean(this.#readStore()[this.current.id]);
   }
 
+  /** Whether the saved version may be written without the person asking. */
+  get #savesItself() { return !this.holdSaves && !this.replacing && !this.mapController.switching; }
+
   persistCurrentIfSaved() {
+    if (!this.#savesItself) return false;
     const store = this.#readStore();
     if (!store[this.current.id]) return false;
     const project = this.#automaticSnapshot();
@@ -210,7 +244,7 @@ export class ProjectManager {
       // A single atomic localStorage write for already-saved projects; unsaved
       // projects stay in memory until the user explicitly saves them.
       const store = this.#readStore();
-      if (store[this.current.id]) { const snapshot = this.#automaticSnapshot(); store[snapshot.id] = snapshot; localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
+      if (store[this.current.id] && this.#savesItself) { const snapshot = this.#automaticSnapshot(); store[snapshot.id] = snapshot; localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
     } catch (error) { this.current.mobile = previous.mobile; this.current.noteRelationships = previous.links; throw error; }
     this.events.publish('mobile:workflow-changed', { mobile: structuredClone(this.current.mobile) });
     this.events.publish('note-relationships:changed', { action: 'create', relationshipId: null, count: this.current.noteRelationships.length });
@@ -234,11 +268,14 @@ export class ProjectManager {
   async loadSaved(id) {
     const project = this.#readStore()[id];
     if (!project) throw new Error("That local project no longer exists.");
-    return this.load(project);
+    return this.autosave ? this.autosave.openSaved(project) : this.load(project);
   }
 
-  /** Opens a project; null when the user chose to keep the temporary layers it would replace. */
-  async load(project, packageFiles = new Map()) {
+  /**
+   * Opens a project; null when the user chose to keep the temporary layers it would replace.
+   * With `holdSaves`, nothing is written over its saved version until the person saves it.
+   */
+  async load(project, packageFiles = new Map(), { holdSaves = false } = {}) {
     if (!project || project.version !== 1 || !Array.isArray(project.layers)) {
       throw new Error("This is not a supported GISMap Online project file.");
     }
@@ -247,6 +284,20 @@ export class ProjectManager {
     const notes = normalizeNotes(project.notes ?? []);
     const mapNotes = normalizeDataMapNotes(project.mapNotes ?? []);
     const noteRelationships = normalizeNoteRelationships(project.noteRelationships ?? []);
+    await this.autosave?.leave();
+    this.replacing = true;
+    try {
+      return await this.#replace(project, packageFiles, { notes, mapNotes, noteRelationships, holdSaves });
+    } catch (error) {
+      this.holdSaves = true; // Only part of the open project is still on the map.
+      throw error;
+    } finally {
+      this.replacing = false;
+      this.autosave?.settle();
+    }
+  }
+
+  async #replace(project, packageFiles, { notes, mapNotes, noteRelationships, holdSaves }) {
     this.authController?.importConnections(project.connections ?? []);
     await this.mapController.clearOperationalLayers();
     this.mapController.clearDrawings?.();
@@ -266,57 +317,14 @@ export class ProjectManager {
     const unrestored = [];
 
     for (const [index, layer] of project.layers.entries()) {
-      let restored = false;
-      try {
-        if (layer.sourceType === "geoparquet") {
-          if (!this.geoParquetLoader) throw new Error("GeoParquet import is unavailable.");
-          const packaged = layer.local ? (packageFiles.get(layer.projectPath) || packageFiles.get(`data/${layer.fileName}`)) : null;
-          if (layer.local && !packaged) { missingFiles.push(layer.fileName); unrestored.push({ index, layer }); continue; }
-          const result = await this.geoParquetLoader({ file: packaged || undefined, url: layer.local ? undefined : layer.url, title: layer.title, projectPath: layer.projectPath });
-          if (!result.layer) throw new Error("This source no longer contains mappable GeoParquet geometry.");
-          restored = true;
-          await this.#restoreLayerPresentation(result.layer, layer);
-        } else if (layer.local) {
-          const packaged = packageFiles.get(layer.projectPath) || packageFiles.get(`data/${layer.fileName}`);
-          if (!packaged) {
-            missingFiles.push(layer.fileName);
-            unrestored.push({ index, layer });
-            continue;
-          }
-          const added = await this.mapController.addLocalFile(packaged, layer.projectPath, { collectionKey: layer.collectionKey, crs: layer.crs, scene3d: layer.scene3d });
-          restored = true;
-          await this.#restoreLayerPresentation(added, layer);
-        } else if (layer.url) {
-          const added = await this.mapController.addService({
-            url: layer.url,
-            title: layer.title,
-            serviceType: this.#serviceTypeFor(layer),
-            opacity: layer.opacity,
-            visible: layer.visible,
-            elevationInfo: layer.elevationInfo,
-            refreshInterval: layer.refreshInterval,
-            definitionExpression: layer.definitionExpression,
-            wfsName: layer.wfsName,
-            customParameters: layer.customParameters,
-            ignoreServiceScaleRange: layer.ignoreServiceScaleRange === true,
-            animatedEffect: layer.animatedEffect ?? null,
-            view3d: layer.view3d ?? null,
-            scene3d: layer.scene3d ?? null,
-            sourceLayer: layer.sourceLayer ?? null,
-          });
-          restored = true;
-          await this.#restoreLayerPresentation(added, layer);
-        }
-      } catch (error) {
-        if (!restored) unrestored.push({ index, layer });
-        this.events.publish("app:error", {
-          message: `Could not restore ${layer.title || layer.fileName}: ${error.message}`,
-        });
-      }
+      const result = await this.#restoreLayer(layer, packageFiles);
+      if (result === "missing") missingFiles.push(layer.fileName);
+      if (result !== "restored") unrestored.push({ index, layer });
     }
 
     this.current = structuredClone(project);
     this.unrestoredLayers = unrestored;
+    this.holdSaves = holdSaves;
     this.current.notes = notes;
     this.current.mapNotes = mapNotes;
     this.current.noteRelationships = noteRelationships;
@@ -340,8 +348,75 @@ export class ProjectManager {
       this.events.publish("app:error", { message: `Could not restore text boxes: ${error.message}` });
     }
     await this.mapController.restoreView(project.view);
+    this.replacing = false;
     this.events.publish("project:loaded", { project: this.current, missingFiles });
     return { project: this.current, missingFiles };
+  }
+
+  /** Puts one of the project's layers on the map: "restored", "missing" (its local file is not here) or "failed". */
+  async #restoreLayer(layer, packageFiles) {
+    let restored = false;
+    try {
+      const file = layer.local ? packageFiles.get(layer.projectPath) || packageFiles.get(`data/${layer.fileName}`) : null;
+      if (layer.sourceType === "geoparquet") {
+        if (!this.geoParquetLoader) throw new Error("GeoParquet import is unavailable.");
+        if (layer.local && !file) return "missing";
+        const result = await this.geoParquetLoader({ file: file || undefined, url: layer.local ? undefined : layer.url, title: layer.title, projectPath: layer.projectPath });
+        if (!result.layer) throw new Error("This source no longer contains mappable GeoParquet geometry.");
+        restored = true;
+        await this.#restoreLayerPresentation(result.layer, layer);
+      } else if (layer.local) {
+        if (!file) return "missing";
+        const added = await this.mapController.addLocalFile(file, layer.projectPath, { collectionKey: layer.collectionKey, crs: layer.crs, scene3d: layer.scene3d });
+        restored = true;
+        await this.#restoreLayerPresentation(added, layer);
+      } else if (layer.url) {
+        const added = await this.mapController.addService({
+          url: layer.url,
+          title: layer.title,
+          serviceType: this.#serviceTypeFor(layer),
+          opacity: layer.opacity,
+          visible: layer.visible,
+          elevationInfo: layer.elevationInfo,
+          refreshInterval: layer.refreshInterval,
+          definitionExpression: layer.definitionExpression,
+          wfsName: layer.wfsName,
+          customParameters: layer.customParameters,
+          ignoreServiceScaleRange: layer.ignoreServiceScaleRange === true,
+          animatedEffect: layer.animatedEffect ?? null,
+          view3d: layer.view3d ?? null,
+          scene3d: layer.scene3d ?? null,
+          sourceLayer: layer.sourceLayer ?? null,
+        });
+        restored = true;
+        await this.#restoreLayerPresentation(added, layer);
+      }
+      return "restored";
+    } catch (error) {
+      this.events.publish("app:error", {
+        message: `Could not restore ${layer.title || layer.fileName}: ${error.message}`,
+      });
+      return restored ? "restored" : "failed";
+    }
+  }
+
+  /** The files that layers of the open project are still waiting for. */
+  missingFiles() {
+    return [...new Set(this.unrestoredLayers.filter(({ layer }) => layer.local).map(({ layer }) => layer.fileName))];
+  }
+
+  /** Gives layers their local files back, matched by name, with their styles. Returns the names that were found. */
+  async reattach(files) {
+    const byName = new Map(files.map((file) => [file.name.toLowerCase(), file]));
+    const found = new Set();
+    for (const entry of [...this.unrestoredLayers]) {
+      const { layer } = entry;
+      const file = layer.local && byName.get(String(layer.fileName).toLowerCase());
+      if (!file || await this.#restoreLayer(layer, new Map([[layer.projectPath, file]])) !== "restored") continue;
+      this.unrestoredLayers = this.unrestoredLayers.filter((item) => item !== entry);
+      found.add(layer.fileName);
+    }
+    return [...found];
   }
 
   async #restoreLayerPresentation(layer, config) {
@@ -473,7 +548,7 @@ export class ProjectManager {
     if (file.type === "image/png" || /\.png$/i.test(file.name)) {
       const manifest = await readProjectFromPng(file);
       if (manifest.provenance.renderedBy !== "app") this.events.publish("project:smart-image-unverified", { fileName: file.name });
-      return this.load(manifest.project);
+      return this.#open(manifest.project);
     }
     if (/\.(?:zip|gisx|gmop|gismap)$/i.test(file.name)) {
       if (!globalThis.JSZip) throw new Error("The ZIP library did not load.");
@@ -490,9 +565,14 @@ export class ProjectManager {
             packageFiles.set(entry.name, new File([blob], entry.name.split("/").pop()));
           }),
       );
-      return this.load(project, packageFiles);
+      return this.#open(project, packageFiles);
     }
-    return this.load(JSON.parse(await file.text()));
+    return this.#open(JSON.parse(await file.text()));
+  }
+
+  #open(project, packageFiles) {
+    if (!this.autosave || !Array.isArray(project?.layers)) return this.load(project, packageFiles);
+    return this.autosave.openImported(project, packageFiles);
   }
 
   addBookmark(bookmark) {

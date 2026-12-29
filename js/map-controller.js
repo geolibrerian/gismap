@@ -1,8 +1,8 @@
 // Stable application-facing map facade. It owns engine selection and the
 // higher-level workflows that can be expressed with provider-neutral
 // primitives. Renderer adapters stay focused on drawing and interaction.
-import { createEngine, getEngineDefinition, listEngines } from "./engines/engine-registry.js?v=0.115.0-stac";
-import { MAP_CONTROLLER_METHODS, METHOD_CAPABILITIES, unsupported } from "./engines/engine-interface.js?v=0.114.1-vector-files";
+import { createEngine, getEngineDefinition, listEngines } from "./engines/engine-registry.js?v=0.116.0-autosave";
+import { MAP_CONTROLLER_METHODS, METHOD_CAPABILITIES, unsupported } from "./engines/engine-interface.js?v=0.116.0-autosave";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { TextBoxLayer } from "./text-boxes.js?v=0.65.0-paths";
 import { LayerLabeler, normalizeLabeling } from "./layer-labels.js?v=0.65.0-paths";
@@ -126,6 +126,12 @@ export class MapController {
    * their File handles cannot safely cross an engine boundary.
    */
   async switchEngine(engineId) {
+    // Half of the map is missing meanwhile, so nothing should save it.
+    this.switching = true;
+    try { return await this.#replaceEngine(engineId); } finally { this.switching = false; }
+  }
+
+  async #replaceEngine(engineId) {
     const target = String(engineId || "").toLowerCase();
     const previousId = this.getEngineId();
     if (!target || target === previousId) return { switched: false, engine: previousId, layers: [] };

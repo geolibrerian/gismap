@@ -7,6 +7,7 @@ import { TRUST, TRUST_UPDATED } from "./trust-page.mjs";
 const OPERATOR = "Silas Toms";
 const ISSUES = "https://github.com/geolibrerian/gismap/issues";
 const UPDATED = "December 18, 2026";
+const PRIVACY_UPDATED = "December 27, 2026";
 
 const link = (href, label) => `<a href="${href}">${label}</a>`;
 const list = (items) => `<ul>${items.map((item) => `<li>${item}</li>`).join("")}</ul>`;
@@ -36,10 +37,12 @@ ${list([
 <p>The app saves these on your own device. They are not sent to us:</p>
 ${list([
   "Projects, dashboards, field notes and recent places.",
+  "Your unsaved work: the last 5 maps you did not save as projects, and unsaved changes to saved projects.",
+  "Copies of the local files on those maps, up to 64 MB each and 256 MB in all, and the names of files you opened a map from. Some browsers also keep a link that can open the same file again, after asking you.",
   "Display settings, and your choice of map engine and AI provider.",
   "Addresses of ArcGIS connections you add. Passwords, access tokens and AI provider keys are not included.",
 ])}
-<p>AI provider keys are held in memory and forgotten when you reload the page. If you sign in to GISMap SI, its access token is kept only for that browser tab. Files you open from your device are read in the browser.</p>
+<p>AI provider keys are held in memory and forgotten when you reload the page. If you sign in to GISMap SI, its access token is kept only for that browser tab. Files you open from your device are read in the browser. A map layer’s address is kept as you entered it, so a key that is part of the address is kept with it.</p>
 <p>If you allow it, the app uses your device’s location to show where you are or to place a note. We don’t receive your location.</p>
 
 <h2 id="others">Other services your browser contacts</h2>
@@ -72,6 +75,7 @@ ${list([
 
 <h2 id="choices">Your choices</h2>
 ${list([
+  "Delete unsaved work and its file copies, or turn this off, in the app under Project → Select project. Do this on a shared computer.",
   "Clear this site’s data in your browser settings to delete everything the app saved. Export projects you want to keep first.",
   "Refuse or withdraw location access in your browser settings.",
   "Use a content blocker to stop visit statistics. The map still works.",
@@ -165,7 +169,7 @@ export const POLICY_PAGES = [
   { path: "/trust/", label: "Trust", title: "Trust Center", updated: TRUST_UPDATED, html: TRUST,
     description: "How GISMap Online handles data, sign-in and AI assistant requests, how to check service status, and how to report a security problem privately.",
     lede: "How the map app and its MCP server handle your data, and how to check for yourself." },
-  { path: "/privacy/", label: "Privacy", title: "Privacy policy", updated: UPDATED, html: PRIVACY,
+  { path: "/privacy/", label: "Privacy", title: "Privacy policy", updated: PRIVACY_UPDATED, html: PRIVACY,
     description: "What GISMap Online and its MCP server collect, what stays in your browser, which services your browser contacts, and how long data is kept.",
     lede: "What we collect, what stays on your device, and who else is involved." },
   { path: "/terms/", label: "Terms", title: "Terms of use", updated: UPDATED, html: TERMS,

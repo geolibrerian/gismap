@@ -108,7 +108,7 @@ ${table(["Word", "What it means", "Example in this course"], [
 <h2 id="where-work-lives">3. Where does my work live?</h2>
 <p>Your project can be in four places. Learn these and you will never lose work.</p>
 ${table(["Where", "How long it lasts", "Who can open it", "How"], [
-  ["<strong>The open tab</strong>", "Until you close or reload the tab", "Only you, right now", "Automatic while you work"],
+  ["<strong>The open tab</strong>", "Until you close or reload the tab. The last 5 maps are also kept under <strong>Recent sessions</strong>", "Only you, in this browser", "Automatic while you work"],
   ["<strong>Your browser</strong> (a “local” save)", "Until the browser’s site data is cleared", "Only you, in this browser, on this device", "<strong>Project → Save project</strong>, then <strong>Save locally</strong>"],
   ["<strong>A file</strong>", "As long as you keep the file", "Anyone you give the file to", "<strong>Project → Download project…</strong>"],
   ["<strong>A link</strong> (and its QR code)", "As long as the data sources stay online", "Anyone who has the link", "<strong>Project → Share map link &amp; QR…</strong>"],

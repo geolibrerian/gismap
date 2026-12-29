@@ -1,6 +1,6 @@
 // The public facade delegates to the existing tool registry. It is not a second
 // action store. Tools without schemas remain available through the legacy API.
-import { describeAction } from './application-manifest.js?v=0.115.0-stac';
+import { describeAction } from './application-manifest.js?v=0.116.0-autosave';
 
 export class ActionError extends Error {
   constructor(code, message) { super(message); this.name = 'ActionError'; this.code = code; }
