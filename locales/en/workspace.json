@@ -82,7 +82,7 @@
     "local": "Local",
     "saved": "Saved",
     "changed": "Unsaved changes",
-    "kept": "Autosaved"
+    "kept": "Local autosaved"
   },
   "rail": {
     "ai": "Ask GISMap Online",

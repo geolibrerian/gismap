@@ -128,7 +128,7 @@ export class Autosave {
     const content = contentOf(project);
     // `clean` is what needs no saving. A map opened from a session or draft has no such state: it is still unsaved.
     // `slot` is the record it writes to; a save gives it a new one, and writes under way keep the old.
-    this.run = { slot: { id: record?.id ?? newId(), revision: record?.revision ?? 0 }, stored: Boolean(record), clean: record || unsaved ? null : content, content, sources: sourcesOf(project), view: JSON.stringify(project.view), settled: this.now() + SETTLE_MS, touched: false, origin: record?.origin ?? origin, files: record?.files ?? files, filesWritten: null, diverged };
+    this.run = { slot: { id: record?.id ?? newId(), revision: record?.revision ?? 0 }, stored: Boolean(record), keptAt: record?.savedAt ?? null, clean: record || unsaved ? null : content, content, sources: sourcesOf(project), view: JSON.stringify(project.view), settled: this.now() + SETTLE_MS, touched: false, origin: record?.origin ?? origin, files: record?.files ?? files, filesWritten: null, diverged };
     this.#note();
     this.#announce();
   }
@@ -187,7 +187,7 @@ export class Autosave {
         const { id, revision } = await this.#write({ ...record, ...slot }, payloads);
         Object.assign(slot, { id, revision });
         this.lastError = null;
-        if (run === this.run) this.#note();
+        if (run === this.run && slot === run.slot) { run.keptAt = record.savedAt; this.#note(); this.#announce(); }
       } catch (error) { run.content = null; throw error; }
       this.events.publish("autosave:written", { kind: record.kind });
     };
@@ -247,7 +247,7 @@ export class Autosave {
     const fileRecord = { id: `files:${project.id}`, kind: "files", projectId: project.id, savedAt: new Date(this.now()).toISOString(), origin: run.origin, files };
     const signature = JSON.stringify([project.id, files, run.origin]);
     const filesChanged = run.filesWritten !== signature && this.enabled;
-    Object.assign(run, { slot: { id: newId(), revision: 0 }, stored: false, diverged: false, clean: contentOf(project), content: contentOf(project), view: JSON.stringify(project.view), filesWritten: signature });
+    Object.assign(run, { slot: { id: newId(), revision: 0 }, stored: false, keptAt: null, diverged: false, clean: contentOf(project), content: contentOf(project), view: JSON.stringify(project.view), filesWritten: signature });
     this.#note();
     this.#announce();
     if (!stored && !filesChanged) return;
@@ -277,11 +277,17 @@ export class Autosave {
   get state() {
     const stored = Boolean(this.run?.stored);
     if (this.projects.isSaved()) return stored || this.run?.diverged ? "changed" : "saved";
-    return stored && !this.lastError ? "kept" : "local";
+    return stored && this.run.keptAt && !this.lastError ? "kept" : "local";
+  }
+  /** When the map was last written, as an ISO time: the saved version, or the autosaved one when that is later. Null when it was not. */
+  get savedAt() {
+    const { state } = this;
+    if (state === "saved") return this.projects.list().find(({ id }) => id === this.projects.current.id)?.updatedAt ?? null;
+    return state === "local" ? null : this.run?.keptAt ?? null;
   }
   /** The record of the open map, when it has one. */
   get openRecordId() { return this.run?.stored ? this.run.slot.id : null; }
-  #announce() { this.events.publish("autosave:changed", { state: this.state }); }
+  #announce() { this.events.publish("autosave:changed", { state: this.state, savedAt: this.savedAt }); }
 
   // --- Opening again ---
 

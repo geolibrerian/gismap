@@ -12,6 +12,8 @@ Unsaved work is kept in the browser (IndexedDB, `gismap-autosave`) and offered a
 
 About 1.5 seconds after a change, before another map replaces the open one, and when the tab is hidden or closed. Moving the map is not a change, but the view is stored with the next one. A map that was only opened, from a link or an example, is not kept until something on it changes; one opened from a Smart image or QR picture is. Nothing is kept in embeds, during presentations and animations, while the engine changes, or when the person turned it off.
 
+The bottom of the side panel shows the time of the latest save (`savedAt`), once it is written.
+
 Some edits (bookmarks, notes, briefing slides, styles) already save a saved project by themselves, with everything else on the map; that ends its draft. A project opened from a draft is different: `holdSaves` stops those automatic saves until the person chooses Save project.
 
 A project file or Smart image with the id of a project saved here (an export opened again) gets that project's kept local files. When it differs from the saved version it opens as unsaved changes, also with `holdSaves`, so it never replaces the saved version by itself.

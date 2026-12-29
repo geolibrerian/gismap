@@ -1,6 +1,6 @@
 import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.114.0-analysis-units";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
-import { MAX_PANEL_TRANSPARENCY, createPanelGlass, normalizePanelTransparency } from "./panel-glass.js?v=0.117.0-glass";
+import { MAX_PANEL_TRANSPARENCY, createPanelGlass, normalizePanelTransparency } from "./panel-glass.js?v=0.119.0-still-map";
 import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.106.0-simplify";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { renderNotesHub } from "./notes-hub.js?v=0.55.0-fieldwork1";
@@ -27,7 +27,7 @@ import { createShareUrl, parseShareParameters } from "./share.js?v=0.110.2-examp
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.114.0-analysis-units";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.117.0-glass";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.117.0-glass";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.118.0-save-time";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.110.0-skins";
@@ -50,7 +50,7 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.116.0-autosave";
+import { BriefingSlides } from "./briefing-slides.js?v=0.118.0-save-time";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.108.0-captures";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
@@ -96,9 +96,9 @@ import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummar
 import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.117.0-glass";
 import { normalizeLabeling } from "./layer-labels.js?v=0.117.0-glass";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
-import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.116.0-autosave";
+import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.118.0-save-time";
 import { defaultRun } from "./text-boxes.js?v=0.117.0-glass";
-import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.117.0-glass";
+import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.118.0-save-time";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 /** Local file formats whose stored name is not how they are written. */
@@ -1254,7 +1254,7 @@ export class UIController {
       this.#showProject(project);
       if (!automatic) this.toast(project.layers?.some((layer) => layer.workingDataset) ? "Project saved in this browser. To move its temporary layers to another one, download a .gisx package or save them as GeoJSON." : "Project saved in this browser.");
     });
-    this.events.subscribe("autosave:changed", ({ state }) => this.#showSaveState(state));
+    this.events.subscribe("autosave:changed", ({ state, savedAt }) => this.#showSaveState(state, savedAt));
     this.events.subscribe("presentation:changed", ({ presentation }) => {
       if (!this.projectManager.current.application) this.#applyPresentation(presentation);
     });
@@ -4402,7 +4402,7 @@ export class UIController {
         panelTransparency: normalizePanelTransparency(saved.panelTransparency),
       };
     } catch {
-      return { insightDismissEnabled: true, insightDismissMiles: 75, insightPosition: "upper-left", defaultBasemap: "topo-3d", insightDockWidth: 420, insightDockHeight: 360, tablePosition: "overlay-bottom", tableDockWidth: 520, tableDockHeight: 420, highlightEnabled: true, clickMarkerEnabled: true, highlightColor: "#00b8d9", highlightStyle: "fill", navigationLayout: "side", utilityPanelWidth: 360, appearance: "light", darkBasemapEnabled: false, bookmarksPanelVisible: false, drawPanelVisible: false, readoutPosition: "lower-left", panelTransparency: 0, sidePanelNewsEnabled: true };
+      return { insightDismissEnabled: true, insightDismissMiles: 75, insightPosition: "upper-left", defaultBasemap: "topo-3d", insightDockWidth: 420, insightDockHeight: 360, tablePosition: "overlay-bottom", tableDockWidth: 520, tableDockHeight: 420, highlightEnabled: true, clickMarkerEnabled: true, highlightColor: "#00b8d9", highlightStyle: "fill", navigationLayout: "side", utilityPanelWidth: 360, appearance: "light", darkBasemapEnabled: false, bookmarksPanelVisible: false, drawPanelVisible: false, readoutPosition: "lower-left", panelTransparency: normalizePanelTransparency(), sidePanelNewsEnabled: true };
     }
   }
 
@@ -11465,15 +11465,15 @@ export class UIController {
 
   #showProject(project) {
     document.querySelector("#project-name").textContent = project.name;
-    this.#showSaveState(this.autosave?.state ?? (this.projectManager.isSaved() ? "saved" : "local"));
+    this.#showSaveState(this.autosave?.state ?? (this.projectManager.isSaved() ? "saved" : "local"), this.autosave?.savedAt);
   }
 
-  /** Beside the project's name: whether the saved version is what is on the map. */
-  #showSaveState(state) {
+  /** Beside the project's name: whether the saved version is what is on the map, and when it was last kept. */
+  #showSaveState(state, savedAt = null) {
     const [key, text, title] = {
       saved: ["workspace:project.saved", "Saved", ""],
       changed: ["workspace:project.changed", "Unsaved changes", "The saved version of this project is different. Both are in Project → Select project until you save."],
-      kept: ["workspace:project.kept", "Autosaved", "Kept in this browser as a recent session, in Project → Select project. Save the project to keep it for good."],
+      kept: ["workspace:project.kept", "Local autosaved", "Kept in this browser as a recent session, in Project → Select project. Save the project to keep it for good."],
       local: ["workspace:project.local", "Local", ""],
     }[state];
     const saveState = document.querySelector("#save-state");
@@ -11481,6 +11481,13 @@ export class UIController {
     saveState.dataset.i18n = key;
     saveState.textContent = text;
     saveState.title = title;
+    const time = document.querySelector("#save-time");
+    const at = savedAt ? new Date(savedAt) : null;
+    time.hidden = !at;
+    time.dateTime = savedAt ?? "";
+    // The time while it is today's, the day for an older map; pointing at it gives both.
+    time.textContent = !at ? "" : at.toDateString() === new Date().toDateString() ? at.toLocaleTimeString() : at.toLocaleDateString([], { dateStyle: "short" });
+    time.title = at ? at.toLocaleString() : "";
   }
 
   #showNotesHub() {

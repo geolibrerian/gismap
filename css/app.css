@@ -893,7 +893,9 @@ body.mobile-workflow-open .field-task-banner { left:auto; right:calc(min(440px,1
 .sidebar__footer #project-name:hover { color:var(--green-2); text-decoration:underline; }
 .layer-card__title { display:block; max-width:100%; padding:0; overflow:hidden; border:0; color:var(--ink); background:transparent; font:600 12px var(--ui-font); text-align:left; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
 .layer-card__title:hover { color:var(--green-2); text-decoration:underline; }
-.status-dot { color: var(--green-2); }
+.status-dot { color: var(--green-2); white-space:nowrap; }
+.save-time { min-width:0; overflow:hidden; color:var(--text-muted); font-variant-numeric:tabular-nums; font-weight:500; text-overflow:ellipsis; white-space:nowrap; }
+.save-time[hidden] { display:none; }
 .status-dot[data-state="changed"] { color: var(--amber); }
 .status-dot::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: currentColor; }
 

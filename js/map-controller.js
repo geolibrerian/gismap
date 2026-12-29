@@ -1,7 +1,7 @@
 // Stable application-facing map facade. It owns engine selection and the
 // higher-level workflows that can be expressed with provider-neutral
 // primitives. Renderer adapters stay focused on drawing and interaction.
-import { createEngine, getEngineDefinition, listEngines } from "./engines/engine-registry.js?v=0.117.0-glass";
+import { createEngine, getEngineDefinition, listEngines } from "./engines/engine-registry.js?v=0.119.0-still-map";
 import { MAP_CONTROLLER_METHODS, METHOD_CAPABILITIES, unsupported } from "./engines/engine-interface.js?v=0.116.0-autosave";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { TextBoxLayer } from "./text-boxes.js?v=0.117.0-glass";
@@ -349,10 +349,10 @@ export class MapController {
   /** The map container's size in CSS pixels. */
   getContainerSize() { const element = this.#containerElement(); return element ? { width: element.clientWidth, height: element.clientHeight } : null; }
 
-  /** Panels cover this much (px) of each side. The view centres, zooms and captures within the rest. */
-  setViewInsets(insets) {
+  /** Panels cover this much (px) of each side. The view centres, zooms and captures within the rest. `still`: without the map moving on the screen. */
+  setViewInsets(insets, options) {
     this.viewInsets = { top: 0, right: 0, bottom: 0, left: 0, ...insets };
-    this.engine?.setViewInsets?.(this.viewInsets);
+    this.engine?.setViewInsets?.(this.viewInsets, options);
   }
 
   /** The part of the map no panel covers, in container CSS pixels: { left, top, width, height }. */
@@ -499,6 +499,7 @@ export class MapController {
     const engine = this.#requireEngine();
     // A panel that has just opened covers more than the view last knew.
     if (/^(?:setView$|goTo|restoreView|navigate|capture)/.test(name)) this.syncViewInsets?.();
+    if (/^(?:setView$|goTo|restoreView|captureViews|captureTaskMap)/.test(name) || (name === "navigate" && /^(?:home|locate)$/.test(args[0]))) engine.settleViewInsets?.();
     if (typeof engine[name] !== "function" && FALLBACKS[name]) return FALLBACKS[name](...args);
     if (typeof engine[name] !== "function") throw unsupported(METHOD_CAPABILITIES[name] || name, `${engine.id || this.engineId} does not support ${name}.`);
     return engine[name](...args);
