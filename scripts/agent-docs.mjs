@@ -417,6 +417,9 @@ GISMap Online stores nothing on a server: a map lives in its link. GISMap SI (ht
 - "Sign in to GISMap SI" in GISMap Online connects an SI account for a few hours. While those connections are off, the sign-in window offers a waiting list instead.
 - The one agent workflow today is the experimental [si-publishing](${SITE}/agent-recipes/si-publishing/) recipe.
 
+## Who makes it
+GISMap Online was created by Silas Toms, published author of Python for ArcGIS Pro and experienced GIS software developer. More: [About GISMap Online](${SITE}/discover/about/)
+
 ## Optional
 - [Full documentation in one file](${SITE}/llms-full.txt)
 `;

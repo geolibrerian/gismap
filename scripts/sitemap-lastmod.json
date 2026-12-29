@@ -1,11 +1,11 @@
 {
   "/": {
-    "hash": "60be26e3fa75808c",
+    "hash": "dc792dfee825a8f8",
     "lastmod": "2026-12-29"
   },
   "/discover/": {
-    "hash": "59542e2d2317d455",
-    "lastmod": "2026-12-21"
+    "hash": "e6af9addd8e9199b",
+    "lastmod": "2026-12-29"
   },
   "/discover/examples/3d-strata/": {
     "hash": "2543f988fa6c8f10",
@@ -44,8 +44,8 @@
     "lastmod": "2026-12-28"
   },
   "/discover/about/": {
-    "hash": "931f3e3171710820",
-    "lastmod": "2026-12-21"
+    "hash": "b0b6328fe3fbc65d",
+    "lastmod": "2026-12-29"
   },
   "/discover/get-involved/": {
     "hash": "73cdf2eb6a79f5b1",
@@ -484,12 +484,12 @@
     "lastmod": "2026-12-21"
   },
   "/llms.txt": {
-    "hash": "a3bf88bf42b2404f",
-    "lastmod": "2026-12-27"
+    "hash": "4d8c51ecc1d38be0",
+    "lastmod": "2026-12-29"
   },
   "/llms-full.txt": {
-    "hash": "8c683aae051f8681",
-    "lastmod": "2026-12-27"
+    "hash": "1a298a641106e5c3",
+    "lastmod": "2026-12-29"
   },
   "/api/catalog.json": {
     "hash": "5866225babab29a0",
