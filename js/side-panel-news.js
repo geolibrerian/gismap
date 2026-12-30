@@ -6,7 +6,7 @@
 // `from` / `until` (YYYY-MM-DD, both days included) shows only between them.
 // Datasets and examples are named by id, so their words stay in js/catalog.js
 // and js/example-projects.js.
-import { POPULAR_SERVICES } from "./catalog.js?v=0.110.2-examples";
+import { POPULAR_SERVICES } from "./catalog.js?v=0.122.0-movement";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
 import { INTERFACE_SKINS, normalizeSkin } from "./skin-catalog.js?v=0.110.0-skins";
 import { appUrl } from "./app-root.js";

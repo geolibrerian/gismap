@@ -4,6 +4,8 @@
 // and metres, with the legend that explains it. Heights start at zero and are
 // proportional to the value, so twice as tall always means twice as much.
 import { EFFECT_RAMPS, fieldKind, formatValue, hexToRgb, NO_VALUE_COLOR, numericScale, rampColor, rendererColors } from "./cinematic/effect-data.js?v=0.2.0";
+import { normalizePlay } from "./view3d-play.js?v=0.122.0-movement";
+import { DISTANCE_UNITS, fromKilometers } from "./distance-units.js?v=0.114.0-analysis-units";
 
 export const VIEW3D_TYPES = Object.freeze({
   columns: { label: "Columns", note: "One column per feature." },
@@ -12,6 +14,9 @@ export const VIEW3D_TYPES = Object.freeze({
   arcs: { label: "Arcs", note: "An arc from each start to its end." },
 });
 export const VIEW3D_STATISTICS = Object.freeze({ count: "Number of features", sum: "Sum", mean: "Average", max: "Highest" });
+
+/** The smallest and largest column or cell width, in metres. */
+export const VIEW3D_SIZE = Object.freeze({ min: 1, max: 2_000_000 });
 
 const EARTH = 6378137, RADIANS = Math.PI / 180;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -24,15 +29,20 @@ const summarizes = (type) => type === "hexagons" || type === "grid";
 export function normalizeView3d(input) {
   const type = Object.hasOwn(VIEW3D_TYPES, input?.type || "") ? input.type : null;
   if (!type) return null;
-  const field = name(input.field), size = Number(input.size), height = Number(input.height);
-  const statistic = field && Object.hasOwn(VIEW3D_STATISTICS, input.statistic || "") ? input.statistic : "count";
+  const play = type === "arcs" ? null : normalizePlay(input.play);
+  // The first step is also the view's field, for anything that shows it standing still.
+  const field = play?.fields[0] || name(input.field), size = Number(input.size), height = Number(input.height);
+  const statistic = field && Object.hasOwn(VIEW3D_STATISTICS, input.statistic || "") ? input.statistic : "count", shown = play && statistic === "count" ? "mean" : statistic;
   const color = Object.hasOwn(EFFECT_RAMPS, input.color || "") ? input.color : input.color === "layer" && !summarizes(type) ? "layer" : summarizes(type) ? "heat" : "layer";
   const to = type === "arcs" && name(input.to?.x) && name(input.to?.y) ? { x: name(input.to.x), y: name(input.to.y) } : null;
   return {
     type,
     // A count reads no field; an average or sum needs one.
-    ...(summarizes(type) ? { statistic, ...(statistic !== "count" ? { field } : {}) } : field ? { field } : {}),
-    ...(type !== "arcs" && size > 0 && Number.isFinite(size) ? { size: clamp(size, 1, 2_000_000) } : {}),
+    ...(summarizes(type) ? { statistic: shown, ...(shown !== "count" ? { field } : {}) } : field ? { field } : {}),
+    ...(play ? { play } : {}),
+    ...(type !== "arcs" && size > 0 && Number.isFinite(size) ? { size: clamp(size, VIEW3D_SIZE.min, VIEW3D_SIZE.max) } : {}),
+    // The size is always in metres; this is the unit people read and type it in.
+    ...(type !== "arcs" && input.unit !== "m" && DISTANCE_UNITS.some(({ id }) => id === input.unit) ? { unit: input.unit } : {}),
     height: height > 0 && Number.isFinite(height) ? clamp(height, 0.1, 5) : 1,
     color, ...(to ? { to } : {}), ...(input.showFlat === true ? { showFlat: true } : {}),
   };
@@ -41,7 +51,8 @@ export function normalizeView3d(input) {
 /** Why these settings cannot draw this layer, in words for a person, or null when they can. */
 export function view3dProblem(settings, { fields = [], geometryType = "" } = {}) {
   const number = (wanted) => fieldKind(fields.find((field) => field.name === wanted)) === "number";
-  if (settings.field && !number(settings.field)) return `"${settings.field}" is not a number field of this layer.`;
+  const wrong = [settings.field, ...(settings.play?.fields || [])].find((wanted) => wanted && !number(wanted));
+  if (wrong) return `"${wrong}" is not a number field of this layer.`;
   if (settings.type !== "arcs" || /line/i.test(geometryType)) return null;
   if (!settings.to) return "Arcs from points or areas need two fields: the longitude and latitude where each arc ends.";
   return number(settings.to.x) && number(settings.to.y) ? null : "The arc's end longitude and latitude must be number fields of this layer.";
@@ -63,6 +74,16 @@ function anchor(geometry) {
 }
 
 const numeric = (value) => (value === null || value === undefined || value === "" ? null : Number.isFinite(Number(value)) ? Number(value) : null);
+const MISSING_CODES = [-999, -9999, -99999, -999999];
+/**
+ * The codes a field uses for "no value", such as -9999: those the layer's style leaves out, and a
+ * known code that lies far below everything else. Adding one up would sink a total by thousands.
+ */
+function noDataCodes(values, known = []) {
+  let low = Infinity;
+  for (const value of values) if (value !== null && !MISSING_CODES.includes(value) && value < low) low = value;
+  return new Set([...known, ...MISSING_CODES.filter((code) => low > code / 5)].filter((code) => values.includes(code)));
+}
 /** 1, 2 or 5 times a power of ten, near `value`. */
 function rounded(value) {
   const power = 10 ** Math.floor(Math.log10(value)), lead = value / power;
@@ -93,12 +114,17 @@ const SQUARE = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]];
  * metres. Column and arc items carry their `feature`; cells carry `attributes`
  * (their count and statistics) and the outline `ring`.
  */
-export function buildView3d(input, features = [], { fields = [], renderer = null, dataColor = "#1b7f6a" } = {}) {
+export function buildView3d(input, features = [], { fields = [], renderer = null, dataColor = "#1b7f6a", noData = {} } = {}) {
   const settings = normalizeView3d(input);
   if (!settings) return null;
   const { type } = settings;
-  const field = fields.find((item) => item.name === settings.field), label = field?.alias || settings.field;
-  const read = (feature) => (settings.field ? numeric(feature.properties?.[settings.field]) : null);
+  const field = fields.find((item) => item.name === settings.field), aliasOf = (wanted) => fields.find((item) => item.name === wanted)?.alias || wanted;
+  // One field, or with movement one per step.
+  const names = settings.play?.fields || (settings.field ? [settings.field] : []), steps = names.map(aliasOf);
+  const label = steps.length > 1 ? `${steps[0]} to ${steps.at(-1)}` : steps[0];
+  const codes = names.map((wanted) => noDataCodes(features.map((feature) => numeric(feature.properties?.[wanted])), noData[wanted]));
+  const read = (feature, step = 0) => { const value = names.length ? numeric(feature.properties?.[names[step]]) : null; return value !== null && codes[step].has(value) ? null : value; };
+  const readAll = (feature) => (names.length ? names.map((_, step) => read(feature, step)) : [null]);
   const layerColor = rendererColors(renderer);
   const items = [];
   let size = null, title;
@@ -119,7 +145,7 @@ export function buildView3d(input, features = [], { fields = [], renderer = null
     size = settings.size || rounded(summarizes(type) ? width / 40 : width / clamp(Math.sqrt(placed.length) * 3, 60, 160));
     if (type === "columns") {
       title = label;
-      for (const { feature, at } of placed) items.push({ center: at, value: read(feature), feature });
+      for (const { feature, at } of placed) items.push({ center: at, values: readAll(feature), feature });
     } else {
       title = settings.statistic === "count" ? VIEW3D_STATISTICS.count : `${VIEW3D_STATISTICS[settings.statistic]} of ${label}`;
       // Cells tile the map's own (Mercator) plane, true to size at the data's middle latitude.
@@ -128,32 +154,34 @@ export function buildView3d(input, features = [], { fields = [], renderer = null
         const point = mercator(at);
         const { key, center } = type === "hexagons" ? hexCell(point, step) : { key: point.map((value) => Math.floor(value / step)).join(), center: point.map((value) => (Math.floor(value / step) + 0.5) * step) };
         let cell = cells.get(key);
-        if (!cell) cells.set(key, cell = { center, count: 0, values: 0, sum: 0, max: -Infinity });
+        if (!cell) cells.set(key, cell = { center, count: 0, steps: (names.length ? names : [null]).map(() => ({ values: 0, sum: 0, max: -Infinity })) });
         cell.count += 1;
-        const value = read(feature);
-        if (value !== null) { cell.values += 1; cell.sum += value; cell.max = Math.max(cell.max, value); }
+        readAll(feature).forEach((value, i) => { if (value !== null) { const tally = cell.steps[i]; tally.values += 1; tally.sum += value; tally.max = Math.max(tally.max, value); } });
       }
       for (const cell of cells.values()) {
-        const value = settings.statistic === "count" ? cell.count : !cell.values ? null : settings.statistic === "sum" ? cell.sum : settings.statistic === "mean" ? cell.sum / cell.values : cell.max;
+        const values = cell.steps.map((tally) => (settings.statistic === "count" ? cell.count : !tally.values ? null : settings.statistic === "sum" ? tally.sum : settings.statistic === "mean" ? tally.sum / tally.values : tally.max));
         items.push({
-          center: lngLat(cell.center), value,
+          center: lngLat(cell.center), values,
           ring: (type === "hexagons" ? HEX : SQUARE).map(([x, y]) => lngLat([cell.center[0] + x * step * 0.94, cell.center[1] + y * step * 0.94])),
-          attributes: { Features: cell.count, ...(settings.statistic !== "count" ? { [title]: value } : {}) },
+          attributes: { Features: cell.count, ...(settings.statistic !== "count" ? Object.fromEntries(steps.map((step, i) => [`${VIEW3D_STATISTICS[settings.statistic]} of ${step}`, values[i]])) : {}) },
         });
       }
     }
     // The tallest reaches an eighth of the data's width; everything else is in proportion.
-    const top = items.reduce((most, item) => Math.max(most, item.value ?? 0), 0), tallest = width / 8 * settings.height;
-    for (const item of items) item.height = !settings.field && type === "columns" ? tallest / 4 : top > 0 ? Math.max(0, item.value ?? 0) / top * tallest : 0;
+    // Every step of a movement shares one scale, so the same height is always the same value.
+    const top = items.reduce((most, item) => item.values.reduce((high, value) => Math.max(high, value ?? 0), most), 0), tallest = width / 8 * settings.height;
+    const heightOf = (value) => (!settings.field && type === "columns" ? tallest / 4 : top > 0 ? Math.max(0, value ?? 0) / top * tallest : 0);
+    for (const item of items) { item.value = item.values[0]; item.height = heightOf(item.value); if (settings.play) item.heights = item.values.map(heightOf); }
   }
-  const values = items.map((item) => item.value), top = values.reduce((most, value) => Math.max(most, value ?? 0), 0);
+  const values = settings.play ? items.flatMap((item) => item.values) : items.map((item) => item.value), top = values.reduce((most, value) => Math.max(most, value ?? 0), 0);
   const scale = settings.color === "layer" ? null : numericScale(values);
   const colorAt = (value) => { const at = scale?.at(value) ?? null; return at === null ? hexToRgb(NO_VALUE_COLOR) : rampColor(settings.color, at); };
   // With nothing to measure, a color range has one color: its brightest.
   const plain = settings.color !== "layer" && !settings.field && !summarizes(type);
   for (const item of items) {
-    const rgb = plain ? rampColor(settings.color, 0.5) : settings.color === "layer" ? hexToRgb(layerColor(item.feature) || dataColor) : colorAt(item.value);
-    item.color = rgb.map((part) => Math.round(part * 255));
+    const paint = (value) => (plain ? rampColor(settings.color, 0.5) : settings.color === "layer" ? hexToRgb(layerColor(item.feature) || dataColor) : colorAt(value)).map((part) => Math.round(part * 255));
+    item.color = paint(item.value);
+    if (settings.play) item.colors = item.values.map(paint);
     if (type === "arcs") item.width = settings.field && top > 0 ? 1.5 + 6.5 * Math.max(0, item.value ?? 0) / top : 2.5;
   }
   const legend = [];
@@ -162,9 +190,28 @@ export function buildView3d(input, features = [], { fields = [], renderer = null
     const rows = (scale.max > scale.min ? [0, 0.25, 0.5, 0.75, 1] : [1]).map((at) => ({ label: formatValue(scale.value(at), "number", field), color: `#${rampColor(settings.color, at).map((part) => Math.round(part * 255).toString(16).padStart(2, "0")).join("")}` }));
     legend.push({ kind: "color", title: `Color: ${title}`, rows: [...rows.filter((row, i) => !i || row.label !== rows[i - 1].label), ...(values.includes(null) ? [{ label: "No value", color: NO_VALUE_COLOR }] : [])] });
   }
-  const notes = [];
-  if (summarizes(type)) notes.push(`Each ${type === "hexagons" ? "hexagon" : "square"} is about ${size >= 1000 ? `${formatValue(size / 1000)} km` : `${formatValue(size)} m`} across`);
+  const notes = [], unit = settings.unit || (size >= 1000 ? "km" : "m");
+  if (summarizes(type)) notes.push(`Each ${type === "hexagons" ? "hexagon" : "square"} is about ${formatValue(fromKilometers(size / 1000, unit))} ${unit} across`);
   if (values.some((value) => value < 0)) notes.push("Negative values are drawn flat");
+  const left = [...new Set(codes.flatMap((set) => [...set]))];
+  if (left.length) notes.push(`${left.join(" and ")} ${left.length > 1 ? "mean" : "means"} no value and ${left.length > 1 ? "are" : "is"} left out`);
+  if (settings.play) notes.push(`Moves through ${steps.join(", ")}. Heights between two of these are estimates, and the pace is not real time`);
   if (notes.length) legend.push({ kind: "filter", title: notes.join(". "), rows: [] });
-  return { type, items, size, arcHeight: settings.height, legend };
+  return { type, items, size, arcHeight: settings.height, legend, ...(settings.play ? { steps } : {}) };
+}
+
+/** Puts a moving view's items at a position (js/view3d-play.js playPosition). A missing value is never estimated. */
+export function poseView3d(view, position) {
+  const step = Math.floor(position), part = position - step;
+  for (const item of view.items) {
+    if (!item.heights) continue;
+    const next = Math.min(step + 1, item.heights.length - 1);
+    if (!part || item.values[step] === null || item.values[next] === null) {
+      const near = part < 0.5 ? step : next;
+      item.height = item.heights[near]; item.color = item.colors[near];
+    } else {
+      item.height = item.heights[step] + (item.heights[next] - item.heights[step]) * part;
+      item.color = item.colors[step].map((from, i) => Math.round(from + (item.colors[next][i] - from) * part));
+    }
+  }
 }

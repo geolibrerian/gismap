@@ -46,7 +46,7 @@ export const POPULAR_SERVICES = [
     whyUseful: "Compare active incidents and mapped fire perimeters, inspect operational attributes, and relate wildfire activity to terrain and nearby places.",
     url: "https://rhvpkkiftonktxq3.svcs9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/USA_Wildfires_v1/FeatureServer",
     layers: [
-      { url: "https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/USA_Wildfires_v1/FeatureServer/0", title: "Current incidents", serviceType: "feature", renderer: INCIDENT_KINDS, animatedEffect: { type: "fire", intensity: 0.75, filter: { field: "IncidentTypeCategory", op: "eq", value: "WF" } } },
+      { url: "https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/USA_Wildfires_v1/FeatureServer/0", title: "Current incidents", serviceType: "feature", renderer: INCIDENT_KINDS, animatedEffect: { type: "fire", intensity: 0.75, showFlat: true, filter: { field: "IncidentTypeCategory", op: "eq", value: "WF" } } },
       { url: "https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/USA_Wildfires_v1/FeatureServer/1", title: "Current perimeters", serviceType: "feature", renderer: areaFill("rgba(239, 125, 51, 0.3)", "#ef7d33"), ignoreServiceScaleRange: true },
     ],
     basemap: "skin", skin: "fire-lookout", legend: true,
@@ -75,7 +75,7 @@ export const POPULAR_SERVICES = [
     whyUseful: "Explore recent satellite-detected thermal anomalies and compare their distribution with terrain, communities, and other public layers.",
     url: "https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/MODIS_Thermal_v1/FeatureServer/0",
     renderer: pointMarker("#f2a33a", 7),
-    animatedEffect: { type: "glow", intensity: 0.65 },
+    animatedEffect: { type: "glow", intensity: 0.65, showFlat: true },
     sourceOrganization: "Esri Disaster Response Program",
     sourcePage: "https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/MODIS_Thermal_v1/FeatureServer/0",
     licenseOrTerms: "Review the service metadata and publisher terms before reuse.",
@@ -118,7 +118,7 @@ export const POPULAR_SERVICES = [
       [5, "0–5 µg/m³", "#4a8fa8", 3.5], [15, "5–15", "#74c0a8", 4.5], [35, "15–35", "#f2d06b", 6],
       [55, "35–55", "#f59b4c", 7.5], [150, "55–150", "#ef5f53", 9], [100000, "Over 150", "#d65cc0", 11],
     ], "#161d2b"),
-    animatedEffect: { type: "air-quality", intensity: 0.8, colorBy: { layer: true }, filter: { field: "value", op: "gte", value: 55 } },
+    animatedEffect: { type: "air-quality", intensity: 0.8, showFlat: true, colorBy: { layer: true }, filter: { field: "value", op: "gte", value: 55 } },
     basemap: "skin", skin: "isobar", legend: true,
     charts: [{
       type: "boxplot", title: "PM2.5 by country · 12 highest medians, µg/m³", layer: 0,
@@ -252,7 +252,7 @@ export const POPULAR_SERVICES = [
     renderer: pointClasses("mag", -10, [
       [2.49, "Below 2.5", "#8f9aa3", 3], [4.49, "2.5 to 4.4", "#4d6f88", 5], [5.99, "4.5 to 5.9", "#d0453c", 9], [12, "6 and above", "#7f1714", 20],
     ], "#fdfcf7"),
-    animatedEffect: { type: "pulse", intensity: 0.8, color: "#d0453c", filter: { field: "mag", op: "gte", value: 6 } },
+    animatedEffect: { type: "pulse", intensity: 0.8, showFlat: true, color: "#d0453c", filter: { field: "mag", op: "gte", value: 6 } },
     basemap: "skin", skin: "seismograph", legend: true,
     charts: [{
       type: "histogram", title: "Earthquakes by magnitude", layer: 0,

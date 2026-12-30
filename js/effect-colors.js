@@ -4,7 +4,7 @@
 // Default stores nothing, so an effect only carries a color someone chose.
 // With `fields`, a color can come from the data ("By field"), and so can the
 // effect's size and which features animate at all.
-import { NATIVE_EFFECTS, chosenEffectColor, effectSettings, interiorShown, sizeLabel } from "./cinematic/cinematic-effects.js?v=0.108.0-captures";
+import { NATIVE_EFFECTS, chosenEffectColor, effectSettings, interiorShown, sizeLabel } from "./cinematic/cinematic-effects.js?v=0.122.0-movement";
 import { EFFECT_RAMPS, fieldKind } from "./cinematic/effect-data.js?v=0.2.0";
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);

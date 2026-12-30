@@ -6,6 +6,17 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **3D hexagons and squares can show any number field.** In **Style → Advanced → 3D data view**, **Height shows** now lists the layer's number fields next to **Number of features**. Pick one, then choose its **Sum**, **Average** or **Highest** value in each cell. Before, the fields appeared only after picking “Sum of a field”.
+  - **Cell width** and **Column width** take meters, kilometers, feet or miles. Changing the unit converts the number and leaves the cells as they are. The map legend uses the same unit, and it is saved with the layer.
+  - A layer without number fields now says so.
+- **Move through values: tide levels, years and other series.** In **Style → Advanced → 3D data view**, the new **Movement** plays 3D columns, hexagons or squares through several number fields in order. Fields that form a series are found for you, such as tide levels from MLLW to MHHW, or one column per year; or choose your own, in the order you tick them.
+  - It can go back and forth, start again or play once, at the pace you set. A small player on the map pauses it, names the step shown and goes to any step. Nothing starts by itself when your device asks for reduced motion.
+  - Each step rests on the values in the data. Heights between two steps are estimates, and the legend says so. All steps share one scale, so the same height always means the same value.
+  - Saved in projects, share links and map descriptions (`view3d.play`).
+- **Animated effects replace the flat symbol.** On point layers, an animated effect no longer has the layer's symbol in the middle of it. To see both, tick **Also show the flat symbols** under **Animated effect** (`showFlat` in a map description). Points that **Animate only where** leaves out keep their symbol, and a click still opens each point. Maps saved earlier follow the new rule too.
+- Fixed: 3D data views counted codes for missing values, such as -9999, as real values. They are now left out, and the legend names the code.
+- **20 new marker symbols, for hydrology and biology.** In a point layer's **Style** panel, **Marker symbol** has two new sets. **Hydrology** has water, river, lake, spring, waterfall, wetland, well, stream gauge, tide station and dam. **Biology** has microscope, DNA, cell, bacteria, virus, sample, animal tracks, nest, shell and coral. In a map description, use the name, such as `"marker": "tide"`.
+- Fixed: in dark skins, the name of the chosen marker symbol was white on a pale background and could not be read.
 - **Who makes GISMap Online.** A new page, linked from About, introduces its creator, Silas Toms, and Discover has a short version. He is also described in structured data and `llms.txt`, so search engines and AI assistants can say who is behind it.
 - **How to make a tour, in the Tour panel.** An empty tour now opens with a short guide. It folds away once the tour has a chapter.
   - **Make it yourself** gives the five steps, from the first chapter to sharing.

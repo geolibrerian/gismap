@@ -7,7 +7,7 @@
 // Pure apart from the tool handlers, which reach the app through `host`.
 
 import { createAssistantTools, findLayer, textToolInstructions } from "./map-assistant.js?v=0.121.0-skin-name";
-import { AGGREGATIONS, CHART_PALETTES, CHART_PANEL_PLACEMENTS, CHART_SORTS, CHART_THEMES, CHART_TYPES, chartFields, chartSummary, displayChartRows, recommendCharts } from "./charting-tools.js?v=0.110.2-examples";
+import { AGGREGATIONS, CHART_PALETTES, CHART_PANEL_PLACEMENTS, CHART_SORTS, CHART_THEMES, CHART_TYPES, chartFields, chartSummary, displayChartRows, recommendCharts } from "./charting-tools.js?v=0.122.0-movement";
 import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.110.0-skins";
 
 const SCOPES = ["filtered", "all", "viewport", "selected"];

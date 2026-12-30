@@ -61,6 +61,14 @@ export class DeckHost {
     this.#draw();
   }
 
+  /** Redraws a view whose items took new heights and colors (js/view3d.js poseView3d). */
+  pose(uid) {
+    const entry = this.#views.get(uid);
+    if (!entry) return;
+    entry.pose = (entry.pose || 0) + 1;
+    this.#draw();
+  }
+
   remove(uid) { if (this.#views.delete(uid)) this.#draw(); }
 
   clear() { this.#timers.forEach(clearTimeout); this.#views.clear(); this.#draw(); }
@@ -122,8 +130,9 @@ export class DeckHost {
     this.overlay.setProps({ layers: [...this.#views].map(([uid, entry]) => this.#layer(`gismap-deck-${entry.built.type}:${uid}`, entry)) });
   }
 
-  #layer(id, { built, data, visible, opacity }) {
-    const common = { id, data, visible, opacity, pickable: true };
+  #layer(id, { built, data, visible, opacity, pose = 0 }) {
+    // Only heights and colors change with a pose, so deck.gl keeps the shapes themselves.
+    const common = { id, data, visible, opacity, pickable: true, updateTriggers: { getElevation: pose, getFillColor: pose } };
     if (built.type === "arcs") {
       return new this.deck.ArcLayer({
         ...common, greatCircle: false, widthUnits: "pixels", getHeight: Math.min(3, 0.5 * built.arcHeight),

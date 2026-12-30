@@ -321,6 +321,7 @@ test("a 3D data view replaces the flat symbols, follows the layer, and explains 
     assert.equal(columns.props.getElevation(columns.props.data[1]) / columns.props.getElevation(columns.props.data[0]), 4);
     assert.deepEqual(engine.getLayerConfig(uid).view3d, { type: "columns", field: "value", height: 1, color: "heat" });
     assert.deepEqual(engine.getLegendData().map((entry) => entry.title), ["3D columns · Height: value", "3D columns · Color: value"]);
+    assert.ok(engine.getLegendData().every((entry) => entry.entries.every((swatch) => swatch.geometry === "point")));
     assert.equal((await engine.identify({ x: 1, y: 1 }))[0].attributes.value, 1);
     engine.setVisibility(uid, false);
     assert.equal(layers[0].props.visible, false);
@@ -597,6 +598,48 @@ test("an animated layer effect is saved with the layer, normalized, and removabl
   assert.deepEqual(engine.getLayerConfig(layer.uid).animatedEffect, { type: "pulse", intensity: 2, opacity: 1, speed: 1, density: 1, style: "balanced", color: null });
   assert.equal(await engine.setLayerEffect(layer.uid, { type: "sparkles" }), null);
   assert.equal(engine.getLayerConfig(layer.uid).animatedEffect, null);
+});
+
+test("showing the flat symbol under an effect is a choice that is saved", async () => {
+  const { normalizeLayerEffect } = await import("../js/cinematic/cinematic-effects.js");
+  assert.equal(normalizeLayerEffect({ type: "water", showFlat: true }).showFlat, true);
+  assert.equal("showFlat" in normalizeLayerEffect({ type: "water", showFlat: false }), false);
+});
+
+test("an effect stands in for the points it draws, and only for those", async () => {
+  const engine = new MaplibreEngine({ publish: () => {} });
+  engine.map = fakeMap();
+  let works = true;
+  engine.setCinematicEffect = async () => works;
+  const point = (mag) => ({ type: "Feature", properties: { mag }, geometry: { type: "Point", coordinates: [mag, 0] } });
+  const { uid } = await engine.addLocalFile({ name: "quakes.geojson", text: async () => JSON.stringify({ type: "FeatureCollection", features: [point(3), point(6)] }) });
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 250));
+  const circle = () => engine.map.layers.get([...engine.map.layers.keys()].find((id) => id.includes(uid) && id.endsWith("-circle")));
+  const before = circle().paint["circle-opacity"];
+  assert.ok(before > 0);
+  await engine.setLayerEffect(uid, { type: "pulse" });
+  await settle();
+  assert.deepEqual([circle().paint["circle-opacity"], circle().paint["circle-stroke-opacity"], circle().layout.visibility], [0, 0, "visible"], "clear, but still there for a click");
+  engine.suspendLayerEffect(uid, true);
+  await settle();
+  assert.equal(circle().paint["circle-opacity"], before, "Cinematic mode takes the effect away for a while");
+  engine.suspendLayerEffect(uid, false);
+  await settle();
+  assert.equal(circle().paint["circle-opacity"], 0);
+  await engine.setLayerEffect(uid, { type: "pulse", showFlat: true });
+  await settle();
+  assert.equal(circle().paint["circle-opacity"], before);
+  works = false;
+  await engine.setLayerEffect(uid, { type: "pulse" });
+  await settle();
+  assert.equal(circle().paint["circle-opacity"], before, "an effect that could not be drawn hides nothing");
+  works = true;
+  await engine.setLayerEffect(uid, { type: "glow" });
+  await settle();
+  assert.equal(circle().paint["circle-opacity"], 0);
+  await engine.setLayerEffect(uid, null);
+  await settle();
+  assert.equal(circle().paint["circle-opacity"], before);
 });
 
 test("a failed terrain tile is not reported as terrain failing", async () => {

@@ -90,7 +90,7 @@ export function effectSettings(effect) {
   const colorBy = by(effect?.colorBy), interiorColorBy = interior === undefined ? null : by(effect?.interiorColorBy), size = name(effect?.sizeBy?.field);
   const filter = effect?.filter, wanted = filter?.value;
   const filtered = name(filter?.field) && ((typeof wanted === "string" && wanted.trim()) || (typeof wanted === "number" && Number.isFinite(wanted)));
-  return { ...(effect?.border === false ? { border: false } : {}), ...(interior === undefined ? {} : { interior }), ...(interior !== undefined && /^#[0-9a-f]{6}$/i.test(color || "") ? { interiorColor: color } : {}),
+  return { ...(effect?.showFlat === true ? { showFlat: true } : {}), ...(effect?.border === false ? { border: false } : {}), ...(interior === undefined ? {} : { interior }), ...(interior !== undefined && /^#[0-9a-f]{6}$/i.test(color || "") ? { interiorColor: color } : {}),
     ...(colorBy ? { colorBy } : {}), ...(interiorColorBy ? { interiorColorBy } : {}), ...(size ? { sizeBy: { field: size } } : {}),
     ...(filtered ? { filter: { field: name(filter.field), op: ["gte", "lte", "eq", "ne"].includes(filter.op) ? filter.op : "eq", value: typeof wanted === "string" ? wanted.trim().slice(0, 200) : wanted } } : {}) };
 }
