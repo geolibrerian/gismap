@@ -26,14 +26,14 @@ import { applyBasemapTheme, withBuildings3d } from "./basemap-theme.js?v=0.52.0"
 import { compileWhere } from "./where.js?v=0.40.0-timeline";
 import { arcgisMetadata } from "../../source-inspector.js?v=0.121.0-skin-name";
 import { OpenGeocoder } from "./geocoder.js?v=0.47.0";
-import { MARKER_SYMBOLS, chooseStyleField, compileRenderer, markerSymbolName, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.103.4-markers";
-import { rendererToPaint } from "./arcgis-renderer.js?v=0.103.4-markers";
-import { legendForLayer } from "./legend.js?v=0.103.4-markers";
+import { MARKER_SYMBOLS, chooseStyleField, compileRenderer, markerSymbolName, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.122.0-movement";
+import { rendererToPaint, rendererValue } from "./arcgis-renderer.js?v=0.122.0-movement";
+import { legendForLayer } from "./legend.js?v=0.122.0-movement";
 import { markerFrames, movingMarkerImage } from "./moving-marker.js?v=0.103.4-markers";
 import { inspectExternalTiles } from "./external-tiles.js?v=0.121.0-skin-name";
 import { hostCredit, joinCredits, legendSwatch, plainAttribution } from "../map-credits.js?v=0.103.5-marker-keys";
 import { effectData } from "../../cinematic/effect-data.js?v=0.2.0";
-import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_TYPES, effectSettings, effectFields, effectName, interiorShown, sizeLabel, effectRanges, resolveQuality, suggestEffect } from "../../cinematic/cinematic-effects.js?v=0.108.0-captures";
+import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_TYPES, NATIVE_EFFECTS, effectColor, effectSettings, effectFields, effectName, interiorShown, sizeLabel, effectRanges, resolveQuality, suggestEffect } from "../../cinematic/cinematic-effects.js?v=0.122.0-movement";
 
 // A layer effect draws over at most this many features; more would cost frame rate for no visible gain.
 const LAYER_EFFECT_MAX_FEATURES = 20000;
@@ -60,9 +60,12 @@ import { PointMarks, groundPoint } from "./point-marks.js?v=0.108.0-captures";
 import { workingMetadata } from "../../data/working-metadata.js?v=0.105.0-select";
 import { SCENE3D_TYPES, isSplatPly, normalizeScene3d, scene3dTypeFor } from "../../scene3d.js?v=0.108.0-captures";
 import { THREE_LAYER_ID, ThreeHost, loadThree } from "../three/three-host.js?v=0.108.0-captures";
-import { DeckHost, loadDeck } from "../deck/deck-host.js?v=0.104.0-memory";
-import { VIEW3D_TYPES, buildView3d, normalizeView3d, view3dProblem } from "../../view3d.js?v=0.1.0";
-import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, parseColor, rendererColorResolver, subsurfaceSummary } from "../../subsurface.js?v=0.103.4-markers";
+import { DeckHost, loadDeck } from "../deck/deck-host.js?v=0.122.0-movement";
+import { VIEW3D_TYPES, buildView3d, normalizeView3d, poseView3d, view3dProblem } from "../../view3d.js?v=0.122.0-movement";
+import { playLength, playPosition } from "../../view3d-play.js?v=0.122.0-movement";
+import { createAnimationClock } from "../../animation-clock.js?v=0.1.0";
+import { PlayCard } from "./play-card.js?v=0.122.0-movement";
+import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, parseColor, rendererColorResolver, subsurfaceSummary } from "../../subsurface.js?v=0.122.0-movement";
 import { DEFAULT_LIMITS } from "../../data/memory-profile.js?v=0.104.0-memory";
 import { estimateFeaturesBytes } from "../../data/memory-budget.js?v=0.105.0-select";
 import { readJson, megabytes } from "../../data/bounded-read.js?v=0.105.0-select";
@@ -598,7 +601,7 @@ export class MaplibreEngine {
     // A track switched from a native effect (Rise, Reveal, Strata) leaves no layers behind.
     this.#removeNativeEffect(id);
     this.three ??= new ThreeHost({ map: this.map, THREE, notify: (message) => this.events.publish("app:error", { message }) });
-    const [{ buildCinematicEffect }, { effectColor }] = await Promise.all([import("../../cinematic/effects-three.js?v=0.110.2-examples"), import("../../cinematic/cinematic-effects.js?v=0.108.0-captures")]);
+    const [{ buildCinematicEffect }, { effectColor }] = await Promise.all([import("../../cinematic/effects-three.js?v=0.122.0-movement"), import("../../cinematic/cinematic-effects.js?v=0.122.0-movement")]);
     if (!this.#cinematicEffectIsCurrent(id, revision)) return false;
     // Decoration is simplified to half a screen pixel at the current zoom; the map draws the exact outline.
     const simplify = Number.isFinite(effect.simplify) ? effect.simplify : 0.5 * 360 / (512 * 2 ** (this.map?.getZoom?.() ?? 0));
@@ -700,7 +703,7 @@ export class MaplibreEngine {
    */
   async #drawNativeEffect(id, name, effect, revision) {
     const [{ effectColor, nativeEffectData, valueField, riseAmount, revealAmount }, { effectSeconds, effectClockRunning }, { trackTime, normalizeTiming }] = await Promise.all([
-      import("../../cinematic/cinematic-effects.js?v=0.108.0-captures"), import("../../cinematic/effects-three.js?v=0.110.2-examples"), import("../../cinematic/clock.js?v=0.1.0"),
+      import("../../cinematic/cinematic-effects.js?v=0.122.0-movement"), import("../../cinematic/effects-three.js?v=0.122.0-movement"), import("../../cinematic/clock.js?v=0.1.0"),
     ]);
     if (!this.#cinematicEffectIsCurrent(id, revision)) return false;
     this.#effectClockRunning = effectClockRunning;
@@ -762,7 +765,7 @@ export class MaplibreEngine {
    */
   async #drawGrowEffect(id, effect, revision) {
     const [{ effectColor, nativeEffectData, valueField, growAmount, growHeight }, { effectSeconds, effectClockRunning }, { trackTime, normalizeTiming }] = await Promise.all([
-      import("../../cinematic/cinematic-effects.js?v=0.108.0-captures"), import("../../cinematic/effects-three.js?v=0.110.2-examples"), import("../../cinematic/clock.js?v=0.1.0"),
+      import("../../cinematic/cinematic-effects.js?v=0.122.0-movement"), import("../../cinematic/effects-three.js?v=0.122.0-movement"), import("../../cinematic/clock.js?v=0.1.0"),
     ]);
     if (!this.#cinematicEffectIsCurrent(id, revision) || !this.map) return false;
     this.#effectClockRunning = effectClockRunning;
@@ -819,7 +822,7 @@ export class MaplibreEngine {
    */
   async #drawStrataEffect(id, effect, revision) {
     const [{ effectColor, strataData, strataLanding }, { effectSeconds, effectClockRunning }] = await Promise.all([
-      import("../../cinematic/cinematic-effects.js?v=0.108.0-captures"), import("../../cinematic/effects-three.js?v=0.110.2-examples"),
+      import("../../cinematic/cinematic-effects.js?v=0.122.0-movement"), import("../../cinematic/effects-three.js?v=0.122.0-movement"),
     ]);
     if (!this.#cinematicEffectIsCurrent(id, revision) || !this.map) return false;
     this.#effectClockRunning = effectClockRunning;
@@ -907,7 +910,7 @@ export class MaplibreEngine {
    * and far cheaper than shader ribbons for thousands of outlines.
    */
   async #drawSettledEdges(id, name, effect, revision) {
-    const { effectColor, effectParts } = await import("../../cinematic/cinematic-effects.js?v=0.108.0-captures");
+    const { effectColor, effectParts } = await import("../../cinematic/cinematic-effects.js?v=0.122.0-movement");
     if (!this.#cinematicEffectIsCurrent(id, revision)) return false;
     this.three?.remove(id);
     const simplify = Number.isFinite(effect.simplify) ? effect.simplify : 0.5 * 360 / (512 * 2 ** (this.map?.getZoom?.() ?? 0));
@@ -1318,6 +1321,10 @@ export class MaplibreEngine {
     const outline = dim(scaled({ "line-color": color, "line-width": 1.5, "line-opacity": 1, ...styled.outline }, ["line-opacity"]), ["line-opacity"]);
     const line = dim(scaled({ "line-color": color, "line-width": 2.5, "line-opacity": 1, ...styled.line }, ["line-opacity"]), ["line-opacity"]);
     const circle = dim(scaled({ "circle-color": color, "circle-radius": 4.5, "circle-stroke-color": halo, "circle-stroke-width": 1.5, "circle-opacity": 1, "circle-stroke-opacity": 1, ...styled.circle }, ["circle-opacity", "circle-stroke-opacity"]), ["circle-opacity", "circle-stroke-opacity"]);
+    // An animated effect stands in for the points it draws. They turn clear rather than leave, so a click still finds them.
+    const replaced = record.effectReplaces;
+    const faded = (value) => (!replaced ? value : replaced === "all" ? 0 : ["*", value, ["match", ["id"], replaced, 0, 1]]);
+    for (const key of ["circle-opacity", "circle-stroke-opacity"]) circle[key] = faded(circle[key]);
     // Points drawn as built-in pictures: the circle gives way wherever a feature has one.
     const marker = styled.marker || null;
     const everyMarker = typeof marker?.name === "string";
@@ -1340,7 +1347,7 @@ export class MaplibreEngine {
       { id: `${source}-outline`, type: "line", source, ...range, filter: filtered(["Polygon", "MultiPolygon"]), layout: { visibility: outlineVisibility }, paint: outline },
       { id: `${source}-line`, type: "line", source, ...range, filter: filtered(["LineString", "MultiLineString"]), layout: { visibility, "line-cap": "round", "line-join": "round" }, paint: line },
       { id: `${source}-circle`, type: "circle", source, ...range, filter: filtered(["Point", "MultiPoint"]), layout: { visibility: everyMarker ? "none" : visibility }, paint: circle },
-      { id: `${source}-marker`, type: "symbol", source, ...range, filter: filtered(["Point", "MultiPoint"]), layout: { visibility: marker ? visibility : "none", "icon-allow-overlap": true, "icon-ignore-placement": true, ...markerLayout }, paint: dim({ "icon-opacity": styled.circle ? styled.circle["circle-opacity"] * opacity : opacity }, ["icon-opacity"]) },
+      { id: `${source}-marker`, type: "symbol", source, ...range, filter: filtered(["Point", "MultiPoint"]), layout: { visibility: marker ? visibility : "none", "icon-allow-overlap": true, "icon-ignore-placement": true, ...markerLayout }, paint: dim({ "icon-opacity": faded(styled.circle ? styled.circle["circle-opacity"] * opacity : opacity) }, ["icon-opacity"]) },
     ];
     if (chart) specs.push(...spatialChartLayerSpecs({ chart, idPrefix: source, source, surfaceSource: record.terraces ? this.#terraceSourceId(record) : null, range, visibility: stacked ? "none" : visibility, opacity, polygonFilter: ["match", ["geometry-type"], ["Polygon", "MultiPolygon"], true, false], featureFilter, originalColor: fill["fill-color"], focus: focus?.slot }));
     return specs;
@@ -1492,6 +1499,7 @@ export class MaplibreEngine {
   #flatHidden(record) { return Boolean(record.view3d && !record.view3d.showFlat); }
 
   #showView3d(record) {
+    record.player?.card.hide(!record.visible);
     this.deck?.update(record.uid, { visible: record.visible && this.scaleState(record.uid).visibleAtCurrentScale, opacity: record.opacity });
   }
 
@@ -1505,15 +1513,63 @@ export class MaplibreEngine {
   #syncView3d(record) {
     clearTimeout(record.view3dTimer);
     if (!this.deck) return;
-    if (!record.view3d || record.parked || !this.#records.has(record.uid)) { record.view3dBuilt = null; this.deck.remove(record.uid); return; }
+    if (!record.view3d || record.parked || !this.#records.has(record.uid)) { record.view3dBuilt = null; this.#stopPlayer(record); this.deck.remove(record.uid); return; }
     const from = [record.view3d, record.features, record.where, record.featureFilter, record.renderer || record.serviceRenderer, this.#dataColor()];
     if (!record.view3dBuilt || from.some((value, i) => record.view3dBuilt.from[i] !== value)) {
       const kept = record.featureFilter && new Set(record.featureFilter);
       const features = this.#visibleFeatures(record).filter((feature) => !kept || kept.has(feature.id));
-      record.view3dBuilt = { from, view: buildView3d(record.view3d, features, { fields: record.fields, renderer: record.renderer || record.serviceRenderer || null, dataColor: this.#dataColor() }) };
+      // Values the layer's style already leaves out, such as -1 for "Not disclosed".
+      const styled = rendererValue(record.renderer || record.serviceRenderer);
+      record.view3dBuilt = { from, view: buildView3d(record.view3d, features, { fields: record.fields, renderer: record.renderer || record.serviceRenderer || null, dataColor: this.#dataColor(), noData: styled.field ? { [styled.field]: styled.exclude } : {} }) };
+      this.#syncPlayer(record);
       this.deck.set(record.uid, record.view3dBuilt.view, { visible: record.visible && this.scaleState(record.uid).visibleAtCurrentScale, opacity: record.opacity });
       this.#renderLegend();
     } else this.#showView3d(record);
+  }
+
+  /** Starts, keeps or ends a 3D view's movement. New data under the same settings carries on from where it was. */
+  #syncPlayer(record) {
+    const { play } = record.view3d, { view } = record.view3dBuilt, key = JSON.stringify([play, view.steps, record.title]);
+    if (record.player?.key === key) { poseView3d(view, record.player.position); return; }
+    this.#stopPlayer(record);
+    if (!play || !view.items.length) return;
+    const still = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+    // Many shapes take longer to redraw; the map stays easy to move.
+    const pause = view.items.length > 5000 ? 100 : 30;
+    const clock = createAnimationClock({ start: 0, end: playLength(play), speed: 1 / (play.seconds * 1000), loop: play.repeat !== "once", reducedMotion: false });
+    const player = record.player = { key, clock, position: 0, drawn: 0 };
+    const show = (position, playing) => {
+      if (record.player !== player || !record.view3dBuilt) return;
+      player.card.show({ position, playing });
+      const now = performance.now();
+      if (position === player.position || (playing && now - player.drawn < pause) || !this.deck || !record.visible) return;
+      Object.assign(player, { position, drawn: now });
+      poseView3d(record.view3dBuilt.view, position);
+      this.deck.pose(record.uid);
+    };
+    player.card = new PlayCard({
+      title: record.title || "Layer", labels: view.steps,
+      onToggle: () => (clock.playing ? clock.pause() : clock.play()),
+      // The slider goes to the exact place asked for, without the pauses on each step.
+      onSeek: (position) => { player.sought = position; clock.pause(); clock.seek(position); },
+    });
+    clock.onTick(({ time, playing }) => {
+      if (playing) player.sought = null;
+      show(player.sought ?? playPosition(play, time, { glide: !still }), playing);
+    });
+    this.map.addControl(player.card, "top-left");
+    player.card.hide(!record.visible);
+    player.card.show({ position: 0, playing: false });
+    // Nothing starts moving by itself for people who asked for less motion; when they press play it steps without gliding.
+    if (!still) clock.play();
+  }
+
+  #stopPlayer(record) {
+    const { player } = record;
+    if (!player) return;
+    record.player = null;
+    player.clock.destroy();
+    try { this.map?.removeControl?.(player.card); } catch { player.card.onRemove(); }
   }
 
   /** The key to a layer's 3D view, in the same form as an effect's: { label, groups }. */
@@ -1596,6 +1652,7 @@ export class MaplibreEngine {
     const effect = record.animatedEffect;
     if (!effect || !record.visible || record.effectSuspended || !this.#records.has(record.uid)) {
       record.effectBuilt = null;
+      this.#replaceSymbols(record, null);
       this.#forgetEffectData(id);
       this.three?.remove(id);
       this.#removeNativeEffect(id);
@@ -1616,15 +1673,46 @@ export class MaplibreEngine {
     record.effectBuilt = built;
     const name = effect.type === "auto" ? suggestEffect({ title: record.title, geometryType: record.geometryType, fields: record.fields }) : effect.type;
     // Off-screen features wait for the view to reach them; detail follows how many are near it.
-    const shown = (viewBounds ? nearView(features, viewBounds) : features).slice(0, Math.min(LAYER_EFFECT_MAX_FEATURES, this.limits.effectFeatures));
+    const near = viewBounds ? nearView(features, viewBounds) : features;
+    const shown = near.slice(0, Math.min(LAYER_EFFECT_MAX_FEATURES, this.limits.effectFeatures));
     const drawn = await this.setCinematicEffect(id, {
       type: "observed-effect", effect: name, ...effectSettings(effect), population: features, layerUid: record.uid, color: effect.color, intensity: effect.intensity, opacity: record.opacity * (effect.opacity ?? 1), speed: effect.speed, density: effect.density, style: effect.style, field: effect.field || null, fields: record.fields, quality: this.#effectQuality(effect.quality || "auto", shown.length),
       ranges: effectRanges(features, effectFields(record.fields, shown[0]?.properties)),
       items: shown.map((feature) => ({ feature, fresh: true })),
-    });
+    }).catch((error) => { if (record.effectBuilt === built) this.#replaceSymbols(record, null); throw error; });
     // The layer may have changed (or gone) while three.js loaded.
     if (record.effectBuilt !== built || !this.#records.has(record.uid)) return;
     if (drawn) this.three?.set(id, { opacity: record.opacity * (effect.opacity ?? 1) });
+    // Features the effect leaves out, by its filter or for being too many, keep their symbol.
+    const replaces = drawn && !effect.showFlat && !NATIVE_EFFECTS.includes(name) && /point/i.test(record.geometryType || "");
+    const keep = this.#effectData.get(id)?.data?.keep;
+    const all = shown.length === near.length ? features : shown, animated = keep ? all.filter(keep) : all;
+    this.#replaceSymbols(record, !replaces || !animated.length ? null : animated.length === features.length ? "all" : [...new Set(animated.map((feature) => feature.id))]);
+  }
+
+  /** Which points an effect stands in for: "all", a list of feature ids, or null. */
+  #replaceSymbols(record, replaced) {
+    if (record.effectReplaces === replaced || (Array.isArray(replaced) && Array.isArray(record.effectReplaces) && replaced.length === record.effectReplaces.length && replaced.every((id, i) => id === record.effectReplaces[i]))) return;
+    record.effectReplaces = replaced;
+    if (!this.map || !this.#records.has(record.uid)) return;
+    for (const spec of this.#layerSpecs(record)) {
+      if (!/-(circle|marker)$/.test(spec.id) || !this.map.getLayer(spec.id)) continue;
+      for (const [name, value] of Object.entries(spec.paint)) this.map.setPaintProperty(spec.id, name, value);
+    }
+    this.#renderLegend();
+  }
+
+  /** The layer's own legend, without symbols that a 3D view or an effect has replaced on the map. */
+  #shownLegend(record) {
+    const legend = legendForLayer(record, this.#dataColor());
+    if (this.#flatHidden(record) && record.view3d.color !== "layer") return { ...legend, field: null, note: null, entries: [] };
+    const effect = record.animatedEffect;
+    if (record.effectReplaces !== "all" || !effect) return legend;
+    // Its classes still explain an effect in the layer's own colors, but as dots.
+    if (effect.colorBy?.layer) return { ...legend, entries: legend.entries.map((entry) => ({ ...entry, paint: { ...entry.paint, marker: undefined } })) };
+    const name = effect.type === "auto" ? suggestEffect({ title: record.title, geometryType: record.geometryType, fields: record.fields }) : effect.type;
+    const color = effectColor(name, { color: effect.color, skin: globalThis.document?.documentElement?.dataset?.skin });
+    return { ...legend, field: null, note: null, entries: effect.colorBy ? [] : [{ label: "", geometry: "point", paint: { circle: color, radius: 6 } }] };
   }
 
   /** The detail asked for, or the most this device should draw. */
@@ -1655,6 +1743,7 @@ export class MaplibreEngine {
       featureFilter: null,
       spatialChart: null,
       view3d: null,
+      effectReplaces: null,
       subsurface: null,
       renderLayerIds: [],
       rendererSpec: null,
@@ -2260,6 +2349,7 @@ export class MaplibreEngine {
     clearTimeout(record.effectTimer);
     clearTimeout(record.parkTimer);
     clearTimeout(record.view3dTimer);
+    this.#stopPlayer(record);
   }
 
   removeLayer(uid) {
@@ -2734,7 +2824,7 @@ export class MaplibreEngine {
     const THREE = await loadThree();
     if (record.subsurfaceRevision !== revision || !this.#records.has(record.uid) || !record.subsurface) return;
     this.three ??= new ThreeHost({ map: this.map, THREE, notify: (message) => this.events.publish("app:error", { message }) });
-    const { buildSubsurfaceItem } = await import("../three/subsurface.js?v=0.108.0-captures");
+    const { buildSubsurfaceItem } = await import("../three/subsurface.js?v=0.122.0-movement");
     if (record.subsurfaceRevision !== revision || !record.subsurface) return;
     const renderer = record.renderer ?? record.serviceRenderer;
     const color = record.subsurface.color ? parseColor(record.subsurface.color) : null;
@@ -3085,13 +3175,13 @@ export class MaplibreEngine {
 
   getLegendData() {
     return [...this.#records.values()].filter((record) => record.visible && record.kind === "vector").reverse().map((record) => {
-      const legend = legendForLayer(record, this.#dataColor());
+      const legend = this.#shownLegend(record);
       const own = { uid: record.uid, title: record.title || "Layer", field: legend.field || null, entries: (legend.entries || []).map(legendSwatch) };
       const keys = [this.#view3dLegend(record), this.getEffectLegend(record.uid)].filter(Boolean);
       if (!keys.length) return [own];
-      const flat = this.#flatHidden(record) && record.view3d.color !== "layer" ? [] : [own];
+      const flat = own.entries.length ? [own] : [], geometry = legendForLayer(record, this.#dataColor()).entries[0]?.geometry;
       // Prints and movies list what the 3D view and animation show beside the layer's own symbols.
-      const swatch = (label, fill = null) => legendSwatch({ label, geometry: own.entries[0]?.geometry, paint: { fill, line: fill, circle: fill } });
+      const swatch = (label, fill = null) => legendSwatch({ label, geometry, paint: { fill, line: fill, circle: fill } });
       return [...keys.flatMap((effect) => effect.groups.map((group) => ({ uid: record.uid, title: `${effect.label} · ${group.title}`, field: null, entries: group.kind === "size" ? [swatch(group.rows.map((row) => row.label).join(" < "))] : group.kind === "filter" ? [swatch("")] : group.rows.length ? group.rows.map((row) => swatch(row.label, row.color)) : [swatch("")] }))), ...flat];
     }).flat();
   }
@@ -3159,7 +3249,7 @@ export class MaplibreEngine {
         host.append(section);
         continue;
       }
-      let legend = legendForLayer(record, this.#dataColor());
+      let legend = this.#shownLegend(record);
       const below = subsurfaceSummary(record.subsurface);
       if (below) {
         const note = document.createElement("p");
@@ -3205,8 +3295,6 @@ export class MaplibreEngine {
         // Strata drawn in their own colours: the base style's classes are not on the map.
         if (!key.usesRendererColors) legend = { ...legend, field: null, note: null, entries: [] };
       }
-      // Flat symbols that a 3D view replaced are not on the map, unless it borrows their colors.
-      if (this.#flatHidden(record) && record.view3d.color !== "layer") legend = { ...legend, field: null, note: null, entries: [] };
       if (legend.field) {
         const field = document.createElement("p");
         field.className = "maplibre-legend__field";

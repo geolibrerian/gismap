@@ -1,4 +1,4 @@
-import { createSlide, normalizeBriefing } from "./briefing-document.js?v=0.108.0-captures";
+import { createSlide, normalizeBriefing } from "./briefing-document.js?v=0.122.0-movement";
 import { normalizeSpatialChart, spatialChartAxis } from "./spatial-chart.js?v=0.71.0-subsurface";
 
 const MAX_NEW_SLIDES = 5;

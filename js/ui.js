@@ -12,22 +12,22 @@ import { noteFeatureReference } from './map-note-feature.js?v=0.121.0-skin-name'
 import { openMapNotesPanel } from "./map-notes-panel.js?v=0.121.0-skin-name";
 import { refreshNoteRelationships } from "./note-relationships-ui.js?v=0.1.0";
 import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
-import { POPULAR_SERVICES } from "./catalog.js?v=0.110.2-examples";
+import { POPULAR_SERVICES } from "./catalog.js?v=0.122.0-movement";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
-import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.121.0-skin-name";
+import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.122.0-movement";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
 import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.121.0-skin-name";
 import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.121.0-skin-name";
 import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.121.0-skin-name";
-import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.121.0-skin-name";
+import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.122.0-movement";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.121.0-skin-name";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.121.0-skin-name";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.121.0-skin-name";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.122.0-movement";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.122.0-movement";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.121.0-skin-name";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.122.0-movement";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.120.0-tour-guide";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
@@ -35,7 +35,7 @@ import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locati
 import { formatAttributeValue } from "./attribute-format.js?v=0.18.2";
 import { normalizeApplicationConfig, presetApplication } from "./application-config.js?v=0.68.0-charts1";
 import { featureFilterFor, featureId, fieldKind, filterRecords, histogram, requestGuard, sortRecords } from "./presentation-query.js?v=0.30.0";
-import { applyReadoutPosition, normalizeReadoutPosition, watchReadoutClearance } from "./map-readout.js?v=0.108.1-glass";
+import { applyReadoutPosition, normalizeReadoutPosition, watchReadoutClearance } from "./map-readout.js?v=0.122.0-movement";
 import { DEFAULT_SKIN, INTERFACE_SKINS, applyInterfaceSkin, followSkinSuggestions, normalizeSkin, resolveSkinTheme, setSkinThemeResolver, skinGalleryMarkup, skinIsDark, skinOptionsMarkup, skinTone } from "./skin-catalog.js?v=0.110.0-skins";
 import { applyMapColors, MAP_COLOR_COMPONENTS, SKIN_BASEMAP, themeFromComputedStyle } from "./basemap-themes.js?v=0.53.0-mapcolors1";
 import { compactMedia } from "./viewport.js?v=0.18.2";
@@ -45,20 +45,20 @@ import { BRAND } from "./brand.js";
 import { BRAND_LOGO, PdfDocument, brandedMapImage, brandedQrCanvas, imageToJpeg, loadBrandLogo, printPalette, qrAsset } from "./pdf-document.js?v=0.110.0-skins";
 import { fitsMercator } from "./geo-fit.js?v=0.110.0-skins";
 import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImage, renderTemplate, templateCompact, templateMapAspect } from "./map-templates.js?v=0.103.7-christmas";
-import { withLegendPictures } from "./legend-pictures.js?v=0.103.7-christmas";
+import { withLegendPictures } from "./legend-pictures.js?v=0.122.0-movement";
 import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.121.0-skin-name";
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.121.0-skin-name";
-import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.108.0-captures";
+import { BriefingSlides } from "./briefing-slides.js?v=0.122.0-movement";
+import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.122.0-movement";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
 import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
 import { conditionsToWhere } from "./filter-sql.js?v=0.1.0";
-import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.108.0-captures";
+import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.122.0-movement";
 import { briefingFileStem } from "./briefing-pdf.js?v=0.110.0-skins";
-import { MARKER_GROUPS, MARKER_SYMBOLS, RAMPS, markerSymbolName, rampColors, compileRenderer } from "./renderer-spec.js?v=0.103.4-markers";
+import { MARKER_GROUPS, MARKER_SYMBOLS, RAMPS, markerSymbolName, rampColors, compileRenderer } from "./renderer-spec.js?v=0.122.0-movement";
 import { bindPointCloudControls, pointCloudControlsMarkup } from "./pointcloud-controls.js?v=0.108.0-captures";
 import { describePlacement } from "./capture-align.js?v=0.108.0-captures";
 import { bindSplatControls, splatControlsMarkup } from "./splat-controls.js?v=0.108.0-captures";
@@ -67,18 +67,18 @@ import { listedOrder, spatialChartColor, spatialChartGroupColor, spreadColors } 
 import { saveEngine } from "./engine-preference.js?v=0.52.1";
 import { BASEMAPS } from "./basemap-catalog.js?v=0.121.0-skin-name";
 import { initializeStudioTabs } from "./studio-tabs.js?v=0.55.0-fieldwork1";
-import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.108.0-captures";
+import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.122.0-movement";
 import { extrusionRoute, fitPointColumns, readPointColumns } from "./point-columns.js?v=0.103.2-point-columns";
 import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=0.121.0-skin-name";
 import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.110.1-world";
-import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.108.0-captures";
-import { CinematicModeController } from "./cinematic/mode.js?v=0.110.2-examples";
-import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.108.0-captures";
-import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.1.0";
+import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.122.0-movement";
+import { CinematicModeController } from "./cinematic/mode.js?v=0.122.0-movement";
+import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.122.0-movement";
+import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.122.0-movement";
 import { WORLD, bindEnginePickers, engineOptionsMarkup, syncEnginePickers, worldAddress } from "./engine-picker.js?v=0.112.0-world-look";
-import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.108.0-captures";
+import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.122.0-movement";
 import { PROVENANCE_STATUSES } from "./cinematic/clock.js?v=0.1.0";
-import { recommendAnimations } from "./cinematic/recommend.js?v=0.108.0-captures";
+import { recommendAnimations } from "./cinematic/recommend.js?v=0.122.0-movement";
 
 // What each provenance label tells a viewer about a track's displayed progression.
 const PROVENANCE_HELP = Object.freeze({
@@ -89,10 +89,10 @@ const PROVENANCE_HELP = Object.freeze({
   illustrative: "Illustrative: decorative motion that does not measure anything.",
 });
 import { numericFieldCandidates, temporalFieldCandidates, textFieldCandidates } from "./cinematic/temporal-adapter.js?v=0.4.0-sequence";
-import { buildClipPackage, clipToCinematicSpec, createCinematicClip, exportCinematicClip, normalizeCinematicClip } from "./cinematic/clip-model.js?v=0.108.0-captures";
-import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, exportCinematicVideo, observationIndexAt, renderClipPoster } from "./cinematic/clip-export.js?v=0.117.0-glass";
-import { CHART_PANEL_PLACEMENTS, CHART_TYPES, PRESENTATION_TARGETS, chartFields, chartOption, createChartSpec, displayChartRows, loadECharts, queryChart, recommendCharts, renderChartFallback, rowsAsCsv } from "./charting-tools.js?v=0.110.2-examples";
-import { MapChartOverlayController } from "./map-chart-tools.js?v=0.110.2-examples";
+import { buildClipPackage, clipToCinematicSpec, createCinematicClip, exportCinematicClip, normalizeCinematicClip } from "./cinematic/clip-model.js?v=0.122.0-movement";
+import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, exportCinematicVideo, observationIndexAt, renderClipPoster } from "./cinematic/clip-export.js?v=0.122.0-movement";
+import { CHART_PANEL_PLACEMENTS, CHART_TYPES, PRESENTATION_TARGETS, chartFields, chartOption, createChartSpec, displayChartRows, loadECharts, queryChart, recommendCharts, renderChartFallback, rowsAsCsv } from "./charting-tools.js?v=0.122.0-movement";
+import { MapChartOverlayController } from "./map-chart-tools.js?v=0.122.0-movement";
 import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummary } from "./text-box-editor.js?v=0.117.0-glass";
 import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.117.0-glass";
 import { normalizeLabeling } from "./layer-labels.js?v=0.117.0-glass";
@@ -10389,7 +10389,7 @@ export class UIController {
     };
     const resolvedEffect = (type) => (type === "auto" ? suggestedEffect : type || "none");
     const effectControls = effectsAvailable
-      ? `<fieldset class="feedback-settings layer-effect" data-advanced="animation"><legend>Animated effect</legend><div class="field-grid"><label class="field"><span>Effect</span><select data-layer-effect>${this.#cinematicEffectOptions(savedEffect?.type || "none", suggestedEffect)}</select></label><label class="field"><span>Visual style</span><select data-layer-effect-style${savedEffect ? "" : " disabled"}><option value="soft"${savedEffect?.style === "soft" ? " selected" : ""}>Soft glow</option><option value="balanced"${!savedEffect?.style || savedEffect.style === "balanced" ? " selected" : ""}>Balanced</option><option value="crisp"${savedEffect?.style === "crisp" ? " selected" : ""}>Crisp</option><option value="vivid"${savedEffect?.style === "vivid" ? " selected" : ""}>Vivid</option></select></label>${effectPartsMarkup("layer-effect", savedEffect, { type: resolvedEffect(savedEffect?.type), areas: /polygon/i.test(layer.geometryType || ""), disabled: !savedEffect, fields })}<label class="opacity-row"><span>Effect opacity</span><input type="range" data-layer-effect-opacity min="0.05" max="1" step="0.05" value="${savedEffect?.opacity ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-opacity-output>${Math.round((savedEffect?.opacity ?? 1) * 100)}%</output></label><label class="opacity-row"><span>Intensity</span><input type="range" data-layer-effect-intensity min="0.25" max="2" step="0.25" value="${savedEffect?.intensity ?? 1}"${savedEffect ? "" : " disabled"} aria-label="Effect intensity"><output data-layer-effect-intensity-output>${Number(savedEffect?.intensity ?? 1).toFixed(2).replace(/\.00$/, "")}×</output></label><label class="opacity-row"><span>Motion speed</span><input type="range" data-layer-effect-speed min="0.1" max="3" step="0.1" value="${savedEffect?.speed ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-speed-output>${Number(savedEffect?.speed ?? 1).toFixed(1)}×</output></label><label class="opacity-row"><span>Symbol density</span><input type="range" data-layer-effect-density min="0.25" max="2.5" step="0.05" value="${savedEffect?.density ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-density-output>${Number(savedEffect?.density ?? 1).toFixed(2).replace(/0$/, "")}×</output></label></div><p class="form-note" data-layer-effect-note>${escapeHtml(effectNote(savedEffect?.type || "none"))}</p><div data-animate-suggestions></div></fieldset>`
+      ? `<fieldset class="feedback-settings layer-effect" data-advanced="animation"><legend>Animated effect</legend><div class="field-grid"><label class="field"><span>Effect</span><select data-layer-effect>${this.#cinematicEffectOptions(savedEffect?.type || "none", suggestedEffect)}</select></label><label class="field"><span>Visual style</span><select data-layer-effect-style${savedEffect ? "" : " disabled"}><option value="soft"${savedEffect?.style === "soft" ? " selected" : ""}>Soft glow</option><option value="balanced"${!savedEffect?.style || savedEffect.style === "balanced" ? " selected" : ""}>Balanced</option><option value="crisp"${savedEffect?.style === "crisp" ? " selected" : ""}>Crisp</option><option value="vivid"${savedEffect?.style === "vivid" ? " selected" : ""}>Vivid</option></select></label>${effectPartsMarkup("layer-effect", savedEffect, { type: resolvedEffect(savedEffect?.type), areas: /polygon/i.test(layer.geometryType || ""), disabled: !savedEffect, fields })}<label class="opacity-row"><span>Effect opacity</span><input type="range" data-layer-effect-opacity min="0.05" max="1" step="0.05" value="${savedEffect?.opacity ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-opacity-output>${Math.round((savedEffect?.opacity ?? 1) * 100)}%</output></label><label class="opacity-row"><span>Intensity</span><input type="range" data-layer-effect-intensity min="0.25" max="2" step="0.25" value="${savedEffect?.intensity ?? 1}"${savedEffect ? "" : " disabled"} aria-label="Effect intensity"><output data-layer-effect-intensity-output>${Number(savedEffect?.intensity ?? 1).toFixed(2).replace(/\.00$/, "")}×</output></label><label class="opacity-row"><span>Motion speed</span><input type="range" data-layer-effect-speed min="0.1" max="3" step="0.1" value="${savedEffect?.speed ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-speed-output>${Number(savedEffect?.speed ?? 1).toFixed(1)}×</output></label><label class="opacity-row"><span>Symbol density</span><input type="range" data-layer-effect-density min="0.25" max="2.5" step="0.05" value="${savedEffect?.density ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-density-output>${Number(savedEffect?.density ?? 1).toFixed(2).replace(/0$/, "")}×</output></label>${/point/i.test(layer.geometryType || "") ? `<label class="display-checkbox"><input type="checkbox" data-layer-effect-flat${savedEffect?.showFlat ? " checked" : ""}${savedEffect ? "" : " disabled"}><span>Also show the flat symbols</span></label>` : ""}</div><p class="form-note" data-layer-effect-note>${escapeHtml(effectNote(savedEffect?.type || "none"))}</p><div data-animate-suggestions></div></fieldset>`
       : `<fieldset class="feedback-settings layer-effect" data-advanced="animation"><legend>Animated effect</legend><p class="form-note">${layer.geometryType ? "Animated effects need the MapLibre engine (Display settings → Map engine)." : "Animated effects need a layer with features."}</p></fieldset>`;
     // Below ground: pipes, tunnels, wells and rock units drawn under the surface (js/subsurface.js).
     const belowControls = canDrawBelowGround(layer, this.mapController.getCapabilities())
@@ -10409,7 +10409,7 @@ export class UIController {
     bindSubsurfaceControls(pane, { uid, mapController: this.mapController, toast: (message) => this.toast(message), error: (message) => this.error(message) });
     const effectSelect = pane.querySelector("[data-layer-effect]");
     const effectIntensity = pane.querySelector("[data-layer-effect-intensity]");
-    const effectControlsInputs = [...pane.querySelectorAll("[data-layer-effect-style], .layer-effect [data-effect-parts] input, .layer-effect [data-effect-parts] select, [data-layer-effect-opacity], [data-layer-effect-intensity], [data-layer-effect-speed], [data-layer-effect-density]")];
+    const effectControlsInputs = [...pane.querySelectorAll("[data-layer-effect-style], [data-layer-effect-flat], .layer-effect [data-effect-parts] input, .layer-effect [data-effect-parts] select, [data-layer-effect-opacity], [data-layer-effect-intensity], [data-layer-effect-speed], [data-layer-effect-density]")];
     const effectParts = pane.querySelector(".layer-effect [data-effect-parts]");
     const applyEffect = async () => {
       const type = effectSelect.value;
@@ -10420,6 +10420,7 @@ export class UIController {
         await this.mapController.setLayerEffect(uid, { type,
           intensity: Number(effectIntensity.value) || 1,
           ...readEffectParts(effectParts),
+          showFlat: Boolean(pane.querySelector("[data-layer-effect-flat]")?.checked),
           opacity: Number(pane.querySelector("[data-layer-effect-opacity]").value) || 1,
           style: pane.querySelector("[data-layer-effect-style]").value,
           speed: Number(pane.querySelector("[data-layer-effect-speed]").value) || 1,

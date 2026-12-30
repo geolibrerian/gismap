@@ -211,8 +211,17 @@
             "statistic": { "enum": ["count", "sum", "mean", "max"], "default": "count", "description": "hexagons and grid: what height and color show. All but count need `field`." },
             "field": { "type": "string", "maxLength": 160, "description": "A number field: column height, arc width, or the field to summarize." },
             "size": { "type": "number", "minimum": 1, "maximum": 2000000, "description": "Column or cell width in meters. Left out, it suits the data's extent." },
+            "unit": { "enum": ["km", "m", "mi", "ft"], "default": "m", "description": "The unit the width is shown in, in the legend and the Style panel. `size` stays in meters." },
             "height": { "type": "number", "minimum": 0.1, "maximum": 5, "default": 1, "description": "Multiplies every height." },
             "color": { "enum": ["layer", "heat", "cool-hot", "ice", "spectrum"], "description": "layer: the layer's own colors (columns and arcs). Otherwise a color range, low to high." },
+            "play": {
+              "type": "object", "additionalProperties": false, "required": ["fields"], "description": "columns, hexagons and grid: heights and colors move through several number fields in order, such as tide levels or one column per year. All steps share one scale. Takes the place of `field`; cells summarize each field by `statistic` (mean when left out).",
+              "properties": {
+                "fields": { "type": "array", "minItems": 2, "maxItems": 60, "uniqueItems": true, "items": { "type": "string", "maxLength": 160 }, "description": "The number fields, first step to last." },
+                "repeat": { "enum": ["bounce", "loop", "once"], "default": "bounce", "description": "bounce: back and forth. loop: start again. once: stop at the last step." },
+                "seconds": { "type": "number", "minimum": 0.5, "maximum": 30, "default": 2, "description": "Seconds from one step to the next." }
+              }
+            },
             "to": { "type": "object", "required": ["x", "y"], "additionalProperties": false, "properties": { "x": { "type": "string", "maxLength": 160 }, "y": { "type": "string", "maxLength": 160 } }, "description": "arcs from points: the fields holding the end longitude (x) and latitude (y)." },
             "showFlat": { "type": "boolean", "default": false, "description": "Also draw the layer's flat symbols." }
           },
@@ -231,6 +240,7 @@
             "speed": { "type": "number", "minimum": 0.1, "maximum": 3, "default": 1 },
             "density": { "type": "number", "minimum": 0.25, "maximum": 2.5, "default": 1 },
             "field": { "type": "string", "maxLength": 160, "description": "The numeric field a Rise (extrude) or Reveal reads; chosen from the layer when absent." },
+            "showFlat": { "type": "boolean", "default": false, "description": "Points only: also draw the layer's flat symbol under the effect. Points the effect leaves out always keep theirs." },
             "border": { "type": "boolean", "default": true, "description": "Polygons only: draw the effect along the outline." },
             "interior": { "type": "boolean", "description": "Polygons only: draw the effect across the inside. When absent, only water fills the inside, in `color`." },
             "interiorColor": { "type": ["string", "null"], "pattern": "^#[0-9a-fA-F]{6}$", "description": "Polygons only, with `interior`: the inside's color; the effect's own when absent." },

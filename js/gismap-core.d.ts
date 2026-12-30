@@ -199,6 +199,10 @@ export type View3d = {
   field?: string;
   /** Column or cell width in meters; left out, it suits the data's extent. */
   size?: number;
+  /** The unit the width is shown in, in the legend and the Style panel. `size` stays in meters. */
+  unit?: "km" | "m" | "mi" | "ft";
+  /** Not for arcs: heights and colors move through several number fields in order, in place of `field`. */
+  play?: { fields: string[]; repeat?: "bounce" | "loop" | "once"; seconds?: number };
   /** Multiplies every height, 0.1 to 5. Default 1. */
   height?: number;
   /** "layer" (columns and arcs): the layer's own colors. */

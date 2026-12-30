@@ -2,7 +2,7 @@
 // with thumbnails, presenter notes and fullscreen. Phones: full-screen cards that
 // swipe vertically, with the map showing through each card and a tap-to-explore
 // mode. Both read the same slides; viewing never changes the saved briefing.
-import { BRIEFING_LOGO_PLACES } from "./briefing-document.js?v=0.108.0-captures";
+import { BRIEFING_LOGO_PLACES } from "./briefing-document.js?v=0.122.0-movement";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 // Slides that show the map get a content column and a window onto the live map.

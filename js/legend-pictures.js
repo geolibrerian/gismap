@@ -1,6 +1,6 @@
 // Marker pictures for legends drawn on a canvas: prints and movies. The map's own
 // legend is HTML and shows the pictures by address instead.
-import { MARKER_SYMBOLS } from "./renderer-spec.js?v=0.103.4-markers";
+import { MARKER_SYMBOLS } from "./renderer-spec.js?v=0.122.0-movement";
 import { loadImage } from "./map-templates.js?v=0.103.7-christmas";
 
 /** The legend with each marker entry's `picture` loaded. One that fails keeps its colored dot. */
