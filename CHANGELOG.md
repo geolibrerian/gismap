@@ -6,6 +6,7 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Fixed: a blank page while a new version was being published.** A page opened in that minute could get old and new files that do not fit together. It now reloads itself once, and if that is not enough it says what happened and offers a **Reload** button. The address, with any shared map in it, stays the same.
 - **3D hexagons and squares can show any number field.** In **Style → Advanced → 3D data view**, **Height shows** now lists the layer's number fields next to **Number of features**. Pick one, then choose its **Sum**, **Average** or **Highest** value in each cell. Before, the fields appeared only after picking “Sum of a field”.
   - **Cell width** and **Column width** take meters, kilometers, feet or miles. Changing the unit converts the number and leaves the cells as they are. The map legend uses the same unit, and it is saved with the layer.
   - A layer without number fields now says so.
