@@ -28,6 +28,48 @@
         setTimeout(() => root.classList.remove("layout-pending"), 10000);
       })();
     </script>
+    <script id="release-guard">
+      // A page opened while a new version is being published can get old and new files together.
+      // They do not fit, and the app never starts. Reload once, then say so. This stays in the
+      // page itself, because a script of its own could be the file that does not fit.
+      (() => {
+        const KEY = "gismap-online:release-reload:v1", root = document.documentElement;
+        let handled = false;
+        const explain = () => {
+          root.classList.remove("layout-pending");
+          const box = document.createElement("div");
+          box.id = "release-message";
+          box.setAttribute("role", "alert");
+          box.style.cssText = "position:fixed;z-index:2147483647;top:50%;left:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(400px,calc(100% - 32px));padding:22px;border-radius:12px;background:#17332b;color:#fff;font:16px/1.5 system-ui,sans-serif;box-shadow:0 16px 40px rgb(0 0 0 / 30%)";
+          const title = document.createElement("strong"), text = document.createElement("p"), button = document.createElement("button");
+          title.textContent = "GISMap Online did not load completely";
+          text.textContent = "This can happen for a minute while a new version is being published. Please reload the page. If it keeps happening, check your connection.";
+          text.style.cssText = "margin:8px 0 16px";
+          button.type = "button";
+          button.textContent = "Reload";
+          button.style.cssText = "min-height:44px;padding:0 20px;border:0;border-radius:8px;background:#fff;color:#17332b;font:inherit;font-weight:700;cursor:pointer";
+          button.addEventListener("click", () => location.reload());
+          box.append(title, text, button);
+          document.body.append(box);
+        };
+        addEventListener("error", (event) => {
+          // js/app.js sets this as soon as all of its files are in place; later errors are its own to report.
+          if (handled || root.dataset.gismapState) return;
+          const own = new URL("js/", document.baseURI).href;
+          const file = event.target === window ? event.filename : event.target?.type === "module" ? event.target.src : "";
+          if (!file?.startsWith(own) || file.startsWith(`${own}vendor/`)) return;
+          handled = true;
+          let again = true;
+          // Without storage it cannot tell a second try from the first, so it does not reload by itself.
+          try {
+            again = Date.now() - Number(sessionStorage.getItem(KEY)) < 60000;
+            if (!again && navigator.onLine !== false) sessionStorage.setItem(KEY, Date.now());
+          } catch { /* Show the message. */ }
+          if (again || navigator.onLine === false) explain();
+          else setTimeout(() => location.reload(), 2000);
+        }, true);
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>GISMap Online – Free GIS &amp; AI Interactive Map Generator</title>
     <meta
