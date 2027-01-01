@@ -4,6 +4,8 @@
 // To add something, edit the lists below; nothing is fetched and nothing is
 // tracked. Every entry must describe what the released app does. An entry with
 // `from` / `until` (YYYY-MM-DD, both days included) shows only between them.
+// To translate an entry, add its words to locales/en/news.json under its id; without
+// that it shows in English. tests/i18n-locales.test.mjs keeps the two the same.
 // Datasets and examples are named by id, so their words stay in js/catalog.js
 // and js/example-projects.js.
 import { POPULAR_SERVICES } from "./catalog.js?v=0.122.0-movement";
@@ -11,7 +13,8 @@ import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
 import { INTERFACE_SKINS, normalizeSkin } from "./skin-catalog.js?v=0.110.0-skins";
 import { appUrl } from "./app-root.js";
 import { BRAND, brandName } from "./brand.js";
-import { STORY_ART } from "./side-panel-news-art.js?v=0.121.0-skin-name";
+import { formatLocale } from "./i18n/index.js?v=0.123.0-portuguese";
+import { STORY_ART } from "./side-panel-news-art.js?v=0.123.0-portuguese";
 
 /** Large cards, one at a time. `go` is what the button does: { example }, { action } or { href }. */
 export const STORIES = Object.freeze([
@@ -76,13 +79,13 @@ export const DATA_PICKS = Object.freeze([
 
 /** Release news, newest first. `date` is the day the change was released. */
 export const UPDATES = Object.freeze([
-  { date: "2026-12-28", title: "Automatic saving", text: "The time of the last save is at the bottom of this panel.", go: { action: "project-select" } },
-  { date: "2026-12-28", title: "Glass panels", text: "See the map behind them, or make them solid.", go: { action: "display-panels" } },
-  { date: "2026-12-27", title: "37 new skins", text: "For seven continents and twelve map subjects.", go: { action: "map-presentation" } },
-  { date: "2026-12-26", title: "Field Mode has a map", text: "See your notes and tasks where they belong.", go: { href: "field/" } },
-  { date: "2026-12-26", title: "See what uses memory", text: "Free up space without losing a layer.", go: { action: "tools-memory" } },
-  { date: "2026-12-24", title: "PDF maps that know where they are", text: "Open them in place in QGIS, ArcGIS or Avenza.", go: { action: "export-pdf-editor" } },
-  { date: "2026-12-20", title: "Six dashboard looks", text: "From Radar scope to Field journal.", go: { action: "dashboard-studio" } },
+  { date: "2026-12-28", id: "autosave", title: "Automatic saving", text: "The time of the last save is at the bottom of this panel.", go: { action: "project-select" } },
+  { date: "2026-12-28", id: "glass-panels", title: "Glass panels", text: "See the map behind them, or make them solid.", go: { action: "display-panels" } },
+  { date: "2026-12-27", id: "new-skins", title: "37 new skins", text: "For seven continents and twelve map subjects.", go: { action: "map-presentation" } },
+  { date: "2026-12-26", id: "field-map", title: "Field Mode has a map", text: "See your notes and tasks where they belong.", go: { href: "field/" } },
+  { date: "2026-12-26", id: "memory", title: "See what uses memory", text: "Free up space without losing a layer.", go: { action: "tools-memory" } },
+  { date: "2026-12-24", id: "geopdf", title: "PDF maps that know where they are", text: "Open them in place in QGIS, ArcGIS or Avenza.", go: { action: "export-pdf-editor" } },
+  { date: "2026-12-20", id: "dashboard-looks", title: "Six dashboard looks", text: "From Radar scope to Field journal.", go: { action: "dashboard-studio" } },
 ]);
 
 const FEATURED_SKIN = "trade-desk";
@@ -127,7 +130,7 @@ function control(go, className, content, label = "") {
 }
 
 const storyMarkup = (story) => `<div class="side-news__art">${STORY_ART[story.art]()}</div>
-  <div class="side-news__story-text"><span class="side-news__kicker">${escapeHtml(story.kicker)}</span><h3>${escapeHtml(story.title)}</h3><p>${escapeHtml(story.text)}</p>${control(story.go, "side-news__go", escapeHtml(story.label))}</div>`;
+  <div class="side-news__story-text"><span class="side-news__kicker" data-i18n="news:stories.${story.id}.kicker">${escapeHtml(story.kicker)}</span><h3 data-i18n="news:stories.${story.id}.title">${escapeHtml(story.title)}</h3><p data-i18n="news:stories.${story.id}.text">${escapeHtml(story.text)}</p>${control(story.go, "side-news__go", `<span data-i18n="news:stories.${story.id}.label">${escapeHtml(story.label)}</span>`)}</div>`;
 
 /**
  * Builds the section at the end of `host`.
@@ -136,7 +139,7 @@ const storyMarkup = (story) => `<div class="side-news__art">${STORY_ART[story.ar
  */
 export function createSidePanelNews({ host, handlers, open = true, now = new Date() }) {
   const { stories, skins, data, updates } = newsFor(now);
-  const shortDate = (date) => new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const shortDate = (date) => new Date(`${date}T12:00:00`).toLocaleDateString(formatLocale(), { month: "short", day: "numeric" });
   const element = document.createElement("details");
   element.className = "side-news";
   element.open = open;
@@ -156,7 +159,7 @@ export function createSidePanelNews({ host, handlers, open = true, now = new Dat
     </section>
     <section>
       <div class="side-news__head"><h3 data-i18n="workspace:news.updates">Just released</h3></div>
-      <ul class="side-news__list">${updates.map(({ date, title, text, go }) => `<li>${control(go, "side-news__row side-news__row--update", `<time datetime="${date}">${escapeHtml(shortDate(date))}</time><span><strong>${escapeHtml(title)}</strong><small>${escapeHtml(text)}</small></span>`)}</li>`).join("")}</ul>
+      <ul class="side-news__list">${updates.map(({ date, id, title, text, go }) => `<li>${control(go, "side-news__row side-news__row--update", `<time datetime="${date}">${escapeHtml(shortDate(date))}</time><span><strong data-i18n="news:updates.${id}.title">${escapeHtml(title)}</strong><small data-i18n="news:updates.${id}.text">${escapeHtml(text)}</small></span>`)}</li>`).join("")}</ul>
     </section>
     <footer><a href="${appUrl("examples/")}" target="_blank" rel="noopener" data-i18n="workspace:news.examples">Examples</a><a href="${appUrl("discover/learn/")}" target="_blank" rel="noopener" data-i18n="workspace:news.tutorials">Tutorials</a><a href="https://www.youtube.com/@GISMapOnline" target="_blank" rel="noopener">YouTube</a><button type="button" data-news-hide data-i18n="workspace:news.hide">Hide news</button></footer>`;
 
@@ -186,6 +189,7 @@ export function createSidePanelNews({ host, handlers, open = true, now = new Dat
     }
   });
   new MutationObserver(syncSkin).observe(document.documentElement, { attributes: true, attributeFilter: ["data-skin"] });
+  globalThis.addEventListener("gismap:interface-language", () => element.querySelectorAll("time").forEach((time) => { time.textContent = shortDate(time.dateTime); }));
   showStory();
   syncSkin();
   host.append(element);

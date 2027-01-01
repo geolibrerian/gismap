@@ -450,35 +450,48 @@ export function pinnedFigure(block) {
   return { value, computedAt, ...(typeof pinned.sourceVersion === "string" || Number.isInteger(pinned.sourceVersion) ? { sourceVersion: pinned.sourceVersion } : {}) };
 }
 
-/** "as of 17 Nov 2026" for a pinned figure's `computedAt`. */
-export function formatAsOf(computedAt) {
+/** "as of 17 Nov 2026" for a pinned figure's `computedAt`; `words` puts the date in a sentence of another language. */
+export function formatAsOf(computedAt, { locale, words = (date) => `as of ${date}` } = {}) {
   const time = Date.parse(computedAt);
   if (!Number.isFinite(time)) return "";
-  return `as of ${new Date(time).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}`;
+  return words(new Date(time).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }));
 }
 
-export function formatStat(value) {
+export function formatStat(value, locale) {
   if (value == null) return "—";
-  if (Math.abs(value) >= 1e6) return `${(value / 1e6).toLocaleString(undefined, { maximumFractionDigits: 1 })}M`;
-  return Number(value).toLocaleString(undefined, { maximumFractionDigits: Math.abs(value) < 10 ? 2 : 0 });
+  if (Math.abs(value) >= 1e6) return `${(value / 1e6).toLocaleString(locale, { maximumFractionDigits: 1 })}M`;
+  return Number(value).toLocaleString(locale, { maximumFractionDigits: Math.abs(value) < 10 ? 2 : 0 });
 }
 
-/** Checks the author should see before presenting: empty titles, missing features, empty numbers. */
-export function validateBriefing(briefing, { featureIds = null } = {}) {
+export const ISSUE_TEXT = Object.freeze({
+  noTitle: "Slide {{number}} has no title.",
+  noFeature: "Slide {{number}} is a feature slide with no feature.",
+  featureNotLoaded: "Slide {{number}}: its feature is not in the loaded data.",
+  noImages: "Slide {{number}} has no images or text yet.",
+  noImageText: "Slide {{number}}: an image has no description for screen readers.",
+  noClip: "Slide {{number}} has no Cinematic Clip selected.",
+  noView: "Slide {{number}} has no saved map view.",
+});
+
+/**
+ * Checks the author should see before presenting: empty titles, missing features, empty numbers.
+ * `translate(key, english, values)` words the messages; they are in English without it.
+ */
+export function validateBriefing(briefing, { featureIds = null, translate = (key, english, { number }) => english.replace("{{number}}", number) } = {}) {
   const issues = [];
   normalizeBriefing(briefing).slides.forEach((slide, index) => {
-    const where = `Slide ${index + 1}`;
-    if (!slide.title.trim()) issues.push({ slideId: slide.id, level: "warning", message: `${where} has no title.` });
-    if (slide.template === "feature" && !slide.featureId) issues.push({ slideId: slide.id, level: "error", message: `${where} is a feature slide with no feature.` });
-    if (slide.featureId && featureIds && !featureIds.has(slide.featureId)) issues.push({ slideId: slide.id, level: "warning", message: `${where}: its feature is not in the loaded data.` });
+    const message = (key) => translate(key, ISSUE_TEXT[key], { number: index + 1 });
+    if (!slide.title.trim()) issues.push({ slideId: slide.id, level: "warning", message: message("noTitle") });
+    if (slide.template === "feature" && !slide.featureId) issues.push({ slideId: slide.id, level: "error", message: message("noFeature") });
+    if (slide.featureId && featureIds && !featureIds.has(slide.featureId)) issues.push({ slideId: slide.id, level: "warning", message: message("featureNotLoaded") });
     if (slide.template === "media") {
       const images = slide.blocks.find((block) => block.type === "images")?.images || [];
       const words = slide.blocks.some((block) => block.type === "text" && block.markdown.trim());
-      if (!images.length && !words) issues.push({ slideId: slide.id, level: "warning", message: `${where} has no images or text yet.` });
-      if (images.some((image) => !image.alt.trim())) issues.push({ slideId: slide.id, level: "warning", message: `${where}: an image has no description for screen readers.` });
+      if (!images.length && !words) issues.push({ slideId: slide.id, level: "warning", message: message("noImages") });
+      if (images.some((image) => !image.alt.trim())) issues.push({ slideId: slide.id, level: "warning", message: message("noImageText") });
     }
-    if (slide.template === "cinematic" && !slide.clipRef) issues.push({ slideId: slide.id, level: "error", message: `${where} has no Cinematic Clip selected.` });
-    if (["map-narrative", "feature", "title"].includes(slide.template) && !slide.camera && !slide.fit) issues.push({ slideId: slide.id, level: "warning", message: `${where} has no saved map view.` });
+    if (slide.template === "cinematic" && !slide.clipRef) issues.push({ slideId: slide.id, level: "error", message: message("noClip") });
+    if (["map-narrative", "feature", "title"].includes(slide.template) && !slide.camera && !slide.fit) issues.push({ slideId: slide.id, level: "warning", message: message("noView") });
   });
   return issues;
 }

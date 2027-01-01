@@ -2,9 +2,9 @@
 // carries the map's layers; this packs the rest as small as it can, so most
 // dashboards fit in a QR code: settings equal to a widget's defaults, ids and
 // the saved history are left out and put back on opening.
-import { resolveLayer } from "./commands.js?v=0.4.0-styles";
+import { resolveLayer } from "./commands.js?v=0.123.0-portuguese";
 import { mobileLayout } from "./layout.js?v=0.4.0-styles";
-import { createDashboard } from "./schema.js?v=0.4.0-styles";
+import { createDashboard } from "./schema.js?v=0.123.0-portuguese";
 import { STORY_TYPES } from "./story.js?v=0.4.0-styles";
 import { isPlainStyle, lookStyle } from "./theme.js?v=0.4.0-styles";
 

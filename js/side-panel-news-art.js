@@ -104,7 +104,7 @@ function saving() {
     <path class="trail" d="M14 62C40 40 70 66 92 46s26-18 40-14"/></svg>${marker("conifer", 24, 80, 28)}${marker("lookout", 142, 52, 30)}`;
   return frame(`<rect class="land" width="${WIDTH}" height="${HEIGHT}"/><g class="contour">${contours(40, 150, 6, 15, 0.4)}</g>
     <g opacity=".5">${card(134, 12)}</g><g opacity=".78">${card(110, 23)}</g>${card(86, 34, map)}
-    <rect class="card" x="104" y="130" width="152" height="28" rx="14"/><circle class="saved" cx="121" cy="144" r="7"/><path class="saved-tick" d="m117.5 144 2.5 2.7 4.5-5"/><text class="saved-text" x="135" y="148.5">Local autosaved</text>`);
+    <g transform="translate(-6)"><rect class="card" x="104" y="130" width="164" height="28" rx="14"/><circle class="saved" cx="121" cy="144" r="7"/><path class="saved-tick" d="m117.5 144 2.5 2.7 4.5-5"/><text class="saved-text" x="135" y="148.5" data-i18n="workspace:project.kept">Local autosaved</text></g>`);
 }
 
 /** One map across the whole window, softened where the header and side panel lie over it. */

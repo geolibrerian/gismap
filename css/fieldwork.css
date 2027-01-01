@@ -608,7 +608,7 @@ body.fieldwork-desktop.briefing-presenting #app.app-shell .map-workspace { grid-
 
 /* Briefing editing: Preview and Share lead; the slide camera is a slim toolbar
    at the map's lower left, sized and styled like the map controls. */
-.briefing-data-dock__actions { gap: 8px; padding: 6px; border-color: var(--border-subtle, var(--line)); border-radius: var(--radius-card, 12px); box-shadow: 0 6px 20px rgb(11 35 30 / 14%); }
+.briefing-data-dock__actions { flex-wrap: wrap; justify-content: center; width: max-content; gap: 8px; padding: 6px; border-color: var(--border-subtle, var(--line)); border-radius: var(--radius-card, 12px); box-shadow: 0 6px 20px rgb(11 35 30 / 14%); }
 .briefing-data-dock__actions button { min-height: 40px; padding: 8px 18px; border-radius: var(--radius-input, 8px); font-size: 14px; font-weight: 600; }
 .briefing-data-dock__camera { left: 12px; flex-direction: column; flex-wrap: nowrap; gap: 0; max-width: none; padding: 0; overflow: hidden; border: 1px solid var(--border-subtle, var(--line)); border-radius: var(--radius-input, 8px); background: var(--map-overlay, var(--surface)); box-shadow: 0 2px 8px rgb(11 35 30 / 12%); }
 .briefing-data-dock__camera > button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 0; color: var(--text-primary, var(--ink)); background: transparent; cursor: pointer; transition: background-color var(--motion-fast, 140ms) var(--ease-standard, ease); }

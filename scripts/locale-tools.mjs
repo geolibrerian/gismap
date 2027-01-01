@@ -73,9 +73,11 @@ export function checkString({ english, translated, locale, glossary }) {
     if (!String(translated).includes(term)) errors.push(`protected term "${term}" must stay unchanged`);
   }
   const lower = String(translated).toLocaleLowerCase(locale);
+  // A placeholder's name, such as {{layer}}, is not a word of the sentence.
+  const words = String(english).replace(/\{\{[^}]*\}\}/g, " ");
   for (const [term, entry] of Object.entries(glossary.terms)) {
     const forms = [entry[locale] ?? entry[locale.split("-")[0]]].flat().filter(Boolean);
-    if (!forms.length || !new RegExp(`\\b${escape(term)}s?\\b`, "i").test(english)) continue;
+    if (!forms.length || !new RegExp(`\\b${escape(term)}s?\\b`, "i").test(words)) continue;
     if (forms.some((form) => lower.includes(form.toLocaleLowerCase(locale)))) continue;
     const message = `glossary: "${term}" should be ${forms.map((form) => `"${form}"`).join(" or ")}`;
     (entry.status === "approved" ? errors : warnings).push(message);

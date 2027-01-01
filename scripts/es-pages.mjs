@@ -14,6 +14,7 @@
 
 export const ES_UI = Object.freeze({
   lang: "es",
+  hubPath: "/es/",
   nav: [["/?lang=es", "Abrir el mapa"], ["/examples/", "Ejemplos"], ["/discover/learn/", "Tutoriales"], ["/discover/ai/", "IA"], ["/es/", "Guías"], ["/discover/", "Descubrir"], ["/discover/about/", "Acerca de"]],
   navLabel: "Navegación principal",
   skip: "Saltar al contenido",
@@ -25,8 +26,8 @@ export const ES_UI = Object.freeze({
   footer: "GISMap Online es un estudio de inteligencia espacial gratuito que funciona en el navegador. Los datos públicos siguen sujetos a los términos de quien los publica.",
   examples: "Ver ejemplos",
   openApp: "Abrir GISMap Online",
-  tryExample: "Abrir el ejemplo",
   english: "Read in English",
+  readHere: "Leer en español",
   inEnglish: "(en inglés)",
   appLanguage: "<strong>Idioma de la aplicación.</strong> Los enlaces de estas guías abren GISMap Online en español, y los nombres de menús y botones son los que verás en pantalla. Para cambiar el idioma, abre Modos → Diseño y visualización… y elige Idioma, o añade ?lang=es a un enlace de GISMap Online. Algunas partes de la interfaz siguen en inglés.",
   privacy: "<strong>Datos y privacidad con IA.</strong> Los archivos locales se leen en tu navegador. Los servicios remotos y los mapas base se solicitan a quien los publica. Al exportar o compartir se transfiere el contenido que elijas, y un proveedor de IA configurado puede recibir tu pregunta y el contexto relevante del mapa. Consulta la <a href=\"/ai-connection-guide/\">guía de conexión de IA</a> (en inglés) antes de usar datos sensibles.",

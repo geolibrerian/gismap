@@ -6,6 +6,7 @@
 // name, size and date, a link to it where the browser gives one (Chromium), and a copy when it
 // is not too large. Analysis results and converted spreadsheets have no file at all, only a copy.
 import { AutosaveStore, newestFirst } from "./autosave-store.js?v=0.116.0-autosave";
+import { t } from "./i18n/index.js?v=0.123.0-portuguese";
 
 const SETTING = "gismap-online:autosave";
 const TAB_NOTE = "gismap-online:autosave-tab";
@@ -50,12 +51,12 @@ const same = (left, right) => JSON.stringify(left ?? null) === JSON.stringify(ri
 /** How the latest version differs from the saved one, in a few words each. */
 export function describeChanges(saved, latest) {
   const changes = differences(saved, latest);
-  return changes.length ? changes : ["small changes to settings"];
+  return changes.length ? changes : [t("saved:change.settings", { defaultValue: "small changes to settings" })];
 }
 
 function differences(saved, latest) {
   const changes = [];
-  const names = (layers) => { const titles = layers.map((layer) => layer.title || layer.fileName || "a layer"); return titles.length > 3 ? `${titles.slice(0, 2).join(", ")} and ${titles.length - 2} more` : titles.join(", "); };
+  const names = (layers) => { const titles = layers.map((layer) => layer.title || layer.fileName || t("saved:change.aLayer", { defaultValue: "a layer" })); return titles.length > 3 ? t("saved:andMore", { defaultValue: "{{names}} and {{rest}} more", names: titles.slice(0, 2).join(", "), rest: titles.length - 2 }) : titles.join(", "); };
   const source = (layer) => [layer.url || layer.fileName, layer.collectionKey, layer.sourceLayer].filter(Boolean).join("|") || layer.title;
   const left = [...(saved.layers || [])];
   const pairs = [];
@@ -65,19 +66,19 @@ function differences(saved, latest) {
     pairs.push([left.splice(index, 1)[0], layer]);
     return false;
   });
-  if (saved.name !== latest.name) changes.push(`name was “${saved.name}”`);
-  if (added.length) changes.push(`added ${names(added)}`);
-  if (left.length) changes.push(`removed ${names(left)}`);
+  if (saved.name !== latest.name) changes.push(t("saved:change.name", { defaultValue: "name was “{{name}}”", name: saved.name }));
+  if (added.length) changes.push(t("saved:change.added", { defaultValue: "added {{names}}", names: names(added) }));
+  if (left.length) changes.push(t("saved:change.removed", { defaultValue: "removed {{names}}", names: names(left) }));
   const styled = pairs.filter(([before, after]) => LAYER_SETTINGS.some((key) => !same(before[key], after[key])) || (before.title || "") !== (after.title || "") || (after.styled && !same(before.renderer, after.renderer)));
-  if (styled.length) changes.push(`changed ${names(styled.map(([, after]) => after))}`);
-  else if (!added.length && !left.length && pairs.some(([before], index) => source(before) !== source(saved.layers[index]))) changes.push("layer order");
-  for (const [key, label] of [["basemap", "basemap"], ["drawings", "drawings"], ["textBoxes", "text boxes"], ["bookmarks", "bookmarks"], ["charts", "charts"]]) {
+  if (styled.length) changes.push(t("saved:change.changed", { defaultValue: "changed {{names}}", names: names(styled.map(([, after]) => after)) }));
+  else if (!added.length && !left.length && pairs.some(([before], index) => source(before) !== source(saved.layers[index]))) changes.push(t("saved:change.order", { defaultValue: "layer order" }));
+  for (const [key, label] of [["basemap", t("saved:change.basemap", { defaultValue: "basemap" })], ["drawings", t("saved:change.drawings", { defaultValue: "drawings" })], ["textBoxes", t("saved:change.textBoxes", { defaultValue: "text boxes" })], ["bookmarks", t("saved:change.bookmarks", { defaultValue: "bookmarks" })], ["charts", t("saved:change.charts", { defaultValue: "charts" })]]) {
     if (!same(saved[key]?.length === 0 ? null : saved[key], latest[key]?.length === 0 ? null : latest[key])) changes.push(label);
   }
-  if (["notes", "mapNotes"].some((key) => !same(saved[key] ?? [], latest[key] ?? []))) changes.push("notes");
-  if ((saved.presentation?.skin || "") !== (latest.presentation?.skin || "")) changes.push("skin");
-  if (!same(saved.presentation?.briefing, latest.presentation?.briefing)) changes.push("briefing slides");
-  if (!same(saved.presentation?.chapters, latest.presentation?.chapters)) changes.push("tour");
+  if (["notes", "mapNotes"].some((key) => !same(saved[key] ?? [], latest[key] ?? []))) changes.push(t("saved:change.notes", { defaultValue: "notes" }));
+  if ((saved.presentation?.skin || "") !== (latest.presentation?.skin || "")) changes.push(t("saved:change.skin", { defaultValue: "skin" }));
+  if (!same(saved.presentation?.briefing, latest.presentation?.briefing)) changes.push(t("saved:change.briefing", { defaultValue: "briefing slides" }));
+  if (!same(saved.presentation?.chapters, latest.presentation?.chapters)) changes.push(t("saved:change.tour", { defaultValue: "tour" }));
   return changes;
 }
 

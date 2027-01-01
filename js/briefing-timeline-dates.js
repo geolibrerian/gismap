@@ -1,5 +1,5 @@
 // Calendar windows are constructed in the chosen IANA timezone and stored as UTC instants; ends are exclusive.
-import { MAX_SLIDES } from './briefing-document.js?v=0.122.0-movement';
+import { MAX_SLIDES } from './briefing-document.js?v=0.123.0-portuguese';
 const DAY = 86400000;
 export const isDateField = field => Boolean(/^[A-Za-z_][\w.]*$/.test(field?.name || '') && /date|timestamp/i.test(field?.type || ''));
 function dateInput(value) {

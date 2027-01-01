@@ -1,0 +1,82 @@
+{
+  "stories": {
+    "autosave": {
+      "kicker": "Saving",
+      "title": "Your work now saves itself",
+      "text": "Closed the tab by accident? Your last map is waiting when you come back, with your other recent ones. It all stays in this browser.",
+      "label": "See saved work"
+    },
+    "glass-panels": {
+      "kicker": "New look",
+      "title": "Panels like frosted glass",
+      "text": "The map fills the whole window behind them, and stays put as they open and close. Choose how much shows through, or make them solid.",
+      "label": "Adjust the glass"
+    },
+    "new-skins": {
+      "kicker": "New skins",
+      "title": "A look for every map",
+      "text": "37 new skins, drawn from places like fjords and dunes, and from subjects like trees and earthquakes. The list suggests ones that suit your map.",
+      "label": "Choose a skin"
+    },
+    "christmas-trees": {
+      "kicker": "Seasonal map",
+      "title": "Oakland’s trees, all lit up",
+      "text": "All 68,297 trees in the city’s public inventory, dressed for Christmas around Lake Merritt.",
+      "label": "Open the map"
+    },
+    "moving-markers": {
+      "kicker": "Map symbols",
+      "title": "Markers that move",
+      "text": "Fire trucks, helicopters, tractors and more. Add a point layer, then pick one under Style.",
+      "label": "Add data"
+    },
+    "stand-up-data": {
+      "kicker": "3D",
+      "title": "Stand your data up",
+      "text": "See Ventura County’s population as 3D hexagons, then try columns, squares and arcs on your own layers.",
+      "label": "Open the example"
+    },
+    "connect-ai": {
+      "kicker": "Works with AI",
+      "title": "Ask your AI for a map",
+      "text": "Connect your assistant to GISMap Online, describe the map you want, and get a link that opens it.",
+      "label": "Connect your AI"
+    },
+    "course": {
+      "kicker": "Free course",
+      "title": "From zero to dashboard",
+      "text": "New to maps? Seven levels take you from your first layer to a dashboard you can share.",
+      "label": "Start the course"
+    }
+  },
+  "updates": {
+    "autosave": {
+      "title": "Automatic saving",
+      "text": "The time of the last save is at the bottom of this panel."
+    },
+    "glass-panels": {
+      "title": "Glass panels",
+      "text": "See the map behind them, or make them solid."
+    },
+    "new-skins": {
+      "title": "37 new skins",
+      "text": "For seven continents and twelve map subjects."
+    },
+    "field-map": {
+      "title": "Field Mode has a map",
+      "text": "See your notes and tasks where they belong."
+    },
+    "memory": {
+      "title": "See what uses memory",
+      "text": "Free up space without losing a layer."
+    },
+    "geopdf": {
+      "title": "PDF maps that know where they are",
+      "text": "Open them in place in QGIS, ArcGIS or Avenza."
+    },
+    "dashboard-looks": {
+      "title": "Six dashboard looks",
+      "text": "From Radar scope to Field journal."
+    }
+  }
+}

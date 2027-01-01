@@ -6,6 +6,16 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Brazilian Portuguese.** Choose **Português (Brasil)** under **Modes → Layout & display… → Language**, or add `?lang=pt-BR` to a link. It covers everything the Spanish interface does.
+- **Guides in Portuguese.** The 12 guides that were in Spanish are now in Brazilian Portuguese too, at `/pt-br/`. Their links open the map in Portuguese, and each English guide links to both. They are machine drafts; no native speaker has reviewed them yet.
+- **Spanish and Portuguese now cover saved maps, News and the Briefing tools.** These stayed in English whatever language you chose.
+  - Saved maps: the “Your last map was kept” notice, Select project, recent sessions, versions, and the save time and date.
+  - News: every story and release note, with dates in your language.
+  - Briefing: the data table, filters, slide editor, slide types and templates, context panel, player and its settings.
+  - The dashboard items in the Tools menu, “Untitled project” and the “Match Interface Skin” basemap are translated too.
+  - Still in English: error messages, PDF contents and the step-by-step Briefing tutorial.
+  - The translations are machine drafts that passed the automated checks; no native speaker has reviewed them yet.
+- Fixed: Notes & Tasks said “1 items” in English when there was one.
 - **Fixed: a blank page while a new version was being published.** A page opened in that minute could get old and new files that do not fit together. It now reloads itself once, and if that is not enough it says what happened and offers a **Reload** button. The address, with any shared map in it, stays the same.
 - **3D hexagons and squares can show any number field.** In **Style → Advanced → 3D data view**, **Height shows** now lists the layer's number fields next to **Number of features**. Pick one, then choose its **Sum**, **Average** or **Highest** value in each cell. Before, the fields appeared only after picking “Sum of a field”.
   - **Cell width** and **Column width** take meters, kilometers, feet or miles. Changing the unit converts the number and leaves the cells as they are. The map legend uses the same unit, and it is saved with the layer.

@@ -1,10 +1,10 @@
-import { generateFilterSeries } from "./briefing-data-series.js?v=0.122.0-movement";
-import { isDateField } from "./briefing-timeline-dates.js?v=0.122.0-movement";
-import { generateTimeline } from "./briefing-timeline.js?v=0.122.0-movement";
-import { extentToBounds, generateGridAtlas } from "./briefing-grid-atlas.js?v=0.122.0-movement";
-import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.122.0-movement";
-import core, { normalizeBriefing, updateSlide, validateBriefingDocument } from "./gismap-core.js?v=0.122.0-movement";
-import { createShareLink } from "./map-share.js?v=0.122.0-movement";
+import { generateFilterSeries } from "./briefing-data-series.js?v=0.123.0-portuguese";
+import { isDateField } from "./briefing-timeline-dates.js?v=0.123.0-portuguese";
+import { generateTimeline } from "./briefing-timeline.js?v=0.123.0-portuguese";
+import { extentToBounds, generateGridAtlas } from "./briefing-grid-atlas.js?v=0.123.0-portuguese";
+import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.123.0-portuguese";
+import core, { normalizeBriefing, updateSlide, validateBriefingDocument } from "./gismap-core.js?v=0.123.0-portuguese";
+import { createShareLink } from "./map-share.js?v=0.123.0-portuguese";
 import { GisMapError, layerLoadError, toGisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { featureLayerUrl } from "./field-task-share.js?v=0.121.0-skin-name";
 import { brandedQrFile, printPalette } from "./pdf-document.js?v=0.110.0-skins";

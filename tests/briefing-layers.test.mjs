@@ -146,7 +146,7 @@ test("a map-effect slide applies a temporary pulse and restores the prior layer 
 
 test("the slide editor offers every relationship and the player restores layers when it closes", async () => {
   const source = await readFile(new URL("../js/briefing-slides.js", import.meta.url), "utf8");
-  assert.match(source, /Slide layers <small>/);
+  assert.match(source, />Slide layers<\/span> <small>/);
   assert.match(source, /SPATIAL_RELATIONSHIPS\.map\(\(type\) => `<option value="\$\{type\}"/);
   assert.match(source, /onClose: \(\) => void this\.restoreLayers\(\)/);
   assert.match(source, /const layers = this\.applySlideLayers\(slide, record\)\.catch/, "layers change alongside the camera move, not after it");
@@ -155,7 +155,9 @@ test("the slide editor offers every relationship and the player restores layers 
 });
 
 test("Features offers to add the included features as slides, in the same double-wide workspace as Slides", async () => {
-  const { BriefingSlides } = await import("../js/briefing-slides.js");
+  const { BriefingSlides, addIncludedText } = await import("../js/briefing-slides.js");
+  assert.equal(addIncludedText(1), "Add 1 included feature as a slide");
+  assert.equal(addIncludedText(3), "Add 3 included features as slides");
   const records = [1, 2, 3].map((id) => ({ attributes: { OBJECTID: id, NAME: `Park ${id}` } }));
   let saved = { slides: [{ id: "s-1", template: "feature", featureId: "2", title: "Park 2" }] };
   const slides = new BriefingSlides({
@@ -170,7 +172,7 @@ test("Features offers to add the included features as slides, in the same double
   assert.deepEqual(saved.slides.map((slide) => slide.title), ["Park 2", "Park 1"]);
   assert.equal(slides.pendingIncluded().length, 0);
   const ui = await readFile(new URL("../js/ui.js", import.meta.url), "utf8");
-  assert.match(ui, /data-include-slides>Add \$\{pendingSlides\.toLocaleString\(\)\} included feature/);
+  assert.match(ui, /data-include-slides>\$\{addIncludedText\(pendingSlides\)\}</);
   assert.match(ui, /if \(!this\.briefingSlides\.addIncluded\(\)\) return;/);
   assert.match(ui, /document\.body\.classList\.toggle\("briefing-features-tab", !v2 && !slidesTab/);
   const css = await readFile(new URL("../css/app.css", import.meta.url), "utf8");

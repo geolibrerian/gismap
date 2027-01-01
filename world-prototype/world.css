@@ -3,7 +3,7 @@
    match index.html (tests/world-look.test.mjs). */
 @layer base, site;
 @import url("../css/app.css?v=0.122.0-movement") layer(site);
-@import url("../css/fieldwork.css?v=0.121.0-skin-name") layer(site);
+@import url("../css/fieldwork.css?v=0.123.0-portuguese") layer(site);
 @import url("../css/place-data-skins.css?v=0.110.0-skins") layer(site);
 
 /* Plain controls. A skin's own rule for a control wins over these. */

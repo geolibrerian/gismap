@@ -3,7 +3,9 @@
 // ({ field, op, value, value2 }) and Match all/any; js/briefing-conditions.js
 // turns them into filters and js/filter-sql.js into a where clause.
 import { fieldKind } from "./presentation-query.js?v=0.30.0";
-import { conditionComplete, conditionLabel, defaultOperator, operatorsFor } from "./briefing-conditions.js?v=0.1.0";
+import { conditionComplete, conditionKind, conditionLabel, defaultOperator, operatorsFor } from "./briefing-conditions.js?v=0.123.0-portuguese";
+import { operatorText } from "./briefing-text.js?v=0.123.0-portuguese";
+import { formatLocale, t } from "./i18n/index.js?v=0.123.0-portuguese";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const NO_VALUE = new Set(["is_null", "is_not_null"]);
@@ -14,7 +16,7 @@ let builderCount = 0;
  * valuesFor(name): suggestions for text fields, [{ value, label?, count? }] or a promise of them.
  * onChange({ conditions, logic }): after every edit that changes the filter.
  */
-export function createFilterBuilder({ host, fields = [], conditions = [], logic = "and", valuesFor = () => [], onChange = () => {}, maxConditions = 10, addLabel = "Add condition" } = {}) {
+export function createFilterBuilder({ host, fields = [], conditions = [], logic = "and", valuesFor = () => [], onChange = () => {}, maxConditions = 10, addLabel = t("briefing:addCondition", { defaultValue: "Add condition" }) } = {}) {
   const id = ++builderCount;
   const usable = fields.filter((field) => field?.name);
   const kindOf = (name) => fieldKind(usable.find((field) => field.name === name));
@@ -28,16 +30,16 @@ export function createFilterBuilder({ host, fields = [], conditions = [], logic 
   const rowHtml = (condition, index) => {
     const kind = kindOf(condition.field);
     const type = kind === "number" ? 'type="number" step="any" inputmode="decimal"' : kind === "date" ? 'type="date"' : `type="text" list="fb-${id}-values-${index}"`;
-    const input = (key, label, value, placeholder) => `<input data-fb-${key}="${index}" aria-label="${label}" value="${escapeHtml(value ?? "")}" ${type} placeholder="${placeholder}">`;
+    const input = (key, label, value, placeholder) => `<input data-fb-${key}="${index}" aria-label="${escapeHtml(label)}" value="${escapeHtml(value ?? "")}" ${type} placeholder="${escapeHtml(placeholder)}">`;
     const values = NO_VALUE.has(condition.op) ? ""
-      : condition.op === "between" ? `<span class="condition-builder__range">${input("value", `${aliasOf(condition.field)} from`, condition.value, "From")}<span aria-hidden="true">to</span>${input("value2", `${aliasOf(condition.field)} to`, condition.value2, "To")}</span>`
-      : `${input("value", `${aliasOf(condition.field)} value`, condition.value, condition.op === "in" ? "A, B, C" : "Value")}${kind === "text" ? `<datalist id="fb-${id}-values-${index}"></datalist>` : ""}`;
+      : condition.op === "between" ? `<span class="condition-builder__range">${input("value", t("briefing:fieldFrom", { defaultValue: "{{field}} from", field: aliasOf(condition.field) }), condition.value, t("briefing:from", { defaultValue: "From" }))}<span data-i18n="briefing:rangeTo" aria-hidden="true">to</span>${input("value2", t("briefing:fieldTo", { defaultValue: "{{field}} to", field: aliasOf(condition.field) }), condition.value2, t("briefing:to", { defaultValue: "To" }))}</span>`
+      : `${input("value", t("briefing:fieldValue", { defaultValue: "{{field}} value", field: aliasOf(condition.field) }), condition.value, condition.op === "in" ? "A, B, C" : t("briefing:value", { defaultValue: "Value" }))}${kind === "text" ? `<datalist id="fb-${id}-values-${index}"></datalist>` : ""}`;
     const complete = conditionComplete(condition, kind);
     return `<li class="condition-builder__row${complete ? "" : " is-incomplete"}" data-fb-row="${index}">
-      <select data-fb-field="${index}" aria-label="Field">${fieldOptions(condition.field)}</select>
-      <select data-fb-op="${index}" aria-label="Condition">${operatorsFor(kind).map(([op, label]) => `<option value="${op}"${op === condition.op ? " selected" : ""}>${label}</option>`).join("")}</select>
+      <select data-fb-field="${index}" aria-label="Field" data-i18n-aria-label="briefing:field">${fieldOptions(condition.field)}</select>
+      <select data-fb-op="${index}" aria-label="Condition" data-i18n-aria-label="briefing:condition">${operatorsFor(kind).map(([op, label]) => `<option value="${op}"${op === condition.op ? " selected" : ""}>${escapeHtml(operatorText(`op.${conditionKind(kind)}.${op}`, label))}</option>`).join("")}</select>
       <span class="condition-builder__values">${values}</span>
-      <button type="button" data-fb-remove="${index}" aria-label="Remove ${escapeHtml(complete ? conditionLabel(condition, kind, aliasOf(condition.field)) : "condition")}">×</button>
+      <button type="button" data-fb-remove="${index}" aria-label="${escapeHtml(complete ? t("briefing:removeNamed", { defaultValue: "Remove {{name}}", name: conditionLabel(condition, kind, aliasOf(condition.field), operatorText) }) : t("briefing:removeCondition", { defaultValue: "Remove condition" }))}">×</button>
     </li>`;
   };
 
@@ -51,7 +53,7 @@ export function createFilterBuilder({ host, fields = [], conditions = [], logic 
     if (state.conditions[index]?.field !== condition.field || !host.contains(list)) return;
     list.innerHTML = (values || []).slice(0, 200).map((item) => {
       const value = typeof item === "object" ? item.value : item;
-      const label = typeof item === "object" ? [item.label && String(item.label) !== String(value) ? item.label : "", Number.isFinite(item.count) ? `${item.count.toLocaleString()}` : ""].filter(Boolean).join(" · ") : "";
+      const label = typeof item === "object" ? [item.label && String(item.label) !== String(value) ? item.label : "", Number.isFinite(item.count) ? `${item.count.toLocaleString(formatLocale())}` : ""].filter(Boolean).join(" · ") : "";
       return `<option value="${escapeHtml(value)}"${label ? ` label="${escapeHtml(label)}"` : ""}></option>`;
     }).join("");
   };
@@ -59,7 +61,7 @@ export function createFilterBuilder({ host, fields = [], conditions = [], logic 
   function render() {
     const rows = state.conditions.map(rowHtml).join("");
     host.innerHTML = `<div class="condition-builder" data-fb>
-      ${state.conditions.length > 1 ? `<label class="condition-builder__logic">Match <select data-fb-logic aria-label="Match all or any conditions"><option value="and"${state.logic === "and" ? " selected" : ""}>all</option><option value="or"${state.logic === "or" ? " selected" : ""}>any</option></select> of these</label>` : ""}
+      ${state.conditions.length > 1 ? `<label class="condition-builder__logic"><span data-i18n="briefing:matchBefore">Match</span> <select data-fb-logic aria-label="Match all or any conditions" data-i18n-aria-label="briefing:matchAllOrAny"><option data-i18n="briefing:matchAll" value="and"${state.logic === "and" ? " selected" : ""}>all</option><option data-i18n="briefing:matchAny" value="or"${state.logic === "or" ? " selected" : ""}>any</option></select> <span data-i18n="briefing:matchAfter">of these</span></label>` : ""}
       ${rows ? `<ol class="condition-builder__rows">${rows}</ol>` : ""}
       ${state.conditions.length < maxConditions && usable.length ? `<button type="button" class="condition-builder__add" data-fb-add>+ ${escapeHtml(addLabel)}</button>` : ""}
     </div>`;
