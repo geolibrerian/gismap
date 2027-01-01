@@ -1,0 +1,114 @@
+{
+  "bookmarks": {
+    "title": "Favoritos",
+    "savedViews": "Vistas salvas",
+    "manage": "Gerenciar favoritos",
+    "add": "+ Vista atual",
+    "empty": "Ainda não há locais salvos.",
+    "edit": "Editar favorito",
+    "remove": "Remover favorito"
+  },
+  "draw": {
+    "title": "Desenho",
+    "subtitle": "Camada de gráficos",
+    "point": "Ponto",
+    "line": "Linha",
+    "polygon": "Polígono",
+    "rectangle": "Retângulo",
+    "textBox": "Caixa de texto",
+    "advancedStyle": "Estilo avançado",
+    "export": "Exportar",
+    "clear": "Limpar",
+    "help": "Para uma linha ou um polígono, clique para adicionar vértices e clique duas vezes para terminar. Arraste para desenhar um retângulo. Caixa de texto: clique no mapa para colocar um rótulo e depois dê estilo ao texto, ao halo e ao retângulo."
+  },
+  "header": {
+    "share": "Compartilhar"
+  },
+  "intel": {
+    "title": "Inteligência",
+    "subtitle": "Clique no mapa",
+    "start": "Clique no mapa para inspecionar um lugar ou uma feição.",
+    "empty": "Clique em um local para ver o endereço, as coordenadas e o contexto disponível.",
+    "location": "Localização",
+    "zoom": "Aproximar do local",
+    "zoomTitle": "Aproxima o mapa deste local",
+    "addNote": "Adicionar uma nota",
+    "downloadReport": "Baixar relatório do local",
+    "downloadThisReport": "Baixar este relatório",
+    "writeReport": "Escrever relatório com IA",
+    "writingReport": "Escrevendo relatório…"
+  },
+  "layers": {
+    "addData": "Adicionar dados",
+    "basemap": "Mapa base",
+    "empty": "Ainda não há camadas. Adicione dados para começar.",
+    "tryExample": "Experimentar um exemplo"
+  },
+  "layout": {
+    "help": "Fixe os painéis para mantê-los visíveis ao trocar de espaço de trabalho.",
+    "previous": "Espaço de trabalho anterior",
+    "reset": "Redefinir o espaço de trabalho",
+    "title": "Layout do espaço de trabalho"
+  },
+  "news": {
+    "add": "Adicionar",
+    "allData": "Ver tudo",
+    "allSkins": "Todos os temas",
+    "data": "Dados para explorar",
+    "examples": "Exemplos",
+    "hidden": "As novidades estão ocultas. Reative-as em Configurações de exibição.",
+    "hide": "Ocultar novidades",
+    "next": "Próxima história",
+    "previous": "História anterior",
+    "skins": "Experimente um novo visual",
+    "title": "Novidades",
+    "tutorials": "Tutoriais",
+    "updates": "Recém-lançado"
+  },
+  "notes": {
+    "title": "Notas e tarefas",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} itens"
+  },
+  "places": {
+    "title": "Lugares",
+    "subtitle": "Busca",
+    "suggestions": "Sugestões de lugares",
+    "recent": "Lugares recentes",
+    "clear": "Limpar"
+  },
+  "project": {
+    "details": "Detalhes do projeto e exportação",
+    "local": "Local",
+    "saved": "Salvo",
+    "changed": "Alterações não salvas",
+    "kept": "Salvo localmente",
+    "changedTitle": "A versão salva deste projeto é diferente. Ambas ficam em Projeto → Selecionar projeto até você salvar.",
+    "keptTitle": "Mantido neste navegador como sessão recente, em Projeto → Selecionar projeto. Salve o projeto para mantê-lo de vez.",
+    "untitled": "Projeto sem título"
+  },
+  "rail": {
+    "ai": "Perguntar ao GISMap Online",
+    "briefs": "Briefings",
+    "cinematic": "Modo cinematográfico",
+    "draw": "Desenhar",
+    "explore": "Explorar",
+    "label": "Espaços de trabalho",
+    "layers": "Camadas",
+    "notes": "Notas e tarefas",
+    "print": "Editor de impressão",
+    "settings": "Configurações",
+    "tours": "Tours",
+    "welcome": "Abrir o painel de boas-vindas",
+    "welcomeShort": "Boas-vindas · abra quando quiser"
+  },
+  "search": {
+    "label": "Buscar um lugar",
+    "placeholder": "Cidade, endereço ou coordenadas",
+    "submit": "Buscar"
+  },
+  "tabs": {
+    "collapse": "Recolher o espaço de trabalho",
+    "resize": "Redimensionar o espaço de trabalho"
+  }
+}

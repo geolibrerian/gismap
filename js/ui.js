@@ -1,7 +1,7 @@
 import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.114.0-analysis-units";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { MAX_PANEL_TRANSPARENCY, createPanelGlass, normalizePanelTransparency } from "./panel-glass.js?v=0.119.0-still-map";
-import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.121.0-skin-name";
+import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.123.0-portuguese";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { renderNotesHub } from "./notes-hub.js?v=0.55.0-fieldwork1";
 import { bindPhoneMenu, closePhoneMenuFolds, foldPhoneMenu } from "./phone-menu.js?v=0.116.0-autosave";
@@ -14,7 +14,7 @@ import { refreshNoteRelationships } from "./note-relationships-ui.js?v=0.1.0";
 import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
 import { POPULAR_SERVICES } from "./catalog.js?v=0.122.0-movement";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
-import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.122.0-movement";
+import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.123.0-portuguese";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
@@ -24,10 +24,10 @@ import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assi
 import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.122.0-movement";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.121.0-skin-name";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.122.0-movement";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.122.0-movement";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.123.0-portuguese";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.123.0-portuguese";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.122.0-movement";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.123.0-portuguese";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.120.0-tour-guide";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
@@ -51,12 +51,13 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides } from "./briefing-slides.js?v=0.122.0-movement";
-import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.122.0-movement";
-import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.1.0";
-import { createFilterBuilder } from "./filter-builder.js?v=0.1.0";
-import { conditionsToWhere } from "./filter-sql.js?v=0.1.0";
-import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.122.0-movement";
+import { BriefingSlides, addIncludedText } from "./briefing-slides.js?v=0.123.0-portuguese";
+import { briefingLabel } from "./briefing-text.js?v=0.123.0-portuguese";
+import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.123.0-portuguese";
+import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.123.0-portuguese";
+import { createFilterBuilder } from "./filter-builder.js?v=0.123.0-portuguese";
+import { conditionsToWhere } from "./filter-sql.js?v=0.123.0-portuguese";
+import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.123.0-portuguese";
 import { briefingFileStem } from "./briefing-pdf.js?v=0.110.0-skins";
 import { MARKER_GROUPS, MARKER_SYMBOLS, RAMPS, markerSymbolName, rampColors, compileRenderer } from "./renderer-spec.js?v=0.122.0-movement";
 import { bindPointCloudControls, pointCloudControlsMarkup } from "./pointcloud-controls.js?v=0.108.0-captures";
@@ -67,11 +68,11 @@ import { listedOrder, spatialChartColor, spatialChartGroupColor, spreadColors } 
 import { saveEngine } from "./engine-preference.js?v=0.52.1";
 import { BASEMAPS } from "./basemap-catalog.js?v=0.121.0-skin-name";
 import { initializeStudioTabs } from "./studio-tabs.js?v=0.55.0-fieldwork1";
-import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.122.0-movement";
+import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.123.0-portuguese";
 import { extrusionRoute, fitPointColumns, readPointColumns } from "./point-columns.js?v=0.103.2-point-columns";
 import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=0.121.0-skin-name";
 import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.110.1-world";
-import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.122.0-movement";
+import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.123.0-portuguese";
 import { CinematicModeController } from "./cinematic/mode.js?v=0.122.0-movement";
 import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.122.0-movement";
 import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.122.0-movement";
@@ -97,9 +98,9 @@ import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummar
 import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.117.0-glass";
 import { normalizeLabeling } from "./layer-labels.js?v=0.117.0-glass";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
-import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.118.0-save-time";
+import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.123.0-portuguese";
 import { defaultRun } from "./text-boxes.js?v=0.117.0-glass";
-import { availableLocales, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.120.0-tour-guide";
+import { availableLocales, formatLocale, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.123.0-portuguese";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 /** Local file formats whose stored name is not how they are written. */
@@ -250,7 +251,7 @@ export class UIController {
       pickFeature: (onPick) => {
         this.briefingFocusPick = onPick;
         document.body.classList.add("briefing-map-select");
-        this.toast(`Click a feature in ${this.mapController.getLayer(this.presentationState.layerUid)?.title || "the briefing layer"} on the map.`);
+        this.toast(this.#pickFeatureText());
       },
       saveBriefing: (briefing) => {
         this.projectManager.patchPresentation({ briefing });
@@ -1256,6 +1257,16 @@ export class UIController {
       if (!automatic) this.toast(project.layers?.some((layer) => layer.workingDataset) ? "Project saved in this browser. To move its temporary layers to another one, download a .gisx package or save them as GeoJSON." : "Project saved in this browser.");
     });
     this.events.subscribe("autosave:changed", ({ state, savedAt }) => this.#showSaveState(state, savedAt));
+    // Tagged text follows the language by itself; this is for text built from counts, names and dates.
+    globalThis.addEventListener("gismap:interface-language", () => {
+      const { current } = this.projectManager;
+      if (!current) return;
+      this.#showProject(current);
+      if (this.presentationState?.template === "briefing") {
+        this.#renderPresentationDashboard(current.presentation || {});
+        this.#syncUtilityPanel();
+      }
+    });
     this.events.subscribe("presentation:changed", ({ presentation }) => {
       if (!this.projectManager.current.application) this.#applyPresentation(presentation);
     });
@@ -1273,7 +1284,7 @@ export class UIController {
       const result = payload.results?.find((item) => item.layerUid === this.presentationState.layerUid);
       // A slide asked for its focus feature: one click answers it.
       if (this.briefingFocusPick) {
-        if (!result) { this.toast(`Click a feature in ${this.mapController.getLayer(this.presentationState.layerUid)?.title || "the briefing layer"}.`); return; }
+        if (!result) { this.toast(this.#pickFeatureText()); return; }
         const done = this.briefingFocusPick; this.briefingFocusPick = null;
         this.briefingFocusPicked = true; setTimeout(() => { this.briefingFocusPicked = false; }, 0);
         document.body.classList.remove("briefing-map-select");
@@ -1535,7 +1546,7 @@ export class UIController {
   #syncUtilityPanel(preferredTab = null) {
     if (preferredTab) document.body.classList.remove("table-front");
     const tabs = [
-      ...(this.briefingInspectorOpen ? [{ id: "briefing", label: "Slide workspace" }] : []),
+      ...(this.briefingInspectorOpen ? [{ id: "briefing", label: t("briefing:slideWorkspace", { defaultValue: "Slide workspace" }) }] : []),
       ...(this.utilityWorkspaceOpen || this.chartWorkspaceOpen ? [{ id: "workspace", label: "Workspace" }] : []),
       ...(this.mapNotesModeActive ? [{ id: "notes", label: "Field Notes" }] : []),
       ...(this.dataMapNotesOpen ? [{ id: "data-notes", label: "Map Notes" }] : []),
@@ -3340,7 +3351,7 @@ export class UIController {
     });
     this.#setSidebarCollapsed(false);
     this.events.publish("mobile:workflow-route", { route: "briefing" });
-    this.toast(featureIds.length ? `Briefing started with ${featureIds.length} feature${featureIds.length === 1 ? "" : "s"}. Add them as slides in the Slides tab.` : "Briefing created. Edit the slides, then Share.");
+    this.toast(featureIds.length ? t("briefing:briefingStarted", { defaultValue: "Briefing started with {{count}} features. Add them as slides in the Slides tab.", defaultValue_one: "Briefing started with {{count}} feature. Add it as a slide in the Slides tab.", count: featureIds.length }) : t("briefing:briefingCreated", { defaultValue: "Briefing created. Edit the slides, then Share." }));
   }
 
   /**
@@ -3356,7 +3367,7 @@ export class UIController {
       const layer = [this.mapController.getLayer(uid), this.mapController.getLayer(this.presentationState.layerUid), this.mapController.getLayer(current.primaryLayerId), ...this.mapController.getLayers()].find(queryable);
       if (!layer) throw new Error("Add a feature layer to make a briefing from.");
       const existing = current.briefing?.slides?.length && current.primaryLayerId === layer.uid ? current.briefing.slides.length : 0;
-      if (existing && confirmReplace && !confirm(`Replace the ${existing} slide${existing === 1 ? "" : "s"} in this briefing with new ones made from the map?`)) return;
+      if (existing && confirmReplace && !confirm(t("briefing:confirmReplace", { defaultValue: "Replace the {{count}} slides in this briefing with new ones made from the map?", defaultValue_one: "Replace the {{count}} slide in this briefing with new ones made from the map?", count: existing }))) return;
       // Open the briefing on this layer and wait for its features.
       if (this.presentationState.template !== "briefing" || this.presentationState.layerUid !== layer.uid) {
         this.briefingTab = "slides";
@@ -3406,7 +3417,7 @@ export class UIController {
       briefing.selection = { ids: [...state.selectedIds], useAll: state.briefingUseAll === true };
       this.projectManager.patchPresentation({ briefing, title, modeTitles: { ...(this.projectManager.current.presentation?.modeTitles || {}), briefing: title } });
       this.#renderPresentationDashboard(this.projectManager.current.presentation);
-      this.toast(`Briefing made: ${briefing.slides.length} slides from the map's ${theme.field ? "style, " : ""}filters and features.`);
+      this.toast(theme.field ? t("briefing:briefingMadeStyle", { defaultValue: "Briefing made: {{slides}} slides from the map's style, filters and features.", slides: briefing.slides.length }) : t("briefing:briefingMade", { defaultValue: "Briefing made: {{slides}} slides from the map's filters and features.", slides: briefing.slides.length }));
       if (useAi) await this.#describeBriefingWithAi({ quietFailure: true });
       if (share) await this.shareBriefing();
     } catch (error) {
@@ -4283,7 +4294,7 @@ export class UIController {
     const { selected, options } = this.mapController.getBasemapOptions();
     const wanted = id == null ? selected : options.some((entry) => entry.id === id) ? id : BASEMAPS.find((entry) => entry.id === id)?.[this.mapController.getEngineId()] || selected;
     const groups = [...new Set(options.map((entry) => entry.group))];
-    return groups.map((group) => `<optgroup label="${escapeHtml(group)}">${options.filter((entry) => entry.group === group).map((entry) => `<option value="${escapeHtml(entry.id)}"${entry.id === wanted ? " selected" : ""}>${escapeHtml(entry.label)}</option>`).join("")}</optgroup>`).join("");
+    return groups.map((group) => `<optgroup label="${escapeHtml(group)}"${group === "Interface Skin" ? ' data-i18n-label="menu:map.skinGroup"' : ""}>${options.filter((entry) => entry.group === group).map((entry) => `<option value="${escapeHtml(entry.id)}"${entry.id === "skin" ? ' data-i18n="menu:map.matchSkin"' : ""}${entry.id === wanted ? " selected" : ""}>${escapeHtml(entry.label)}</option>`).join("")}</optgroup>`).join("");
   }
 
   /** The Map menu's underground view controls, as the map has it. */
@@ -5956,14 +5967,20 @@ export class UIController {
     return { title: result.layerTitle || "Feature", subtitle: [address, coordinates].filter(Boolean).join(" · "), rows, note: others > 0 ? `${others} more ${others === 1 ? "feature" : "features"} here. Exit the slides for full Map Insight.` : "" };
   }
 
+  /** Asks for a click on one of the briefing's features. */
+  #pickFeatureText() {
+    const layer = this.mapController.getLayer(this.presentationState.layerUid)?.title;
+    return layer ? t("briefing:clickFeatureIn", { defaultValue: "Click a feature in {{layer}} on the map.", layer }) : t("briefing:clickFeature", { defaultValue: "Click a feature of the briefing on the map." });
+  }
+
   /** One line for the list: what matches, how much of the source is loaded, and what the briefing includes. */
   #briefingStatus() {
     const state = this.presentationState;
     const shown = state.visibleRecords.length, loaded = state.records.length, total = state.totalCount;
     const included = state.briefingUseAll ? shown : state.selectedIds.size;
-    const matching = shown === loaded ? `${loaded.toLocaleString()} features` : `${shown.toLocaleString()} of ${loaded.toLocaleString()} match`;
-    const partial = Number.isFinite(total) && total > loaded ? ` · first ${loaded.toLocaleString()} of ${total.toLocaleString()} loaded` : "";
-    return `${matching}${state.scope === "extent" ? " in view" : ""}${partial} · ${included.toLocaleString()} included`;
+    const matching = shown === loaded ? t("briefing:featureTotal", { defaultValue: "{{features}} features", features: loaded.toLocaleString(formatLocale()) }) : t("briefing:matchOf", { defaultValue: "{{shown}} of {{loaded}} match", shown: shown.toLocaleString(formatLocale()), loaded: loaded.toLocaleString(formatLocale()) });
+    const partial = Number.isFinite(total) && total > loaded ? ` · ${t("briefing:firstLoaded", { defaultValue: "first {{loaded}} of {{total}} loaded", loaded: loaded.toLocaleString(formatLocale()), total: total.toLocaleString(formatLocale()) })}` : "";
+    return `${matching}${state.scope === "extent" ? ` ${t("briefing:statusInView", { defaultValue: "in view" })}` : ""}${partial} · ${t("briefing:includedTotal", { defaultValue: "{{included}} included", included: included.toLocaleString(formatLocale()) })}`;
   }
 
   /** The briefing list's attribute conditions as one filter; `skip(condition)` leaves some out. */
@@ -6007,11 +6024,11 @@ export class UIController {
     // Picking leaves the selection and panels alone, so the map does not move under the next click.
     if (state.selectedIds.has(id)) {
       state.selectedIds.delete(id);
-      state.lastPick = `Removed ${label}`;
+      state.lastPick = t("briefing:removedNamed", { defaultValue: "Removed {{name}}", name: label });
     } else {
       state.selectedIds.add(id);
       this.mapController.highlightFeature(record);
-      state.lastPick = `Included ${label}`;
+      state.lastPick = t("briefing:includedNamed", { defaultValue: "Included {{name}}", name: label });
     }
     this.#saveBriefingSelection();
     this.#filterPresentationRecords();
@@ -6028,12 +6045,12 @@ export class UIController {
       banner = document.createElement("div");
       banner.className = "briefing-pick-banner";
       banner.setAttribute("role", "status");
-      banner.innerHTML = '<span data-pick-text></span><button type="button" data-pick-done>Done</button>';
+      banner.innerHTML = '<span data-pick-text></span><button data-i18n="briefing:done" type="button" data-pick-done>Done</button>';
       banner.querySelector("[data-pick-done]").addEventListener("click", () => document.querySelector("[data-select-map]")?.click());
       document.querySelector(".map-workspace")?.append(banner);
     }
     const count = state.briefingUseAll ? state.visibleRecords.length : state.selectedIds.size;
-    banner.querySelector("[data-pick-text]").textContent = `Click features to include or remove them · ${count.toLocaleString()} included${state.lastPick ? ` · ${state.lastPick}` : ""}`;
+    banner.querySelector("[data-pick-text]").textContent = `${t("briefing:clickToInclude", { defaultValue: "Click features to include or remove them" })} · ${t("briefing:includedTotal", { defaultValue: "{{included}} included", included: count.toLocaleString(formatLocale()) })}${state.lastPick ? ` · ${state.lastPick}` : ""}`;
   }
 
   #recordLabel(result, fields) {
@@ -6148,7 +6165,7 @@ export class UIController {
     if (value == null || value === "") return "Time not supplied";
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return String(value);
-    return new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(date);
+    return new Intl.DateTimeFormat(formatLocale(), { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(date);
   }
 
   #formatExplorerNumber(value) {
@@ -6183,7 +6200,7 @@ export class UIController {
     root.hidden = false;
     const layer = this.mapController.getLayer(this.presentationState.layerUid);
     if (!layer && template !== "atlas") {
-      root.innerHTML = `<section class="presentation-empty"><span class="eyebrow">${escapeHtml(template)}</span><h2>Start with a dataset</h2><p>This mode becomes interactive after you add a feature layer. Your project and map remain unchanged.</p><div>${template === 'briefing' ? '<button type="button" data-presentation-setup="briefing-guide">Guide to creating a briefing</button><button type="button" data-presentation-setup="example-briefing">Open Historical Quakes briefing</button><button type="button" data-presentation-setup="example-briefing-tutorial">Start step-by-step example</button>' : ''}<button type="button" data-presentation-setup="data-arcgis">Connect a service</button><button type="button" data-presentation-setup="data-file">Add a file</button><button type="button" data-presentation-setup="data-popular">${template === 'briefing' ? 'Find a dataset' : 'Open an example'}</button></div>${template === 'briefing' ? '<p class="form-note">Historical Quakes is a finished, editable example with the publisher’s symbols, event slides, and an observed cinematic timeline. The step-by-step option opens the same example and guides you through it.</p>' : ''}</section>`;
+      root.innerHTML = `<section class="presentation-empty"><span class="eyebrow">${escapeHtml(template === "briefing" ? t("briefing:briefingWord", { defaultValue: "Briefing" }) : template)}</span><h2 data-i18n="briefing:startWithADataset">Start with a dataset</h2><p data-i18n="briefing:thisModeBecomesInteractiveAfterYou">This mode becomes interactive after you add a feature layer. Your project and map remain unchanged.</p><div>${template === 'briefing' ? '<button data-i18n="briefing:guideToCreatingABriefing" type="button" data-presentation-setup="briefing-guide">Guide to creating a briefing</button><button data-i18n="briefing:openHistoricalQuakesBriefing" type="button" data-presentation-setup="example-briefing">Open Historical Quakes briefing</button><button data-i18n="briefing:startStepByStepExample" type="button" data-presentation-setup="example-briefing-tutorial">Start step-by-step example</button>' : ''}<button data-i18n="briefing:connectAService" type="button" data-presentation-setup="data-arcgis">Connect a service</button><button data-i18n="briefing:addAFile" type="button" data-presentation-setup="data-file">Add a file</button><button type="button" data-presentation-setup="data-popular">${template === 'briefing' ? t("briefing:findDataset", { defaultValue: "Find a dataset" }) : t("briefing:openExample", { defaultValue: "Open an example" })}</button></div>${template === 'briefing' ? '<p data-i18n="briefing:historicalQuakesIsAFinishedEditable" class="form-note">Historical Quakes is a finished, editable example with the publisher’s symbols, event slides, and an observed cinematic timeline. The step-by-step option opens the same example and guides you through it.</p>' : ''}</section>`;
       root.querySelectorAll("[data-presentation-setup]").forEach((button) => button.addEventListener("click", () => {
         if (button.dataset.presentationSetup === 'example-briefing') return this.#openExampleHistoricalQuakesBriefing();
         if (button.dataset.presentationSetup === 'example-briefing-tutorial') return this.#openExampleHistoricalQuakesBriefing({ startTutorial: true });
@@ -7114,16 +7131,16 @@ export class UIController {
     // Included features without a slide yet: the same action as on the Slides tab, where it is first needed.
     const pendingSlides = this.briefingSlides?.pendingIncluded().length || 0;
     tools.innerHTML = `<div class="briefing-select__modes">
-        <button type="button" data-select-view aria-pressed="${state.scope === "extent"}" title="Only list features in the current map view">◱ In view</button>
-        <button type="button" data-select-map aria-pressed="${Boolean(state.mapSelect)}" title="Click features on the map to include or remove them">⊕ Pick on map</button>
-        <button type="button" data-cond-add title="Filter by attribute">+ Filter</button>
-        <label class="briefing-select__group"><span class="sr-only">Group by</span><select data-select-group aria-label="Group by"><option value="">Group by…</option>${groupable.map((field) => `<option value="${escapeHtml(field.name)}"${field.name === state.groupField ? " selected" : ""}>${escapeHtml(field.alias || field.name)}</option>`).join("")}</select></label>
+        <button data-i18n="briefing:inView" type="button" data-select-view aria-pressed="${state.scope === "extent"}" title="Only list features in the current map view" data-i18n-title="briefing:onlyListFeaturesInTheCurrent">◱ In view</button>
+        <button data-i18n="briefing:pickOnMap" type="button" data-select-map aria-pressed="${Boolean(state.mapSelect)}" title="Click features on the map to include or remove them" data-i18n-title="briefing:clickFeaturesOnTheMapTo">⊕ Pick on map</button>
+        <button data-i18n="briefing:filterRows" type="button" data-cond-add title="Filter by attribute" data-i18n-title="briefing:filterByAttribute">+ Filter</button>
+        <label class="briefing-select__group"><span data-i18n="briefing:groupBy" class="sr-only">Group by</span><select data-select-group aria-label="Group by" data-i18n-aria-label="briefing:groupBy"><option data-i18n="briefing:groupBy2" value="">Group by…</option>${groupable.map((field) => `<option value="${escapeHtml(field.name)}"${field.name === state.groupField ? " selected" : ""}>${escapeHtml(field.alias || field.name)}</option>`).join("")}</select></label>
       </div>
       <div class="briefing-conditions" data-briefing-conditions${state.conditions.length ? "" : " hidden"}></div>
-      ${groups.length ? `<div class="briefing-groups">${groups.map(([value, count]) => `<span class="briefing-group${activeGroup != null && String(activeGroup) === value ? " is-active" : ""}"><button type="button" data-group-filter="${escapeHtml(value)}" title="Show only this group">${escapeHtml(value || "No value")} <b>${count}</b></button><button type="button" data-group-include="${escapeHtml(value)}" title="Include all ${count} in the briefing" aria-label="Include all ${escapeHtml(value || "no value")}">+</button></span>`).join("")}</div>` : ""}
-      <div class="briefing-select__bulk"><span data-briefing-status>${this.#briefingStatus()}</span><button type="button" data-include-shown${state.visibleRecords.length ? "" : " disabled"}>Include shown</button><button type="button" data-include-clear${state.selectedIds.size ? "" : " disabled"}>Clear</button></div>
-      ${pendingSlides ? `<button type="button" class="briefing-select__add-slides" data-include-slides>Add ${pendingSlides.toLocaleString()} included feature${pendingSlides === 1 ? "" : "s"} as slides</button>` : ""}
-      <button type="button" class="briefing-select__generate" data-generate-briefing data-mobile-bar data-bar-label="Make briefing" title="Build slides from the map's style, filter and these features">✦ Make a briefing from this view</button>`;
+      ${groups.length ? `<div class="briefing-groups">${groups.map(([value, count]) => `<span class="briefing-group${activeGroup != null && String(activeGroup) === value ? " is-active" : ""}"><button type="button" data-group-filter="${escapeHtml(value)}" title="Show only this group" data-i18n-title="briefing:showOnlyThisGroup">${escapeHtml(value || t("briefing:noValue", { defaultValue: "No value" }))} <b>${count}</b></button><button type="button" data-group-include="${escapeHtml(value)}" title="${escapeHtml(t("briefing:includeAllCount", { defaultValue: "Include all {{total}} in the briefing", total: count }))}" aria-label="${escapeHtml(t("briefing:includeAllNamed", { defaultValue: "Include all: {{name}}", name: value || t("briefing:noValue", { defaultValue: "No value" }) }))}">+</button></span>`).join("")}</div>` : ""}
+      <div class="briefing-select__bulk"><span data-briefing-status>${this.#briefingStatus()}</span><button data-i18n="briefing:includeShown" type="button" data-include-shown${state.visibleRecords.length ? "" : " disabled"}>Include shown</button><button data-i18n="briefing:clear" type="button" data-include-clear${state.selectedIds.size ? "" : " disabled"}>Clear</button></div>
+      ${pendingSlides ? `<button type="button" class="briefing-select__add-slides" data-include-slides>${addIncludedText(pendingSlides)}</button>` : ""}
+      <button data-i18n="briefing:makeABriefingFromThisView" type="button" class="briefing-select__generate" data-generate-briefing data-mobile-bar data-bar-label="${escapeHtml(t("briefing:makeBriefing", { defaultValue: "Make briefing" }))}" title="Build slides from the map's style, filter and these features" data-i18n-title="briefing:buildSlidesFromTheMapsStyle">✦ Make a briefing from this view</button>`;
     const refresh = () => { state.page = 1; this.#saveBriefingSelection(); this.#filterPresentationRecords(); };
     const on = (selector, type, handler) => tools.querySelectorAll(selector).forEach((element) => element.addEventListener(type, () => handler(element)));
     on("[data-include-slides]", "click", () => {
@@ -7177,7 +7194,7 @@ export class UIController {
       const members = groupBase.filter((record) => String(record.attributes?.[state.groupField] ?? "") === value);
       state.briefingUseAll = false;
       members.forEach((record) => { const id = featureId(record, idField); if (id) state.selectedIds.add(id); });
-      this.toast(`Included ${members.length} feature${members.length === 1 ? "" : "s"} where ${fields.fields.find((field) => field.name === state.groupField)?.alias || state.groupField} is ${value || "empty"}.`);
+      this.toast(t("briefing:includedWhere", { defaultValue: "Included {{count}} features. {{field}}: {{value}}", defaultValue_one: "Included {{count}} feature. {{field}}: {{value}}", count: members.length, field: fields.fields.find((field) => field.name === state.groupField)?.alias || state.groupField, value: value || t("briefing:noValue", { defaultValue: "No value" }) }));
       refresh();
     });
     on("[data-include-shown]", "click", () => {
@@ -7202,18 +7219,18 @@ export class UIController {
     const overview = selected ? Object.entries(selected.attributes || {}).filter(([key, value]) => value != null && value !== "" && key !== idField).slice(0, 5) : [];
     const useAll = state.briefingUseAll === true;
     const section = (key, title, content) => contextSettings.sections[key] ? `<section><h4>${title}</h4>${content}</section>` : "";
-    root.innerHTML = `<section class="mode-dashboard mode-dashboard--briefing presentation-workspace"><header class="presentation-compact-header"><span class="eyebrow">Context briefing</span><h2>${escapeHtml(presentation.title || layer.title || "Feature briefing")}</h2><div class="briefing-header-actions"><button type="button" data-briefing-close title="Leave Briefing mode; the briefing stays with this project">Close</button><button type="button" data-briefing-discard title="Delete this briefing and its slides">Discard briefing…</button></div><label class="compact-dataset"><span>Dataset</span><select data-mode-dataset>${this.mapController.getLayers().filter((item) => item.queryable).map((item) => `<option value="${escapeHtml(item.uid)}"${item.uid === layer.uid ? " selected" : ""}>${escapeHtml(item.title || "Untitled layer")}</option>`).join("")}</select></label></header><div class="briefing-search"><label class="field"><span>Search field</span><select data-search-field>${this.#fieldOptions(fields.fields, state.searchField)}</select></label><label class="field"><span>Find a feature</span><input data-mode-search value="${escapeHtml(state.search)}" placeholder="Search ${escapeHtml(fields.fields.find((field) => field.name === state.searchField)?.alias || nameField || "features")}"/></label><button data-mode-clear aria-label="Clear the search" title="Clear the search">×</button></div><div class="mode-records briefing-records">${state.visibleRecords.slice(0, 400).map((record) => `<button class="mode-record${record === selected ? " is-selected" : ""}" data-mode-record-id="${escapeHtml(featureId(record, idField))}"><strong>${escapeHtml(this.#recordLabel(record, fields))}</strong><small>${escapeHtml(featureId(record, idField) || "")}</small></button>`).join("") || "<p class=\"form-note\">No locally available features match.</p>"}</div><aside class="mode-details briefing-context"><button class="context-settings-button" data-briefing-settings aria-label="Context settings" title="Context settings">⚙</button><span class="eyebrow">${selected ? "Feature context" : "Select a feature"}</span>${selected ? `<h3>${escapeHtml(this.#recordLabel(selected, fields))}</h3><div class="detail-actions"><button data-selection-zoom aria-label="Zoom to feature" title="Zoom to feature">⌕</button><button data-selection-clear aria-label="Clear selected feature" title="Clear selected feature">×</button><button type="button" class="detail-actions__slide" data-briefing-add-slide title="Add this feature to the briefing's slides">+ Slide</button><button type="button" class="detail-actions__slide" data-briefing-add-tour title="Add this feature to the guided tour">+ Tour</button><button type="button" class="detail-actions__slide" data-briefing-add-task title="Make a field task at this feature">Task</button></div>${section("overview", "Overview", `<dl>${overview.map(([key,value]) => `<div><dt>${escapeHtml(fields.fields.find((field) => field.name === key)?.alias || key)}</dt><dd>${escapeHtml(formatAttributeValue(value, fields.fields.find((field) => field.name === key), key))}</dd></div>`).join("")}</dl>`)}${section("surroundings", "Surroundings", `<p data-briefing-surroundings>Checking visible contextual datasets…</p>`)}${section("ai", "AI context", `<p data-briefing-ai>${this.aiController.isConfigured() ? "Deterministic context appears first. Generate a concise explanation after reviewing it." : "AI is not configured. Spatial context and source details remain available."}</p>${this.aiController.isConfigured() ? "<button data-briefing-ai-run>Generate sourced context</button>" : ""}`)}${section("sources", "Sources", contextSources.map((source) => `<p>${escapeHtml(source.title || "Dataset")} ${source === layer ? `· retrieved ${escapeHtml(this.#formatExplorerTime(state.fetchedAt))}` : ""}</p>${source.url ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noopener">Open dataset source ↗</a>` : ""}`).join("") || "<p>No sources selected.</p>")}<details><summary>All attributes</summary><dl>${Object.entries(selected.attributes || {}).map(([key,value]) => `<div><dt>${escapeHtml(key)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl></details>` : "<p>Choose a named feature or click it on the map. The right context panel keeps selection, map highlight, and details synchronized.</p>"}</aside></section>`;
+    root.innerHTML = `<section class="mode-dashboard mode-dashboard--briefing presentation-workspace"><header class="presentation-compact-header"><span data-i18n="briefing:contextBriefing" class="eyebrow">Context briefing</span><h2>${escapeHtml(presentation.title || layer.title || t("briefing:featureBriefing", { defaultValue: "Feature briefing" }))}</h2><div class="briefing-header-actions"><button data-i18n="briefing:close" type="button" data-briefing-close title="Leave Briefing mode; the briefing stays with this project" data-i18n-title="briefing:leaveBriefingModeTheBriefingStays">Close</button><button data-i18n="briefing:discardBriefing" type="button" data-briefing-discard title="Delete this briefing and its slides" data-i18n-title="briefing:deleteThisBriefingAndItsSlides">Discard briefing…</button></div><label class="compact-dataset"><span data-i18n="briefing:dataset">Dataset</span><select data-mode-dataset>${this.mapController.getLayers().filter((item) => item.queryable).map((item) => `<option value="${escapeHtml(item.uid)}"${item.uid === layer.uid ? " selected" : ""}>${escapeHtml(item.title || t("briefing:untitledLayer", { defaultValue: "Untitled layer" }))}</option>`).join("")}</select></label></header><div class="briefing-search"><label class="field"><span data-i18n="briefing:searchField">Search field</span><select data-search-field>${this.#fieldOptions(fields.fields, state.searchField)}</select></label><label class="field"><span data-i18n="briefing:findAFeature">Find a feature</span><input data-mode-search value="${escapeHtml(state.search)}" placeholder="${escapeHtml(t("briefing:searchIn", { defaultValue: "Search {{field}}", field: fields.fields.find((field) => field.name === state.searchField)?.alias || nameField || t("briefing:searchFeatures", { defaultValue: "features" }) }))}"/></label><button data-mode-clear aria-label="Clear the search" data-i18n-aria-label="briefing:clearTheSearch" title="Clear the search" data-i18n-title="briefing:clearTheSearch">×</button></div><div class="mode-records briefing-records">${state.visibleRecords.slice(0, 400).map((record) => `<button class="mode-record${record === selected ? " is-selected" : ""}" data-mode-record-id="${escapeHtml(featureId(record, idField))}"><strong>${escapeHtml(this.#recordLabel(record, fields))}</strong><small>${escapeHtml(featureId(record, idField) || "")}</small></button>`).join("") || '<p data-i18n="briefing:noLocallyAvailableFeaturesMatch" class="form-note">No locally available features match.</p>'}</div><aside class="mode-details briefing-context"><button class="context-settings-button" data-briefing-settings aria-label="Context settings" data-i18n-aria-label="briefing:contextSettings" title="Context settings" data-i18n-title="briefing:contextSettings">⚙</button><span class="eyebrow">${selected ? t("briefing:featureContext", { defaultValue: "Feature context" }) : t("briefing:selectFeature", { defaultValue: "Select a feature" })}</span>${selected ? `<h3>${escapeHtml(this.#recordLabel(selected, fields))}</h3><div class="detail-actions"><button data-selection-zoom aria-label="Zoom to feature" data-i18n-aria-label="briefing:zoomToFeature" title="Zoom to feature" data-i18n-title="briefing:zoomToFeature">⌕</button><button data-selection-clear aria-label="Clear selected feature" data-i18n-aria-label="briefing:clearSelectedFeature" title="Clear selected feature" data-i18n-title="briefing:clearSelectedFeature">×</button><button data-i18n="briefing:slide" type="button" class="detail-actions__slide" data-briefing-add-slide title="Add this feature to the briefing's slides" data-i18n-title="briefing:addThisFeatureToTheBriefings">+ Slide</button><button data-i18n="briefing:tour" type="button" class="detail-actions__slide" data-briefing-add-tour title="Add this feature to the guided tour" data-i18n-title="briefing:addThisFeatureToTheGuided">+ Tour</button><button data-i18n="briefing:task" type="button" class="detail-actions__slide" data-briefing-add-task title="Make a field task at this feature" data-i18n-title="briefing:makeAFieldTaskAtThis">Task</button></div>${section("overview", briefingLabel("context", "overview"), `<dl>${overview.map(([key,value]) => `<div><dt>${escapeHtml(fields.fields.find((field) => field.name === key)?.alias || key)}</dt><dd>${escapeHtml(formatAttributeValue(value, fields.fields.find((field) => field.name === key), key))}</dd></div>`).join("")}</dl>`)}${section("surroundings", briefingLabel("context", "surroundings"), `<p data-briefing-surroundings><span data-i18n="briefing:checkingVisibleContextualDatasets">Checking visible contextual datasets…</span></p>`)}${section("ai", briefingLabel("context", "ai"), `<p data-briefing-ai>${this.aiController.isConfigured() ? t("briefing:contextFirst", { defaultValue: "Deterministic context appears first. Generate a concise explanation after reviewing it." }) : t("briefing:aiNotConfigured", { defaultValue: "AI is not configured. Spatial context and source details remain available." })}</p>${this.aiController.isConfigured() ? '<button data-i18n="briefing:generateSourcedContext" data-briefing-ai-run>Generate sourced context</button>' : ""}`)}${section("sources", briefingLabel("context", "sources"), contextSources.map((source) => `<p>${escapeHtml(source.title || t("briefing:dataset", { defaultValue: "Dataset" }))} ${source === layer ? `· ${escapeHtml(t("briefing:retrieved", { defaultValue: "retrieved {{time}}", time: this.#formatExplorerTime(state.fetchedAt) }))}` : ""}</p>${source.url ? `<a data-i18n="briefing:openDatasetSource" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">Open dataset source ↗</a>` : ""}`).join("") || '<p data-i18n="briefing:noSourcesSelected">No sources selected.</p>')}<details><summary data-i18n="briefing:allAttributes">All attributes</summary><dl>${Object.entries(selected.attributes || {}).map(([key,value]) => `<div><dt>${escapeHtml(key)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl></details>` : '<p data-i18n="briefing:chooseANamedFeatureOrClick">Choose a named feature or click it on the map. The right context panel keeps selection, map highlight, and details synchronized.</p>'}</aside></section>`;
     const records = root.querySelector(".briefing-records");
     if (records) {
       const scope = document.createElement("div");
       scope.className = "briefing-scope";
-      scope.innerHTML = `<label><input type="checkbox" data-briefing-use-all${useAll ? " checked" : ""}> Use all matching features</label>`;
+      scope.innerHTML = `<label><input type="checkbox" data-briefing-use-all${useAll ? " checked" : ""}> <span data-i18n="briefing:useAllMatching">Use all matching features</span></label>`;
       records.before(scope);
       records.querySelectorAll("[data-mode-record-id]").forEach((button) => {
         const id = button.dataset.modeRecordId;
         const row = document.createElement("article");
         row.className = `briefing-record${state.selectedIds.has(id) ? " is-included" : ""}`;
-        row.innerHTML = `<label class="briefing-record__include" title="Include in briefing"><input type="checkbox" data-briefing-include="${escapeHtml(id)}"${useAll || state.selectedIds.has(id) ? " checked" : ""}${useAll ? " disabled" : ""}><span class="sr-only">Include feature in briefing</span></label>`;
+        row.innerHTML = `<label class="briefing-record__include" title="Include in briefing" data-i18n-title="briefing:includeInBriefing"><input type="checkbox" data-briefing-include="${escapeHtml(id)}"${useAll || state.selectedIds.has(id) ? " checked" : ""}${useAll ? " disabled" : ""}><span data-i18n="briefing:includeFeatureInBriefing" class="sr-only">Include feature in briefing</span></label>`;
         button.before(row);
         row.append(button);
       });
@@ -7224,7 +7241,7 @@ export class UIController {
     if (selected) {
       const location = document.createElement("section");
       location.className = "briefing-location-details";
-      location.innerHTML = `<span class="eyebrow">Location details</span><p data-briefing-address>Finding nearest address…</p><div class="briefing-coordinates"><code data-briefing-coordinates>Finding coordinates…</code><button type="button" data-copy-briefing-coordinates>Copy X/Y</button></div>`;
+      location.innerHTML = `<span data-i18n="briefing:locationDetails" class="eyebrow">Location details</span><p data-briefing-address>${t("briefing:findingNearestAddress", { defaultValue: "Finding nearest address…" })}</p><div class="briefing-coordinates"><code data-briefing-coordinates>${t("briefing:findingCoordinates", { defaultValue: "Finding coordinates…" })}</code><button data-i18n="briefing:copyXY" type="button" data-copy-briefing-coordinates>Copy X/Y</button></div>`;
       root.querySelector(".briefing-records")?.after(location);
       document.body.dataset.briefingContextDock = contextSettings.dock;
     }
@@ -7234,7 +7251,7 @@ export class UIController {
     const tabs = document.createElement("div");
     tabs.className = "briefing-tabs";
     tabs.setAttribute("role", "tablist");
-    tabs.innerHTML = `<button type="button" role="tab" data-briefing-tab="features">Features</button><button type="button" role="tab" data-briefing-tab="slides">Slides</button>`;
+    tabs.innerHTML = `<button data-i18n="briefing:features" type="button" role="tab" data-briefing-tab="features">Features</button><button type="button" role="tab" data-briefing-tab="slides">${t("briefing:slides", { defaultValue: "Slides" })}</button>`;
     root.querySelector(".presentation-compact-header")?.after(tabs);
     const slidesHost = document.createElement("div");
     slidesHost.className = "briefing-slides-host";
@@ -7287,7 +7304,7 @@ export class UIController {
     const addIncluded = document.createElement("button");
     addIncluded.type = "button";
     addIncluded.className = "briefing-data-dock__add-slides";
-    addIncluded.textContent = "Add included features as slides";
+    addIncluded.textContent = t("briefing:addIncludedAsSlides", { defaultValue: "Add included features as slides" });
     addIncluded.addEventListener("click", () => { this.briefingSlides.addIncluded(); this.#openBriefingInspector(); });
     filters.append(addIncluded);
     const list = document.createElement("div");
@@ -7297,13 +7314,14 @@ export class UIController {
       actions = document.createElement("div");
       actions.className = "briefing-data-dock__actions";
       actions.setAttribute("role", "group");
-      actions.setAttribute("aria-label", "Briefing presentation actions");
-      actions.innerHTML = '<button type="button" class="briefing-slides__present" data-dock-preview>Preview slides</button><button type="button" data-dock-save>Save</button><button type="button" data-dock-share title="Share a link, QR code or PDF">Share</button>';
+      actions.setAttribute("aria-label", t("briefing:presentationActions", { defaultValue: "Briefing presentation actions" }));
+      actions.dataset.i18nAriaLabel = "briefing:presentationActions";
+      actions.innerHTML = '<button data-i18n="briefing:previewSlides" type="button" class="briefing-slides__present" data-dock-preview>Preview slides</button><button data-i18n="briefing:save" type="button" data-dock-save>Save</button><button data-i18n="briefing:share" type="button" data-dock-share title="Share a link, QR code or PDF" data-i18n-title="briefing:shareALinkQrCodeOr">Share</button>';
       // Before the first save, slides live only in this tab; afterwards every edit is kept in this browser.
       actions.querySelector("[data-dock-save]").addEventListener("click", () => {
         if (!this.projectManager.isSaved()) { this.#saveProjectDialog(); return; }
         this.projectManager.save();
-        this.toast("Saved in this browser. Slides save automatically as you edit.");
+        this.toast(t("briefing:savedInBrowser", { defaultValue: "Saved in this browser. Slides save automatically as you edit." }));
       });
       actions.querySelector("[data-dock-preview]").addEventListener("click", () => this.briefingSlides.openPlayer());
       actions.querySelector("[data-dock-share]").addEventListener("click", () => this.shareBriefing());
@@ -7314,20 +7332,21 @@ export class UIController {
       camera = document.createElement("div");
       camera.className = "briefing-data-dock__camera";
       camera.setAttribute("role", "group");
-      camera.setAttribute("aria-label", "Slide map view: adjust the camera, then save it to the selected slide");
+      camera.setAttribute("aria-label", t("briefing:cameraTools", { defaultValue: "Slide map view: adjust the camera, then save it to the selected slide" }));
+      camera.dataset.i18nAriaLabel = "briefing:cameraTools";
       // A slim camera toolbar beside the map, like the map controls: adjust, then save the angle.
       const icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${path}</svg>`;
-      const tool = (nav, label, path) => `<button type="button" data-slide-nav="${nav}" aria-label="${label}" title="${label}">${icon(path)}</button>`;
+      const tool = (nav, [key, label], path) => `<button type="button" data-slide-nav="${nav}" aria-label="${label}" data-i18n-aria-label="${key}" title="${label}" data-i18n-title="${key}">${icon(path)}</button>`;
       camera.innerHTML = [
-        tool("tilt-up", "Tilt up", '<path d="M5 19h14l-3-6H8z"/><path d="M12 10V3m-3 3 3-3 3 3"/>'),
-        tool("tilt-down", "Tilt down", '<path d="M4 19h16"/><path d="M12 3v10m-3-3 3 3 3-3"/>'),
-        tool("rotate-left", "Rotate left", '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/>'),
-        tool("rotate-right", "Rotate right", '<path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.6"/><path d="M20 4v4.6h-4.6"/>'),
-        tool("in", "Zoom in", '<path d="M12 5v14M5 12h14"/>'),
-        tool("out", "Zoom out", '<path d="M5 12h14"/>'),
+        tool("tilt-up", ["briefing:tiltUp", 'Tilt up'], '<path d="M5 19h14l-3-6H8z"/><path d="M12 10V3m-3 3 3-3 3 3"/>'),
+        tool("tilt-down", ["briefing:tiltDown", 'Tilt down'], '<path d="M4 19h16"/><path d="M12 3v10m-3-3 3 3 3-3"/>'),
+        tool("rotate-left", ["briefing:rotateLeft", 'Rotate left'], '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/>'),
+        tool("rotate-right", ["briefing:rotateRight", 'Rotate right'], '<path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.6"/><path d="M20 4v4.6h-4.6"/>'),
+        tool("in", ["briefing:zoomIn", 'Zoom in'], '<path d="M12 5v14M5 12h14"/>'),
+        tool("out", ["briefing:zoomOut", 'Zoom out'], '<path d="M5 12h14"/>'),
         '<span class="briefing-data-dock__camera-divider" aria-hidden="true"></span>',
-        `<button type="button" class="briefing-data-dock__camera-save" data-map-slide-save aria-label="Save this view to the selected slide" title="Save this view to the selected slide">${icon('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>')}</button>`,
-        `<button type="button" data-map-slide-show aria-label="Show the slide's saved view" title="Show the slide's saved view">${icon('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')}</button>`,
+        `<button type="button" class="briefing-data-dock__camera-save" data-map-slide-save aria-label="Save this view to the selected slide" data-i18n-aria-label="briefing:saveThisViewToTheSelected" title="Save this view to the selected slide" data-i18n-title="briefing:saveThisViewToTheSelected">${icon('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>')}</button>`,
+        `<button type="button" data-map-slide-show aria-label="Show the slide's saved view" data-i18n-aria-label="briefing:showTheSlidesSavedView" title="Show the slide's saved view" data-i18n-title="briefing:showTheSlidesSavedView">${icon('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')}</button>`,
       ].join("");
       camera.querySelectorAll("[data-slide-nav]").forEach((button) => button.addEventListener("click", () => this.mapController.navigate(button.dataset.slideNav).catch((error) => this.error(error.message))));
       // Save and show act on the selected slide directly, whether or not the Slide workspace is open.
@@ -7393,7 +7412,7 @@ export class UIController {
     const rowHtml = (record) => {
       const id = featureId(record, idField);
       const included = useAll || state.selectedIds.has(id);
-      return `<tr data-dt-row="${escapeHtml(id)}"${record === state.selected ? ' class="is-selected" aria-selected="true"' : ""}><td><input type="checkbox" data-dt-include="${escapeHtml(id)}" aria-label="Include ${escapeHtml(this.#recordLabel(record, fields))}"${included ? " checked" : ""}${useAll ? " disabled" : ""}></td><th scope="row">${escapeHtml(this.#recordLabel(record, fields))}</th>${columns.map((field) => `<td>${cell(record, field)}</td>`).join("")}<td><button type="button" data-dt-slide="${escapeHtml(id)}" title="Add a slide for this feature">+ Slide</button></td></tr>`;
+      return `<tr data-dt-row="${escapeHtml(id)}"${record === state.selected ? ' class="is-selected" aria-selected="true"' : ""}><td><input type="checkbox" data-dt-include="${escapeHtml(id)}" aria-label="${escapeHtml(t("briefing:includeNamed", { defaultValue: "Include {{name}}", name: this.#recordLabel(record, fields) }))}"${included ? " checked" : ""}${useAll ? " disabled" : ""}></td><th scope="row">${escapeHtml(this.#recordLabel(record, fields))}</th>${columns.map((field) => `<td>${cell(record, field)}</td>`).join("")}<td><button data-i18n="briefing:slide" type="button" data-dt-slide="${escapeHtml(id)}" title="Add a slide for this feature" data-i18n-title="briefing:addASlideForThisFeature">+ Slide</button></td></tr>`;
     };
     let body;
     if (state.groupField) {
@@ -7405,15 +7424,15 @@ export class UIController {
       state.collapsedGroups ||= new Set();
       body = [...groups.entries()].sort((a, b) => b[1].length - a[1].length).map(([value, members]) => {
         const collapsed = state.collapsedGroups.has(value);
-        return `<tbody data-dt-group="${escapeHtml(value)}"><tr class="briefing-data-table__group"><td colspan="${columns.length + 2}"><button type="button" class="briefing-data-table__toggle" data-dt-group-toggle="${escapeHtml(value)}" aria-expanded="${!collapsed}">${collapsed ? "▸" : "▾"} ${escapeHtml(groupLabel)}: <strong>${escapeHtml(value || "No value")}</strong> <small>${members.length.toLocaleString()}</small></button></td><td><button type="button" data-dt-group-include="${escapeHtml(value)}" title="Include all ${members.length} in the briefing">Include all</button> <button type="button" data-dt-group-slide="${escapeHtml(value)}" title="One map slide showing only this group">+ Slide</button></td></tr>${collapsed ? "" : members.filter((record) => listed.has(record)).map(rowHtml).join("")}</tbody>`;
+        return `<tbody data-dt-group="${escapeHtml(value)}"><tr class="briefing-data-table__group"><td colspan="${columns.length + 2}"><button type="button" class="briefing-data-table__toggle" data-dt-group-toggle="${escapeHtml(value)}" aria-expanded="${!collapsed}">${collapsed ? "▸" : "▾"} ${escapeHtml(groupLabel)}: <strong>${escapeHtml(value || t("briefing:noValue", { defaultValue: "No value" }))}</strong> <small>${members.length.toLocaleString(formatLocale())}</small></button></td><td><button data-i18n="briefing:includeAll" type="button" data-dt-group-include="${escapeHtml(value)}" title="${escapeHtml(t("briefing:includeAllCount", { defaultValue: "Include all {{total}} in the briefing", total: members.length }))}">Include all</button> <button data-i18n="briefing:slide" type="button" data-dt-group-slide="${escapeHtml(value)}" title="One map slide showing only this group" data-i18n-title="briefing:oneMapSlideShowingOnlyThis">+ Slide</button></td></tr>${collapsed ? "" : members.filter((record) => listed.has(record)).map(rowHtml).join("")}</tbody>`;
       }).join("");
     } else body = `<tbody>${rows.map(rowHtml).join("")}</tbody>`;
     const wrap = document.createElement("div");
     wrap.className = "briefing-data-table";
     const groupCount = state.groupField ? new Set(state.visibleRecords.map((record) => String(record.attributes?.[state.groupField] ?? ""))).size : 0;
-    wrap.innerHTML = `${state.groupField ? `<div class="briefing-data-table__toolbar"><span>${groupCount.toLocaleString()} groups</span><button type="button" data-dt-series title="One filtered map slide per value, from the matching features">One slide per group</button></div>` : ""}
-      <table><thead><tr><th scope="col"><span class="sr-only">Include</span></th><th scope="col"><button type="button" data-dt-sort="${escapeHtml(labelField || "")}">${escapeHtml(fields.fields.find((field) => field.name === labelField)?.alias || "Feature")}${sortMark(labelField)}</button></th>${columns.map((field) => `<th scope="col"><button type="button" data-dt-sort="${escapeHtml(field.name)}">${escapeHtml(field.alias || field.name)}${sortMark(field.name)}</button></th>`).join("")}<th scope="col"><span class="sr-only">Actions</span></th></tr></thead>${body}</table>
-      ${state.visibleRecords.length > limit ? `<div class="briefing-data-table__pagination"><button type="button" data-dt-page="-1"${state.briefingDataPage === 0 ? " disabled" : ""}>Previous</button><span>Page ${state.briefingDataPage + 1} of ${pages} · ${state.visibleRecords.length.toLocaleString()} matches</span><button type="button" data-dt-page="1"${state.briefingDataPage >= pages - 1 ? " disabled" : ""}>Next</button></div><p class="form-note">Filters and group actions use all matching loaded features.</p>` : ""}${state.visibleRecords.length ? "" : '<p class="form-note">No loaded features match.</p>'}`;
+    wrap.innerHTML = `${state.groupField ? `<div class="briefing-data-table__toolbar"><span>${t("briefing:groupTotal", { defaultValue: "{{groups}} groups", groups: groupCount.toLocaleString(formatLocale()) })}</span><button data-i18n="briefing:oneSlidePerGroup" type="button" data-dt-series title="One filtered map slide per value, from the matching features" data-i18n-title="briefing:oneFilteredMapSlidePerValue">One slide per group</button></div>` : ""}
+      <table><thead><tr><th scope="col"><span data-i18n="briefing:include" class="sr-only">Include</span></th><th scope="col"><button type="button" data-dt-sort="${escapeHtml(labelField || "")}">${escapeHtml(fields.fields.find((field) => field.name === labelField)?.alias || t("briefing:featureWord", { defaultValue: "Feature" }))}${sortMark(labelField)}</button></th>${columns.map((field) => `<th scope="col"><button type="button" data-dt-sort="${escapeHtml(field.name)}">${escapeHtml(field.alias || field.name)}${sortMark(field.name)}</button></th>`).join("")}<th scope="col"><span data-i18n="briefing:actions" class="sr-only">Actions</span></th></tr></thead>${body}</table>
+      ${state.visibleRecords.length > limit ? `<div class="briefing-data-table__pagination"><button data-i18n="briefing:previous2" type="button" data-dt-page="-1"${state.briefingDataPage === 0 ? " disabled" : ""}>Previous</button><span>${t("briefing:pageOf", { defaultValue: "Page {{page}} of {{pages}} · {{matches}} matches", page: state.briefingDataPage + 1, pages, matches: state.visibleRecords.length.toLocaleString(formatLocale()) })}</span><button data-i18n="briefing:next2" type="button" data-dt-page="1"${state.briefingDataPage < pages - 1 ? "" : " disabled"}>Next</button></div><p data-i18n="briefing:filtersAndGroupActionsUseAll" class="form-note">Filters and group actions use all matching loaded features.</p>` : ""}${state.visibleRecords.length ? "" : '<p data-i18n="briefing:noLoadedFeaturesMatch" class="form-note">No loaded features match.</p>'}`;
     const rerender = () => this.#renderBriefingWorkspace(root, presentation, layer, fields);
     const recordFor = (id) => state.visibleRecords.find((record) => featureId(record, idField) === id);
     const groupMembers = (value) => state.visibleRecords.filter((record) => String(record.attributes?.[state.groupField] ?? "") === value);
@@ -7444,7 +7463,7 @@ export class UIController {
         state.briefingUseAll = false;
         members.forEach((record) => { const id = featureId(record, idField); if (id) state.selectedIds.add(id); });
         this.#saveBriefingSelection();
-        this.toast(`Included ${members.length} feature${members.length === 1 ? "" : "s"}.`);
+        this.toast(t("briefing:includedCount", { defaultValue: "Included {{count}} features.", defaultValue_one: "Included {{count}} feature.", count: members.length }));
         rerender();
         return;
       }
@@ -7452,8 +7471,8 @@ export class UIController {
         try { done(this.briefingSlides.addFilterSeries(state.groupField, records)); this.#openBriefingInspector(); } catch (error) { this.error(error.message); }
       };
       const groupSlide = target.closest("[data-dt-group-slide]");
-      if (groupSlide) { makeSlides(groupMembers(groupSlide.dataset.dtGroupSlide), () => this.toast("Added a slide for this group.")); return; }
-      if (target.closest("[data-dt-series]")) { makeSlides(state.visibleRecords, (count) => this.toast(`Added ${count} slides, one per value.`)); return; }
+      if (groupSlide) { makeSlides(groupMembers(groupSlide.dataset.dtGroupSlide), () => this.toast(t("briefing:addedGroupSlide", { defaultValue: "Added a slide for this group." }))); return; }
+      if (target.closest("[data-dt-series]")) { makeSlides(state.visibleRecords, (count) => this.toast(t("briefing:addedPerValue", { defaultValue: "Added {{slides}} slides, one per value.", slides: count }))); return; }
       const slide = target.closest("[data-dt-slide]");
       if (slide) { const record = recordFor(slide.dataset.dtSlide); if (record) { this.briefingSlides.addFeatureSlide(record); this.#openBriefingInspector(); } return; }
       if (target.closest("input, button")) return;
@@ -7479,7 +7498,10 @@ export class UIController {
     toggle.addEventListener("click", () => {
       const collapsed = dock.classList.toggle("is-collapsed");
       toggle.setAttribute("aria-expanded", String(!collapsed));
-      toggle.setAttribute("aria-label", collapsed ? "Expand the data panel" : "Collapse the data panel");
+      toggle.dataset.i18nAriaLabel = collapsed ? "briefing:expandTheDataPanel" : "briefing:collapseTheDataPanel";
+      toggle.dataset.i18nTitle = collapsed ? "briefing:expand" : "briefing:collapse";
+      toggle.setAttribute("aria-label", collapsed ? t("briefing:expandTheDataPanel", { defaultValue: "Expand the data panel" }) : t("briefing:collapseTheDataPanel", { defaultValue: "Collapse the data panel" }));
+      toggle.title = collapsed ? t("briefing:expand", { defaultValue: "Expand" }) : t("briefing:collapse", { defaultValue: "Collapse" });
       toggle.textContent = collapsed ? "⌃" : "⌄";
       this.#applyBriefingDockPadding();
     });
@@ -7535,12 +7557,12 @@ export class UIController {
   /** Deletes the project's briefing after confirmation, then returns to the map. */
   #discardBriefing() {
     const slides = this.projectManager.current.presentation?.briefing?.slides?.length || 0;
-    if (!globalThis.confirm(slides ? `Discard this briefing and its ${slides} slide${slides === 1 ? "" : "s"}? This cannot be undone.` : "Discard this briefing?")) return;
+    if (!globalThis.confirm(slides ? t("briefing:confirmDiscard", { defaultValue: "Discard this briefing and its {{count}} slides? This cannot be undone.", defaultValue_one: "Discard this briefing and its {{count}} slide? This cannot be undone.", count: slides }) : t("briefing:confirmDiscardEmpty", { defaultValue: "Discard this briefing?" }))) return;
     this.briefingSlides.selectedSlideId = null;
     this.projectManager.patchPresentation({ briefing: null });
     this.#closeBriefing();
     this.#teardownBriefingV2();
-    this.toast("Briefing discarded.");
+    this.toast(t("briefing:discarded", { defaultValue: "Briefing discarded." }));
   }
 
   /** What the Slides tab needs from the loaded briefing data. */
@@ -7566,9 +7588,11 @@ export class UIController {
     const button = document.querySelector(".briefing-data-dock__actions [data-dock-save]");
     if (!button) return;
     const saved = this.projectManager.isSaved() && !this.projectManager.holdSaves;
-    button.textContent = saved ? "Saved ✓" : "Save";
+    button.dataset.i18n = saved ? "briefing:savedDone" : "briefing:save";
+    button.dataset.i18nTitle = saved ? "briefing:savedTitle" : "briefing:saveTitle";
+    button.textContent = saved ? t("briefing:savedDone", { defaultValue: "Saved ✓" }) : t("briefing:save", { defaultValue: "Save" });
     button.classList.toggle("is-saved", saved);
-    button.title = saved ? "Saved in this browser; slides save automatically as you edit" : "Save this project and its slides in this browser";
+    button.title = saved ? t("briefing:savedTitle", { defaultValue: "Saved in this browser; slides save automatically as you edit" }) : t("briefing:saveTitle", { defaultValue: "Save this project and its slides in this browser" });
   }
 
   #syncBriefingTabs() {
@@ -7582,7 +7606,7 @@ export class UIController {
     document.querySelectorAll("[data-briefing-tab]").forEach((button) => {
       const selected = button.dataset.briefingTab === this.briefingTab;
       button.setAttribute("aria-selected", String(selected));
-      if (button.dataset.briefingTab === "slides") button.textContent = slides ? `Slides · ${slides}` : "Slides";
+      if (button.dataset.briefingTab === "slides") button.textContent = slides ? `${t("briefing:slides", { defaultValue: "Slides" })} · ${slides}` : t("briefing:slides", { defaultValue: "Slides" });
     });
     document.querySelector(".mode-dashboard--briefing")?.classList.toggle("is-slides", slidesTab);
     const v2 = this.#briefingV2Active() && this.presentationState?.template === "briefing";
@@ -7659,13 +7683,13 @@ export class UIController {
     const layers = this.mapController.getLayers().filter((layer) => layer !== primaryLayer);
     const check = (value) => value ? " checked" : "";
     this.openDialog({
-      eyebrow: "Context briefing",
-      title: "Context settings",
-      content: `<div class="briefing-settings"><fieldset><legend>Visible sections</legend>${[["overview", "Overview"], ["surroundings", "Surroundings"], ["ai", "AI context"], ["sources", "Sources"]].map(([key, label]) => `<label><input type="checkbox" data-context-section="${key}"${check(settings.sections[key])}/> ${label}</label>`).join("")}</fieldset><label class="field"><span>Presentation</span><select data-context-dock><option value="floating"${settings.dock === "floating" ? " selected" : ""}>Floating over map</option><option value="left"${settings.dock === "left" ? " selected" : ""}>Dock left</option><option value="right"${settings.dock === "right" ? " selected" : ""}>Dock right</option><option value="top"${settings.dock === "top" ? " selected" : ""}>Dock top</option><option value="bottom"${settings.dock === "bottom" ? " selected" : ""}>Dock bottom</option></select></label><fieldset><legend>Surroundings</legend><label class="field"><span>Search perimeter</span><input data-context-perimeter type="number" min="0" value="${settings.perimeter}" /></label><label class="field"><span>Units</span><select data-context-units><option${settings.units === "kilometers" ? " selected" : ""}>kilometers</option><option${settings.units === "miles" ? " selected" : ""}>miles</option></select></label><p class="form-note">Choose the visible layers checked for contextual intersections.</p>${layers.map((layer) => `<label><input type="checkbox" data-context-layer="${escapeHtml(layer.uid)}"${check(!settings.layerIds.length || settings.layerIds.includes(layer.uid))}/> ${escapeHtml(layer.title || "Untitled layer")}</label>`).join("") || "<p class=\"form-note\">No additional map layers are available.</p>"}</fieldset><fieldset><legend>Sources</legend><p class="form-note">Select sources that may be presented alongside the primary dataset or supplied to AI context.</p>${[primaryLayer, ...layers].map((layer) => `<label><input type="checkbox" data-context-source="${escapeHtml(layer.uid)}"${check(!settings.sourceIds.length || settings.sourceIds.includes(layer.uid))}/> ${escapeHtml(layer.title || "Untitled layer")}</label>`).join("")}</fieldset><p class="form-note">AI uses the shared application-wide intelligence provider. Configure it once and it is reused here.</p></div>`,
+      eyebrow: t("briefing:contextBriefing", { defaultValue: "Context briefing" }),
+      title: t("briefing:contextSettings", { defaultValue: "Context settings" }),
+      content: `<div class="briefing-settings"><fieldset><legend data-i18n="briefing:visibleSections">Visible sections</legend>${["overview", "surroundings", "ai", "sources"].map((key) => [key, briefingLabel("context", key)]).map(([key, label]) => `<label><input type="checkbox" data-context-section="${key}"${check(settings.sections[key])}/> ${label}</label>`).join("")}</fieldset><label class="field"><span data-i18n="briefing:presentation">Presentation</span><select data-context-dock><option data-i18n="briefing:floatingOverMap" value="floating"${settings.dock === "floating" ? " selected" : ""}>Floating over map</option><option data-i18n="briefing:dockLeft" value="left"${settings.dock === "left" ? " selected" : ""}>Dock left</option><option data-i18n="briefing:dockRight" value="right"${settings.dock === "right" ? " selected" : ""}>Dock right</option><option data-i18n="briefing:dockTop" value="top"${settings.dock === "top" ? " selected" : ""}>Dock top</option><option data-i18n="briefing:dockBottom" value="bottom"${settings.dock === "bottom" ? " selected" : ""}>Dock bottom</option></select></label><fieldset><legend data-i18n="briefing:surroundings">Surroundings</legend><label class="field"><span data-i18n="briefing:searchPerimeter">Search perimeter</span><input data-context-perimeter type="number" min="0" value="${settings.perimeter}" /></label><label class="field"><span data-i18n="briefing:units">Units</span><select data-context-units><option value="kilometers" data-i18n="briefing:kilometers"${settings.units === "kilometers" ? " selected" : ""}>kilometers</option><option value="miles" data-i18n="briefing:miles"${settings.units === "miles" ? " selected" : ""}>miles</option></select></label><p data-i18n="briefing:chooseTheVisibleLayersCheckedFor" class="form-note">Choose the visible layers checked for contextual intersections.</p>${layers.map((layer) => `<label><input type="checkbox" data-context-layer="${escapeHtml(layer.uid)}"${check(!settings.layerIds.length || settings.layerIds.includes(layer.uid))}/> ${escapeHtml(layer.title || t("briefing:untitledLayer", { defaultValue: "Untitled layer" }))}</label>`).join("") || '<p data-i18n="briefing:noAdditionalMapLayersAreAvailable" class="form-note">No additional map layers are available.</p>'}</fieldset><fieldset><legend data-i18n="briefing:sources">Sources</legend><p data-i18n="briefing:selectSourcesThatMayBePresented" class="form-note">Select sources that may be presented alongside the primary dataset or supplied to AI context.</p>${[primaryLayer, ...layers].map((layer) => `<label><input type="checkbox" data-context-source="${escapeHtml(layer.uid)}"${check(!settings.sourceIds.length || settings.sourceIds.includes(layer.uid))}/> ${escapeHtml(layer.title || t("briefing:untitledLayer", { defaultValue: "Untitled layer" }))}</label>`).join("")}</fieldset><p data-i18n="briefing:aiUsesTheSharedApplicationWide" class="form-note">AI uses the shared application-wide intelligence provider. Configure it once and it is reused here.</p></div>`,
       actions: [
-        { label: "Configure AI…", handler: () => this.#aiDialog() },
-        { label: "Cancel", handler: () => this.dialog.close() },
-        { label: "Save", primary: true, handler: () => {
+        { label: t("briefing:configureAi", { defaultValue: "Configure AI…" }), handler: () => this.#aiDialog() },
+        { label: t("briefing:cancel", { defaultValue: "Cancel" }), handler: () => this.dialog.close() },
+        { label: t("briefing:save", { defaultValue: "Save" }), primary: true, handler: () => {
           const next = {
             dock: this.dialog.querySelector("[data-context-dock]").value,
             perimeter: Number(this.dialog.querySelector("[data-context-perimeter]").value) || 10,
@@ -7690,25 +7714,25 @@ export class UIController {
     const addressOutput = root.querySelector("[data-briefing-address]");
     const location = this.mapController.geographicCoordinates(selected.geometry);
     const coordinatesOutput = root.querySelector("[data-briefing-coordinates]");
-    const coordinatesText = location ? `${location.longitude.toFixed(6)}, ${location.latitude.toFixed(6)}` : "Coordinates unavailable";
+    const coordinatesText = location ? `${location.longitude.toFixed(6)}, ${location.latitude.toFixed(6)}` : t("briefing:coordinatesUnavailable", { defaultValue: "Coordinates unavailable" });
     if (coordinatesOutput) coordinatesOutput.textContent = coordinatesText;
     root.querySelector("[data-copy-briefing-coordinates]")?.addEventListener("click", async () => {
       await navigator.clipboard?.writeText(coordinatesText);
-      this.toast("Coordinates copied.");
+      this.toast(t("briefing:coordinatesCopied", { defaultValue: "Coordinates copied." }));
     });
     if (location) {
       void this.mapController.reverseGeocode(location).then((result) => {
         if (this.briefingRequest.valid(token) && this.presentationState.selected === selected && addressOutput?.isConnected) {
-          addressOutput.textContent = result?.address ? `Nearest address: ${result.address}` : "Nearest address: not available for this feature.";
+          addressOutput.textContent = result?.address ? t("briefing:nearestAddress", { defaultValue: "Nearest address: {{address}}", address: result.address }) : t("briefing:noAddress", { defaultValue: "Nearest address: not available for this feature." });
         }
-      }).catch(() => { if (addressOutput?.isConnected) addressOutput.textContent = "Nearest address: not available for this feature."; });
+      }).catch(() => { if (addressOutput?.isConnected) addressOutput.textContent = t("briefing:noAddress", { defaultValue: "Nearest address: not available for this feature." }); });
     } else if (addressOutput) {
-      addressOutput.textContent = "Nearest address: not available for this feature.";
+      addressOutput.textContent = t("briefing:noAddress", { defaultValue: "Nearest address: not available for this feature." });
     }
     const settings = this.#briefingContextSettings(this.projectManager.current.presentation);
     const contextual = this.mapController.getLayers().filter((layer) => layer !== primaryLayer && layer.visible && layer.countable && (!settings.layerIds.length || settings.layerIds.includes(layer.uid)));
     if (!output) return;
-    if (!contextual.length) { output.textContent = "No other visible queryable datasets are available. Add or show a contextual layer to inspect surroundings."; return; }
+    if (!contextual.length) { output.textContent = t("briefing:noContextLayers", { defaultValue: "No other visible queryable datasets are available. Add or show a contextual layer to inspect surroundings." }); return; }
     const results = await Promise.all(contextual.map(async (layer) => {
       try {
         const query = { geometry: selected.geometry, spatialRelationship: "intersects", distance: settings.perimeter, units: settings.units, where: layer.where || "1=1" };
@@ -7716,7 +7740,7 @@ export class UIController {
       } catch { return { title: layer.title || "Untitled layer", count: null, status: "unavailable" }; }
     }));
     if (!this.briefingRequest.valid(token) || this.presentationState.selected !== selected || !output.isConnected) return;
-    output.innerHTML = results.map((result) => result.count == null ? `<span>${escapeHtml(result.title)}: unavailable</span>` : `<button type="button" class="context-fact"><b>${result.count}</b> ${escapeHtml(result.title)} feature${result.count === 1 ? "" : "s"} intersect the selected geometry</button>`).join("") || "No intersections found.";
+    output.innerHTML = results.map((result) => result.count == null ? `<span>${escapeHtml(t("briefing:layerUnavailable", { defaultValue: "{{layer}}: unavailable", layer: result.title }))}</span>` : `<button type="button" class="context-fact"><b>${result.count}</b> ${escapeHtml(t("briefing:intersecting", { defaultValue: "features of {{layer}} intersect the selected geometry", defaultValue_one: "feature of {{layer}} intersects the selected geometry", layer: result.title, count: result.count }))}</button>`).join("") || t("briefing:noIntersections", { defaultValue: "No intersections found." });
   }
 
   #saveAtlasChapters(chapters) {
@@ -9016,7 +9040,7 @@ export class UIController {
   /** Dashboard Studio (js/dashboard/) loads only when it is first opened. */
   async #openDashboardStudio(intent = "start", shared = null) {
     try {
-      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.121.0-skin-name");
+      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.123.0-portuguese");
       await openDashboardStudio({ mapController: this.mapController, projectManager: this.projectManager, events: this.events, intent, shared, share: (parts) => this.#shareDashboard(parts), addData: (action) => {
         // A dialog docked beside the map would open behind the studio.
         if (this.dialog.open) this.dialog.close();
@@ -11435,7 +11459,7 @@ export class UIController {
 
   setProjectTitle(title) {
     this.projectManager.current.name = String(title).slice(0, 160);
-    document.querySelector("#project-name").textContent = this.projectManager.current.name;
+    this.#showProjectName(this.projectManager.current.name);
   }
 
   async showLegendWidget() {
@@ -11491,31 +11515,44 @@ export class UIController {
     if (this.projectManager.current.charts?.length) this.projectManager.setCharts?.([]);
   }
 
+  /** A project nobody named is stored as "Untitled project"; only what is shown is translated. */
+  #showProjectName(name) {
+    const element = document.querySelector("#project-name");
+    if (name === "Untitled project") element.dataset.i18n = "workspace:project.untitled";
+    else delete element.dataset.i18n;
+    element.textContent = name;
+  }
+
   #showProject(project) {
-    document.querySelector("#project-name").textContent = project.name;
+    this.#showProjectName(project.name);
     this.#showSaveState(this.autosave?.state ?? (this.projectManager.isSaved() ? "saved" : "local"), this.autosave?.savedAt);
   }
 
   /** Beside the project's name: whether the saved version is what is on the map, and when it was last kept. */
   #showSaveState(state, savedAt = null) {
-    const [key, text, title] = {
+    const [key, text, titleKey] = {
       saved: ["workspace:project.saved", "Saved", ""],
-      changed: ["workspace:project.changed", "Unsaved changes", "The saved version of this project is different. Both are in Project → Select project until you save."],
-      kept: ["workspace:project.kept", "Local autosaved", "Kept in this browser as a recent session, in Project → Select project. Save the project to keep it for good."],
+      changed: ["workspace:project.changed", "Unsaved changes", "workspace:project.changedTitle"],
+      kept: ["workspace:project.kept", "Local autosaved", "workspace:project.keptTitle"],
       local: ["workspace:project.local", "Local", ""],
     }[state];
     const saveState = document.querySelector("#save-state");
     saveState.dataset.state = state;
     saveState.dataset.i18n = key;
     saveState.textContent = text;
-    saveState.title = title;
+    if (titleKey) saveState.dataset.i18nTitle = titleKey;
+    else delete saveState.dataset.i18nTitle;
+    saveState.title = {
+      changed: t("workspace:project.changedTitle", { defaultValue: "The saved version of this project is different. Both are in Project → Select project until you save." }),
+      kept: t("workspace:project.keptTitle", { defaultValue: "Kept in this browser as a recent session, in Project → Select project. Save the project to keep it for good." }),
+    }[state] || "";
     const time = document.querySelector("#save-time");
     const at = savedAt ? new Date(savedAt) : null;
     time.hidden = !at;
     time.dateTime = savedAt ?? "";
     // The time while it is today's, the day for an older map; pointing at it gives both.
-    time.textContent = !at ? "" : at.toDateString() === new Date().toDateString() ? at.toLocaleTimeString() : at.toLocaleDateString([], { dateStyle: "short" });
-    time.title = at ? at.toLocaleString() : "";
+    time.textContent = !at ? "" : at.toDateString() === new Date().toDateString() ? at.toLocaleTimeString(formatLocale()) : at.toLocaleDateString(formatLocale(), { dateStyle: "short" });
+    time.title = at ? at.toLocaleString(formatLocale()) : "";
   }
 
   #showNotesHub() {
@@ -11533,7 +11570,7 @@ export class UIController {
     if (count) {
       const total = mapNotes.length + fieldNotes.length + tasks.length;
       count.dataset.i18nOptions = JSON.stringify({ count: total });
-      count.textContent = t("workspace:notes.count", { count: total, defaultValue: "{{count}} items" });
+      count.textContent = t("workspace:notes.count", { count: total, defaultValue: "{{count}} items", defaultValue_one: "{{count}} item" });
     }
     host.innerHTML = renderNotesHub({ projectName: this.projectManager.current.name, mapNotes, fieldNotes, tasks, tab: this.notesHubTab });
   }

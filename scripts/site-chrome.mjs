@@ -24,16 +24,16 @@ export function currentSection(path) {
   if (/^\/(?:discover\/ai|agent-recipes|skills)\//.test(path)) return "/discover/ai/";
   if (/^\/discover\/about\//.test(path)) return "/discover/about/";
   if (/^\/discover\//.test(path)) return "/discover/";
-  if (/^\/(?:guides|es)\//.test(path)) return "/guides/";
+  if (/^\/(?:guides|es|pt-br)\//.test(path)) return "/guides/";
   return null;
 }
 
-/** The skip link and header. `ui` (Spanish pages) supplies translated nav, labels and the home link. */
+/** The skip link and header. `ui` (translated guides) supplies translated nav, labels and the home link. */
 export function siteHeader(path, ui = null) {
   const nav = ui ? ui.nav : SITE_NAV;
   const home = ui ? ui.nav[0][0] : "/";
   const section = currentSection(path);
-  const current = ui && section === "/guides/" ? "/es/" : section;
+  const current = ui && section === "/guides/" ? ui.hubPath : section;
   const links = nav.map(([href, label]) => `<a href="${href}"${href === current ? ' aria-current="page"' : ""}>${esc(label)}</a>`).join("");
   return `<a class="skip" href="#content">${ui ? ui.skip : "Skip to content"}</a><header class="site-header"><div class="site-header__inner"><a class="brand" href="${home}"><img src="/assets/gis-map-online-mark-v2.png" alt="" width="34" height="34"><span>GISMap<small>ONLINE</small></span></a><nav class="site-nav" aria-label="${ui ? ui.navLabel : "Main navigation"}">${links}</nav></div></header>`;
 }

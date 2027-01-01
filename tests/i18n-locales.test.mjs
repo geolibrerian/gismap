@@ -5,13 +5,22 @@ import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { flatten } from "../js/i18n/trust.js";
-import { availableLocales, browserLocale, chooseLocale, parseKey, saveLocale, setInterfaceLanguage, t, INTERFACE_LANGUAGE_KEY } from "../js/i18n/index.js";
+import { availableLocales, browserLocale, chooseLocale, formatLocale, parseKey, saveLocale, setInterfaceLanguage, t, INTERFACE_LANGUAGE_KEY } from "../js/i18n/index.js";
+import { BRIEFING_LABELS } from "../js/briefing-text.js";
+import { STORIES, UPDATES } from "../js/side-panel-news.js";
 import { checkLocale, checkString, extractTaggedStrings, loadGlossary, localeDirs, namespacesOf, placeholders, protectedTermsIn } from "../scripts/locale-tools.mjs";
 
 const catalog = (ns) => flatten(JSON.parse(readFileSync(`locales/en/${ns}.json`, "utf8")));
 const glossary = loadGlossary();
 const sources = ["index.html", ...readdirSync("js", { recursive: true }).filter((file) => file.endsWith(".js") && !file.includes("vendor")).map((file) => `js/${file}`)];
 const tagged = sources.map((file) => ({ file, ...extractTaggedStrings(readFileSync(file, "utf8")) }));
+
+// Text kept in lists of data instead of beside its key: [spec, English].
+const listed = [
+  ...BRIEFING_LABELS.map(([key, english]) => [`briefing:${key}`, english]),
+  ...STORIES.flatMap((story) => ["kicker", "title", "text", "label"].map((field) => [`news:stories.${story.id}.${field}`, story[field]])),
+  ...UPDATES.flatMap((update) => ["title", "text"].map((field) => [`news:updates.${update.id}.${field}`, update[field]])),
+];
 
 // The English for a key, choosing the plural form and filling {{placeholders}}.
 function englishFor(spec, options = {}) {
@@ -28,12 +37,13 @@ test("every English string paired with a key, in index.html and js/, is its cata
   const mismatches = pairs.filter((pair) => englishFor(pair.spec, pair.options) !== pair.english)
     .map((pair) => `${pair.file} ${pair.spec}: page has ${JSON.stringify(pair.english)}, catalog has ${JSON.stringify(englishFor(pair.spec, pair.options))}`);
   assert.deepEqual(mismatches, []);
+  assert.deepEqual(listed.filter(([spec, english]) => englishFor(spec) !== english), [], "Briefing labels and News entries match their catalogs");
 });
 
 test("every key the interface uses is in the English catalog, and every catalog entry is used", () => {
   const normal = (spec) => `${parseKey(spec).ns}:${parseKey(spec).key}`;
   const specs = new Set(tagged.flatMap(({ specs: found }) => [...found]).map(normal));
-  const used = new Set([...specs, ...tagged.flatMap(({ mentions }) => [...mentions]).map(normal)]);
+  const used = new Set([...specs, ...tagged.flatMap(({ mentions }) => [...mentions]).map(normal), ...listed.map(([spec]) => spec)]);
   const catalogued = new Set(namespacesOf("en").flatMap((ns) => Object.keys(catalog(ns)).map((key) => `${ns}:${key.replace(/_(zero|one|two|few|many|other)$/, "")}`)));
   assert.deepEqual([...specs].filter((spec) => !catalogued.has(spec)), [], "keys with no English");
   assert.deepEqual([...catalogued].filter((spec) => !used.has(spec)), [], "catalog entries nothing uses");
@@ -76,6 +86,7 @@ test("the validator catches dropped placeholders, changed protected terms and gl
   assert.match(check("Buffer {{distance}} {{units}}", "Zona de influencia {{distance}}").errors[0], /placeholders differ/);
   assert.match(check("Add GeoJSON", "Añadir GeoJson").errors[0], /protected term "GeoJSON"/);
   assert.deepEqual(check("Layers", "Capas"), { errors: [], warnings: [] });
+  assert.deepEqual(check("{{layer}}: unavailable", "{{layer}}: no disponible").warnings, [], "a placeholder's name is not a word");
   const miss = check("Layers", "Niveles");
   assert.equal(miss.errors.length, 0, "a proposed term only warns");
   assert.match(miss.warnings[0], /"layer" should be "capa" or "capas"/);
@@ -114,6 +125,8 @@ const fileFetch = (tamper) => async (url) => {
 test("switching language loads the trusted Spanish strings and falls back to English on a bad pack", async () => {
   // Before any language loads, code gets its own English with placeholders filled.
   assert.equal(t("workspace:notes.count", { count: 3, defaultValue: "{{count}} items" }), "3 items");
+  assert.equal(t("workspace:notes.count", { count: 1, defaultValue: "{{count}} items", defaultValue_one: "{{count}} item" }), "1 item");
+  assert.equal(formatLocale(), undefined, "English keeps the browser's own date format");
   const spanish = await setInterfaceLanguage("es", { root: null, fetchImpl: fileFetch() });
   assert.equal(t("workspace:notes.count", { count: 1, defaultValue: "{{count}} items" }), "1 elemento");
   assert.equal(t("workspace:notes.count", { count: 4, defaultValue: "{{count}} items" }), "4 elementos");
@@ -122,10 +135,60 @@ test("switching language loads the trusted Spanish strings and falls back to Eng
   assert.deepEqual(spanish.report, []);
   assert.equal(t("common:nav.layers"), "Capas");
   assert.equal(t("common:nav.unknown", { defaultValue: "Fallback" }), "Fallback");
+  assert.equal(formatLocale(), "es");
 
   const tampered = await setInterfaceLanguage("es", { root: null, fetchImpl: fileFetch("es/common.json") });
   assert.equal(tampered.locale, "en");
   assert.equal(t("common:nav.layers"), "Layers");
 
   assert.equal((await setInterfaceLanguage("xx", { root: null })).locale, "en");
+});
+
+test("every language translates everything the English catalog has", () => {
+  const base = (key) => key.replace(/_(zero|one|two|few|many|other)$/, "");
+  for (const locale of localeDirs().filter((name) => name !== "en")) {
+    for (const ns of namespacesOf("en")) {
+      const strings = new Set(Object.keys(flatten(JSON.parse(readFileSync(`locales/${locale}/${ns}.json`, "utf8")))).map(base));
+      assert.deepEqual(Object.keys(catalog(ns)).filter((key) => !strings.has(base(key))), [], `${locale}/${ns}`);
+    }
+  }
+});
+
+test("menu names quoted in a sentence are the menu's own names in that language", () => {
+  const read = (locale, ns) => flatten(JSON.parse(readFileSync(`locales/${locale}/${ns}.json`, "utf8")));
+  for (const locale of localeDirs()) {
+    const project = read(locale, "common")["nav.project"];
+    const menu = read(locale, "menu");
+    const save = `${project} → ${menu["project.saveProject"]}`;
+    const select = `${project} → ${menu["project.selectProject"]}`;
+    for (const key of ["recentHelp", "openedLatest", "openedSession"]) assert.ok(read(locale, "saved")[key].includes(save), `${locale} saved:${key}`);
+    for (const key of ["project.changedTitle", "project.keptTitle"]) assert.ok(read(locale, "workspace")[key].includes(select), `${locale} workspace:${key}`);
+  }
+});
+
+test("saved maps and Briefing text built in code follow the language", async () => {
+  const { describeChanges } = await import("../js/autosave.js");
+  const { briefingLabel, slideTypeText } = await import("../js/briefing-text.js");
+  const { conditionLabel } = await import("../js/briefing-conditions.js");
+  const { operatorText } = await import("../js/briefing-text.js");
+  const before = { name: "A", layers: [], presentation: {} };
+  const after = { name: "A", layers: [{ id: "1", title: "Roads" }], presentation: {} };
+  const type = { id: "numbers", label: "Key numbers", description: "Two to four statistics from the data" };
+  assert.deepEqual(describeChanges(before, after), ["added Roads"]);
+  assert.equal(slideTypeText(type).label, "Key numbers");
+  // These modules import the interface-language module with its version, so they have their own state here.
+  const version = readFileSync("js/autosave.js", "utf8").match(/i18n\/index\.js(\?v=[^"]+)/)[1];
+  const shared = await import(`../js/i18n/index.js${version}`);
+  for (const [locale, added, numbers, minimum, between] of [
+    ["es", "se añadió Roads", "Cifras clave", "Mínimo", /entre 1 y 5/],
+    ["pt-BR", "adição de Roads", "Números-chave", "Mínimo", /entre 1 e 5/],
+  ]) {
+    const { report } = await shared.setInterfaceLanguage(locale, { root: null, fetchImpl: fileFetch() });
+    assert.deepEqual(report, [], locale);
+    assert.deepEqual(describeChanges(before, after), [added]);
+    assert.equal(slideTypeText(type).label, numbers);
+    assert.equal(briefingLabel("stat", "min"), minimum);
+    assert.match(conditionLabel({ field: "depth", op: "between", value: 1, value2: 5 }, "number", "Depth", operatorText), between);
+  }
+  await shared.setInterfaceLanguage("en", { root: null });
 });

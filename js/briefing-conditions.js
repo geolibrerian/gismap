@@ -60,10 +60,11 @@ export function conditionToFilter(condition, kind = "text") {
   return { field, op, value: String(value).trim() };
 }
 
-/** "Acres between 1,000 and 50,000", for summaries and agents. */
-export function conditionLabel(condition, kind = "text", alias = condition.field) {
-  const label = Object.fromEntries(operatorsFor(kind))[condition.op] || condition.op;
+/** "Acres between 1,000 and 50,000", for summaries and agents. `translate(key, english)` words the operators for people. */
+export function conditionLabel(condition, kind = "text", alias = condition.field, translate = (key, english) => english) {
+  const english = Object.fromEntries(operatorsFor(kind))[condition.op];
+  const label = english ? translate(`op.${conditionKind(kind)}.${condition.op}`, english) : condition.op;
   if (NO_VALUE.has(condition.op)) return `${alias} ${label}`;
-  if (condition.op === "between") return `${alias} between ${condition.value} and ${condition.value2}`;
+  if (condition.op === "between") return `${alias} ${label} ${condition.value} ${translate("op.and", "and")} ${condition.value2}`;
   return `${alias} ${label} ${condition.value}`;
 }

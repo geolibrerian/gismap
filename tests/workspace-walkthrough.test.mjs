@@ -42,7 +42,7 @@ test('briefing guide covers the workflow without requiring a loaded dataset', as
   const ui = await readFile(new URL('../js/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /data-presentation-setup="briefing-guide"/);
   assert.match(ui, /steps: BRIEFING_WALKTHROUGH_STEPS/);
-  assert.match(ui, /'Find a dataset'/);
+  assert.match(ui, /defaultValue: "Find a dataset"/);
   assert.match(ui, /beforeStep: async \(index, \{ signal \}\)/);
   assert.match(ui, /if \(index < 3\) return true/);
   assert.match(ui, /#openExampleHistoricalQuakesBriefing\(\{ signal, startTutorial = false, present = false, slide = null \}/);

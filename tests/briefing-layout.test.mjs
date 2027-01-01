@@ -69,7 +69,7 @@ test("a saved view replaces grid-cell framing, and the policy select works", () 
 test("hidden right-panel panes stay hidden; briefings can be closed, discarded and lose a removed layer", () => {
   const css = readFileSync(new URL("../css/fieldwork.css", import.meta.url), "utf8");
   assert.match(css, /\.utility-panes > \[data-utility-pane\]\[hidden\] \{ display: none !important; \}/, ".briefing-inspector's grid must not override [hidden]");
-  assert.match(ui, /data-briefing-close[^>]*>Close<\/button><button type="button" data-briefing-discard[^>]*>Discard briefing…/);
+  assert.match(ui, /data-briefing-close[^>]*>Close<\/button><button[^>]* data-briefing-discard[^>]*>Discard briefing…/);
   assert.match(ui, /#discardBriefing\(\) \{[\s\S]*?globalThis\.confirm\([\s\S]*?patchPresentation\(\{ briefing: null \}\)/);
   assert.match(ui, /#teardownBriefingV2\(\) \{[\s\S]*?#clearBriefingFeatureContext\(\);\s*document\.querySelector\("#utility-briefing-content"\)\?\.replaceChildren\(\);/);
   // The layer:removed handler runs from initialize(), not the disabled contextual workspace.
@@ -80,11 +80,11 @@ test("hidden right-panel panes stay hidden; briefings can be closed, discarded a
 
 test("one prominent Add a new slide button opens a type chooser on the new slide", () => {
   // One shared button for phone and desktop layouts; the old template dropdown is gone.
-  assert.match(slides, /class="button--primary briefing-add-slide" data-add-slide\$\{[\s\S]*?\}><span aria-hidden="true">\+<\/span> Add a new slide<\/button>/);
+  assert.match(slides, /class="button--primary briefing-add-slide" data-add-slide\$\{[\s\S]*?\}><span aria-hidden="true">\+<\/span> <span data-i18n="briefing:addNewSlide">Add a new slide<\/span><\/button>/);
   assert.doesNotMatch(slides, /data-slide-template>/);
   assert.match(slides, /#addNewSlide\(\) \{[\s\S]*?this\.#addTemplate\("map-narrative"\);\s*this\.typeChooserFor = this\.selectedSlideId;/);
   assert.match(slides, /on\("\[data-add-slide\]", "click", \(\) => this\.#addNewSlide\(\)\);/);
-  assert.match(slides, /<summary>More ways to add slides<\/summary>/);
+  assert.match(slides, /<summary[^>]*>More ways to add slides<\/summary>/);
   assert.match(slides, /data-slide-type="\$\{option\.id\}"[^`]*\$\{option\.kind === "planned" \? " disabled" : ""\}/);
   assert.match(slides, /#chooseSlideType\(slideId, typeId\) \{[\s\S]*?convertSlide\(this\.briefing, slideId, type\.template[\s\S]*?removeSlide\(this\.briefing, slideId\)/);
 });
@@ -98,9 +98,9 @@ test("the check list follows typing, the Slide workspace scrolls, and the dock o
   // A nested editor with overscroll-behavior: contain swallowed wheel scrolling of the pane.
   assert.match(css, /\.briefing-inspector :is\(\.briefing-slide-editor[^)]*\) \{ overflow: visible; overscroll-behavior: auto;/);
   assert.match(project, /isSaved\(\) \{\s*return Boolean\(this\.#readStore\(\)\[this\.current\.id\]\);/);
-  assert.match(ui, /data-dock-save>Save<\/button>/);
+  assert.match(ui, /data-dock-save[^>]*>Save<\/button>/);
   assert.match(ui, /if \(!this\.projectManager\.isSaved\(\)\) \{ this\.#saveProjectDialog\(\); return; \}/);
-  assert.match(ui, /button\.textContent = saved \? "Saved ✓" : "Save";/);
+  assert.match(ui, /button\.textContent = saved \? t\("briefing:savedDone", \{ defaultValue: "Saved ✓" \}\) : t\("briefing:save", \{ defaultValue: "Save" \}\);/);
 });
 
 test("media slides render a slideshow with a place button, and the player can show the place", () => {

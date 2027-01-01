@@ -15,7 +15,7 @@
 // From code: t("ns:key", { defaultValue: "English" }).
 // tests/i18n-locales.test.mjs keeps every English string in index.html and
 // js/ identical to locales/en.
-import { LOCALE_MANIFEST } from "./locale-manifest.js?v=b0cd6441771a";
+import { LOCALE_MANIFEST } from "./locale-manifest.js?v=4f562dd8173b";
 
 export const SOURCE_LOCALE = "en";
 export const INTERFACE_LANGUAGE_KEY = "gismap-online:interface-language:v1";
@@ -210,6 +210,11 @@ export function interfaceLanguage() {
   return current;
 }
 
+/** The locale for dates and numbers beside interface text: the interface language, or the browser's own locale in English. */
+export function formatLocale() {
+  return current === SOURCE_LOCALE ? undefined : current;
+}
+
 /** Strings that fell back to English on the last switch, for the missing-translation metric. */
 export function untranslatedReport() {
   return [...lastReport];
@@ -219,12 +224,14 @@ export function untranslatedReport() {
  * Text for code that builds interface strings:
  *   t("ns:key", { defaultValue: "{{count}} loaded", count: 3 })
  * The trusted translation when there is one, else the English, with {{name}}
- * placeholders filled from options either way.
+ * placeholders filled from options either way. With a count, defaultValue_one is
+ * the English for exactly one.
  */
 export function t(spec, options = {}) {
   const translated = lookup(spec, options);
   if (translated != null) return translated;
-  return english(spec, options) ?? interpolate(options.defaultValue ?? parseKey(spec).key, options);
+  const fallback = (options.count === 1 && options.defaultValue_one) || options.defaultValue;
+  return english(spec, options) ?? interpolate(fallback ?? parseKey(spec).key, options);
 }
 
 /** Applies the language chosen for this visit (?lang=, then saved). English needs no work. */

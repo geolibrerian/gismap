@@ -2,7 +2,9 @@
 // with thumbnails, presenter notes and fullscreen. Phones: full-screen cards that
 // swipe vertically, with the map showing through each card and a tap-to-explore
 // mode. Both read the same slides; viewing never changes the saved briefing.
-import { BRIEFING_LOGO_PLACES } from "./briefing-document.js?v=0.122.0-movement";
+import { BRIEFING_LOGO_PLACES } from "./briefing-document.js?v=0.123.0-portuguese";
+import { briefingLabel } from "./briefing-text.js?v=0.123.0-portuguese";
+import { t } from "./i18n/index.js?v=0.123.0-portuguese";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 // Slides that show the map get a content column and a window onto the live map.
@@ -15,7 +17,6 @@ const playerSettings = (value = {}) => ({
   mapDetails: value?.mapDetails === "slide" ? "slide" : "popup",
   logo: BRIEFING_LOGO_PLACES.includes(value?.logo) ? value.logo : BRIEFING_LOGO_PLACES[0],
 });
-const LOGO_LABELS = { "top-left": "Top left", "top-center": "Top center", "top-right": "Top right", "bottom-left": "Bottom left", "bottom-center": "Bottom center", "bottom-right": "Bottom right", hidden: "Hidden" };
 /** Whether a slide shows the map (the player, cards and PDF agree on this). */
 export const slideHasMap = hasMap;
 export function timelineIndices(slides, index, fields = []) {
@@ -106,9 +107,9 @@ export class BriefingPlayer {
     const insideSlide = state.settings.mapDetails === "slide";
     card.className = `briefing-insight${insideSlide ? " briefing-insight--inline" : ""}`;
     card.setAttribute("aria-live", "polite");
-    card.setAttribute("aria-label", "Map insight");
+    card.setAttribute("aria-label", t("briefing:mapInsight", { defaultValue: "Map insight" }));
     const rows = (insight.rows || []).map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("");
-    card.innerHTML = `<header><span><small>Map insight</small><strong>${escapeHtml(insight.title || "Location")}</strong>${insight.subtitle ? `<span>${escapeHtml(insight.subtitle)}</span>` : ""}</span><button type="button" data-insight-close aria-label="Close map insight" title="Close (Esc)">×</button></header>${rows ? `<dl>${rows}</dl>` : ""}${insight.note ? `<p>${escapeHtml(insight.note)}</p>` : ""}`;
+    card.innerHTML = `<header><span><small data-i18n="briefing:mapInsight">Map insight</small><strong>${escapeHtml(insight.title || t("briefing:location", { defaultValue: "Location" }))}</strong>${insight.subtitle ? `<span>${escapeHtml(insight.subtitle)}</span>` : ""}</span><button type="button" data-insight-close aria-label="Close map insight" data-i18n-aria-label="briefing:closeMapInsight" title="Close (Esc)" data-i18n-title="briefing:closeEsc">×</button></header>${rows ? `<dl>${rows}</dl>` : ""}${insight.note ? `<p>${escapeHtml(insight.note)}</p>` : ""}`;
     card.querySelector("[data-insight-close]").addEventListener("click", () => this.hideInsight());
     const slide = insideSlide ? this.#currentSlideElement() : null;
     (slide || state.root).append(card);
@@ -116,7 +117,7 @@ export class BriefingPlayer {
       const briefingCard = slide?.closest(".briefing-card");
       briefingCard?.classList.add("is-expanded");
       const more = briefingCard?.querySelector("[data-card-more]");
-      if (more) { more.hidden = false; more.textContent = "Less"; }
+      if (more) { more.hidden = false; more.dataset.i18n = "briefing:less"; more.textContent = t("briefing:less", { defaultValue: "Less" }); }
       this.#applyPadding();
     }
   }
@@ -137,12 +138,12 @@ export class BriefingPlayer {
     const settings = this.state.settings;
     const basemaps = this.api.mapController.getBasemapOptions?.().options || [];
     const options = basemaps.map((item) => `<option value="${escapeHtml(item.id)}"${settings.basemap === item.id ? " selected" : ""}>${escapeHtml(item.label || item.id)}</option>`).join("");
-    return `<header><span><small>Briefing player</small><strong>Settings</strong></span><button type="button" data-stage-settings-close aria-label="Close briefing settings">×</button></header>
-      <label><span>Basemap</span><select data-player-setting="basemap"><option value=""${settings.basemap ? "" : " selected"}>Use project basemap</option>${options}</select></label>
-      <label class="briefing-player-settings__check"><input type="checkbox" data-player-setting="animations"${settings.animations ? " checked" : ""}> Animate changes between slides</label>
-      <label><span>Camera movement</span><select data-player-setting="motion"${settings.animations ? "" : " disabled"}><option value="pan"${settings.motion === "pan" ? " selected" : ""}>Pan to each slide</option><option value="fly"${settings.motion === "fly" ? " selected" : ""}>Fly to each slide</option></select></label>
-      <label><span>Map click details</span><select data-player-setting="mapDetails"><option value="popup"${settings.mapDetails === "popup" ? " selected" : ""}>Floating Map Insight</option><option value="slide"${settings.mapDetails === "slide" ? " selected" : ""}>Inside the current slide</option></select><small>Applies to both Intelligence location clicks and Map Insights.</small></label>
-      <label><span>Logo</span><select data-player-setting="logo">${BRIEFING_LOGO_PLACES.map((place) => `<option value="${place}"${settings.logo === place ? " selected" : ""}>${LOGO_LABELS[place]}</option>`).join("")}</select><small>Where the logo sits beside the slide’s text.</small></label>`;
+    return `<header><span><small data-i18n="briefing:briefingPlayer">Briefing player</small><strong data-i18n="briefing:settings">Settings</strong></span><button type="button" data-stage-settings-close aria-label="Close briefing settings" data-i18n-aria-label="briefing:closeBriefingSettings">×</button></header>
+      <label><span data-i18n="briefing:basemap">Basemap</span><select data-player-setting="basemap"><option data-i18n="briefing:useProjectBasemap" value=""${settings.basemap ? "" : " selected"}>Use project basemap</option>${options}</select></label>
+      <label class="briefing-player-settings__check"><input type="checkbox" data-player-setting="animations"${settings.animations ? " checked" : ""}> <span data-i18n="briefing:animateChanges" class="briefing-player-settings__text">Animate changes between slides</span></label>
+      <label><span data-i18n="briefing:cameraMovement">Camera movement</span><select data-player-setting="motion"${settings.animations ? "" : " disabled"}><option data-i18n="briefing:panToEachSlide" value="pan"${settings.motion === "pan" ? " selected" : ""}>Pan to each slide</option><option data-i18n="briefing:flyToEachSlide" value="fly"${settings.motion === "fly" ? " selected" : ""}>Fly to each slide</option></select></label>
+      <label><span data-i18n="briefing:mapClickDetails">Map click details</span><select data-player-setting="mapDetails"><option data-i18n="briefing:floatingMapInsight" value="popup"${settings.mapDetails === "popup" ? " selected" : ""}>Floating Map Insight</option><option data-i18n="briefing:insideTheCurrentSlide" value="slide"${settings.mapDetails === "slide" ? " selected" : ""}>Inside the current slide</option></select><small data-i18n="briefing:appliesToBothIntelligenceLocationClicks">Applies to both Intelligence location clicks and Map Insights.</small></label>
+      <label><span data-i18n="briefing:logoPosition">Logo</span><select data-player-setting="logo">${BRIEFING_LOGO_PLACES.map((place) => `<option value="${place}"${settings.logo === place ? " selected" : ""}>${briefingLabel("logo", place)}</option>`).join("")}</select><small data-i18n="briefing:whereTheLogoSitsBesideThe">Where the logo sits beside the slide’s text.</small></label>`;
   }
 
   /** The installation's logo for a text panel. CSS places it from the root's data-logo, so moving it redraws nothing. */
@@ -279,23 +280,23 @@ export class BriefingPlayer {
     const root = document.createElement("section");
     root.className = "briefing-stage";
     root.setAttribute("role", "dialog");
-    root.setAttribute("aria-label", `${this.api.title()} slides`);
+    root.setAttribute("aria-label", t("briefing:slidesOf", { defaultValue: "{{title}} slides", title: this.api.title() }));
     root.innerHTML = `<div class="briefing-stage__frame"><div class="briefing-stage__panel">${this.#logoMarkup()}<div class="briefing-stage__content" aria-live="polite"></div></div><div class="briefing-stage__window" aria-hidden="true"></div></div>
       <div class="briefing-stage__thumbs" hidden></div>
-      <button type="button" class="briefing-stage__back" data-stage-back hidden>← Back to the slide</button>
-      <aside class="briefing-stage__notes" hidden><header><strong>Presenter notes</strong><button type="button" data-stage-notes-close aria-label="Close notes">×</button></header><div data-stage-notes-body></div></aside>
+      <button data-i18n="briefing:backToTheSlide" type="button" class="briefing-stage__back" data-stage-back hidden>← Back to the slide</button>
+      <aside class="briefing-stage__notes" hidden><header><strong data-i18n="briefing:presenterNotes">Presenter notes</strong><button type="button" data-stage-notes-close aria-label="Close notes" data-i18n-aria-label="briefing:closeNotes">×</button></header><div data-stage-notes-body></div></aside>
       <aside class="briefing-player-settings" hidden>${this.#settingsMarkup()}</aside>
-      <nav class="briefing-stage__controls" aria-label="Briefing controls">
-        <button type="button" data-stage="thumbs" aria-pressed="false" title="Slides (T)">▦</button>
-        <button type="button" data-stage="previous" aria-label="Previous slide" title="Previous (←)">←</button>
+      <nav class="briefing-stage__controls" aria-label="Briefing controls" data-i18n-aria-label="briefing:briefingControls">
+        <button type="button" data-stage="thumbs" aria-pressed="false" title="Slides (T)" data-i18n-title="briefing:slidesT">▦</button>
+        <button type="button" data-stage="previous" aria-label="Previous slide" data-i18n-aria-label="briefing:previousSlide" title="Previous (←)" data-i18n-title="briefing:previous">←</button>
         <span class="briefing-stage__count" data-stage-count></span>
-        <button type="button" data-stage="next" aria-label="Next slide" title="Next (→)">→</button>
-        <button type="button" data-stage="notes" aria-pressed="false" title="Presenter notes (N)">Notes</button>
-        <button type="button" data-stage="settings" aria-pressed="false" title="Briefing settings">Settings</button>
-        <button type="button" data-stage="reset" title="Reset slide: return its map to the saved view">Reset</button>
-        <button type="button" data-stage="restart" title="Back to the first slide (Home)">Restart</button>
-        <button type="button" data-stage="fullscreen" title="Fullscreen (F)">⛶</button>
-        <button type="button" data-stage="exit" class="briefing-stage__exit" title="Exit (Esc)">Exit</button>
+        <button type="button" data-stage="next" aria-label="Next slide" data-i18n-aria-label="briefing:nextSlide" title="Next (→)" data-i18n-title="briefing:next">→</button>
+        <button data-i18n="briefing:notes" type="button" data-stage="notes" aria-pressed="false" title="Presenter notes (N)" data-i18n-title="briefing:presenterNotesN">Notes</button>
+        <button data-i18n="briefing:settings" type="button" data-stage="settings" aria-pressed="false" title="Briefing settings" data-i18n-title="briefing:briefingSettings">Settings</button>
+        <button data-i18n="briefing:reset" type="button" data-stage="reset" title="Reset slide: return its map to the saved view" data-i18n-title="briefing:resetSlideReturnItsMapTo">Reset</button>
+        <button data-i18n="briefing:restart" type="button" data-stage="restart" title="Back to the first slide (Home)" data-i18n-title="briefing:backToTheFirstSlideHome">Restart</button>
+        <button type="button" data-stage="fullscreen" title="Fullscreen (F)" data-i18n-title="briefing:fullscreenF">⛶</button>
+        <button data-i18n="briefing:exit" type="button" data-stage="exit" class="briefing-stage__exit" title="Exit (Esc)" data-i18n-title="briefing:exitEsc">Exit</button>
       </nav>${this.#timelineControls()}`;
     document.body.append(root);
     this.state.root = root;
@@ -354,13 +355,13 @@ export class BriefingPlayer {
   }
 
   #timelineControls() {
-    return `<div class="briefing-timeline-playback" data-timeline-controls hidden aria-label="Timeline playback">
-      <button type="button" data-timeline-play aria-pressed="false">Play</button>
-      <label>Frame <input type="range" data-timeline-scrub min="0" max="0" value="0" aria-label="Timeline frame"></label>
+    return `<div class="briefing-timeline-playback" data-timeline-controls hidden aria-label="Timeline playback" data-i18n-aria-label="briefing:timelinePlayback">
+      <button data-i18n="briefing:play" type="button" data-timeline-play aria-pressed="false">Play</button>
+      <label><span data-i18n="briefing:frame">Frame</span> <input type="range" data-timeline-scrub min="0" max="0" value="0" aria-label="Timeline frame" data-i18n-aria-label="briefing:timelineFrame"></label>
       <span data-timeline-frame></span>
-      <label>Speed <select data-timeline-speed aria-label="Timeline playback speed"><option value="2500">Slow</option><option value="1200" selected>Normal</option><option value="500">Fast</option></select></label>
-      <label>Direction <select data-timeline-direction aria-label="Timeline playback direction"><option value="1">Forward</option><option value="-1">Reverse</option></select></label>
-      <label><input type="checkbox" data-timeline-loop> Loop</label>
+      <label><span data-i18n="briefing:speed">Speed</span> <select data-timeline-speed aria-label="Timeline playback speed" data-i18n-aria-label="briefing:timelinePlaybackSpeed"><option data-i18n="briefing:slow" value="2500">Slow</option><option data-i18n="briefing:normal" value="1200" selected>Normal</option><option data-i18n="briefing:fast" value="500">Fast</option></select></label>
+      <label><span data-i18n="briefing:direction">Direction</span> <select data-timeline-direction aria-label="Timeline playback direction" data-i18n-aria-label="briefing:timelinePlaybackDirection"><option data-i18n="briefing:forward" value="1">Forward</option><option data-i18n="briefing:reverse" value="-1">Reverse</option></select></label>
+      <label><input type="checkbox" data-timeline-loop> <span data-i18n="briefing:loop">Loop</span></label>
     </div>`;
   }
 
@@ -395,7 +396,8 @@ export class BriefingPlayer {
     slider.value = String(current);
     controls.querySelector('[data-timeline-frame]').textContent = `${current + 1} / ${length} · ${single ? frames[current].title : (this.api.slideTitle?.(state.slides[state.index]) || state.slides[state.index].title || "")}`;
     const button = controls.querySelector('[data-timeline-play]');
-    button.textContent = state.timelinePlaying ? 'Pause' : 'Play';
+    button.dataset.i18n = state.timelinePlaying ? "briefing:pause" : "briefing:play";
+    button.textContent = state.timelinePlaying ? t("briefing:pause", { defaultValue: "Pause" }) : t("briefing:play", { defaultValue: "Play" });
     button.setAttribute('aria-pressed', String(Boolean(state.timelinePlaying)));
     button.disabled = length < 2;
   }
@@ -496,9 +498,9 @@ export class BriefingPlayer {
     root.querySelector("[data-stage-count]").textContent = `${index + 1} / ${slides.length}`;
     root.querySelector('[data-stage="previous"]').disabled = index === 0;
     root.querySelector('[data-stage="next"]').disabled = index === slides.length - 1;
-    root.querySelector("[data-stage-notes-body]").innerHTML = slide.notes ? escapeHtml(slide.notes).replaceAll("\n", "<br>") : "<p class=\"form-note\">No notes for this slide.</p>";
+    root.querySelector("[data-stage-notes-body]").innerHTML = slide.notes ? escapeHtml(slide.notes).replaceAll("\n", "<br>") : '<p data-i18n="briefing:noNotesForThisSlide" class="form-note">No notes for this slide.</p>';
     const thumbs = root.querySelector(".briefing-stage__thumbs");
-    thumbs.innerHTML = slides.map((item, position) => `<button type="button" class="briefing-thumb${position === index ? " is-current" : ""}" data-thumb="${position}" aria-current="${position === index}"><span>${position + 1}</span><strong>${escapeHtml(this.api.slideTitle?.(item) || item.title || "Untitled slide")}</strong></button>`).join("");
+    thumbs.innerHTML = slides.map((item, position) => `<button type="button" class="briefing-thumb${position === index ? " is-current" : ""}" data-thumb="${position}" aria-current="${position === index}"><span>${position + 1}</span><strong>${escapeHtml(this.api.slideTitle?.(item) || item.title || t("briefing:untitledSlide", { defaultValue: "Untitled slide" }))}</strong></button>`).join("");
     thumbs.querySelectorAll("[data-thumb]").forEach((button) => button.addEventListener("click", () => this.#go(Number(button.dataset.thumb))));
     if (!thumbs.hidden) thumbs.querySelector(".is-current")?.scrollIntoView({ block: "nearest", inline: "center" });
   }
@@ -510,15 +512,15 @@ export class BriefingPlayer {
     const root = document.createElement("section");
     root.className = "briefing-cards";
     root.setAttribute("role", "dialog");
-    root.setAttribute("aria-label", `${this.api.title()} slides`);
+    root.setAttribute("aria-label", t("briefing:slidesOf", { defaultValue: "{{title}} slides", title: this.api.title() }));
     root.innerHTML = `<div class="briefing-cards__deck">${slides.map((slide, index) => `<article class="briefing-card${hasMap(slide) ? "" : " is-full"}" data-card="${index}">
-        ${hasMap(slide) ? `<button type="button" class="briefing-card__map" data-card-explore aria-label="Explore the map for this slide"><span>Tap the map to explore</span></button>` : ""}
-        <div class="briefing-card__body">${this.#logoMarkup()}<div class="briefing-card__content">${this.api.slideHtml(slide, { index, count: slides.length })}</div><button type="button" class="briefing-card__more" data-card-more hidden>More</button></div>
+        ${hasMap(slide) ? `<button type="button" class="briefing-card__map" data-card-explore aria-label="Explore the map for this slide" data-i18n-aria-label="briefing:exploreTheMapForThisSlide"><span data-i18n="briefing:tapTheMapToExplore">Tap the map to explore</span></button>` : ""}
+        <div class="briefing-card__body">${this.#logoMarkup()}<div class="briefing-card__content">${this.api.slideHtml(slide, { index, count: slides.length })}</div><button data-i18n="briefing:more" type="button" class="briefing-card__more" data-card-more hidden>More</button></div>
       </article>`).join("")}</div>
-      <header class="briefing-cards__top"><span class="briefing-cards__progress" data-cards-progress></span><span class="briefing-cards__actions"><button type="button" data-cards-settings aria-label="Briefing settings" title="Briefing settings">⚙</button><button type="button" data-cards-exit aria-label="Close slides">×</button></span></header>
+      <header class="briefing-cards__top"><span class="briefing-cards__progress" data-cards-progress></span><span class="briefing-cards__actions"><button type="button" data-cards-settings aria-label="Briefing settings" data-i18n-aria-label="briefing:briefingSettings" title="Briefing settings" data-i18n-title="briefing:briefingSettings">⚙</button><button type="button" data-cards-exit aria-label="Close slides" data-i18n-aria-label="briefing:closeSlides">×</button></span></header>
       <aside class="briefing-player-settings" hidden>${this.#settingsMarkup()}</aside>
-      <div class="briefing-cards__hint" data-cards-hint>Swipe up for the next slide</div>
-      <button type="button" class="briefing-cards__done" data-cards-done hidden>Done exploring</button>${this.#timelineControls()}`;
+      <div data-i18n="briefing:swipeUpForTheNextSlide" class="briefing-cards__hint" data-cards-hint>Swipe up for the next slide</div>
+      <button data-i18n="briefing:doneExploring" type="button" class="briefing-cards__done" data-cards-done hidden>Done exploring</button>${this.#timelineControls()}`;
     document.body.append(root);
     this.state.root = root;
     this.#bindLogo(root);
@@ -543,7 +545,8 @@ export class BriefingPlayer {
       const more = card.querySelector("[data-card-more]");
       more.addEventListener("click", () => {
         const expanded = card.classList.toggle("is-expanded");
-        more.textContent = expanded ? "Less" : "More";
+        more.dataset.i18n = expanded ? "briefing:less" : "briefing:more";
+        more.textContent = expanded ? t("briefing:less", { defaultValue: "Less" }) : t("briefing:more", { defaultValue: "More" });
         if (card.dataset.card === String(this.state.index)) this.#applyPadding();
       });
     });
@@ -561,7 +564,7 @@ export class BriefingPlayer {
 
   #syncCards() {
     const { root, slides, index } = this.state;
-    root.querySelector("[data-cards-progress]").textContent = `${index + 1} of ${slides.length}`;
+    root.querySelector("[data-cards-progress]").textContent = t("briefing:numberOf", { defaultValue: "{{number}} of {{total}}", number: index + 1, total: slides.length });
     root.querySelectorAll(".briefing-card").forEach((card) => card.classList.toggle("is-current", card.dataset.card === String(index)));
   }
 
@@ -599,15 +602,17 @@ export class BriefingPlayer {
         // Loading a remote Feature Service can take a moment.  Keep the
         // control honest while it happens and surface an actionable failure
         // instead of leaving a click that appears to do nothing.
-        const label = play.textContent;
+        const { i18n } = play.dataset;
         play.disabled = true;
-        play.textContent = "Loading clip…";
+        delete play.dataset.i18n;
+        play.textContent = t("briefing:loadingClip", { defaultValue: "Loading clip…" });
         void Promise.resolve(this.api.playCinematicClip?.(this.state?.slides[this.state.index], { autoplay: true }))
           .catch((error) => this.api.notify?.(`Could not play this clip: ${error?.message || "unknown error"}`))
           .finally(() => {
             if (!play.isConnected) return;
             play.disabled = false;
-            play.textContent = label;
+            play.textContent = t("briefing:playClip", { defaultValue: "Play clip" });
+            play.dataset.i18n = i18n;
           });
         return;
       }

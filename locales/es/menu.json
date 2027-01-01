@@ -41,7 +41,9 @@
     "groundShowing": "Suelo visible",
     "groundShowingLabel": "Cuánto suelo se ve en la vista subterránea",
     "basemapGallery": "Galería de mapas base",
-    "mapEngineTitle": "MapLibre dibuja terreno 3D abierto, mapas base, GeoJSON y servicios ArcGIS. Los servicios KML y algunos widgets necesitan el motor ArcGIS."
+    "mapEngineTitle": "MapLibre dibuja terreno 3D abierto, mapas base, GeoJSON y servicios ArcGIS. Los servicios KML y algunos widgets necesitan el motor ArcGIS.",
+    "matchSkin": "Según la apariencia de la interfaz",
+    "skinGroup": "Apariencia de la interfaz"
   },
   "modes": {
     "interfaceSkin": "Apariencia de la interfaz…",
@@ -63,6 +65,12 @@
   },
   "tools": {
     "cartography": "Cartografía",
+    "dashboards": "Dashboards",
+    "dashboardStudio": "Dashboard Studio",
+    "createDashboard": "Crear dashboard",
+    "openDashboard": "Abrir dashboard…",
+    "dashboardTemplates": "Plantillas de dashboard",
+    "importDashboard": "Importar dashboard (.gisdashboard)",
     "export": "Exportar",
     "shareExport": "Compartir y exportar…",
     "printEditor": "Editor de impresión…",

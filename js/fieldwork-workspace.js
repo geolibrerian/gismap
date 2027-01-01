@@ -67,7 +67,7 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
   basemapSelect.addEventListener('change', () => Promise.resolve(ui.mapController.setBasemap(basemapSelect.value)).catch(error => ui.error(error.message)));
   // The engine can change under the open page; the list is always the drawing engine's own.
   let basemapEngine = null;
-  const syncBasemap = () => { const engine = ui.mapController.getEngineId(); if (engine !== basemapEngine) { basemapEngine = engine; basemapSelect.replaceChildren(...basemapsForEngine(engine).map(item => new Option(item.label, item.id))); } const id = ui.mapController.getBasemapId(); const entry = basemapEntry(id); basemapSelect.value = [...basemapSelect.options].some(option => option.value === id) ? id : entry?.[ui.mapController.getEngineId()] || ''; };
+  const syncBasemap = () => { const engine = ui.mapController.getEngineId(); if (engine !== basemapEngine) { basemapEngine = engine; basemapSelect.replaceChildren(...basemapsForEngine(engine).map(item => { const option = new Option(item.label, item.id); if (item.id === 'skin') option.dataset.i18n = 'menu:map.matchSkin'; return option; })); } const id = ui.mapController.getBasemapId(); const entry = basemapEntry(id); basemapSelect.value = [...basemapSelect.options].some(option => option.value === id) ? id : entry?.[ui.mapController.getEngineId()] || ''; };
   syncBasemap();
   ['map:ready','map:basemap-changed'].forEach(event => ui.events.subscribe(event, syncBasemap));
   header.querySelector('.studio-share').addEventListener('click', () => action('share-export'));

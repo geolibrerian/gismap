@@ -82,7 +82,10 @@
     "local": "Local",
     "saved": "Saved",
     "changed": "Unsaved changes",
-    "kept": "Local autosaved"
+    "kept": "Local autosaved",
+    "changedTitle": "The saved version of this project is different. Both are in Project → Select project until you save.",
+    "keptTitle": "Kept in this browser as a recent session, in Project → Select project. Save the project to keep it for good.",
+    "untitled": "Untitled project"
   },
   "rail": {
     "ai": "Ask GISMap Online",

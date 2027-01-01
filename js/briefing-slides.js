@@ -1,5 +1,5 @@
-import { previewGridAtlas, generateGridAtlas, extentToBounds } from "./briefing-grid-atlas.js?v=0.122.0-movement";
-import { createTimelineSourceCache } from "./briefing-timeline-source.js?v=0.122.0-movement";
+import { previewGridAtlas, generateGridAtlas, extentToBounds } from "./briefing-grid-atlas.js?v=0.123.0-portuguese";
+import { createTimelineSourceCache } from "./briefing-timeline-source.js?v=0.123.0-portuguese";
 // The Slides tab of the Briefing panel: build an ordered set of slides from the
 // briefing's features and data, and preview them over the live map. The slides
 // themselves are plain data (briefing-document.js); this file only draws and edits.
@@ -28,39 +28,30 @@ import {
   isRoutineField,
   DISTANCE_UNITS,
   SPATIAL_RELATIONSHIPS,
-} from "./briefing-document.js?v=0.122.0-movement";
+} from "./briefing-document.js?v=0.123.0-portuguese";
 import { compileWhere } from "./engines/maplibre/where.js?v=0.40.0-timeline";
-import { generateTimeline, previewTimeline, isYearField } from "./briefing-timeline.js?v=0.122.0-movement";
-import { isDateField, previewDateTimeline } from "./briefing-timeline-dates.js?v=0.122.0-movement";
-import { generateFilterSeries, seriesWhere } from "./briefing-data-series.js?v=0.122.0-movement";
-import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.122.0-movement";
-import { previewFilterSeries, formatSeriesTitle } from "./briefing-series-preview.js?v=0.122.0-movement";
-import { briefingLayerRef } from "./briefing-api.js?v=0.122.0-movement";
+import { generateTimeline, previewTimeline, isYearField } from "./briefing-timeline.js?v=0.123.0-portuguese";
+import { isDateField, previewDateTimeline } from "./briefing-timeline-dates.js?v=0.123.0-portuguese";
+import { generateFilterSeries, seriesWhere } from "./briefing-data-series.js?v=0.123.0-portuguese";
+import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.123.0-portuguese";
+import { previewFilterSeries, formatSeriesTitle } from "./briefing-series-preview.js?v=0.123.0-portuguese";
+import { briefingLayerRef } from "./briefing-api.js?v=0.123.0-portuguese";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
-import { BriefingPlayer, slideHasMap } from "./briefing-player.js?v=0.122.0-movement";
+import { BriefingPlayer, slideHasMap } from "./briefing-player.js?v=0.123.0-portuguese";
 import { expandTimelinePdfSlides } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { briefingFileStem, briefingPdf, markdownToText } from "./briefing-pdf.js?v=0.110.0-skins";
 import { featureId } from "./presentation-query.js?v=0.30.0";
 import { startWorkspaceWalkthrough } from "./workspace-walkthrough.js?v=0.110.1-world";
+import { FILTER_LABELS, STAT_LABELS, briefingLabel, issueText, slideTemplateText, slideTypeText } from "./briefing-text.js?v=0.123.0-portuguese";
+import { formatLocale, t } from "./i18n/index.js?v=0.123.0-portuguese";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-const templateLabel = (id) => SLIDE_TEMPLATES.find((template) => template.id === id)?.label || "Slide";
-const STAT_LABELS = { count: "Count", sum: "Sum", average: "Average", min: "Minimum", max: "Maximum" };
-// What each REST spatialRel means for "show only the features that …" (the slide's feature is the query geometry).
-const RELATION_LABELS = {
-  intersects: "Intersect the feature",
-  contains: "Lie inside the feature",
-  within: "Contain the feature",
-  crosses: "Cross the feature",
-  overlaps: "Overlap the feature",
-  touches: "Touch its boundary",
-  "envelope-intersects": "Touch its bounding box",
-  "index-intersects": "Touch its bounding box (fast, approximate)",
-  disjoint: "Do not touch the feature",
-  relation: "Match a DE-9IM pattern",
-};
+const templateLabel = (id) => slideTemplateText(SLIDE_TEMPLATES.find((template) => template.id === id))?.label || t("briefing:slideWord", { defaultValue: "Slide" });
+const untitled = () => t("briefing:untitledSlide", { defaultValue: "Untitled slide" });
 const UNIT_LABELS = { meters: "m", kilometers: "km", feet: "ft", miles: "mi", "nautical-miles": "nmi", "us-nautical-miles": "US nmi" };
-const FILTER_LABELS = { eq: "equals", neq: "is not", contains: "contains", gt: "greater than", gte: "at least", lt: "less than", lte: "at most", is_not_null: "has a value" };
+
+/** The button that turns included features into slides; the data panel has one too. */
+export const addIncludedText = (count) => t("briefing:addIncludedCount", { defaultValue: "Add {{count}} included features as slides", defaultValue_one: "Add {{count}} included feature as a slide", count });
 
 /**
  * `api` connects the tab to the app:
@@ -256,11 +247,11 @@ export class BriefingSlides {
 
   #currentIssues(briefing = this.briefing) {
     const data = this.api.data();
-    return validateBriefing(briefing, { featureIds: new Set((data.records || []).map((record) => this.#idOf(record)).filter(Boolean)) });
+    return validateBriefing(briefing, { translate: issueText, featureIds: new Set((data.records || []).map((record) => this.#idOf(record)).filter(Boolean)) });
   }
 
   #issuesMarkup(issues) {
-    return issues.length ? `<details class="briefing-slides__issues"><summary>${issues.length} thing${issues.length === 1 ? "" : "s"} to check</summary><ul>${issues.map((issue) => `<li class="is-${issue.level}"><button type="button" data-issue-slide="${issue.slideId}">${escapeHtml(issue.message)}</button></li>`).join("")}</ul></details>` : "";
+    return issues.length ? `<details class="briefing-slides__issues"><summary>${t("briefing:thingsToCheck", { defaultValue: "{{count}} things to check", defaultValue_one: "{{count}} thing to check", count: issues.length })}</summary><ul>${issues.map((issue) => `<li class="is-${issue.level}"><button type="button" data-issue-slide="${issue.slideId}">${escapeHtml(issue.message)}</button></li>`).join("")}</ul></details>` : "";
   }
 
   /** Typing saves without redrawing; the "things to check" list still follows each edit. */
@@ -295,13 +286,13 @@ export class BriefingSlides {
   /** Adds a slide about one feature, prefilled from its record. Used by "Add as slide" in the context panel. */
   addFeatureSlide(record) {
     const id = this.#idOf(record);
-    if (!id) return this.api.notify?.("That feature has no ID, so it cannot become a slide.");
+    if (!id) return this.api.notify?.(t("briefing:featureHasNoId", { defaultValue: "That feature has no ID, so it cannot become a slide." }));
     const briefing = this.briefing;
-    if (briefing.slides.some((slide) => slide.featureId === id)) return this.api.notify?.("That feature already has a slide.");
+    if (briefing.slides.some((slide) => slide.featureId === id)) return this.api.notify?.(t("briefing:featureHasSlide", { defaultValue: "That feature already has a slide." }));
     const slide = createSlide("feature", { title: this.api.data().label(record), featureId: id, fields: this.#defaultFacts(record) });
     this.selectedSlideId = slide.id;
     this.#save(addSlide(briefing, slide));
-    this.api.notify?.("Slide added.");
+    this.api.notify?.(t("briefing:slideAdded", { defaultValue: "Slide added." }));
   }
 
   /** Included features that do not have a slide yet (the Features tab offers to add them). */
@@ -330,7 +321,7 @@ export class BriefingSlides {
       added += 1;
     }
     this.#save(briefing);
-    this.api.notify?.(added ? `Added ${added} feature slide${added === 1 ? "" : "s"}.` : "Every included feature already has a slide.");
+    this.api.notify?.(added ? t("briefing:addedFeatureSlides", { defaultValue: "Added {{count}} feature slides.", defaultValue_one: "Added {{count}} feature slide.", count: added }) : t("briefing:everyIncludedHasSlideAlready", { defaultValue: "Every included feature already has a slide." }));
     return added;
   }
 
@@ -390,7 +381,7 @@ export class BriefingSlides {
     if (type.kind === "template") {
       if (slideTypeOf(slide).id === type.id) { this.render(); return; }
       this.#save(convertSlide(this.briefing, slideId, type.template, { camera: this.#currentCamera() }));
-      this.api.notify?.(`This is now a ${type.label} slide.`);
+      this.api.notify?.(t("briefing:nowSlideType", { defaultValue: "Slide type changed to {{type}}.", type: slideTypeText(type).label }));
       return;
     }
     const blank = !slide.generatedBy && !slide.title.trim() && !slide.blocks.some((block) => String(block.markdown || "").trim() || block.items?.length || block.links?.length);
@@ -404,27 +395,27 @@ export class BriefingSlides {
     this.render();
     this.api.openInspector?.();
     this.inspector?.querySelector(".briefing-template-form:not([hidden])")?.scrollIntoView({ block: "start" });
-    this.api.notify?.(`Set up the ${type.label} options, then generate the slides.`);
+    this.api.notify?.(t("briefing:setUpOptions", { defaultValue: "Set up the {{type}} options, then generate the slides.", type: slideTypeText(type).label }));
   }
 
   /** Saves the map's current camera to the selected slide; the slide map toolbar and the editor share this. */
   saveCameraToSelected() {
     const slide = this.briefing.slides.find((item) => item.id === this.selectedSlideId);
-    if (!slide || ["key-numbers", "actions"].includes(slide.template)) { this.api.notify?.("Select a slide that shows the map first."); return false; }
+    if (!slide || ["key-numbers", "actions"].includes(slide.template)) { this.api.notify?.(t("briefing:selectMapSlide", { defaultValue: "Select a slide that shows the map first." })); return false; }
     const camera = this.#currentCamera();
-    if (!camera) { this.api.notify?.("The map is not ready yet."); return false; }
+    if (!camera) { this.api.notify?.(t("briefing:mapNotReady", { defaultValue: "The map is not ready yet." })); return false; }
     // Saving a view on a grid or data-driven slide pins it, so automatic framing no longer replaces it.
     const framing = this.#autoFraming(slide);
     const generatedBy = framing ? { ...slide.generatedBy, cameraPolicy: "fixed" } : slide.generatedBy;
     this.#save(updateSlide(this.briefing, slide.id, { camera, fit: null, ...(generatedBy ? { generatedBy } : {}) }));
-    this.api.notify?.(`Saved this view to “${slide.title || "the selected slide"}”.${framing ? ` It now replaces the ${framing.kind === "grid" ? "grid cell" : "feature"} framing.` : ""}`);
+    this.api.notify?.([slide.title ? t("briefing:viewSavedTo", { defaultValue: "Saved this view to “{{slide}}”.", slide: slide.title }) : t("briefing:viewSaved", { defaultValue: "Saved this view to the selected slide." }), !framing ? "" : framing.kind === "grid" ? t("briefing:replacesGridFraming", { defaultValue: "It now replaces the grid cell framing." }) : t("briefing:replacesFeatureFraming", { defaultValue: "It now replaces the feature framing." })].filter(Boolean).join(" "));
     return true;
   }
 
   /** Moves the map to the selected slide's saved view. */
   showSelectedMap() {
     const slide = this.briefing.slides.find((item) => item.id === this.selectedSlideId);
-    if (!slide?.camera && !slide?.fit) { this.api.notify?.("This slide has no saved map view yet."); return false; }
+    if (!slide?.camera && !slide?.fit) { this.api.notify?.(t("briefing:noSavedView", { defaultValue: "This slide has no saved map view yet." })); return false; }
     void this.showSlideMap(slide);
     return true;
   }
@@ -499,7 +490,7 @@ export class BriefingSlides {
         else if (matching.length) await mapController.goToFeatures(matching, viewOptions);
         else if (slide.camera) {
           await mapController.setView({center:slide.camera.center, zoom:slide.camera.zoom, heading:slide.camera.heading, tilt:slide.camera.tilt}, viewOptions);
-          this.api.notify?.('No matching feature geometry is available for this frame; showing its saved map view.');
+          this.api.notify?.(t("briefing:noFrameGeometry", { defaultValue: "No matching feature geometry is available for this frame; showing its saved map view." }));
         }
       } else if (slide.camera) {
         await mapController.setView({ center: slide.camera.center, zoom: slide.camera.zoom, heading: slide.camera.heading, tilt: slide.camera.tilt }, viewOptions);
@@ -535,79 +526,79 @@ export class BriefingSlides {
     const list = briefing.slides.map((slide, index) => `<li class="briefing-slide-item${slide.id === this.selectedSlideId ? " is-selected" : ""}${slide.hidden ? " is-hidden" : ""}">
       <button type="button" class="briefing-slide-item__main" data-slide-select="${slide.id}" aria-current="${slide.id === this.selectedSlideId}">
         <span class="briefing-slide-item__number">${index + 1}</span>
-        <span class="briefing-slide-item__text"><strong>${escapeHtml(slide.title || "Untitled slide")}</strong><small>${escapeHtml(templateLabel(slide.template))}${slide.hidden ? " · hidden" : ""}</small></span>
+        <span class="briefing-slide-item__text"><strong>${escapeHtml(slide.title || untitled())}</strong><small>${escapeHtml(templateLabel(slide.template))}${slide.hidden ? ` · ${t("briefing:hidden", { defaultValue: "hidden" })}` : ""}</small></span>
       </button>
       <span class="briefing-slide-item__actions">
-        <button type="button" data-slide-move="-1" data-slide-id="${slide.id}" aria-label="Move up" title="Move up"${index === 0 ? " disabled" : ""}>↑</button>
-        <button type="button" data-slide-move="1" data-slide-id="${slide.id}" aria-label="Move down" title="Move down"${index === briefing.slides.length - 1 ? " disabled" : ""}>↓</button>
-        <button type="button" data-slide-duplicate="${slide.id}" aria-label="Duplicate" title="Duplicate">⧉</button>
-        <button type="button" data-slide-hide="${slide.id}" aria-label="${slide.hidden ? "Show" : "Hide"} slide" title="${slide.hidden ? "Show" : "Hide"} slide">${slide.hidden ? "◌" : "●"}</button>
-        <button type="button" class="briefing-slide-item__delete" data-slide-delete="${slide.id}" aria-label="Delete ${escapeHtml(slide.title || "untitled slide")}" title="Delete slide">×</button>
+        <button type="button" data-slide-move="-1" data-slide-id="${slide.id}" aria-label="Move up" data-i18n-aria-label="briefing:moveUp" title="Move up" data-i18n-title="briefing:moveUp"${index === 0 ? " disabled" : ""}>↑</button>
+        <button type="button" data-slide-move="1" data-slide-id="${slide.id}" aria-label="Move down" data-i18n-aria-label="briefing:moveDown" title="Move down" data-i18n-title="briefing:moveDown"${index === briefing.slides.length - 1 ? " disabled" : ""}>↓</button>
+        <button type="button" data-slide-duplicate="${slide.id}" aria-label="Duplicate" data-i18n-aria-label="briefing:duplicate" title="Duplicate" data-i18n-title="briefing:duplicate">⧉</button>
+        <button type="button" data-slide-hide="${slide.id}" aria-label="${escapeHtml(slide.hidden ? t("briefing:showSlide", { defaultValue: "Show slide" }) : t("briefing:hideSlide", { defaultValue: "Hide slide" }))}" title="${escapeHtml(slide.hidden ? t("briefing:showSlide", { defaultValue: "Show slide" }) : t("briefing:hideSlide", { defaultValue: "Hide slide" }))}">${slide.hidden ? "◌" : "●"}</button>
+        <button type="button" class="briefing-slide-item__delete" data-slide-delete="${slide.id}" aria-label="${escapeHtml(t("briefing:deleteNamed", { defaultValue: "Delete {{name}}", name: slide.title || untitled() }))}" title="Delete slide" data-i18n-title="briefing:deleteSlide">×</button>
       </span>
     </li>`).join("");
     container.innerHTML = `<div class="briefing-slides">
       <div class="briefing-slides__authoring">
-        ${this.api.generate ? `<div class="briefing-slides__auto"><button type="button" data-slides-generate title="Slides from the layer's style, filter and the features you included">✦ ${briefing.slides.length ? "Remake" : "Make"} from the map</button>${this.api.aiReady?.() && briefing.slides.length ? `<button type="button" data-slides-ai title="Let the configured AI describe the opening and each feature">✦ Describe with AI</button>` : ""}</div>` : ""}
+        ${this.api.generate ? `<div class="briefing-slides__auto"><button type="button" data-slides-generate title="Slides from the layer's style, filter and the features you included" data-i18n-title="briefing:slidesFromTheLayersStyleFilter">${briefing.slides.length ? t("briefing:remakeFromMap", { defaultValue: "✦ Remake from the map" }) : t("briefing:makeFromMap", { defaultValue: "✦ Make from the map" })}</button>${this.api.aiReady?.() && briefing.slides.length ? `<button data-i18n="briefing:describeWithAi" type="button" data-slides-ai title="Let the configured AI describe the opening and each feature" data-i18n-title="briefing:letTheConfiguredAiDescribeThe">✦ Describe with AI</button>` : ""}</div>` : ""}
         <details class="briefing-series-preview">
-          <summary>Explore data-driven templates</summary>
-          <p class="form-note">Preview a Filter Series from loaded, included features. Preview does not create slides or change the map; generation adds one filtered map slide per value. Grid Atlas uses loaded features.</p>
-          <label class="briefing-field"><span>Group by field</span><select data-series-field><option value="">Choose a field</option>${(data.fields?.fields || []).filter(field => field?.name).map(field => `<option value="${escapeHtml(field.name)}">${escapeHtml(field.alias || field.name)}</option>`).join("")}</select></label>
-          <button type="button" data-series-preview>Preview subsets</button> <button type="button" data-series-create>Generate slides</button>
+          <summary data-i18n="briefing:exploreDataDrivenTemplates">Explore data-driven templates</summary>
+          <p data-i18n="briefing:previewAFilterSeriesFromLoaded" class="form-note">Preview a Filter Series from loaded, included features. Preview does not create slides or change the map; generation adds one filtered map slide per value. Grid Atlas uses loaded features.</p>
+          <label class="briefing-field"><span data-i18n="briefing:groupByField">Group by field</span><select data-series-field><option data-i18n="briefing:chooseAField" value="">Choose a field</option>${(data.fields?.fields || []).filter(field => field?.name).map(field => `<option value="${escapeHtml(field.name)}">${escapeHtml(field.alias || field.name)}</option>`).join("")}</select></label>
+          <button data-i18n="briefing:previewSubsets" type="button" data-series-preview>Preview subsets</button> <button data-i18n="briefing:generateSlides" type="button" data-series-create>Generate slides</button>
           <div data-series-results role="status" aria-live="polite"></div>
         </details>
         <details class="briefing-series-preview">
-          <summary>3D Spatial Chart · five-scene Brief</summary>
-          <p class="form-note">Build Overview, Magnitude, History, Accumulation and Conclusion scenes from polygon features. MapLibre preserves source footprints and uses virtual Z slots; this fast display does not calculate exact overlap partitions.</p>
-          <label class="briefing-field"><span>Chronological / group field</span><select data-spatial-brief-group><option value="">Choose a field</option>${(data.fields?.fields || []).filter(field => field?.name).map(field => `<option value="${escapeHtml(field.name)}">${escapeHtml(field.alias || field.name)}</option>`).join("")}</select></label>
-          <label class="briefing-field"><span>Magnitude field</span><select data-spatial-brief-height><option value="">Choose a numeric field</option>${(data.fields?.numeric || []).map(field => `<option value="${escapeHtml(field.name)}">${escapeHtml(field.alias || field.name)}</option>`).join("")}</select></label>
-          <div class="field-grid"><label class="briefing-field"><span>Slot separation</span><input data-spatial-brief-slot type="number" min="1" step="50" value="400"></label><label class="briefing-field"><span>Gap</span><input data-spatial-brief-gap type="number" min="0" step="25" value="100"></label><label class="briefing-field"><span>Magnitude multiplier</span><input data-spatial-brief-scale type="number" min="0" step="0.01" value="1"></label></div>
-          <button type="button" data-spatial-brief-preview>Preview scenes</button> <button type="button" data-spatial-brief-create>Generate Brief</button>
+          <summary data-i18n="briefing:3dSpatialChartFiveSceneBrief">3D Spatial Chart · five-scene Brief</summary>
+          <p data-i18n="briefing:buildOverviewMagnitudeHistoryAccumulationAnd" class="form-note">Build Overview, Magnitude, History, Accumulation and Conclusion scenes from polygon features. MapLibre preserves source footprints and uses virtual Z slots; this fast display does not calculate exact overlap partitions.</p>
+          <label class="briefing-field"><span data-i18n="briefing:chronologicalGroupField">Chronological / group field</span><select data-spatial-brief-group><option data-i18n="briefing:chooseAField" value="">Choose a field</option>${(data.fields?.fields || []).filter(field => field?.name).map(field => `<option value="${escapeHtml(field.name)}">${escapeHtml(field.alias || field.name)}</option>`).join("")}</select></label>
+          <label class="briefing-field"><span data-i18n="briefing:magnitudeField">Magnitude field</span><select data-spatial-brief-height><option data-i18n="briefing:chooseANumericField" value="">Choose a numeric field</option>${(data.fields?.numeric || []).map(field => `<option value="${escapeHtml(field.name)}">${escapeHtml(field.alias || field.name)}</option>`).join("")}</select></label>
+          <div class="field-grid"><label class="briefing-field"><span data-i18n="briefing:slotSeparation">Slot separation</span><input data-spatial-brief-slot type="number" min="1" step="50" value="400"></label><label class="briefing-field"><span data-i18n="briefing:gap">Gap</span><input data-spatial-brief-gap type="number" min="0" step="25" value="100"></label><label class="briefing-field"><span data-i18n="briefing:magnitudeMultiplier">Magnitude multiplier</span><input data-spatial-brief-scale type="number" min="0" step="0.01" value="1"></label></div>
+          <button data-i18n="briefing:previewScenes" type="button" data-spatial-brief-preview>Preview scenes</button> <button data-i18n="briefing:generateBrief" type="button" data-spatial-brief-create>Generate Brief</button>
           <div data-spatial-brief-results role="status" aria-live="polite"></div>
         </details>
         <details class="briefing-series-preview">
-          <summary>Timeline · data-driven slides</summary>
-          <p class="form-note">Create a sequence using an integer year or date field. Date windows use the chosen calendar timezone; the selected end date is inclusive. Each frame follows its matching features; use the slide settings to keep a fixed map view instead. Matching uses included loaded features and may be incomplete.</p>
-          <label class="briefing-field"><span>Temporal field</span><select data-timeline-field><option value="">Choose a field</option>${(data.fields?.fields || []).filter(field => isYearField(field) || isDateField(field)).map(field => `<option value="${escapeHtml(field.name)}" data-kind="${isDateField(field) ? "date" : "year"}">${escapeHtml(field.alias || field.name)} · ${isDateField(field) ? "date" : "year"}</option>`).join("")}</select></label>
-          <div data-timeline-years><label class="briefing-field"><span>Start year</span><input data-timeline-start type="number" min="0" max="9999" step="1" placeholder="e.g. 2015"></label>
-          <label class="briefing-field"><span>End year (inclusive)</span><input data-timeline-end type="number" min="0" max="9999" step="1" placeholder="e.g. 2024"></label></div>
-          <div data-timeline-dates hidden><label class="briefing-field"><span>Start date</span><input data-timeline-date-start type="date"></label><label class="briefing-field"><span>End date (inclusive)</span><input data-timeline-date-end type="date"></label>
-          <label class="briefing-field"><span>Calendar timezone (IANA)</span><input data-timeline-timezone value="UTC" placeholder="America/Los_Angeles"></label><label class="briefing-field"><span>Calendar interval</span><select data-timeline-unit><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option><option value="quarter">Quarter</option><option value="year" selected>Year</option></select></label></div>
-          <label class="briefing-field"><span>Interval length</span><input data-timeline-step type="number" min="1" max="1000" step="1" value="1"></label>
-          <label class="briefing-field"><span>Show features</span><select data-timeline-mode><option value="interval">During each interval</option><option value="cumulative">Cumulative from start</option><option value="rolling">Rolling window</option><option value="validity">Feature validity period</option></select></label>
-          <label class="briefing-field" data-timeline-rolling-wrap hidden><span>Rolling window (years or selected calendar units)</span><input data-timeline-rolling type="number" min="1" max="1000" step="1" value="2"></label>
-          <label class="briefing-field" data-timeline-end-field-wrap hidden><span>Exclusive end field (empty means ongoing)</span><select data-timeline-end-field><option value="">Choose an end field</option>${(data.fields?.fields || []).filter(field => isYearField(field) || isDateField(field)).map(field => `<option value="${escapeHtml(field.name)}">${escapeHtml(field.alias || field.name)}</option>`).join("")}</select></label>
-          <label class="briefing-field"><span>Additional statistic</span><select data-timeline-stat><option value="">Count only</option><option value="sum">Total</option><option value="average">Mean</option><option value="min">Minimum</option><option value="max">Maximum</option></select></label>
-          <label class="briefing-field" data-timeline-stat-field-wrap hidden><span>Numeric field</span><select data-timeline-stat-field><option value="">Choose a field</option>${(data.fields?.numeric || []).map(field => `<option value="${escapeHtml(field.name)}">${escapeHtml(field.alias || field.name)}</option>`).join("")}</select></label>
-          <label><input type="checkbox" data-timeline-narration> Add editable draft descriptions from loaded counts</label>
-          <label class="briefing-field"><span>Presentation</span><select data-timeline-presentation><option value="slide-series">One slide per interval</option><option value="single-slide">Interactive timeline on one slide</option></select></label>
-          <label><input type="checkbox" data-timeline-source> Query complete ArcGIS source for preview counts and chart</label><p class="form-note">Queries the service using the layer filter; ignores the loaded selection and search. Availability depends on the service. Slide statistics and draft text still use loaded features.</p>
-          <button type="button" data-timeline-preview>Preview timeline</button> <button type="button" data-timeline-create>Generate slides</button>
+          <summary data-i18n="briefing:timelineDataDrivenSlides">Timeline · data-driven slides</summary>
+          <p data-i18n="briefing:createASequenceUsingAnInteger" class="form-note">Create a sequence using an integer year or date field. Date windows use the chosen calendar timezone; the selected end date is inclusive. Each frame follows its matching features; use the slide settings to keep a fixed map view instead. Matching uses included loaded features and may be incomplete.</p>
+          <label class="briefing-field"><span data-i18n="briefing:temporalField">Temporal field</span><select data-timeline-field><option data-i18n="briefing:chooseAField" value="">Choose a field</option>${(data.fields?.fields || []).filter(field => isYearField(field) || isDateField(field)).map(field => `<option value="${escapeHtml(field.name)}" data-kind="${isDateField(field) ? "date" : "year"}">${escapeHtml(field.alias || field.name)} · ${isDateField(field) ? t("briefing:fieldKindDate", { defaultValue: "date" }) : t("briefing:fieldKindYear", { defaultValue: "year" })}</option>`).join("")}</select></label>
+          <div data-timeline-years><label class="briefing-field"><span data-i18n="briefing:startYear">Start year</span><input data-timeline-start type="number" min="0" max="9999" step="1" placeholder="2015"></label>
+          <label class="briefing-field"><span data-i18n="briefing:endYearInclusive">End year (inclusive)</span><input data-timeline-end type="number" min="0" max="9999" step="1" placeholder="2024"></label></div>
+          <div data-timeline-dates hidden><label class="briefing-field"><span data-i18n="briefing:startDate">Start date</span><input data-timeline-date-start type="date"></label><label class="briefing-field"><span data-i18n="briefing:endDateInclusive">End date (inclusive)</span><input data-timeline-date-end type="date"></label>
+          <label class="briefing-field"><span data-i18n="briefing:calendarTimezoneIana">Calendar timezone (IANA)</span><input data-timeline-timezone value="UTC" placeholder="America/Los_Angeles"></label><label class="briefing-field"><span data-i18n="briefing:calendarInterval">Calendar interval</span><select data-timeline-unit><option data-i18n="briefing:day" value="day">Day</option><option data-i18n="briefing:week" value="week">Week</option><option data-i18n="briefing:month" value="month">Month</option><option data-i18n="briefing:quarter" value="quarter">Quarter</option><option data-i18n="briefing:year" value="year" selected>Year</option></select></label></div>
+          <label class="briefing-field"><span data-i18n="briefing:intervalLength">Interval length</span><input data-timeline-step type="number" min="1" max="1000" step="1" value="1"></label>
+          <label class="briefing-field"><span data-i18n="briefing:showFeatures">Show features</span><select data-timeline-mode><option data-i18n="briefing:duringEachInterval" value="interval">During each interval</option><option data-i18n="briefing:cumulativeFromStart" value="cumulative">Cumulative from start</option><option data-i18n="briefing:rollingWindow" value="rolling">Rolling window</option><option data-i18n="briefing:featureValidityPeriod" value="validity">Feature validity period</option></select></label>
+          <label class="briefing-field" data-timeline-rolling-wrap hidden><span data-i18n="briefing:rollingWindowYearsOrSelectedCalendar">Rolling window (years or selected calendar units)</span><input data-timeline-rolling type="number" min="1" max="1000" step="1" value="2"></label>
+          <label class="briefing-field" data-timeline-end-field-wrap hidden><span data-i18n="briefing:exclusiveEndFieldEmptyMeansOngoing">Exclusive end field (empty means ongoing)</span><select data-timeline-end-field><option data-i18n="briefing:chooseAnEndField" value="">Choose an end field</option>${(data.fields?.fields || []).filter(field => isYearField(field) || isDateField(field)).map(field => `<option value="${escapeHtml(field.name)}">${escapeHtml(field.alias || field.name)}</option>`).join("")}</select></label>
+          <label class="briefing-field"><span data-i18n="briefing:additionalStatistic">Additional statistic</span><select data-timeline-stat><option data-i18n="briefing:countOnly" value="">Count only</option><option data-i18n="briefing:total" value="sum">Total</option><option data-i18n="briefing:mean" value="average">Mean</option><option data-i18n="briefing:minimum" value="min">Minimum</option><option data-i18n="briefing:maximum" value="max">Maximum</option></select></label>
+          <label class="briefing-field" data-timeline-stat-field-wrap hidden><span data-i18n="briefing:numericField">Numeric field</span><select data-timeline-stat-field><option data-i18n="briefing:chooseAField" value="">Choose a field</option>${(data.fields?.numeric || []).map(field => `<option value="${escapeHtml(field.name)}">${escapeHtml(field.alias || field.name)}</option>`).join("")}</select></label>
+          <label><input type="checkbox" data-timeline-narration> <span data-i18n="briefing:addDraftDescriptions">Add editable draft descriptions from loaded counts</span></label>
+          <label class="briefing-field"><span data-i18n="briefing:presentation">Presentation</span><select data-timeline-presentation><option data-i18n="briefing:oneSlidePerInterval" value="slide-series">One slide per interval</option><option data-i18n="briefing:interactiveTimelineOnOneSlide" value="single-slide">Interactive timeline on one slide</option></select></label>
+          <label><input type="checkbox" data-timeline-source> <span data-i18n="briefing:queryCompleteSource">Query complete ArcGIS source for preview counts and chart</span></label><p data-i18n="briefing:queriesTheServiceUsingTheLayer" class="form-note">Queries the service using the layer filter; ignores the loaded selection and search. Availability depends on the service. Slide statistics and draft text still use loaded features.</p>
+          <button data-i18n="briefing:previewTimeline" type="button" data-timeline-preview>Preview timeline</button> <button data-i18n="briefing:generateSlides" type="button" data-timeline-create>Generate slides</button>
           <div data-timeline-results role="status" aria-live="polite"></div>
         </details>
         <details class="briefing-series-preview">
-          <summary>Grid Atlas · map slides</summary>
-          <p class="form-note">Divide an area into cells, one slide per cell. Intersections include boundary touches; each feature is also assigned once (points by location, others to the first intersecting cell in row-major order). Counts reflect loaded features, not the complete source.</p>
-          <label class="briefing-field"><span>Grid area</span><select data-grid-area><option value="included"${included.length > 1 ? " selected" : ""}>Included features</option><option value="all"${included.length > 1 ? "" : " selected"}>All loaded features</option><option value="view">Current map view</option></select><small data-grid-area-note></small></label>
-          <label class="briefing-field"><span>Grid sizing</span><select data-grid-sizing><option value="rows">Rows and columns</option><option value="target">Approximate slide count</option></select></label>
-          <label class="briefing-field" data-grid-target-wrap hidden><span>Target slide count</span><input data-grid-target type="number" min="1" max="60" step="1" value="10"></label>
-          <label class="briefing-field"><span>Rows</span><input data-grid-rows type="number" min="1" max="20" step="1" value="3"></label>
-          <label class="briefing-field"><span>Columns</span><input data-grid-columns type="number" min="1" max="20" step="1" value="3"></label>
-          <label class="briefing-field"><span>Traversal</span><select data-grid-order><option value="row-major">Row by row</option><option value="column-major">Column by column</option><option value="snake">Snake</option></select></label>
-          <label class="briefing-field"><span>Empty-cell rule</span><select data-grid-count><option value="assigned">Assigned features (each counted once)</option><option value="intersecting">Intersecting features (may appear in multiple cells)</option></select></label>
-          <label><input type="checkbox" data-grid-skip> Skip empty cells using this rule</label>
-          <div><button type="button" data-grid-preview>Preview grid</button> <button type="button" data-grid-create>Generate slides</button></div>
+          <summary data-i18n="briefing:gridAtlasMapSlides">Grid Atlas · map slides</summary>
+          <p data-i18n="briefing:divideAnAreaIntoCellsOne" class="form-note">Divide an area into cells, one slide per cell. Intersections include boundary touches; each feature is also assigned once (points by location, others to the first intersecting cell in row-major order). Counts reflect loaded features, not the complete source.</p>
+          <label class="briefing-field"><span data-i18n="briefing:gridArea">Grid area</span><select data-grid-area><option data-i18n="briefing:includedFeatures" value="included"${included.length < 2 ? "" : " selected"}>Included features</option><option data-i18n="briefing:allLoadedFeatures" value="all"${included.length < 2 ? " selected" : ""}>All loaded features</option><option data-i18n="briefing:currentMapView" value="view">Current map view</option></select><small data-grid-area-note></small></label>
+          <label class="briefing-field"><span data-i18n="briefing:gridSizing">Grid sizing</span><select data-grid-sizing><option data-i18n="briefing:rowsAndColumns" value="rows">Rows and columns</option><option data-i18n="briefing:approximateSlideCount" value="target">Approximate slide count</option></select></label>
+          <label class="briefing-field" data-grid-target-wrap hidden><span data-i18n="briefing:targetSlideCount">Target slide count</span><input data-grid-target type="number" min="1" max="60" step="1" value="10"></label>
+          <label class="briefing-field"><span data-i18n="briefing:rows">Rows</span><input data-grid-rows type="number" min="1" max="20" step="1" value="3"></label>
+          <label class="briefing-field"><span data-i18n="briefing:columns">Columns</span><input data-grid-columns type="number" min="1" max="20" step="1" value="3"></label>
+          <label class="briefing-field"><span data-i18n="briefing:traversal">Traversal</span><select data-grid-order><option data-i18n="briefing:rowByRow" value="row-major">Row by row</option><option data-i18n="briefing:columnByColumn" value="column-major">Column by column</option><option data-i18n="briefing:snake" value="snake">Snake</option></select></label>
+          <label class="briefing-field"><span data-i18n="briefing:emptyCellRule">Empty-cell rule</span><select data-grid-count><option data-i18n="briefing:assignedFeaturesEachCountedOnce" value="assigned">Assigned features (each counted once)</option><option data-i18n="briefing:intersectingFeaturesMayAppearInMultiple" value="intersecting">Intersecting features (may appear in multiple cells)</option></select></label>
+          <label><input type="checkbox" data-grid-skip> <span data-i18n="briefing:skipEmptyCells">Skip empty cells using this rule</span></label>
+          <div><button data-i18n="briefing:previewGrid" type="button" data-grid-preview>Preview grid</button> <button data-i18n="briefing:generateSlides" type="button" data-grid-create>Generate slides</button></div>
           <div data-grid-results role="status" aria-live="polite"></div>
         </details>
         <div class="briefing-slides__add">
-          <button type="button" class="button--primary briefing-add-slide" data-add-slide${briefing.slides.length >= MAX_SLIDES ? ` disabled title="A briefing holds at most ${MAX_SLIDES} slides."` : ` title="Add a slide after the selected one, then choose what kind of slide it is"`}><span aria-hidden="true">+</span> Add a new slide</button>
+          <button type="button" class="button--primary briefing-add-slide" data-add-slide${briefing.slides.length >= MAX_SLIDES ? ` disabled title="${escapeHtml(t("briefing:maxSlides", { defaultValue: "A briefing holds at most {{max}} slides.", max: MAX_SLIDES }))}"` : ` title="Add a slide after the selected one, then choose what kind of slide it is" data-i18n-title="briefing:addSlideHint"`}><span aria-hidden="true">+</span> <span data-i18n="briefing:addNewSlide">Add a new slide</span></button>
         </div>
-        <button type="button" class="briefing-slides__included" data-slides-add-included${includedCount ? "" : " disabled"}>${includedCount ? `Add ${includedCount} included feature${includedCount === 1 ? "" : "s"} as slides` : included.length ? "Every included feature has a slide" : "Include features to add them as slides"}</button>
-        ${briefing.slides.length ? `<ol class="briefing-slide-list" aria-label="Briefing slides">${list}</ol>` : `<p class="briefing-slides__empty">No slides yet. Start from the map or choose a template above.</p>`}
+        <button type="button" class="briefing-slides__included" data-slides-add-included${includedCount ? "" : " disabled"}>${includedCount ? addIncludedText(includedCount) : included.length ? t("briefing:everyIncludedHasSlide", { defaultValue: "Every included feature has a slide" }) : t("briefing:includeToAdd", { defaultValue: "Include features to add them as slides" })}</button>
+        ${briefing.slides.length ? `<ol class="briefing-slide-list" aria-label="Briefing slides" data-i18n-aria-label="briefing:briefingSlides">${list}</ol>` : `<p data-i18n="briefing:noSlidesYetStartFromThe" class="briefing-slides__empty">No slides yet. Start from the map or choose a template above.</p>`}
         <div data-slides-issues>${this.#issuesMarkup(issues)}</div>
-        ${briefing.slides.length ? `<label class="briefing-slides__transition"><span>Between slides</span><select data-slides-transition><option value="pan"${briefing.transition === "cut" ? "" : " selected"}>Pan and zoom</option><option value="cut"${briefing.transition === "cut" ? " selected" : ""}>Cut (jump straight there)</option></select></label>` : ""}
-        ${briefing.slides.length ? `<div class="briefing-slides__actions"><button type="button" class="briefing-slides__present" data-slides-preview data-mobile-bar="primary" data-bar-label="Preview slides">Preview slides</button><button type="button" data-slides-share data-mobile-bar data-bar-label="Share" title="Share a link, QR code or PDF">Share</button></div>${this.api.createTour ? `<button type="button" class="briefing-link-button" data-slides-tour>Make a guided tour from these slides →</button>` : ""}` : ""}
+        ${briefing.slides.length ? `<label class="briefing-slides__transition"><span data-i18n="briefing:betweenSlides">Between slides</span><select data-slides-transition><option data-i18n="briefing:panAndZoom" value="pan"${briefing.transition === "cut" ? "" : " selected"}>Pan and zoom</option><option data-i18n="briefing:cutJumpStraightThere" value="cut"${briefing.transition === "cut" ? " selected" : ""}>Cut (jump straight there)</option></select></label>` : ""}
+        ${briefing.slides.length ? `<div class="briefing-slides__actions"><button data-i18n="briefing:previewSlides" type="button" class="briefing-slides__present" data-slides-preview data-mobile-bar="primary" data-bar-label="${escapeHtml(t("briefing:previewSlides", { defaultValue: "Preview slides" }))}">Preview slides</button><button data-i18n="briefing:share" type="button" data-slides-share data-mobile-bar data-bar-label="${escapeHtml(t("briefing:share", { defaultValue: "Share" }))}" title="Share a link, QR code or PDF" data-i18n-title="briefing:shareALinkQrCodeOr">Share</button></div>${this.api.createTour ? `<button data-i18n="briefing:makeAGuidedTourFromThese" type="button" class="briefing-link-button" data-slides-tour>Make a guided tour from these slides →</button>` : ""}` : ""}
       </div>
-      <section class="briefing-slide-editor" data-slide-editor aria-label="Selected slide settings"></section>
+      <section class="briefing-slide-editor" data-slide-editor aria-label="Selected slide settings" data-i18n-aria-label="briefing:selectedSlideSettings"></section>
     </div>`;
     const scope = this.inspector ? this.#splitInspector(container, this.inspector) : container;
     const slide = briefing.slides.find((item) => item.id === this.selectedSlideId);
@@ -625,19 +616,21 @@ export class BriefingSlides {
       const section = document.createElement("section");
       section.className = "briefing-series-preview briefing-template-form";
       const heading = document.createElement("h3");
-      heading.textContent = details.querySelector("summary")?.textContent || "Template";
+      const summary = details.querySelector("summary");
+      heading.textContent = summary?.textContent || "Template";
+      if (summary?.dataset.i18n) heading.dataset.i18n = summary.dataset.i18n;
       section.append(heading, ...[...details.childNodes].filter((node) => node.nodeName !== "SUMMARY"));
       details.replaceWith(section);
       return section;
     });
-    const labels = ["One slide per value", "3D chart", "Timeline", "Grid atlas"];
+    const labels = [t("briefing:form.series", { defaultValue: "One slide per value" }), t("briefing:form.chart3d", { defaultValue: "3D chart" }), t("briefing:form.timeline", { defaultValue: "Timeline" }), t("briefing:form.grid", { defaultValue: "Grid atlas" })];
     const block = document.createElement("details");
     block.className = "briefing-new-slides";
-    block.setAttribute("aria-label", "New slides");
-    block.innerHTML = `<summary>More ways to add slides</summary><p class="form-note">Choose a blank slide or create slides from the current map and data.</p>
+    block.setAttribute("aria-label", t("briefing:newSlides", { defaultValue: "New slides" }));
+    block.innerHTML = `<summary data-i18n="briefing:moreWaysToAddSlides">More ways to add slides</summary><p data-i18n="briefing:chooseABlankSlideOrCreate" class="form-note">Choose a blank slide or create slides from the current map and data.</p>
       <div class="briefing-new-slides__row" data-new-quick></div>
-      <div class="briefing-new-slides__row"><span>Blank</span>${SLIDE_TEMPLATES.filter((template) => template.id !== "feature").map((template) => `<button type="button" data-new-blank="${template.id}" title="${escapeHtml(template.description)}">${escapeHtml(template.label)}</button>`).join("")}</div>
-      <div class="briefing-new-slides__row briefing-slides__templates"><span>From data</span>${forms.map((_, index) => `<button type="button" data-template-open="${index}" aria-pressed="${this.openTemplate === index}">${labels[index] || "Template"}</button>`).join("")}</div>`;
+      <div class="briefing-new-slides__row"><span data-i18n="briefing:blank">Blank</span>${SLIDE_TEMPLATES.filter((template) => template.id !== "feature").map(slideTemplateText).map((template) => `<button type="button" data-new-blank="${template.id}" title="${escapeHtml(template.description)}">${escapeHtml(template.label)}</button>`).join("")}</div>
+      <div class="briefing-new-slides__row briefing-slides__templates"><span data-i18n="briefing:fromData">From data</span>${forms.map((_, index) => `<button type="button" data-template-open="${index}" aria-pressed="${this.openTemplate === index}">${labels[index] || "Template"}</button>`).join("")}</div>`;
     // Feature selection actions belong beside the Data filters on desktop.
     block.querySelector("[data-new-quick]").append(...[container.querySelector(".briefing-slides__auto")].filter(Boolean));
     container.querySelector("[data-slides-add-included]")?.remove();
@@ -648,15 +641,15 @@ export class BriefingSlides {
     const editor = container.querySelector("[data-slide-editor]");
     const tabs = document.createElement("nav");
     tabs.className = "briefing-editor-tabs";
-    tabs.setAttribute("aria-label", "Choose a slide to edit");
-    tabs.innerHTML = this.briefing.slides.map((slide, index) => `<button type="button" data-slide-select="${escapeHtml(slide.id)}" aria-current="${slide.id === this.selectedSlideId}" title="${escapeHtml(slide.title || "Untitled slide")}">${index + 1}. ${escapeHtml(slide.title || "Untitled slide")}</button>`).join("");
+    tabs.setAttribute("aria-label", t("briefing:chooseSlideToEdit", { defaultValue: "Choose a slide to edit" }));
+    tabs.innerHTML = this.briefing.slides.map((slide, index) => `<button type="button" data-slide-select="${escapeHtml(slide.id)}" aria-current="${slide.id === this.selectedSlideId}" title="${escapeHtml(slide.title || untitled())}">${index + 1}. ${escapeHtml(slide.title || untitled())}</button>`).join("");
     inspector.replaceChildren(tabs, ...forms, editor);
     forms.forEach((form, index) => { form.hidden = this.openTemplate !== index; });
     if (Number.isInteger(this.openTemplate) && forms[this.openTemplate]) {
       const close = document.createElement("button");
       close.type = "button";
       close.className = "briefing-link-button";
-      close.textContent = "Close template";
+      close.textContent = t("briefing:closeTemplate", { defaultValue: "Close template" });
       close.addEventListener("click", () => { this.openTemplate = null; this.render(); });
       forms[this.openTemplate].querySelector("h3").after(close);
     }
@@ -698,22 +691,22 @@ export class BriefingSlides {
       const queryable = layer !== main && layer.objectIdQueryable;
       const relationControls = queryable
         ? `<div class="briefing-layer__relation"${visible ? "" : " hidden"}>
-            <label><span>Features</span><select data-slide-layer-relation><option value="">All of them</option>${SPATIAL_RELATIONSHIPS.map((type) => `<option value="${type}"${relation?.type === type ? " selected" : ""}>Only those that: ${escapeHtml(RELATION_LABELS[type])}</option>`).join("")}</select></label>
-            <label${relation ? "" : " hidden"}><span>Grow the feature by</span><span class="briefing-layer__distance"><input type="number" min="0" step="any" data-slide-layer-distance value="${relation?.distance ?? ""}" placeholder="0"><select data-slide-layer-units>${DISTANCE_UNITS.map((unit) => `<option value="${unit}"${(relation?.units || "meters") === unit ? " selected" : ""}>${UNIT_LABELS[unit]}</option>`).join("")}</select></span></label>
-            <label${relation?.type === "relation" ? "" : " hidden"}><span>DE-9IM pattern</span><input data-slide-layer-pattern maxlength="9" value="${escapeHtml(relation?.relationParameter || "")}" placeholder="T********"></label>
+            <label><span data-i18n="briefing:features">Features</span><select data-slide-layer-relation><option data-i18n="briefing:allOfThem" value="">All of them</option>${SPATIAL_RELATIONSHIPS.map((type) => `<option value="${type}"${relation?.type === type ? " selected" : ""}>${escapeHtml(t("briefing:onlyThoseThat", { defaultValue: "Only those that: {{relation}}", relation: briefingLabel("relation", type) }))}</option>`).join("")}</select></label>
+            <label${relation ? "" : " hidden"}><span data-i18n="briefing:growTheFeatureBy">Grow the feature by</span><span class="briefing-layer__distance"><input type="number" min="0" step="any" data-slide-layer-distance value="${relation?.distance ?? ""}" placeholder="0"><select data-slide-layer-units>${DISTANCE_UNITS.map((unit) => `<option value="${unit}"${(relation?.units || "meters") === unit ? " selected" : ""}>${UNIT_LABELS[unit]}</option>`).join("")}</select></span></label>
+            <label${relation?.type === "relation" ? "" : " hidden"}><span data-i18n="briefing:de9imPattern">DE-9IM pattern</span><input data-slide-layer-pattern maxlength="9" value="${escapeHtml(relation?.relationParameter || "")}" placeholder="T********"></label>
           </div>`
-        : layer === main ? "" : `<p class="form-note">Drawn by its service: it can be shown or hidden, not limited by feature.</p>`;
-      return `<div class="briefing-layer" data-slide-layer="${escapeHtml(ref)}"><label class="briefing-layer__show"><input type="checkbox" data-slide-layer-visible${visible ? " checked" : ""}> <span>${escapeHtml(layer.title || "Layer")}</span></label>${relationControls}</div>`;
+        : layer === main ? "" : `<p data-i18n="briefing:drawnByItsServiceItCan" class="form-note">Drawn by its service: it can be shown or hidden, not limited by feature.</p>`;
+      return `<div class="briefing-layer" data-slide-layer="${escapeHtml(ref)}"><label class="briefing-layer__show"><input type="checkbox" data-slide-layer-visible${visible ? " checked" : ""}> <span>${escapeHtml(layer.title || t("briefing:layerWord", { defaultValue: "Layer" }))}</span></label>${relationControls}</div>`;
     }).join("");
     // A limit can be chosen before the focus feature; it applies once one is set.
     const pending = !canRelate && (slide.layers || []).some((entry) => entry.relation);
     const note = canRelate
-      ? `Feature limits ask each layer's service which features relate to ${slide.template === "feature" ? "this slide's feature" : "the focus feature"}${main?.title ? ` in ${escapeHtml(main.title)}` : ""}.`
+      ? escapeHtml(slide.template === "feature" ? t("briefing:limitsThisFeature", { defaultValue: "Feature limits ask each layer's service which features relate to this slide's feature." }) : t("briefing:limitsFocusFeature", { defaultValue: "Feature limits ask each layer's service which features relate to the focus feature." }))
       : pending
-        ? `<strong>Choose a focus feature above</strong> to apply these limits. Until then every feature shows.`
-        : `Choose which related features each layer shows, then a focus feature above, for example the ballparks within one state.`;
+        ? escapeHtml(t("briefing:focusNeeded", { defaultValue: "Choose a focus feature above to apply these limits. Until then every feature shows." }))
+        : escapeHtml(t("briefing:limitsHint", { defaultValue: "Choose which related features each layer shows, then a focus feature above, for example the ballparks within one state." }));
     const focus = slide.template === "feature" || !main ? "" : this.#focusControl(slide, record, main);
-    return `<fieldset class="briefing-field briefing-layers"><legend>Slide layers <small>${slide.layers ? "set for this slide" : "as the map has them"}</small></legend>${focus}${rows}<p class="form-note">${note}</p>${slide.layers ? '<button type="button" class="briefing-link-button" data-slide-layers-clear>Leave layers as the map has them</button>' : ""}</fieldset>`;
+    return `<fieldset class="briefing-field briefing-layers"><legend><span data-i18n="briefing:slideLayers">Slide layers</span> <small>${slide.layers ? t("briefing:setForSlide", { defaultValue: "set for this slide" }) : t("briefing:asTheMapHas", { defaultValue: "as the map has them" })}</small></legend>${focus}${rows}<p class="form-note">${note}</p>${slide.layers ? '<button data-i18n="briefing:leaveLayersAsTheMapHas" type="button" class="briefing-link-button" data-slide-layers-clear>Leave layers as the map has them</button>' : ""}</fieldset>`;
   }
 
   /**
@@ -722,7 +715,7 @@ export class BriefingSlides {
    */
   #focusControl(slide, record, main) {
     const data = this.api.data();
-    if (record) return `<div class="briefing-focus"><span>Focus feature</span><strong>${escapeHtml(data.label(record))}</strong><button type="button" data-slide-focus-pick>Change on map</button><button type="button" class="briefing-link-button" data-slide-focus-clear>Clear</button></div>`;
+    if (record) return `<div class="briefing-focus"><span data-i18n="briefing:focusFeature">Focus feature</span><strong>${escapeHtml(data.label(record))}</strong><button data-i18n="briefing:changeOnMap" type="button" data-slide-focus-pick>Change on map</button><button data-i18n="briefing:clear" type="button" class="briefing-link-button" data-slide-focus-clear>Clear</button></div>`;
     const counts = new Map();
     const records = (data.records || []).slice(0, 2000);
     for (const item of records) counts.set(data.label(item), (counts.get(data.label(item)) || 0) + 1);
@@ -730,7 +723,7 @@ export class BriefingSlides {
       const label = data.label(item);
       return [counts.get(label) > 1 ? `${label} · #${this.#idOf(item)}` : label, this.#idOf(item)];
     }));
-    return `<div class="briefing-focus"><label><span>Focus feature <small>limits the layers below to what relates to it</small></span><input list="briefing-focus-${escapeHtml(slide.id)}" data-slide-focus placeholder="Type to find a feature in ${escapeHtml(main.title || "the layer")}"></label><button type="button" data-slide-focus-pick><span aria-hidden="true">⊕</span> Pick on map</button>
+    return `<div class="briefing-focus"><label><span><span data-i18n="briefing:focusFeature">Focus feature</span> <small data-i18n="briefing:limitsTheLayersBelowToWhat">limits the layers below to what relates to it</small></span><input list="briefing-focus-${escapeHtml(slide.id)}" data-slide-focus placeholder="${escapeHtml(main.title ? t("briefing:typeToFindIn", { defaultValue: "Type to find a feature in {{layer}}", layer: main.title }) : t("briefing:typeToFind", { defaultValue: "Type to find a feature" }))}"></label><button type="button" data-slide-focus-pick><span aria-hidden="true">⊕</span> <span data-i18n="briefing:pickOnTheMap">Pick on map</span></button>
       <datalist id="briefing-focus-${escapeHtml(slide.id)}">${[...this.focusOptions.keys()].map((value) => `<option value="${escapeHtml(value)}"></option>`).join("")}</datalist></div>`;
   }
 
@@ -744,13 +737,13 @@ export class BriefingSlides {
     const poster = slide.presentation === "poster";
     const seconds = clip ? clip.playback.durationMs / 1000 : 0;
     const check = (key, label, extra = "") => `<label class="briefing-check"><input type="checkbox" data-slide-clip-flag="${key}"${slide[key] ? " checked" : ""}${extra}> ${label}</label>`;
-    return `<fieldset class="briefing-field briefing-clip"><legend>Cinematic Clip</legend>
-      <label><span>Clip</span><select data-slide-clip><option value="">${choices.length ? "Choose a Clip" : "No Clips yet: create one in Cinematic mode"}</option>${choices.map((item) => `<option value="${escapeHtml(item.id)}"${item.id === slide.clipRef ? " selected" : ""}>${escapeHtml(item.title)} · ${(item.playback.durationMs / 1000).toFixed(0)} s${item === clip && !saved ? " (kept in this slide)" : ""}</option>`).join("")}</select></label>
-      ${stale ? '<p class="form-note">The saved Clip has changed since it was added here. <button type="button" class="briefing-link-button" data-slide-clip-refresh>Use the saved version</button></p>' : ""}
-      ${clip ? `<label><span>Shows as</span><select data-slide-clip-presentation><option value="interactive"${poster ? "" : " selected"}>Interactive playback</option><option value="poster"${poster ? " selected" : ""}>Poster (still frame)</option></select></label>
-      <div class="briefing-clip__flags">${check("autoplay", "Play when the slide opens", poster ? " disabled" : "")}${check("loop", "Loop", poster ? " disabled" : "")}${check("allowExplore", "Let viewers explore the map")}</div>
-      <label><span>Poster frame <small>seconds, 0–${seconds.toFixed(0)}</small></span><input type="number" min="0" max="${seconds}" step="0.5" data-slide-clip-poster value="${(clip.posterMs / 1000).toFixed(1).replace(/\.0$/, "")}"></label>
-      <p class="form-note">This slide keeps its own copy of the Clip, so a shared link plays it as captured.</p>` : ""}
+    return `<fieldset class="briefing-field briefing-clip"><legend data-i18n="briefing:cinematicClip">Cinematic Clip</legend>
+      <label><span data-i18n="briefing:clip">Clip</span><select data-slide-clip><option value="">${choices.length ? t("briefing:chooseClip", { defaultValue: "Choose a Clip" }) : t("briefing:noClips", { defaultValue: "No Clips yet: create one in Cinematic mode" })}</option>${choices.map((item) => `<option value="${escapeHtml(item.id)}"${item.id === slide.clipRef ? " selected" : ""}>${escapeHtml(item.title)} · ${(item.playback.durationMs / 1000).toFixed(0)} s${item === clip && !saved ? ` (${t("briefing:keptInSlide", { defaultValue: "kept in this slide" })})` : ""}</option>`).join("")}</select></label>
+      ${stale ? '<p class="form-note"><span data-i18n="briefing:clipChanged">The saved Clip has changed since it was added here.</span> <button data-i18n="briefing:useTheSavedVersion" type="button" class="briefing-link-button" data-slide-clip-refresh>Use the saved version</button></p>' : ""}
+      ${clip ? `<label><span data-i18n="briefing:showsAs">Shows as</span><select data-slide-clip-presentation><option data-i18n="briefing:interactivePlayback" value="interactive"${poster ? "" : " selected"}>Interactive playback</option><option data-i18n="briefing:posterStillFrame" value="poster"${poster ? " selected" : ""}>Poster (still frame)</option></select></label>
+      <div class="briefing-clip__flags">${check("autoplay", t("briefing:playWhenOpens", { defaultValue: "Play when the slide opens" }), poster ? " disabled" : "")}${check("loop", t("briefing:loop", { defaultValue: "Loop" }), poster ? " disabled" : "")}${check("allowExplore", t("briefing:letViewersExplore", { defaultValue: "Let viewers explore the map" }))}</div>
+      <label><span><span data-i18n="briefing:posterFrame">Poster frame</span> <small>${t("briefing:secondsRange", { defaultValue: "seconds, 0–{{max}}", max: seconds.toFixed(0) })}</small></span><input type="number" min="0" max="${seconds}" step="0.5" data-slide-clip-poster value="${(clip.posterMs / 1000).toFixed(1).replace(/\.0$/, "")}"></label>
+      <p data-i18n="briefing:thisSlideKeepsItsOwnCopy" class="form-note">This slide keeps its own copy of the Clip, so a shared link plays it as captured.</p>` : ""}
     </fieldset>`;
   }
 
@@ -762,87 +755,87 @@ export class BriefingSlides {
     const fieldOptions = (list, selected, { empty = "" } = {}) => `${empty ? `<option value="">${escapeHtml(empty)}</option>` : ""}${list.map((field) => `<option value="${escapeHtml(field.name)}"${field.name === selected ? " selected" : ""}>${escapeHtml(field.alias || field.name)}</option>`).join("")}`;
     const heading = slide.camera ? Math.round((((slide.camera.heading || 0) % 360) + 360) % 360) : 0;
     const framing = this.#autoFraming(slide);
-    const cameraStatus = framing ? (framing.kind === "grid" ? "Frames its grid cell" : "Frames matching features")
+    const cameraStatus = framing ? (framing.kind === "grid" ? t("briefing:framesGridCell", { defaultValue: "Frames its grid cell" }) : t("briefing:framesMatching", { defaultValue: "Frames matching features" }))
       : slide.camera
-      ? `Saved view · zoom ${Number(slide.camera.zoom.toFixed(1))}${Math.round(slide.camera.tilt) ? ` · tilt ${Math.round(slide.camera.tilt)}°` : ""}${heading ? ` · heading ${heading}°` : ""} · ${Number(slide.camera.center[1]).toFixed(3)}, ${Number(slide.camera.center[0]).toFixed(3)}`
-      : slide.fit === "feature" ? "Frames its feature" : "No map view saved";
+      ? `${t("briefing:savedViewZoom", { defaultValue: "Saved view · zoom {{zoom}}", zoom: Number(slide.camera.zoom.toFixed(1)) })}${Math.round(slide.camera.tilt) ? ` · ${t("briefing:tilt", { defaultValue: "tilt {{degrees}}°", degrees: Math.round(slide.camera.tilt) })}` : ""}${heading ? ` · ${t("briefing:heading", { defaultValue: "heading {{degrees}}°", degrees: heading })}` : ""} · ${Number(slide.camera.center[1]).toFixed(3)}, ${Number(slide.camera.center[0]).toFixed(3)}`
+      : slide.fit === "feature" ? t("briefing:framesFeature", { defaultValue: "Frames its feature" }) : t("briefing:noViewSaved", { defaultValue: "No map view saved" });
     const blocks = slide.blocks.map((block) => {
       if (block.type === "text") {
-        return `<label class="briefing-field"><span>${slide.template === "key-numbers" ? "Explanation" : "Narrative"} <small>Markdown: **bold**, *italic*, [link](https://…)</small></span><textarea rows="5" data-block-text="${block.id}" maxlength="4000">${escapeHtml(block.markdown)}</textarea></label>`;
+        return `<label class="briefing-field"><span>${slide.template === "key-numbers" ? t("briefing:explanation", { defaultValue: "Explanation" }) : t("briefing:narrative", { defaultValue: "Narrative" })} <small data-i18n="briefing:markdownBoldItalicLinkHttps">Markdown: **bold**, *italic*, [link](https://…)</small></span><textarea rows="5" data-block-text="${block.id}" maxlength="4000">${escapeHtml(block.markdown)}</textarea></label>`;
       }
       if (block.type === "facts") {
         const selected = new Set(block.fields);
         const choices = allFields.filter((field) => field.name !== data.layer?.objectIdField);
-        return `<fieldset class="briefing-field briefing-facts"><legend>Facts to show <small>${block.fields.length}/12</small></legend><div>${choices.map((field) => `<label><input type="checkbox" data-block-fact="${block.id}" value="${escapeHtml(field.name)}"${selected.has(field.name) ? " checked" : ""}${!selected.has(field.name) && block.fields.length >= 12 ? " disabled" : ""}> ${escapeHtml(field.alias || field.name)}</label>`).join("") || "<p class=\"form-note\">Load the dataset to choose fields.</p>"}</div></fieldset>`;
+        return `<fieldset class="briefing-field briefing-facts"><legend><span data-i18n="briefing:factsToShow">Facts to show</span> <small>${block.fields.length}/12</small></legend><div>${choices.map((field) => `<label><input type="checkbox" data-block-fact="${block.id}" value="${escapeHtml(field.name)}"${selected.has(field.name) ? " checked" : ""}${!selected.has(field.name) && block.fields.length >= 12 ? " disabled" : ""}> ${escapeHtml(field.alias || field.name)}</label>`).join("") || '<p data-i18n="briefing:loadTheDatasetToChooseFields" class="form-note">Load the dataset to choose fields.</p>'}</div></fieldset>`;
       }
       if (block.type === "stat") {
         const query = block.queryRef ? briefing.queries[block.queryRef] : null;
         const result = this.#slideStat(slide, block, data, briefing);
-        return `<fieldset class="briefing-field briefing-stat" data-stat="${block.id}"><legend>Number</legend>
-          <label><span>Label</span><input data-stat-label="${block.id}" value="${escapeHtml(block.label)}" maxlength="80" placeholder="Active projects"></label>
-          <div class="briefing-stat__row"><label><span>Statistic</span><select data-stat-type="${block.id}">${STAT_TYPES.map((type) => `<option value="${type}"${type === block.stat ? " selected" : ""}>${STAT_LABELS[type]}</option>`).join("")}</select></label>
-          <label><span>Of field</span><select data-stat-field="${block.id}"${block.stat === "count" ? " disabled" : ""}>${fieldOptions(numericFields, block.field, { empty: "Choose a number field" })}</select></label></div>
-          <div class="briefing-stat__row"><label><span>Only where</span><select data-stat-filter-field="${block.id}">${fieldOptions(allFields, query?.field, { empty: "All features" })}</select></label>
-          <label><span>Condition</span><select data-stat-filter-op="${block.id}"${query ? "" : " disabled"}>${Object.entries(FILTER_LABELS).map(([op, label]) => `<option value="${op}"${query?.op === op ? " selected" : ""}>${label}</option>`).join("")}</select></label>
-          <label><span>Value</span><input data-stat-filter-value="${block.id}" value="${escapeHtml(query?.value ?? "")}"${query && query.op !== "is_not_null" ? "" : " disabled"}></label></div>
-          <p class="briefing-stat__preview"><strong>${formatStat(result.value)}</strong> ${slide.dataView ? `<small>from ${result.loaded.toLocaleString()} loaded matching features; source may be incomplete</small>` : result.sample ? `<small>from ${result.loaded.toLocaleString()} loaded of ${Number(result.total).toLocaleString()} (a sample)</small>` : `<small>from ${result.loaded.toLocaleString()} features</small>`}</p>
-          ${slide.blocks.filter((item) => item.type === "stat").length > 1 ? `<button type="button" class="briefing-link-button" data-stat-remove="${block.id}">Remove this number</button>` : ""}
+        return `<fieldset class="briefing-field briefing-stat" data-stat="${block.id}"><legend data-i18n="briefing:number">Number</legend>
+          <label><span data-i18n="briefing:label">Label</span><input data-stat-label="${block.id}" value="${escapeHtml(block.label)}" maxlength="80" placeholder="Active projects" data-i18n-placeholder="briefing:activeProjects"></label>
+          <div class="briefing-stat__row"><label><span data-i18n="briefing:statistic">Statistic</span><select data-stat-type="${block.id}">${STAT_TYPES.map((type) => `<option value="${type}"${type === block.stat ? " selected" : ""}>${briefingLabel("stat", type)}</option>`).join("")}</select></label>
+          <label><span data-i18n="briefing:ofField">Of field</span><select data-stat-field="${block.id}"${block.stat === "count" ? " disabled" : ""}>${fieldOptions(numericFields, block.field, { empty: t("briefing:chooseNumberField", { defaultValue: "Choose a number field" }) })}</select></label></div>
+          <div class="briefing-stat__row"><label><span data-i18n="briefing:onlyWhere">Only where</span><select data-stat-filter-field="${block.id}">${fieldOptions(allFields, query?.field, { empty: t("briefing:allFeatures", { defaultValue: "All features" }) })}</select></label>
+          <label><span data-i18n="briefing:condition">Condition</span><select data-stat-filter-op="${block.id}"${query ? "" : " disabled"}>${Object.keys(FILTER_LABELS).map((op) => `<option value="${op}"${query?.op === op ? " selected" : ""}>${briefingLabel("filter", op)}</option>`).join("")}</select></label>
+          <label><span data-i18n="briefing:value">Value</span><input data-stat-filter-value="${block.id}" value="${escapeHtml(query?.value ?? "")}"${query && query.op !== "is_not_null" ? "" : " disabled"}></label></div>
+          <p class="briefing-stat__preview"><strong>${formatStat(result.value, formatLocale())}</strong> ${slide.dataView ? `<small>${t("briefing:fromLoadedMatching", { defaultValue: "from {{loaded}} loaded matching features; source may be incomplete", loaded: result.loaded.toLocaleString(formatLocale()) })}</small>` : result.sample ? `<small>${t("briefing:fromSample", { defaultValue: "from {{loaded}} loaded of {{total}} (a sample)", loaded: result.loaded.toLocaleString(formatLocale()), total: Number(result.total).toLocaleString(formatLocale()) })}</small>` : `<small>${t("briefing:fromFeatures", { defaultValue: "from {{loaded}} features", loaded: result.loaded.toLocaleString(formatLocale()) })}</small>`}</p>
+          ${slide.blocks.filter((item) => item.type === "stat").length > 1 ? `<button data-i18n="briefing:removeThisNumber" type="button" class="briefing-link-button" data-stat-remove="${block.id}">Remove this number</button>` : ""}
         </fieldset>`;
       }
       if (block.type === "list") {
-        return `<label class="briefing-field"><span>Next steps <small>one per line</small></span><textarea rows="5" data-block-list="${block.id}">${escapeHtml(block.items.join("\n"))}</textarea></label>${this.api.createTask ? `<button type="button" class="briefing-link-button" data-list-task="${block.id}">Send these as a field task →</button>` : ""}`;
+        return `<label class="briefing-field"><span><span data-i18n="briefing:nextSteps">Next steps</span> <small data-i18n="briefing:onePerLine">one per line</small></span><textarea rows="5" data-block-list="${block.id}">${escapeHtml(block.items.join("\n"))}</textarea></label>${this.api.createTask ? `<button data-i18n="briefing:sendTheseAsAFieldTask" type="button" class="briefing-link-button" data-list-task="${block.id}">Send these as a field task →</button>` : ""}`;
       }
       if (block.type === "images") {
         const row = (image, index) => `<div class="briefing-image-row" data-image-row="${index}">
           <img class="briefing-image-row__thumb" src="${escapeHtml(image.url)}" alt="" loading="lazy" referrerpolicy="no-referrer">
           <div class="briefing-image-row__fields">
-            <label><span>Image URL</span><input type="url" data-image-url value="${escapeHtml(image.url)}" placeholder="https://…"></label>
-            <label><span>Description <small>read aloud by screen readers</small></span><input data-image-alt value="${escapeHtml(image.alt)}" maxlength="200" placeholder="What the image shows"></label>
-            <label><span>Caption <small>optional</small></span><input data-image-caption value="${escapeHtml(image.caption)}" maxlength="300"></label>
+            <label><span data-i18n="briefing:imageUrl">Image URL</span><input type="url" data-image-url value="${escapeHtml(image.url)}" placeholder="https://…"></label>
+            <label><span><span data-i18n="briefing:description">Description</span> <small data-i18n="briefing:readAloudByScreenReaders">read aloud by screen readers</small></span><input data-image-alt value="${escapeHtml(image.alt)}" maxlength="200" placeholder="What the image shows" data-i18n-placeholder="briefing:whatTheImageShows"></label>
+            <label><span><span data-i18n="briefing:caption">Caption</span> <small data-i18n="briefing:optional">optional</small></span><input data-image-caption value="${escapeHtml(image.caption)}" maxlength="300"></label>
           </div>
-          <div class="briefing-image-row__actions"><button type="button" data-image-move="-1" aria-label="Move image up"${index ? "" : " disabled"}>↑</button><button type="button" data-image-move="1" aria-label="Move image down"${index < block.images.length - 1 ? "" : " disabled"}>↓</button><button type="button" data-image-remove aria-label="Remove image">×</button></div>
+          <div class="briefing-image-row__actions"><button type="button" data-image-move="-1" aria-label="Move image up" data-i18n-aria-label="briefing:moveImageUp"${index ? "" : " disabled"}>↑</button><button type="button" data-image-move="1" aria-label="Move image down" data-i18n-aria-label="briefing:moveImageDown"${index < block.images.length - 1 ? "" : " disabled"}>↓</button><button type="button" data-image-remove aria-label="Remove image" data-i18n-aria-label="briefing:removeImage">×</button></div>
         </div>`;
-        return `<fieldset class="briefing-field briefing-images" data-images="${block.id}"><legend>Images <small>${block.images.length}/${MAX_IMAGES} · two or more play as a slideshow</small></legend>
+        return `<fieldset class="briefing-field briefing-images" data-images="${block.id}"><legend><span data-i18n="briefing:images">Images</span> <small>${t("briefing:imagesNote", { defaultValue: "{{used}}/{{max}} · two or more play as a slideshow", used: block.images.length, max: MAX_IMAGES })}</small></legend>
           ${block.images.map(row).join("")}
-          ${block.images.length < MAX_IMAGES ? `<div class="briefing-images__add"><input type="url" data-image-new placeholder="Paste an image URL (https://…)" aria-label="New image URL"><button type="button" data-image-add>Add image</button></div>` : ""}
-          <p class="form-note">Use images you have the right to share. They load from their own website when the slides are shown.</p>
+          ${block.images.length < MAX_IMAGES ? `<div class="briefing-images__add"><input type="url" data-image-new placeholder="Paste an image URL (https://…)" data-i18n-placeholder="briefing:pasteAnImageUrlHttps" aria-label="New image URL" data-i18n-aria-label="briefing:newImageUrl"><button data-i18n="briefing:addImage" type="button" data-image-add>Add image</button></div>` : ""}
+          <p data-i18n="briefing:useImagesYouHaveTheRight" class="form-note">Use images you have the right to share. They load from their own website when the slides are shown.</p>
         </fieldset>`;
       }
       if (block.type === "place") {
-        return `<label class="briefing-field"><span>Place button <small>${slide.camera ? "opens the linked place on the map" : "save a map view above to link a place"}</small></span><input data-place-label="${block.id}" value="${escapeHtml(block.label)}" maxlength="120" placeholder="Show this place on the map"${slide.camera ? "" : " disabled"}></label>`;
+        return `<label class="briefing-field"><span><span data-i18n="briefing:placeButton">Place button</span> <small>${slide.camera ? t("briefing:opensLinkedPlace", { defaultValue: "opens the linked place on the map" }) : t("briefing:saveViewToLink", { defaultValue: "save a map view above to link a place" })}</small></span><input data-place-label="${block.id}" value="${escapeHtml(block.label)}" maxlength="120" placeholder="Show this place on the map" data-i18n-placeholder="briefing:showThisPlaceOnTheMap"${slide.camera ? "" : " disabled"}></label>`;
       }
       if (block.type === "links") {
-        return `<label class="briefing-field"><span>Links <small>one per line: Label | https://…</small></span><textarea rows="3" data-block-links="${block.id}">${escapeHtml(block.links.map((link) => `${link.label} | ${link.url}`).join("\n"))}</textarea></label>`;
+        return `<label class="briefing-field"><span><span data-i18n="briefing:links">Links</span> <small data-i18n="briefing:onePerLineLabelHttps">one per line: Label | https://…</small></span><textarea rows="3" data-block-links="${block.id}">${escapeHtml(block.links.map((link) => `${link.label} | ${link.url}`).join("\n"))}</textarea></label>`;
       }
       return "";
     }).join("");
     const statCount = slide.blocks.filter((block) => block.type === "stat").length;
-    const type = slideTypeOf(slide);
+    const type = slideTypeText(slideTypeOf(slide));
     const chooserOpen = this.typeChooserFor === slide.id;
-    const tile = (option) => `<button type="button" class="briefing-type__tile${option.kind === "planned" ? " is-planned" : ""}" data-slide-type="${option.id}" aria-pressed="${option.id === type.id}"${option.kind === "planned" ? " disabled" : ""} title="${escapeHtml(option.description)}"><strong>${escapeHtml(option.label)}</strong><small>${escapeHtml(option.kind === "planned" ? "Coming soon" : option.kind === "generator" ? "Series of slides" : option.description)}</small></button>`;
-    const typeSection = `<section class="briefing-type" aria-label="Slide type"><div class="briefing-type__current"><span>Slide type</span><strong>${escapeHtml(type.label)}</strong><button type="button" class="briefing-type__change" data-slide-type-toggle aria-expanded="${chooserOpen}" aria-controls="slide-type-grid">${chooserOpen ? "Done" : "Change type"}</button></div>
+    const tile = (option) => `<button type="button" class="briefing-type__tile${option.kind === "planned" ? " is-planned" : ""}" data-slide-type="${option.id}" aria-pressed="${option.id === type.id}"${option.kind === "planned" ? " disabled" : ""} title="${escapeHtml(option.description)}"><strong>${escapeHtml(option.label)}</strong><small>${escapeHtml(option.kind === "planned" ? t("briefing:comingSoon", { defaultValue: "Coming soon" }) : option.kind === "generator" ? t("briefing:seriesOfSlides", { defaultValue: "Series of slides" }) : option.description)}</small></button>`;
+    const typeSection = `<section class="briefing-type" aria-label="Slide type" data-i18n-aria-label="briefing:slideType"><div class="briefing-type__current"><span data-i18n="briefing:slideType">Slide type</span><strong>${escapeHtml(type.label)}</strong><button type="button" class="briefing-type__change" data-slide-type-toggle aria-expanded="${chooserOpen}" aria-controls="slide-type-grid">${chooserOpen ? t("briefing:done", { defaultValue: "Done" }) : t("briefing:changeType", { defaultValue: "Change type" })}</button></div>
       <div class="briefing-type__grid" id="slide-type-grid" data-slide-type-grid${chooserOpen ? "" : " hidden"}>
-        <p class="form-note">${this.typeChooserFor === slide.id && !slide.title && !slide.blocks.some((block) => block.markdown) ? "What kind of slide is this? Pick one; you can change it later." : "Changing type keeps the title, map view and notes."}</p>
-        <div class="briefing-type__tiles">${SLIDE_TYPES.filter((option) => option.kind !== "planned").map(tile).join("")}</div>
-        <p class="briefing-type__soon">Coming soon</p>
-        <div class="briefing-type__tiles">${SLIDE_TYPES.filter((option) => option.kind === "planned").map(tile).join("")}</div>
+        <p class="form-note">${this.typeChooserFor === slide.id && !slide.title && !slide.blocks.some((block) => block.markdown) ? t("briefing:whatKind", { defaultValue: "What kind of slide is this? Pick one; you can change it later." }) : t("briefing:changingKeeps", { defaultValue: "Changing type keeps the title, map view and notes." })}</p>
+        <div class="briefing-type__tiles">${SLIDE_TYPES.filter((option) => option.kind !== "planned").map(slideTypeText).map(tile).join("")}</div>
+        <p data-i18n="briefing:comingSoon" class="briefing-type__soon">Coming soon</p>
+        <div class="briefing-type__tiles">${SLIDE_TYPES.filter((option) => option.kind === "planned").map(slideTypeText).map(tile).join("")}</div>
       </div></section>`;
-    host.innerHTML = `<header class="briefing-slide-editor__header"><span class="eyebrow">${escapeHtml(type.label)} slide</span><button type="button" class="briefing-link-button" data-slide-guide>Guide</button><button type="button" class="briefing-link-button" data-slide-preview-one="${slide.id}">Preview</button></header>
+    host.innerHTML = `<header class="briefing-slide-editor__header"><span class="eyebrow">${escapeHtml(t("briefing:slideOfType", { defaultValue: "{{type}} slide", type: type.label }))}</span><button data-i18n="briefing:guide" type="button" class="briefing-link-button" data-slide-guide>Guide</button><button data-i18n="briefing:preview" type="button" class="briefing-link-button" data-slide-preview-one="${slide.id}">Preview</button></header>
       ${typeSection}
-      <label class="briefing-field"><span>Title</span><input data-slide-title value="${escapeHtml(slide.title)}" maxlength="160" placeholder="Slide title"></label>
-      ${["title", "map-narrative", "key-numbers"].includes(slide.template) ? `<label class="briefing-field"><span>Subtitle</span><input data-slide-subtitle value="${escapeHtml(slide.subtitle)}" maxlength="160"></label>` : ""}
-      ${slide.template === "feature" ? `<p class="form-note">${record ? `Feature: <strong>${escapeHtml(data.label(record))}</strong>` : "This slide's feature is not in the loaded data."}</p>` : ""}
+      <label class="briefing-field"><span data-i18n="briefing:title">Title</span><input data-slide-title value="${escapeHtml(slide.title)}" maxlength="160" placeholder="Slide title" data-i18n-placeholder="briefing:slideTitle"></label>
+      ${["title", "map-narrative", "key-numbers"].includes(slide.template) ? `<label class="briefing-field"><span data-i18n="briefing:subtitle">Subtitle</span><input data-slide-subtitle value="${escapeHtml(slide.subtitle)}" maxlength="160"></label>` : ""}
+      ${slide.template === "feature" ? `<p class="form-note">${record ? `${t("briefing:featureIs", { defaultValue: "Feature:" })} <strong>${escapeHtml(data.label(record))}</strong>` : escapeHtml(t("briefing:thisSlidesFeatureIsNotIn", { defaultValue: "This slide's feature is not in the loaded data." }))}</p>` : ""}
       ${slide.template === "cinematic" ? this.#cinematicSection(slide) : ""}
-      ${!["key-numbers", "actions", "cinematic"].includes(slide.template) ? `<div class="briefing-field briefing-camera"><span>${slide.template === "media" ? "Linked place <small>optional</small>" : "Map view"}</span><p>${escapeHtml(slide.template === "media" && !slide.camera ? "No place linked" : cameraStatus)}</p><div><button type="button" data-slide-camera>${slide.template === "media" ? "Link the current map view" : "Use current map view"}</button>${slide.template === "media" && slide.camera ? `<button type="button" data-slide-unlink>Unlink</button>` : ""}${slide.featureId ? `<button type="button" data-slide-fit>Frame the feature</button>` : ""}${slide.camera || slide.fit ? `<button type="button" data-slide-show-map>Show</button>` : ""}</div></div>` : ""}
-      ${slide.generatedBy?.template === "grid-atlas" && Array.isArray(slide.generatedBy.bounds) ? `<label class="briefing-field"><span>Grid map view</span><select data-slide-camera-policy><option value="fit-features"${slide.generatedBy.cameraPolicy !== "fixed" ? " selected" : ""}>Frame its grid cell</option><option value="fixed"${slide.generatedBy.cameraPolicy === "fixed" ? " selected" : ""}>Keep saved map view</option></select><small>Saving a view switches this slide to its saved view.</small></label>` : ""}
-      ${slide.dataView && ["timeline", "filter-series"].includes(slide.generatedBy?.template) ? `<label class="briefing-field"><span>Data-driven map view</span><select data-slide-camera-policy><option value="fit-features"${slide.generatedBy.cameraPolicy !== "fixed" ? " selected" : ""}>Frame matching features</option><option value="fixed"${slide.generatedBy.cameraPolicy === "fixed" ? " selected" : ""}>Keep saved map view</option></select><small>Framing uses included loaded features; source results may be incomplete.</small></label>` : ""}
+      ${!["key-numbers", "actions", "cinematic"].includes(slide.template) ? `<div class="briefing-field briefing-camera"><span>${slide.template === "media" ? `${t("briefing:linkedPlace", { defaultValue: "Linked place" })} <small data-i18n="briefing:optional">optional</small>` : t("briefing:mapView", { defaultValue: "Map view" })}</span><p>${escapeHtml(slide.template === "media" && !slide.camera ? t("briefing:noPlaceLinked", { defaultValue: "No place linked" }) : cameraStatus)}</p><div><button type="button" data-slide-camera>${slide.template === "media" ? t("briefing:linkCurrentView", { defaultValue: "Link the current map view" }) : t("briefing:useCurrentView", { defaultValue: "Use current map view" })}</button>${slide.template === "media" && slide.camera ? `<button data-i18n="briefing:unlink" type="button" data-slide-unlink>Unlink</button>` : ""}${slide.featureId ? `<button data-i18n="briefing:frameTheFeature" type="button" data-slide-fit>Frame the feature</button>` : ""}${slide.camera || slide.fit ? `<button data-i18n="briefing:show" type="button" data-slide-show-map>Show</button>` : ""}</div></div>` : ""}
+      ${slide.generatedBy?.template === "grid-atlas" && Array.isArray(slide.generatedBy.bounds) ? `<label class="briefing-field"><span data-i18n="briefing:gridMapView">Grid map view</span><select data-slide-camera-policy><option data-i18n="briefing:frameItsGridCell" value="fit-features"${slide.generatedBy.cameraPolicy !== "fixed" ? " selected" : ""}>Frame its grid cell</option><option data-i18n="briefing:keepSavedMapView" value="fixed"${slide.generatedBy.cameraPolicy === "fixed" ? " selected" : ""}>Keep saved map view</option></select><small data-i18n="briefing:savingAViewSwitchesThisSlide">Saving a view switches this slide to its saved view.</small></label>` : ""}
+      ${slide.dataView && ["timeline", "filter-series"].includes(slide.generatedBy?.template) ? `<label class="briefing-field"><span data-i18n="briefing:dataDrivenMapView">Data-driven map view</span><select data-slide-camera-policy><option data-i18n="briefing:frameMatchingFeatures" value="fit-features"${slide.generatedBy.cameraPolicy !== "fixed" ? " selected" : ""}>Frame matching features</option><option data-i18n="briefing:keepSavedMapView" value="fixed"${slide.generatedBy.cameraPolicy === "fixed" ? " selected" : ""}>Keep saved map view</option></select><small data-i18n="briefing:framingUsesIncludedLoadedFeaturesSource">Framing uses included loaded features; source results may be incomplete.</small></label>` : ""}
       ${["title", "feature", "map-narrative"].includes(slide.template) ? this.#layersSection(slide, record) : ""}
       ${blocks}
-      <div class="briefing-editor-content-actions" role="group" aria-label="Add slide content"><span>Add content</span>${slide.blocks.some((block) => block.type === "text") ? "" : '<button type="button" data-slide-add-content="text">Narrative</button>'}${slide.template === "feature" && !slide.blocks.some((block) => block.type === "facts") ? '<button type="button" data-slide-add-content="facts">Feature attributes</button>' : ""}${slide.blocks.some((block) => block.type === "links") ? "" : '<button type="button" data-slide-add-content="links">Links</button>'}</div>
-      ${slide.timeline?.frames?.length ? `<details class="briefing-field"><summary>Timeline frame details</summary><p class="form-note">Draft descriptions use loaded features; review them. A dwell time overrides playback speed for that frame.</p>${slide.timeline.frames.map((frame,index) => `<div><label class="briefing-field"><span>${escapeHtml(frame.title)} · description</span><textarea rows="2" data-frame-narrative="${index}">${escapeHtml(frame.narrative || "")}</textarea></label><label class="briefing-field"><span>Dwell in milliseconds (optional)</span><input type="number" min="250" max="60000" step="250" data-frame-dwell="${index}" value="${Number.isInteger(frame.dwellMs) ? frame.dwellMs : ""}"></label></div>`).join("")}</details>` : ""}
-      ${slide.generatedBy?.template === "timeline" && !slide.timeline ? `<label class="briefing-field"><span>Timeline dwell in milliseconds (optional)</span><input type="number" min="250" max="60000" step="250" data-slide-dwell value="${Number.isInteger(slide.generatedBy.dwellMs) ? slide.generatedBy.dwellMs : ""}"></label>` : ""}
-      ${slide.template === "key-numbers" && statCount < 4 ? `<button type="button" class="briefing-link-button" data-stat-add>+ Add a number</button>` : ""}
-      <label class="briefing-field"><span>Presenter notes <small>not shown on the slide</small></span><textarea rows="3" data-slide-notes>${escapeHtml(slide.notes)}</textarea></label>`;
+      <div class="briefing-editor-content-actions" role="group" aria-label="Add slide content" data-i18n-aria-label="briefing:addSlideContent"><span data-i18n="briefing:addContent">Add content</span>${slide.blocks.some((block) => block.type === "text") ? "" : '<button data-i18n="briefing:narrative" type="button" data-slide-add-content="text">Narrative</button>'}${slide.template === "feature" && !slide.blocks.some((block) => block.type === "facts") ? '<button data-i18n="briefing:featureAttributes" type="button" data-slide-add-content="facts">Feature attributes</button>' : ""}${slide.blocks.some((block) => block.type === "links") ? "" : '<button data-i18n="briefing:links" type="button" data-slide-add-content="links">Links</button>'}</div>
+      ${slide.timeline?.frames?.length ? `<details class="briefing-field"><summary data-i18n="briefing:timelineFrameDetails">Timeline frame details</summary><p data-i18n="briefing:draftDescriptionsUseLoadedFeaturesReview" class="form-note">Draft descriptions use loaded features; review them. A dwell time overrides playback speed for that frame.</p>${slide.timeline.frames.map((frame,index) => `<div><label class="briefing-field"><span>${escapeHtml(t("briefing:frameDescription", { defaultValue: "{{frame}} · description", frame: frame.title }))}</span><textarea rows="2" data-frame-narrative="${index}">${escapeHtml(frame.narrative || "")}</textarea></label><label class="briefing-field"><span data-i18n="briefing:dwellInMillisecondsOptional">Dwell in milliseconds (optional)</span><input type="number" min="250" max="60000" step="250" data-frame-dwell="${index}" value="${Number.isInteger(frame.dwellMs) ? frame.dwellMs : ""}"></label></div>`).join("")}</details>` : ""}
+      ${slide.generatedBy?.template === "timeline" && !slide.timeline ? `<label class="briefing-field"><span data-i18n="briefing:timelineDwellInMillisecondsOptional">Timeline dwell in milliseconds (optional)</span><input type="number" min="250" max="60000" step="250" data-slide-dwell value="${Number.isInteger(slide.generatedBy.dwellMs) ? slide.generatedBy.dwellMs : ""}"></label>` : ""}
+      ${slide.template === "key-numbers" && statCount < 4 ? `<button data-i18n="briefing:addANumber" type="button" class="briefing-link-button" data-stat-add>+ Add a number</button>` : ""}
+      <label class="briefing-field"><span><span data-i18n="briefing:presenterNotes">Presenter notes</span> <small data-i18n="briefing:notShownOnTheSlide">not shown on the slide</small></span><textarea rows="3" data-slide-notes>${escapeHtml(slide.notes)}</textarea></label>`;
   }
 
   #bind(container) {
@@ -910,7 +903,7 @@ export class BriefingSlides {
         const data = this.api.data();
         const records = data.useAll ? data.visibleRecords : data.records.filter((record) => data.selectedIds.has(this.#idOf(record)));
         const preview = previewFilterSeries({ field: container.querySelector("[data-series-field]").value, fields: data.fields?.fields || [], records, availableSlides: MAX_SLIDES - this.briefing.slides.length });
-        output.innerHTML = `<p><strong>${preview.subsets.length} potential slides</strong> from ${preview.recordCount} loaded, included features.</p><ul>${preview.subsets.map((subset) => `<li>${escapeHtml(subset.title)} — ${subset.count} loaded feature${subset.count === 1 ? "" : "s"}</li>`).join("")}</ul>${preview.warnings.map((warning) => `<p class="form-note">${escapeHtml(warning)}</p>`).join("")}`;
+        output.innerHTML = `<p>${t("briefing:potentialSlides", { defaultValue: "{{slides}} potential slides from {{features}} loaded, included features.", slides: preview.subsets.length, features: preview.recordCount })}</p><ul>${preview.subsets.map((subset) => `<li>${escapeHtml(subset.title)} — ${t("briefing:loadedFeatures", { defaultValue: "{{count}} loaded features", defaultValue_one: "{{count}} loaded feature", count: subset.count })}</li>`).join("")}</ul>${preview.warnings.map((warning) => `<p class="form-note">${escapeHtml(warning)}</p>`).join("")}`;
       } catch (error) { output.textContent = error.message; }
     });
     on("[data-series-create]", "click", () => {
@@ -920,7 +913,7 @@ export class BriefingSlides {
         const { briefing, preview } = generateFilterSeries({ briefing: this.briefing, field: container.querySelector("[data-series-field]").value, fields: data.fields?.fields || [], records, layerRef: briefingLayerRef(this.api.mapController, data.layer), camera: this.#currentCamera() });
         this.selectedSlideId = briefing.slides[this.briefing.slides.length]?.id || this.selectedSlideId;
         this.#save(briefing);
-        this.api.notify?.(`Added ${preview.subsets.length} filtered slides. Categories are based on loaded, included features.`);
+        this.api.notify?.(t("briefing:addedFilteredSlides", { defaultValue: "Added {{slides}} filtered slides. Categories are based on loaded, included features.", slides: preview.subsets.length }));
       } catch (error) { container.querySelector("[data-series-results]").textContent = error.message; }
     });
     const spatialBriefOptions = () => {
@@ -944,7 +937,7 @@ export class BriefingSlides {
       try {
         if (!this.api.mapController.getCapabilities().includes("spatial-chart-3d")) throw new Error("Switch to the MapLibre or ArcGIS engine to create 3D spatial chart scenes.");
         const { preview } = generateSpatialChartBrief(spatialBriefOptions());
-        output.innerHTML = `<p><strong>5 scenes</strong> · ${preview.groups} vertical groups · source-footprint fast display</p><ol><li>Overview — flat geography</li><li>Magnitude — attribute height</li><li>History — equal chronological slots</li><li>Accumulation — ordered footprint slabs</li><li>Conclusion — return to geography</li></ol>`;
+        output.innerHTML = `<p><strong data-i18n="briefing:5Scenes">5 scenes</strong> · ${t("briefing:verticalGroups", { defaultValue: "{{groups}} vertical groups · source-footprint fast display", groups: preview.groups })}</p><ol><li data-i18n="briefing:overviewFlatGeography">Overview — flat geography</li><li data-i18n="briefing:magnitudeAttributeHeight">Magnitude — attribute height</li><li data-i18n="briefing:historyEqualChronologicalSlots">History — equal chronological slots</li><li data-i18n="briefing:accumulationOrderedFootprintSlabs">Accumulation — ordered footprint slabs</li><li data-i18n="briefing:conclusionReturnToGeography">Conclusion — return to geography</li></ol>`;
       } catch (error) { output.textContent = error.message; }
     });
     on("[data-spatial-brief-create]", "click", () => {
@@ -955,7 +948,7 @@ export class BriefingSlides {
         const { briefing, preview } = generateSpatialChartBrief(spatialBriefOptions());
         this.selectedSlideId = briefing.slides[original.slides.length].id;
         this.#save(briefing);
-        this.api.notify?.(`Added ${preview.slides} 3D Spatial Chart scenes. Review the virtual-Z legend before sharing.`);
+        this.api.notify?.(t("briefing:addedScenes", { defaultValue: "Added {{slides}} 3D Spatial Chart scenes. Review the virtual-Z legend before sharing.", slides: preview.slides }));
       } catch (error) { output.textContent = error.message; }
     });
     // The grid covers the included features, every loaded feature, or the area on screen.
@@ -973,7 +966,7 @@ export class BriefingSlides {
       const data = this.api.data();
       const included = data.useAll ? data.visibleRecords.length : data.selectedIds.size;
       const tilted = (this.api.mapController.getViewState?.()?.tilt || 0) > 5;
-      note.textContent = select.value === 'included' ? `${included} included feature${included === 1 ? '' : 's'}; choose rows in the data table to change them.`
+      note.textContent = select.value === 'included' ? t("briefing:gridIncluded", { defaultValue: "{{count}} included features; choose rows in the data table to change them.", defaultValue_one: "{{count}} included feature; choose rows in the data table to change it.", count: included })
         : select.value === 'all' ? `${data.records.length} loaded feature${data.records.length === 1 ? '' : 's'}.`
         : `Move the map to the area you want, then preview.${tilted ? ' The map is tilted: the area includes the horizon, so flatten it (2D) for an exact area.' : ''}`;
     };
@@ -984,7 +977,7 @@ export class BriefingSlides {
       try {
         const preview=previewGridAtlas({...gridOptions(),availableSlides:MAX_SLIDES-this.briefing.slides.length});
         const [w,s,e,n]=preview.bounds;
-        output.innerHTML=`<p><strong>${preview.cells.length} slides</strong> · ${preview.rows} × ${preview.columns} grid · ${preview.recordCount} loaded feature${preview.recordCount === 1 ? '' : 's'} in the area · ${s.toFixed(2)}°, ${w.toFixed(2)}° to ${n.toFixed(2)}°, ${e.toFixed(2)}°</p><ol>${preview.cells.map(cell=>`<li>${escapeHtml(cell.id)} — ${cell.assigned} assigned · ${cell.intersecting} intersecting</li>`).join('')}</ol>`;
+        output.innerHTML=`<p>${t("briefing:gridSummary", { defaultValue: "{{slides}} slides · {{rows}} × {{columns}} grid · loaded features in the area: {{features}}", slides: preview.cells.length, rows: preview.rows, columns: preview.columns, features: preview.recordCount })} · ${s.toFixed(2)}°, ${w.toFixed(2)}° – ${n.toFixed(2)}°, ${e.toFixed(2)}°</p><ol>${preview.cells.map(cell=>`<li>${escapeHtml(cell.id)} — ${t("briefing:cellCounts", { defaultValue: "{{assigned}} assigned · {{intersecting}} intersecting", assigned: cell.assigned, intersecting: cell.intersecting })}</li>`).join('')}</ol>`;
       } catch (error) { output.textContent=error.message; }
     });
     on('[data-grid-create]', 'click', () => {
@@ -994,10 +987,10 @@ export class BriefingSlides {
         if (!preview.cells.length) throw new Error('No cells to generate.');
         this.selectedSlideId=briefing.slides[original.slides.length].id;
         this.#save(briefing);
-        this.api.notify?.(`Added ${preview.cells.length} Grid Atlas slides. Counts use loaded features.`);
+        this.api.notify?.(t("briefing:addedGridSlides", { defaultValue: "Added {{slides}} Grid Atlas slides. Counts use loaded features.", slides: preview.cells.length }));
       } catch (error) { container.querySelector('[data-grid-results]').textContent=error.message; }
     });
-    const optionsMessage = (count, presentation) => presentation === 'single-slide' ? `Added an interactive timeline with ${count} frames.` : `Added ${count} timeline slides. Counts were previewed from loaded features only.`;
+    const optionsMessage = (count, presentation) => presentation === 'single-slide' ? t("briefing:addedTimeline", { defaultValue: "Added an interactive timeline with {{frames}} frames.", frames: count }) : t("briefing:addedTimelineSlides", { defaultValue: "Added {{slides}} timeline slides. Counts were previewed from loaded features only.", slides: count });
     const timelineOptions = () => {
       const data = this.api.data();
       const field = container.querySelector("[data-timeline-field]");
@@ -1025,7 +1018,7 @@ export class BriefingSlides {
         const source = container.querySelector("[data-timeline-source]").checked;
         let frames = preview.frames;
         if (source) {
-          output.textContent = "Querying source for timeline statistics…";
+          output.textContent = t("briefing:queryingSource", { defaultValue: "Querying source for timeline statistics…" });
           const data = this.api.data();
           const url = briefingLayerRef(this.api.mapController, data.layer);
           if (!url) throw new Error('No source layer is available.');
@@ -1035,7 +1028,7 @@ export class BriefingSlides {
           frames = frames.map((frame, index) => ({ ...frame, ...results[index] }));
         }
         const max = Math.max(1, ...frames.map(frame => frame.count));
-        output.innerHTML = `<p><strong>${frames.length} frames</strong> · ${source ? "Complete source, with layer filter" : `${preview.recordCount} loaded, included features`}</p><div class="timeline-preview-chart" aria-label="Feature counts by timeline frame">${frames.map(frame => `<div class="timeline-preview-chart__row"><span>${escapeHtml(frame.title)}</span><span class="timeline-preview-chart__track" aria-hidden="true"><span style="width:${Math.max(0, Math.min(100, frame.count / max * 100))}%"></span></span><strong>${frame.count.toLocaleString()}</strong>${source && options.stat ? `<small>${escapeHtml(options.stat)}: ${frame.value == null ? '—' : Number(frame.value).toLocaleString()}</small>` : ''}</div>`).join("")}</div>${source ? '<p class="form-note">Source results are cached for up to one minute. Slide statistics and draft descriptions still use loaded features.</p>' : preview.warnings.map(warning => `<p class="form-note">${escapeHtml(warning)}</p>`).join("")}`;
+        output.innerHTML = `<p><strong>${t("briefing:frames", { defaultValue: "{{frames}} frames", frames: frames.length })}</strong> · ${source ? t("briefing:completeSource", { defaultValue: "Complete source, with layer filter" }) : t("briefing:loadedIncluded", { defaultValue: "{{features}} loaded, included features", features: preview.recordCount })}</p><div class="timeline-preview-chart" aria-label="Feature counts by timeline frame" data-i18n-aria-label="briefing:featureCountsByTimelineFrame">${frames.map(frame => `<div class="timeline-preview-chart__row"><span>${escapeHtml(frame.title)}</span><span class="timeline-preview-chart__track" aria-hidden="true"><span style="width:${Math.max(0, Math.min(100, frame.count / max * 100))}%"></span></span><strong>${frame.count.toLocaleString(formatLocale())}</strong>${source && options.stat ? `<small>${escapeHtml(briefingLabel("stat", options.stat))}: ${frame.value == null ? '—' : Number(frame.value).toLocaleString(formatLocale())}</small>` : ''}</div>`).join("")}</div>${source ? '<p data-i18n="briefing:sourceResultsAreCachedForUp" class="form-note">Source results are cached for up to one minute. Slide statistics and draft descriptions still use loaded features.</p>' : preview.warnings.map(warning => `<p class="form-note">${escapeHtml(warning)}</p>`).join("")}`;
       } catch (error) { if (epoch === this.timelinePreviewEpoch) output.textContent = error.message; }
     });
     on("[data-timeline-create]", "click", () => {
@@ -1051,7 +1044,8 @@ export class BriefingSlides {
     on("[data-slides-generate]", "click", () => this.api.generate());
     on("[data-slides-ai]", "click", async (button) => {
       button.disabled = true;
-      button.textContent = "Writing…";
+      delete button.dataset.i18n;
+      button.textContent = t("briefing:writing", { defaultValue: "Writing…" });
       await this.api.describeWithAi?.();
     });
     on("[data-list-task]", "click", (button) => {
@@ -1060,13 +1054,13 @@ export class BriefingSlides {
       // Typing saves after a pause, so read the box itself for the latest items.
       const typed = container.querySelector(`[data-block-list="${button.dataset.listTask}"]`)?.value.split("\n").map((item) => item.trim()).filter(Boolean);
       const items = typed?.length ? typed : block?.items || [];
-      if (!items.length) return this.api.notify?.("Write the next steps first, one per line.");
+      if (!items.length) return this.api.notify?.(t("briefing:writeStepsFirst", { defaultValue: "Write the next steps first, one per line." }));
       if (slide) this.#sendAsTask(slide, items);
     });
     on("[data-slide-preview-one]", "click", (button) => this.openPlayer(button.dataset.slidePreviewOne));
     on("[data-slide-title]", "input", (input) => {
       const item = container.querySelector(".briefing-slide-item.is-selected strong");
-      if (item) item.textContent = input.value || "Untitled slide";
+      if (item) item.textContent = input.value || untitled();
       this.#saveSoon((briefing) => updateSlide(briefing, slideId, { title: input.value }));
     });
     on("[data-slide-subtitle]", "input", (input) => this.#saveSoon((briefing) => updateSlide(briefing, slideId, { subtitle: input.value })));
@@ -1074,7 +1068,7 @@ export class BriefingSlides {
     const validatedDwell = input => {
       const value = Number(input.value);
       if (!input.value) return null;
-      if (!Number.isInteger(value) || value < 250 || value > 60000) { this.api.notify?.("Dwell time must be between 250 and 60,000 milliseconds."); return undefined; }
+      if (!Number.isInteger(value) || value < 250 || value > 60000) { this.api.notify?.(t("briefing:dwellRange", { defaultValue: "Dwell time must be between 250 and 60,000 milliseconds." })); return undefined; }
       return value;
     };
     on("[data-frame-dwell]", "change", input => {
@@ -1105,7 +1099,7 @@ export class BriefingSlides {
     };
     on("[data-images]", "change", (fieldset, event) => {
       if (event.target.matches("[data-image-url]")) {
-        if (event.target.value.trim() && !safeUrl(event.target.value)) { this.api.notify?.("Use an image address that starts with https://"); return; }
+        if (event.target.value.trim() && !safeUrl(event.target.value)) { this.api.notify?.(t("briefing:imageAddress", { defaultValue: "Use an image address that starts with https://" })); return; }
         saveImages(fieldset, readImages(fieldset).filter((image) => image.url));
       }
     });
@@ -1123,7 +1117,7 @@ export class BriefingSlides {
       if (button.matches("[data-image-add]")) {
         const input = fieldset.querySelector("[data-image-new]");
         const url = safeUrl(input.value);
-        if (!url) { this.api.notify?.("Paste an image address that starts with https://"); input.focus(); return; }
+        if (!url) { this.api.notify?.(t("briefing:pasteImageAddress", { defaultValue: "Paste an image address that starts with https://" })); input.focus(); return; }
         saveImages(fieldset, [...images, { url, alt: "", caption: "" }]);
         [...((this.inspector || this.container)?.querySelectorAll("[data-image-alt]") || [])].pop()?.focus();
       } else if (button.matches("[data-image-remove]")) {
@@ -1199,7 +1193,7 @@ export class BriefingSlides {
     on("[data-slide-layer-relation]", "change", (select) => {
       const slide = this.briefing.slides.find((item) => item.id === slideId);
       if (!select.value || this.#recordFor(slide)?.geometry) return;
-      this.api.notify?.("Now choose a focus feature (type a name or pick it on the map) to apply this limit.");
+      this.api.notify?.(t("briefing:nowChooseFocus", { defaultValue: "Now choose a focus feature (type a name or pick it on the map) to apply this limit." }));
       requestAnimationFrame(() => {
         const input = container.querySelector("[data-slide-focus]");
         input?.scrollIntoView?.({ block: "center", behavior: "smooth" });
@@ -1212,13 +1206,13 @@ export class BriefingSlides {
       const slide = this.briefing.slides.find((item) => item.id === slideId);
       const record = this.#recordFor(slide);
       const limited = slide?.layers?.some((entry) => entry.relation);
-      this.api.notify?.(`Focus feature: ${record ? this.api.data().label(record) : id}. ${limited ? "Layer limits now apply to it." : "Choose which related features each layer shows."}`);
+      this.api.notify?.(`${t("briefing:focusSet", { defaultValue: "Focus feature: {{name}}.", name: record ? this.api.data().label(record) : id })} ${limited ? t("briefing:limitsApply", { defaultValue: "Layer limits now apply to it." }) : t("briefing:chooseRelated", { defaultValue: "Choose which related features each layer shows." })}`);
       if (record) this.api.mapController.highlightFeature?.(record, { pulse: true });
       if (slide && limited) void this.applySlideLayers(slide, record);
     };
     on("[data-slide-focus]", "change", (input) => {
       const id = this.focusOptions?.get(input.value);
-      if (id) setFocus(id); else if (input.value.trim()) this.api.notify?.("Choose one of the suggested features, or pick it on the map.");
+      if (id) setFocus(id); else if (input.value.trim()) this.api.notify?.(t("briefing:chooseSuggested", { defaultValue: "Choose one of the suggested features, or pick it on the map." }));
     });
     on("[data-slide-focus-pick]", "click", () => this.api.pickFeature?.((id) => setFocus(id)));
     on("[data-slide-focus-clear]", "click", () => {
@@ -1307,10 +1301,10 @@ export class BriefingSlides {
       // The slide's own copy plays even where the project's Clip library is absent (a shared link).
       const clip = slide.clip || this.api.getCinematicClip?.(slide.clipRef);
       const poster = slide.presentation === "poster";
-      const what = !clip ? "This Clip is unavailable in the current project." : poster ? `Still frame at ${(clip.posterMs / 1000).toFixed(1)} seconds of “${clip.title}”` : `Interactive observed playback · ${(clip.playback.durationMs / 1000).toFixed(0)} seconds${slide.loop ? " · loops" : ""}`;
-      const play = clip && !poster ? `<button type="button" data-cinematic-slide-play="${escapeHtml(slide.id)}">Play clip</button><button type="button" data-cinematic-slide-pause="${escapeHtml(slide.id)}">Pause</button>` : "";
-      const explore = slide.allowExplore ? `<button type="button" data-slide-place="${escapeHtml(slide.id)}">Explore map <span aria-hidden="true">→</span></button>` : "";
-      return `<article class="briefing-slide briefing-slide--cinematic"><span class="briefing-slide__eyebrow">Cinematic clip · ${index + 1} / ${count}</span><h2>${escapeHtml(slide.title || clip?.title || "Cinematic clip")}</h2>${slide.subtitle ? `<p class="briefing-slide__subtitle">${escapeHtml(slide.subtitle)}</p>` : ""}<p class="briefing-slide__text">${escapeHtml(what)}</p><div class="briefing-cinematic-controls">${play}${explore}</div>${!clip ? `<p class="briefing-slide__warning">Choose a Clip for this slide in the Slide workspace.</p>` : ""}</article>`;
+      const what = !clip ? t("briefing:clipUnavailable", { defaultValue: "This Clip is unavailable in the current project." }) : poster ? t("briefing:stillFrameAt", { defaultValue: "Still frame at {{seconds}} seconds of “{{clip}}”", seconds: (clip.posterMs / 1000).toFixed(1), clip: clip.title }) : `${t("briefing:observedPlayback", { defaultValue: "Interactive observed playback · {{seconds}} seconds", seconds: (clip.playback.durationMs / 1000).toFixed(0) })}${slide.loop ? ` · ${t("briefing:loops", { defaultValue: "loops" })}` : ""}`;
+      const play = clip && !poster ? `<button data-i18n="briefing:playClip" type="button" data-cinematic-slide-play="${escapeHtml(slide.id)}">Play clip</button><button data-i18n="briefing:pause" type="button" data-cinematic-slide-pause="${escapeHtml(slide.id)}">Pause</button>` : "";
+      const explore = slide.allowExplore ? `<button type="button" data-slide-place="${escapeHtml(slide.id)}"><span data-i18n="briefing:exploreMap">Explore map</span> <span aria-hidden="true">→</span></button>` : "";
+      return `<article class="briefing-slide briefing-slide--cinematic"><span class="briefing-slide__eyebrow">${t("briefing:clipEyebrow", { defaultValue: "Cinematic clip" })} · ${index + 1} / ${count}</span><h2>${escapeHtml(slide.title || clip?.title || t("briefing:clipEyebrow", { defaultValue: "Cinematic clip" }))}</h2>${slide.subtitle ? `<p class="briefing-slide__subtitle">${escapeHtml(slide.subtitle)}</p>` : ""}<p class="briefing-slide__text">${escapeHtml(what)}</p><div class="briefing-cinematic-controls">${play}${explore}</div>${!clip ? `<p data-i18n="briefing:chooseAClipForThisSlide" class="briefing-slide__warning">Choose a Clip for this slide in the Slide workspace.</p>` : ""}</article>`;
     }
     const body = slide.blocks.map((block) => {
       if (block.type === "text" && block.markdown.trim()) return `<div class="briefing-slide__text">${renderMarkdown(block.markdown)}</div>`;
@@ -1322,28 +1316,28 @@ export class BriefingSlides {
       }
       if (block.type === "list" && block.items.length) return `<ul class="briefing-slide__list">${block.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
       if (block.type === "images" && block.images.length) return this.#galleryHtml(block.images, slide.id);
-      if (block.type === "place" && slide.camera) return `<p class="briefing-slide__place"><button type="button" data-slide-place="${escapeHtml(slide.id)}">${escapeHtml(block.label.trim() || "Show this place on the map")} <span aria-hidden="true">→</span></button></p>`;
+      if (block.type === "place" && slide.camera) return `<p class="briefing-slide__place"><button type="button" data-slide-place="${escapeHtml(slide.id)}">${escapeHtml(block.label.trim() || t("briefing:showThisPlaceOnTheMap", { defaultValue: "Show this place on the map" }))} <span aria-hidden="true">→</span></button></p>`;
       if (block.type === "links" && block.links.length) return `<p class="briefing-slide__links">${block.links.map((link) => `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label || link.url)}</a>`).join("")}</p>`;
       return "";
     }).join("");
     const stats = slide.blocks.filter((block) => block.type === "stat").map((block) => {
       const pinned = pinnedFigure(block);
       const result = pinned || this.#slideStat(slide, block, data, briefing);
-      const note = pinned ? formatAsOf(pinned.computedAt) : result.sample ? "sample of loaded features" : "";
-      return `<div class="briefing-slide__stat${pinned ? " briefing-slide__stat--pinned" : ""}"><strong>${formatStat(result.value)}</strong><span>${escapeHtml(block.label || STAT_LABELS[block.stat])}</span>${note ? `<small>${escapeHtml(note)}</small>` : ""}</div>`;
+      const note = pinned ? formatAsOf(pinned.computedAt, { locale: formatLocale(), words: (date) => t("briefing:asOf", { defaultValue: "as of {{date}}", date }) }) : result.sample ? t("briefing:sampleNote", { defaultValue: "sample of loaded features" }) : "";
+      return `<div class="briefing-slide__stat${pinned ? " briefing-slide__stat--pinned" : ""}"><strong>${formatStat(result.value, formatLocale())}</strong><span>${escapeHtml(block.label || briefingLabel("stat", block.stat))}</span>${note ? `<small>${escapeHtml(note)}</small>` : ""}</div>`;
     }).join("");
     const grid = slide.generatedBy;
     const locator = grid?.template === 'grid-atlas' && Number.isInteger(grid.rows) && Number.isInteger(grid.columns) && grid.rows > 0 && grid.rows <= 20 && grid.columns > 0 && grid.columns <= 20 && Number.isInteger(grid.row) && grid.row >= 0 && grid.row < grid.rows && Number.isInteger(grid.column) && grid.column >= 0 && grid.column < grid.columns
-      ? `<svg class="briefing-grid-locator" viewBox="0 0 ${grid.columns} ${grid.rows}" role="img" aria-label="Locator: row ${grid.row+1} of ${grid.rows}, column ${grid.column+1} of ${grid.columns}">${Array.from({length:grid.rows}, (_,row) => Array.from({length:grid.columns}, (_,column) => `<rect x="${column}" y="${row}" width="1" height="1" fill="${row === grid.row && column === grid.column ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width=".06"/>`).join('')).join('')}</svg>` : '';
+      ? `<svg class="briefing-grid-locator" viewBox="0 0 ${grid.columns} ${grid.rows}" role="img" aria-label="${escapeHtml(t("briefing:locator", { defaultValue: "Locator: row {{row}} of {{rows}}, column {{column}} of {{columns}}", row: grid.row + 1, rows: grid.rows, column: grid.column + 1, columns: grid.columns }))}">${Array.from({length:grid.rows}, (_,row) => Array.from({length:grid.columns}, (_,column) => `<rect x="${column}" y="${row}" width="1" height="1" fill="${row === grid.row && column === grid.column ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width=".06"/>`).join('')).join('')}</svg>` : '';
     return `<article class="briefing-slide briefing-slide--${slide.template}">
-      <span class="briefing-slide__eyebrow">${escapeHtml(data.title || "Briefing")} · ${index + 1} / ${count}</span>
+      <span class="briefing-slide__eyebrow">${escapeHtml(data.title || t("briefing:briefingWord", { defaultValue: "Briefing" }))} · ${index + 1} / ${count}</span>
       <h2>${escapeHtml(formatSeriesTitle(slide, data.fields?.fields || data.layer?.fields || []))}</h2>
       ${slide.subtitle ? `<p class="briefing-slide__subtitle">${escapeHtml(slide.subtitle)}</p>` : ""}
       ${locator}
       ${stats ? `<div class="briefing-slide__stats">${stats}</div>` : ""}
       ${body}
       ${(slide.frameNarrative ?? slide.timeline?.frames?.[0]?.narrative) ? `<div class="briefing-slide__text">${renderMarkdown(slide.frameNarrative ?? slide.timeline.frames[0].narrative)}</div>` : ""}
-      ${slide.featureId && !record ? `<p class="briefing-slide__warning">This slide's feature is not in the loaded data.</p>` : ""}
+      ${slide.featureId && !record ? `<p data-i18n="briefing:thisSlidesFeatureIsNotIn" class="briefing-slide__warning">This slide's feature is not in the loaded data.</p>` : ""}
     </article>`;
   }
 
@@ -1354,10 +1348,10 @@ export class BriefingSlides {
   #galleryHtml(images, slideId) {
     const figure = (image, index) => `<figure class="briefing-gallery__item" data-gallery-item="${index}"><img src="${escapeHtml(image.url)}" alt="${escapeHtml(image.alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">${image.caption ? `<figcaption>${escapeHtml(image.caption)}</figcaption>` : ""}</figure>`;
     if (images.length === 1) return `<div class="briefing-gallery briefing-gallery--single">${figure(images[0], 0)}</div>`;
-    const label = `Slideshow, ${images.length} images`;
+    const label = escapeHtml(t("briefing:slideshow", { defaultValue: "Slideshow, {{images}} images", images: images.length }));
     return `<div class="briefing-gallery" data-gallery="${escapeHtml(slideId)}" role="region" aria-roledescription="carousel" aria-label="${label}">
       <div class="briefing-gallery__track" data-gallery-track tabindex="0">${images.map(figure).join("")}</div>
-      <div class="briefing-gallery__controls"><button type="button" data-gallery-step="-1" aria-label="Previous image">‹</button><span class="briefing-gallery__dots">${images.map((_, index) => `<button type="button" data-gallery-dot="${index}" aria-label="Image ${index + 1} of ${images.length}"${index ? "" : ' aria-current="true"'}></button>`).join("")}</span><button type="button" data-gallery-step="1" aria-label="Next image">›</button></div>
+      <div class="briefing-gallery__controls"><button type="button" data-gallery-step="-1" aria-label="Previous image" data-i18n-aria-label="briefing:previousImage">‹</button><span class="briefing-gallery__dots">${images.map((_, index) => `<button type="button" data-gallery-dot="${index}" aria-label="${escapeHtml(t("briefing:imageOf", { defaultValue: "Image {{number}} of {{total}}", number: index + 1, total: images.length }))}"${index ? "" : ' aria-current="true"'}></button>`).join("")}</span><button type="button" data-gallery-step="1" aria-label="Next image" data-i18n-aria-label="briefing:nextImage">›</button></div>
     </div>`;
   }
 
@@ -1390,7 +1384,7 @@ export class BriefingSlides {
       const point = record?.geometry ? this.api.mapController.geographicCoordinates?.(record.geometry) : null;
       return point ? { title: slide.title, body, ...point, zoom: 15 } : null;
     }).filter(Boolean);
-    if (!places.length) return this.api.notify?.("Give a slide a map view or a feature to turn it into a tour chapter.");
+    if (!places.length) return this.api.notify?.(t("briefing:giveMapView", { defaultValue: "Give a slide a map view or a feature to turn it into a tour chapter." }));
     this.api.createTour(places, { title: this.api.data().title });
   }
 
@@ -1466,7 +1460,7 @@ export class BriefingSlides {
 
   /** Presents the visible slides: a 16:9 stage on desktop, swipeable cards on phones. */
   openPlayer(startId = null) {
-    if (!this.player.open(startId)) this.api.notify?.("Every slide is hidden.");
+    if (!this.player.open(startId)) this.api.notify?.(t("briefing:allHidden", { defaultValue: "Every slide is hidden." }));
   }
 
   closePlayer() {

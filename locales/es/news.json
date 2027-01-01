@@ -1,0 +1,82 @@
+{
+  "stories": {
+    "autosave": {
+      "kicker": "Guardado",
+      "title": "Tu trabajo ahora se guarda solo",
+      "text": "¿Cerraste la pestaña sin querer? Tu último mapa te espera cuando vuelvas, junto con los demás recientes. Todo se queda en este navegador.",
+      "label": "Ver el trabajo guardado"
+    },
+    "glass-panels": {
+      "kicker": "Nuevo aspecto",
+      "title": "Paneles como vidrio esmerilado",
+      "text": "El mapa llena toda la ventana detrás de ellos y no se mueve cuando se abren o se cierran. Elige cuánto se transparenta o hazlos opacos.",
+      "label": "Ajustar el vidrio"
+    },
+    "new-skins": {
+      "kicker": "Nuevos estilos",
+      "title": "Un aspecto para cada mapa",
+      "text": "37 estilos nuevos, inspirados en lugares como fiordos y dunas y en temas como los árboles y los terremotos. La lista sugiere los que van bien con tu mapa.",
+      "label": "Elegir un estilo"
+    },
+    "christmas-trees": {
+      "kicker": "Mapa de temporada",
+      "title": "Los árboles de Oakland, iluminados",
+      "text": "Los 68.297 árboles del inventario público de la ciudad, vestidos de Navidad alrededor del lago Merritt.",
+      "label": "Abrir el mapa"
+    },
+    "moving-markers": {
+      "kicker": "Símbolos del mapa",
+      "title": "Marcadores que se mueven",
+      "text": "Camiones de bomberos, helicópteros, tractores y más. Añade una capa de puntos y elige uno en Estilo.",
+      "label": "Añadir datos"
+    },
+    "stand-up-data": {
+      "kicker": "3D",
+      "title": "Pon tus datos en pie",
+      "text": "Mira la población del condado de Ventura en hexágonos 3D y prueba columnas, cuadrados y arcos en tus propias capas.",
+      "label": "Abrir el ejemplo"
+    },
+    "connect-ai": {
+      "kicker": "Funciona con IA",
+      "title": "Pide un mapa a tu IA",
+      "text": "Conecta tu asistente a GISMap Online, describe el mapa que quieres y recibe un enlace que lo abre.",
+      "label": "Conecta tu IA"
+    },
+    "course": {
+      "kicker": "Curso gratuito",
+      "title": "De cero a un dashboard",
+      "text": "¿Empiezas con los mapas? Siete niveles te llevan de tu primera capa a un dashboard que puedes compartir.",
+      "label": "Empezar el curso"
+    }
+  },
+  "updates": {
+    "autosave": {
+      "title": "Guardado automático",
+      "text": "La hora del último guardado está al final de este panel."
+    },
+    "glass-panels": {
+      "title": "Paneles de vidrio",
+      "text": "Mira el mapa detrás de ellos o hazlos opacos."
+    },
+    "new-skins": {
+      "title": "37 estilos nuevos",
+      "text": "Para siete continentes y doce temas de mapas."
+    },
+    "field-map": {
+      "title": "El modo de campo tiene mapa",
+      "text": "Ve tus notas y tareas en su lugar."
+    },
+    "memory": {
+      "title": "Mira qué ocupa la memoria",
+      "text": "Libera espacio sin perder ninguna capa."
+    },
+    "geopdf": {
+      "title": "Mapas PDF que saben dónde están",
+      "text": "Ábrelos en su posición en QGIS, ArcGIS o Avenza."
+    },
+    "dashboard-looks": {
+      "title": "Seis aspectos para dashboards",
+      "text": "De Radar scope a Field journal."
+    }
+  }
+}

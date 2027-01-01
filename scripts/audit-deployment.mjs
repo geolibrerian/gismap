@@ -27,6 +27,8 @@ export const AUDIT_RESOURCES = Object.freeze([
   ["/arcgis-feature-service-viewer/", "text/html", /How can I visualize an ArcGIS REST feature service\?/, "https://gismap.online/arcgis-feature-service-viewer/"],
   ["/es/", "text/html", /<html lang="es">/, "https://gismap.online/es/"],
   ["/es/creador-de-mapas-interactivos/", "text/html", /¿Hay una herramienta gratuita para crear mapas web interactivos\?/, "https://gismap.online/es/creador-de-mapas-interactivos/"],
+  ["/pt-br/", "text/html", /<html lang="pt-BR">/, "https://gismap.online/pt-br/"],
+  ["/pt-br/criador-de-mapas-interativos/", "text/html", /Existe uma ferramenta gratuita para criar mapas web interativos\?/, "https://gismap.online/pt-br/criador-de-mapas-interativos/"],
 ]);
 
 // Schemas that the API manifests, llms.txt or the agent skill link to (AEO2-03).

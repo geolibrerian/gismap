@@ -41,7 +41,9 @@
     "groundShowing": "Ground showing",
     "groundShowingLabel": "How much of the ground shows in the underground view",
     "basemapGallery": "Basemap gallery",
-    "mapEngineTitle": "MapLibre draws open 3D terrain, basemaps, GeoJSON and ArcGIS services. KML services and some widgets need the ArcGIS engine."
+    "mapEngineTitle": "MapLibre draws open 3D terrain, basemaps, GeoJSON and ArcGIS services. KML services and some widgets need the ArcGIS engine.",
+    "matchSkin": "Match Interface Skin",
+    "skinGroup": "Interface Skin"
   },
   "modes": {
     "interfaceSkin": "Interface Skin…",

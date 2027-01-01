@@ -2,14 +2,28 @@
 // SHA-256 of every pack in /locales; packs that don't match are refused.
 export const LOCALE_MANIFEST = Object.freeze({
   files: Object.freeze({
+    "en/briefing.json": "4936f07b704edfa882d87244802a704d9b3a56c572d4c8072a718acd88991f4b",
     "en/common.json": "fe196c03b5a2d8bfe640f759e5ad8efb49ee5fa819bb9dc6ff5c50090736cecd",
-    "en/menu.json": "8ab7640a568bccf7c4145659fd7ca5b97141dbf637bacbae91ea7b6fe90907bf",
+    "en/menu.json": "3f7eb54c1b275b68e1b67bc7a30dbdda99e0c5a31063e1e172163d873105c0b9",
+    "en/news.json": "36c4943a31d14fdeb5d5771109243aba528fd57de291c9e93adefd01897b8e09",
+    "en/saved.json": "afc1577c6a96a25e57b0bfa4253e40922d334391616674723e93cf948e08ac83",
     "en/settings.json": "4518f1faa8462eff179f74296615ba1a186e12c78a4283a38f986bc62313e2fd",
-    "en/workspace.json": "cebf6be43231173696fed94d614b5485d802c65f9c83feb788d1bcfdd79b2507",
-    "es/_trust.json": "88c817026b3e465f7aaf4711130be1aac5bf46635caab628a343b79d3ab922f7",
+    "en/workspace.json": "d0db126202d9dc0a5116f7feedb2a1e21322c771b6e2103460156bf51b0a7956",
+    "es/_trust.json": "63731ee6af91b47c536c2a48be9e96a465d5e22c332577e28d4ba94f104fe8c1",
+    "es/briefing.json": "3374640f184d5c9eba47d0964f7638c1494fc595cfcdf203bd7f40a00622e111",
     "es/common.json": "f6ee3fad1d4e68aa8ce54f14ab908cd0f8f74bc402f1230a94825a3a30cadecb",
-    "es/menu.json": "eb17e56a554850e31a058335e2f2d8b91f5ad4c02f62722c00be54ce078a84ff",
+    "es/menu.json": "ceb3a314dac332868af8ff8e72e7c7ec92ce0e155f310a34419fa5b1ab842127",
+    "es/news.json": "28f469e62f502e6c90124893e7de5b5fd738d277aa14d4fafc1693cdc0de60a1",
+    "es/saved.json": "ff07247bb14871483554c010cbb12aded29505090b172d106c5298ce8e8f6dda",
     "es/settings.json": "03125590de31a8816970e25fbb10445d6e2ab1e0359f9db7b90783815fb08543",
-    "es/workspace.json": "478a39595d15c12f0ab98b69111af921efeb6b1845c47efe20e5c4d584eaea8c"
+    "es/workspace.json": "f9d5ef7a79a33667d49549dc1be022d6b7d0890de9ccd2984fdd3c101507cc1e",
+    "pt-BR/_trust.json": "270327976e2af71b3b7d969312f4bf21d9716e8d3169bb2a84c5cd8624c9f028",
+    "pt-BR/briefing.json": "8bd97a13edc187f86d25618537a51e80e730ea9fbc2f5e99994d93049cb534b7",
+    "pt-BR/common.json": "4966cedd7db9dfbda989dd0f9514e869fa6b1ec3e1ff1c70965b36cebca8fccc",
+    "pt-BR/menu.json": "3a653db681af9a9b4918eb9decb575a4fbd3b2da71b8bfc438b0419cae988e8e",
+    "pt-BR/news.json": "3c56df8eaf77da1f62986f6c22036ea64b5d0dd3da8ee76de94e65f683bbcc77",
+    "pt-BR/saved.json": "8c305eb7a166b1ddfe71c998d6c6d7b93bbcc657ed36594578769e558e553d1e",
+    "pt-BR/settings.json": "ab43ce679c81214f0b783a8666e5e4fcdd20712e8bdaef236f28b277ac968e0a",
+    "pt-BR/workspace.json": "371e516a1162ff25516183ad196e93eae38b84d281648c044633ff93b4a3a23b"
   }),
 });

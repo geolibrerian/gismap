@@ -144,7 +144,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="./css/app.css?v=0.122.0-movement" />
-    <link rel="stylesheet" href="./css/fieldwork.css?v=0.121.0-skin-name" />
+    <link rel="stylesheet" href="./css/fieldwork.css?v=0.123.0-portuguese" />
     <link rel="stylesheet" href="./css/place-data-skins.css?v=0.110.0-skins" />
     <link rel="stylesheet" href="./css/si-maps.css?v=0.72.0-si-maps" />
     <!-- three.js for point clouds, models and 3D animation; loaded only when a 3D layer is added. -->
@@ -410,7 +410,7 @@
         </div>
 
         <footer class="sidebar__footer">
-          <button type="button" id="project-name" data-action="project-details" title="Project details and export" data-i18n-title="workspace:project.details">Untitled project</button>
+          <button type="button" id="project-name" data-action="project-details" title="Project details and export" data-i18n-title="workspace:project.details" data-i18n="workspace:project.untitled">Untitled project</button>
           <span id="save-state" class="status-dot" data-i18n="workspace:project.local">Local</span>
           <time id="save-time" class="save-time" hidden></time>
         </footer>
@@ -475,7 +475,7 @@
             <button type="button" data-mobile-atlas-control>Control tour</button>
             <button type="button" data-mobile-atlas-settings>Presentation settings</button>
           </div>
-          <button type="button" class="mobile-briefing-context-button" data-mobile-briefing-context aria-expanded="false">Context ↑</button>
+          <button type="button" class="mobile-briefing-context-button" data-i18n="briefing:contextPanel" data-mobile-briefing-context aria-expanded="false">Context ↑</button>
         </nav>
         <nav id="mobile-action-bar" class="mobile-action-bar" aria-label="Workflow actions" hidden></nav>
         <aside id="atlas-chapter-description" class="atlas-chapter-description" hidden>
@@ -548,9 +548,9 @@
           <div id="insights-content"></div>
         </aside>
         <div id="map-status" class="map-status">Loading the map…</div>
-        <section id="briefing-data-dock" class="briefing-data-dock" aria-label="Briefing data" hidden>
-          <div class="briefing-data-dock__resizer" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize the data panel" data-briefing-dock-resize></div>
-          <header class="briefing-data-dock__header"><strong>Data</strong><span data-briefing-dock-status></span><button type="button" class="icon-button" data-briefing-dock-toggle aria-expanded="true" aria-label="Collapse the data panel" title="Collapse">⌄</button></header>
+        <section id="briefing-data-dock" class="briefing-data-dock" aria-label="Briefing data" data-i18n-aria-label="briefing:briefingData" hidden>
+          <div class="briefing-data-dock__resizer" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize the data panel" data-i18n-aria-label="briefing:resizeTheDataPanel" data-briefing-dock-resize></div>
+          <header class="briefing-data-dock__header"><strong data-i18n="briefing:data">Data</strong><span data-briefing-dock-status></span><button type="button" class="icon-button" data-briefing-dock-toggle aria-expanded="true" aria-label="Collapse the data panel" data-i18n-aria-label="briefing:collapseTheDataPanel" title="Collapse" data-i18n-title="briefing:collapse">⌄</button></header>
           <div class="briefing-data-dock__body"></div>
         </section>
         <div id="toast-region" class="toast-region" aria-live="polite"></div>
@@ -647,6 +647,6 @@
     </section>
     <noscript>GISMap Online is a geospatial application and needs JavaScript. Without it, a map can still be described as a link: see <a href="./llms.txt">/llms.txt</a> and the <a href="./guides/ai-agents/">guide for AI agents</a>.</noscript>
 <script src="./installation-config.js"></script>
-<script type="module" src="./js/app.js?v=0.122.0-movement"></script>
+<script type="module" src="./js/app.js?v=0.123.0-portuguese"></script>
   </body>
 </html>

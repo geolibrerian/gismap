@@ -82,7 +82,10 @@
     "local": "Local",
     "saved": "Guardado",
     "changed": "Cambios sin guardar",
-    "kept": "Autoguardado local"
+    "kept": "Autoguardado local",
+    "changedTitle": "La versión guardada de este proyecto es distinta. Ambas están en Proyecto → Seleccionar proyecto hasta que guardes.",
+    "keptTitle": "Se conserva en este navegador como sesión reciente, en Proyecto → Seleccionar proyecto. Guarda el proyecto para conservarlo de forma permanente.",
+    "untitled": "Proyecto sin título"
   },
   "rail": {
     "ai": "Preguntar a GISMap Online",

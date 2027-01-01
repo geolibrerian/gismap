@@ -1,0 +1,40 @@
+{
+  "nav": {
+    "appMenu": "Menu do aplicativo",
+    "bookmarks": "Favoritos",
+    "briefing": "Briefing",
+    "data": "Dados",
+    "discover": "Descobrir",
+    "discoverTitle": "Abrir o guia Discovery do GISMap Online, em uma página separada",
+    "draw": "Desenhar",
+    "field": "Campo",
+    "intel": "Intel",
+    "layers": "Camadas",
+    "map": "Mapa",
+    "mapTools": "Ferramentas do mapa",
+    "menu": "Menu",
+    "modes": "Modos",
+    "more": "Mais",
+    "moreWorkflows": "Mais fluxos de trabalho",
+    "openField": "Abrir o modo de campo",
+    "places": "Lugares",
+    "project": "Projeto",
+    "tools": "Ferramentas",
+    "tours": "Tours",
+    "workflows": "Fluxos de trabalho no celular"
+  },
+  "welcome": {
+    "about": "Sobre o GISMap Online",
+    "actions": "Primeiros passos",
+    "ai": "Criar com IA",
+    "catalog": "Abrir o catálogo inicial",
+    "close": "Fechar a introdução",
+    "connect": "Conecte sua IA",
+    "examples": "Explorar exemplos",
+    "eyebrow": "Boas-vindas ao",
+    "headline": "Comece com um mapa, não com um manual.",
+    "intro": "Crie mapas interativos e briefings com mapas no seu navegador. Abra serviços públicos do ArcGIS, arquivos GeoJSON ou locais, dê estilo aos seus dados e compartilhe um link público do mapa, sem conta do GISMap Online nem instalação.",
+    "learn": "Aprenda a usar o GISMap Online",
+    "start": "Começar a mapear"
+  }
+}
