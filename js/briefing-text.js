@@ -3,7 +3,7 @@
 // tests/i18n-locales.test.mjs can match them with locales/en/briefing.json.
 import { CONDITION_OPERATORS } from "./briefing-conditions.js?v=0.129.0-data-services";
 import { ISSUE_TEXT, SLIDE_TEMPLATES, SLIDE_TYPES, slideTypeOf } from "./briefing-document.js?v=0.129.0-data-services";
-import { t } from "./i18n/index.js?v=0.129.0-data-services";
+import { t } from "./i18n/index.js?v=0.130.0-assistant-reports";
 
 export const STAT_LABELS = { count: "Count", sum: "Sum", average: "Average", min: "Minimum", max: "Maximum" };
 // What each REST spatialRel means for "show only the features that …" (the slide's feature is the query geometry).

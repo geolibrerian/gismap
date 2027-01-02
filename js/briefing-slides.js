@@ -35,15 +35,15 @@ import { isDateField, previewDateTimeline } from "./briefing-timeline-dates.js?v
 import { generateFilterSeries, seriesWhere } from "./briefing-data-series.js?v=0.129.0-data-services";
 import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.129.0-data-services";
 import { previewFilterSeries, formatSeriesTitle } from "./briefing-series-preview.js?v=0.129.0-data-services";
-import { briefingLayerRef } from "./briefing-api.js?v=0.129.0-data-services";
+import { briefingLayerRef } from "./briefing-api.js?v=0.130.0-assistant-reports";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
-import { BriefingPlayer, slideHasMap } from "./briefing-player.js?v=0.129.0-data-services";
+import { BriefingPlayer, slideHasMap } from "./briefing-player.js?v=0.130.0-assistant-reports";
 import { expandTimelinePdfSlides } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { briefingFileStem, briefingPdf, markdownToText } from "./briefing-pdf.js?v=0.110.0-skins";
 import { featureId } from "./presentation-query.js?v=0.30.0";
 import { startWorkspaceWalkthrough } from "./workspace-walkthrough.js?v=0.110.1-world";
-import { FILTER_LABELS, STAT_LABELS, briefingLabel, issueText, slideTemplateText, slideTypeText } from "./briefing-text.js?v=0.129.0-data-services";
-import { formatLocale, t } from "./i18n/index.js?v=0.129.0-data-services";
+import { FILTER_LABELS, STAT_LABELS, briefingLabel, issueText, slideTemplateText, slideTypeText } from "./briefing-text.js?v=0.130.0-assistant-reports";
+import { formatLocale, t } from "./i18n/index.js?v=0.130.0-assistant-reports";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const templateLabel = (id) => slideTemplateText(SLIDE_TEMPLATES.find((template) => template.id === id))?.label || t("briefing:slideWord", { defaultValue: "Slide" });

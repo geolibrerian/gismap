@@ -13,7 +13,7 @@ import { hasIcon, icon } from "./icons.js?v=0.4.0-styles";
 import { createWidgetRegistry } from "./widgets.js?v=0.4.0-styles";
 import { widgetFilterLabel } from "./filters.js?v=0.129.0-data-services";
 import { COLOR_ROLES, COLOR_VAR, EFFECTS, FONT_ROLES, FONTS, fontsHref, LOOKS, styleWarnings } from "./theme.js?v=0.4.0-styles";
-import { createFilterBuilder } from "../filter-builder.js?v=0.129.0-data-services";
+import { createFilterBuilder } from "../filter-builder.js?v=0.130.0-assistant-reports";
 import { brandName } from "../brand.js";
 import { BASEMAPS } from "../basemap-catalog.js?v=0.121.0-skin-name";
 import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.4.0-styles";

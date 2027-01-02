@@ -8,7 +8,9 @@
 
 import { describeArcgisLayer, describeFields, isArcgisLayerUrl, summarizeArcgisField } from "./layer-insight.js?v=0.50.1";
 import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.110.0-skins";
-import { DISPLAY_SETTINGS, guideOutline, searchGuide, validateDisplaySetting } from "./app-guide.js?v=0.121.0-skin-name";
+import { AUTHORED_SECTIONS, LOCATION_REPORT_SECTIONS, readAuthoredSections } from "./location-report.js?v=0.130.0-assistant-reports";
+import { MAP_REPORT_LIMITS, normalizeMapReport } from "./map-report.js?v=0.130.0-assistant-reports";
+import { DISPLAY_SETTINGS, guideOutline, searchGuide, validateDisplaySetting } from "./app-guide.js?v=0.130.0-assistant-reports";
 
 const MAX_RESULT = 6000;
 const STEP_LIMIT = 10;
@@ -20,6 +22,62 @@ const renderer = {
   type: "object",
   description: "A style. { \"type\": \"auto\", \"field\": \"FIELD\" } lets the app choose. Otherwise: { \"type\": \"choropleth\", \"field\", \"method\": \"auto\", \"ramp\": \"greens\", \"exclude\": [-1] }, { \"type\": \"graduated-symbols\", \"field\" }, { \"type\": \"categories\", \"field\" }, { \"type\": \"heatmap\" }, { \"type\": \"simple\", \"color\": \"#1b7f6a\" }. Field names must match the layer exactly.",
 };
+
+const REPORT_SECTION = Object.fromEntries(LOCATION_REPORT_SECTIONS.map((section) => [section.id, section.guidance]));
+const reportLines = (id) => ({ type: "array", maxItems: 12, items: { type: "string" }, description: REPORT_SECTION[id] });
+const reportInferences = { type: "array", maxItems: 12, description: REPORT_SECTION.inferences, items: { type: "object", required: ["statement"], properties: { statement: { type: "string" }, basis: { type: "array", items: { type: "string" }, description: "Layer names." }, confidence: { enum: ["high", "medium", "low"] } } } };
+
+/** The Location Intelligence Report as a tool, shared by the Map and Analysis assistants. */
+export const LOCATION_REPORT_TOOL = Object.freeze({
+  name: "create_location_report",
+  description: "Create the Location Intelligence Report, a PDF about one place, and download it for the user. Only for a report about a place the user clicked or named; findings about a layer or many places go in create_map_report. You write the sections; the app adds the address, the map features at the place, the sources and a map page. The place is the last one the user clicked, unless you give longitude and latitude.",
+  parameters: { type: "object", required: ["title", "sections"], properties: {
+    title: { type: "string", description: "What the report is about, at most 160 characters." },
+    longitude: { type: "number", description: "With latitude: the place, from the data or the user. Leave both out to use the place the user clicked." },
+    latitude: { type: "number" },
+    sections: {
+      type: "object",
+      description: "The report's text, at most about 600 words in all. Plain sentences, no Markdown tables: write a ranking as one line per row, with its numbers and units.",
+      required: ["summary"],
+      properties: {
+        summary: { type: "string", description: REPORT_SECTION.summary },
+        observations: { type: "string", description: "What the values mean, citing layer names and exact values. Results you computed, such as rankings and totals, go here, one per line." },
+        inferences: reportInferences,
+        context: { type: "string", description: REPORT_SECTION.context },
+        limitations: reportLines("limitations"),
+        nextSteps: reportLines("nextSteps"),
+      },
+    },
+  } },
+});
+
+/** The map report as a tool: findings about layers or many places, with tables. */
+export const MAP_REPORT_TOOL = Object.freeze({
+  name: "create_map_report",
+  description: "Create a PDF report about the map's data as a whole, with tables, and download it for the user: rankings, totals, comparisons, or findings about a layer or many places. Use this one even when a place is clicked, unless the report is about that place. You write the findings and tables, at most about 800 words and numbers in all; the app adds the layers with their filters, and a page with the map as it is shown now.",
+  parameters: { type: "object", required: ["title", "summary"], properties: {
+    title: { type: "string", description: "What the report is about, at most 160 characters." },
+    summary: { type: "string", description: REPORT_SECTION.summary },
+    tables: {
+      type: "array",
+      maxItems: MAP_REPORT_LIMITS.tables,
+      description: `Results as tables: at most ${MAP_REPORT_LIMITS.columns} columns and ${MAP_REPORT_LIMITS.rows} rows each. Copy the values exactly from tool results; put units in the column names.`,
+      items: { type: "object", required: ["columns", "rows"], properties: {
+        title: { type: "string" },
+        columns: { type: "array", items: { type: "string" } },
+        rows: { type: "array", items: { type: "array", items: { type: ["string", "number", "null"] } }, description: "One list of values per row, in the order of the columns." },
+        note: { type: "string", description: "How it was computed, in one sentence." },
+      } },
+    },
+    observations: { type: "string", description: "What the values mean, in a few sentences. Do not repeat the tables." },
+    inferences: reportInferences,
+    limitations: reportLines("limitations"),
+    nextSteps: reportLines("nextSteps"),
+  } },
+});
+
+/** How to choose and use the report tools, for both assistants' instructions. */
+export const REPORT_INSTRUCTION = "- PDF reports: you can make them, and the file downloads for the user. Findings about a layer, the whole map or many places (a ranking, totals, a comparison) go in create_map_report, with tables, whether or not a place is clicked. create_location_report is only for a report about one place: the user names it, or asks about the place they clicked (clickedPlace in the map state). When the user just asks for a PDF or a report, report the findings of this conversation; compute or read them first if there are none. Never answer that you cannot make a PDF, and do not paste the report into the chat instead. For a place report with no place given and clickedPlace null, ask the user to click one; never make up coordinates. Afterwards name the downloaded file and what it covers.";
 
 /** The tools, as JSON Schema function definitions (the same shape every provider takes). */
 export const ASSISTANT_TOOLS = Object.freeze([
@@ -76,7 +134,9 @@ export const ASSISTANT_TOOLS = Object.freeze([
   { name: "set_skin", description: "Change the interface skin (the app's look, also used by the Match Interface Skin basemap on MapLibre). Kept with the project.", parameters: { type: "object", required: ["skin"], properties: { skin: { enum: INTERFACE_SKINS.map(({ id }) => id), description: INTERFACE_SKINS.map(({ id, label, description }) => `${id} = ${label} (${description})`).join("; ") } } } },
   { name: "save_project", description: "Save the current map as a project in this browser, optionally under a new name.", parameters: { type: "object", properties: { name: { type: "string" } } } },
   { name: "open_share_menu", description: "Open the Share & export dialog for the user (links, QR code, exports).", parameters: { type: "object", properties: {} } },
-  { name: "download", description: "Download the map for the user: pdf (Map PDF), smart-image (a PNG that opens as the project), gis (project file) or gisx (project package with local files).", parameters: { type: "object", required: ["format"], properties: { format: { enum: ["pdf", "smart-image", "gis", "gisx"] } } } },
+  { name: "download", description: "Download the map itself for the user (for a PDF of findings, use a report tool): pdf (Map PDF, a picture of the map with its layers), smart-image (a PNG that opens as the project), gis (project file) or gisx (project package with local files).", parameters: { type: "object", required: ["format"], properties: { format: { enum: ["pdf", "smart-image", "gis", "gisx"] } } } },
+  LOCATION_REPORT_TOOL,
+  MAP_REPORT_TOOL,
   { name: "get_share_link", description: "A link (and whether it fits a QR code) that opens the map as it is now, with its briefing.", parameters: { type: "object", properties: {} } },
   { name: "get_map_embed", description: "Return a ready-to-paste iframe and embed URL for the currently configured public map. The embed preserves public layers, styles, filters, view, basemap and skin; local or credentialed data cannot be embedded.", parameters: { type: "object", properties: { title: { type: "string" }, height: { type: "integer", minimum: 280, maximum: 1200 } } } },
 ]);
@@ -121,6 +181,8 @@ export function buildAssistantInstructions({ state = null, textTools = false, si
     "- Places, IDs and facts come from data: use query_features on a layer (add one first if needed) for real names, coordinates and object IDs. Captions and slide text say only what the data shows or what you are certain of; never fill gaps with guesses.",
     "- Tours: create_tour with places (longitude, latitude), short captions, zoom about 15-17 and tilt about 45-60 for a 3D look.",
     "- Field tasks: draft_field_task. The user reviews it before it is shared.",
+    REPORT_INSTRUCTION,
+    "- A PDF of the map itself (\"download this map as a PDF\", \"print the map\") is download with format pdf, not a report.",
     "- When a tool returns an error, read its hint and fix the call; do not repeat the same call.",
     "- After acting, reply in two or three sentences: what you did, and anything the user should check (data caveats, missing fields, sample-based numbers). Offer get_share_link when the user wants to share, and get_map_embed when they want to publish the configured map on another site.",
     "- Questions about the app itself (menus, settings, where something is): call app_help and answer with the exact menu path it gives. Display settings (selection style, highlight colour, appearance, panel positions) can be changed for the user with change_display_setting; say where the setting lives too.",
@@ -340,8 +402,11 @@ export async function runAssistantTurn({ messages, call, execute, onEvent = () =
 const pick = (object, keys) => Object.fromEntries(keys.filter((key) => object?.[key] !== undefined && object[key] !== null).map((key) => [key, object[key]]));
 const fieldList = (fields = []) => fields.slice(0, 60).map((field) => ({ name: field.name, type: String(field.type || "").replace(/^esriFieldType/, "").toLowerCase(), ...(field.alias && field.alias !== field.name ? { alias: field.alias } : {}) }));
 
-/** A compact picture of the map for the model (also sent with every turn). */
-export function summarizeMapState(api) {
+/**
+ * A compact picture of the map for the model (also sent with every turn). `clickedPlace`:
+ * { address, longitude, latitude } of the place open in Intelligence, or null when none is.
+ */
+export function summarizeMapState(api, { clickedPlace } = {}) {
   const state = api.describe().state || {};
   return {
     layers: (state.layers || []).map((layer) => {
@@ -357,6 +422,7 @@ export function summarizeMapState(api) {
     }),
     basemap: state.basemap || null,
     camera: state.camera ? { center: state.camera.center?.map((value) => Number(Number(value).toFixed(4))), zoom: Number(Number(state.camera.zoom).toFixed(1)) } : null,
+    ...(clickedPlace === undefined ? {} : { clickedPlace }),
     mode: state.mode || null,
     briefingSlides: state.briefingSlides || 0,
     ...(state.issues?.length ? { issues: state.issues.slice(0, 5) } : {}),
@@ -381,13 +447,14 @@ const words = (text) => String(text || "").toLowerCase().split(/[^a-z0-9.]+/).fi
  * (curated datasets), setBasemap(id), createTour(places, { title }),
  * featurePlace(layerRef, objectId) -> { longitude, latitude, layerUrl, label },
  * queryFeatures(layerRef, { where, fields, orderBy, limit }) -> [{ objectId, longitude, latitude, attributes }],
- * draftFieldTask(draft), presentBriefing(), si? } (si: see siAssistantTools).
+ * draftFieldTask(draft), presentBriefing(), createLocationReport({ at, title, sections })
+ * -> { file, place, report, issues }, createMapReport(report) -> { file }, clickedPlace() -> { address, longitude, latitude } | null, si? } (si: see siAssistantTools).
  */
 export function createAssistantTools(host) {
   const { api } = host;
   const layerInfo = (layer) => pick(layer, ["id", "title", "url", "type", "loadStatus", "where", "featureCount"]);
   const tools = {
-    get_map_state: () => summarizeMapState(api),
+    get_map_state: () => summarizeMapState(api, { clickedPlace: host.clickedPlace?.() }),
     async inspect_source({ url }) {
       const meta = await api.application.runTool("source.inspect", { url });
       return {
@@ -527,6 +594,34 @@ export function createAssistantTools(host) {
       if (!["pdf", "smart-image", "gis", "gisx"].includes(format)) throw Object.assign(new Error(`Unknown format "${format}".`), { hint: "Use pdf, smart-image, gis or gisx." });
       await host.download(format);
       return { downloaded: format };
+    },
+    async create_location_report({ title = "", longitude, latitude, sections, ...rest } = {}) {
+      if (typeof host.createLocationReport !== "function") throw Object.assign(new Error("PDF reports are not available in this GISMap Online session."), { hint: "Open the map workspace and try again after it has finished loading." });
+      const given = [longitude, latitude].filter((value) => value !== undefined && value !== null && value !== "");
+      if (given.length && (given.length < 2 || !given.every((value) => Number.isFinite(Number(value))))) throw Object.assign(new Error("A place needs both longitude and latitude, in degrees."), { code: "INVALID_SPEC", hint: "Give both, or leave both out to use the place the user clicked." });
+      // Small models sometimes leave out the nesting and give the sections beside the title.
+      const nested = readAuthoredSections(sections);
+      const written = Object.keys(nested).length ? nested : readAuthoredSections(pick(rest, AUTHORED_SECTIONS));
+      if (!written.summary) throw Object.assign(new Error("The report has no summary."), { code: "INVALID_SPEC", hint: "Write the findings in sections: { \"summary\": \"…\", \"observations\": \"…\" }, then call create_location_report again." });
+      const made = await host.createLocationReport({ at: given.length ? given.map(Number) : null, title: String(title || ""), sections: written });
+      return {
+        downloaded: made.file.name,
+        place: pick(made.place, ["address", "longitude", "latitude"]),
+        sections: Object.keys(made.report.sections),
+        ...(made.issues?.length ? { issues: made.issues } : {}),
+      };
+    },
+    async create_map_report(input = {}) {
+      if (typeof host.createMapReport !== "function") throw Object.assign(new Error("PDF reports are not available in this GISMap Online session."), { hint: "Open the map workspace and try again after it has finished loading." });
+      const { report, issues } = normalizeMapReport(input);
+      if (!report.sections.summary && !report.tables.length) throw Object.assign(new Error("The report has no findings."), { code: "INVALID_SPEC", hint: "Give a summary and tables: { \"summary\": \"…\", \"tables\": [{ \"title\": \"…\", \"columns\": [\"…\"], \"rows\": [[…]] }] }, then call create_map_report again." });
+      const { file } = await host.createMapReport(report);
+      return {
+        downloaded: file.name,
+        tables: report.tables.map((table) => ({ title: table.title || null, rows: table.rows.length })),
+        sections: Object.keys(report.sections),
+        ...(issues.length ? { issues } : {}),
+      };
     },
     async get_share_link() {
       const { url, qr } = await api.mapSpec.createLink(api.mapSpec.fromCurrent());

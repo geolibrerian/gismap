@@ -13,7 +13,7 @@ import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
 import { INTERFACE_SKINS, normalizeSkin } from "./skin-catalog.js?v=0.110.0-skins";
 import { appUrl } from "./app-root.js";
 import { BRAND, brandName } from "./brand.js";
-import { formatLocale } from "./i18n/index.js?v=0.129.0-data-services";
+import { formatLocale } from "./i18n/index.js?v=0.130.0-assistant-reports";
 import { readEmbedOptions } from "./embed-options.js?v=0.129.0-data-services";
 import { STORY_ART } from "./side-panel-news-art.js?v=0.129.0-data-services";
 

@@ -6,6 +6,10 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **The AI assistants can make PDF reports.** Ask the Map assistant or the Analysis assistant for a PDF report, and it writes its findings and downloads the file. Before, they said they could not make a PDF.
+  - A **map report** is about a layer, the whole map or many places, such as a ranking of countries. It has real tables, each layer's filter and number of features, and a page with the map as shown. No place has to be clicked.
+  - The **Location Intelligence Report** is about one place: the one you last clicked, or one you name.
+- Fixed: in reports written by AI, field names lost their underscores (`density_km2` became `densitykm2`) and tables printed as rows of `|`. Each table row is now a line with its numbers labelled.
 - **French.** Choose **Français** under **Modes → Layout & display… → Language**, or add `?lang=fr` to a link. It covers everything Spanish and Portuguese do, with the same 12 guides at `/fr/`. The translation is a machine draft; no native speaker has reviewed it yet.
 - **The AI connection window follows the language.** **Tools → Connect to AI**, its help, and the results of **Test connection** are now in Spanish, Portuguese and French.
 - **More windows follow the language.** In Spanish, Portuguese and French: the Map, Analysis and Charts assistants; **Add data from a link** and the other windows for adding services; the starter catalog and ArcGIS folder lists; creating, saving, downloading and deleting projects; **Share & export**, the share window and **Export data**; the layer filter; **Labels**; and **Interface Skin**. An open assistant changes with the language and keeps what you were typing. Some other tool windows are still in English.

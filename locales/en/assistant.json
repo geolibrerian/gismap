@@ -13,7 +13,7 @@
     "ask2": "Show current U.S. wildfire incidents and draft a short briefing about them.",
     "ask3": "Add the Major League Baseball Stadiums layer (https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/Major_League_Baseball_Stadiums/FeatureServer/0) and make a guided tour of its five largest ballparks by capacity, tilted for a 3D look, with a short caption at each from the layer's data.",
     "ask4": "Draft a field task to check three features of the main layer on the map, with a short checklist.",
-    "note": "Your messages, the map's layers and the results of map actions go to {{provider}}."
+    "note": "Your messages, the map's layers, the place you clicked and the results of map actions go to {{provider}}."
   },
   "yourEndpoint": "your AI endpoint",
   "connect": "Connect an AI model",
@@ -44,6 +44,7 @@
     "madeTour": "Made a tour (places: {{places}})",
     "draftedTask": "Drafted the field task “{{name}}”",
     "shareLink": "Made a share link",
+    "madeReport": "Downloaded the PDF report “{{name}}”",
     "siSearched": "Searched GISMap SI for “{{query}}” ({{found}} found)",
     "siContext": "Read the GISMap SI context (datasets: {{found}})",
     "siPublish": "Opened the Publish panel",
@@ -80,7 +81,7 @@
     "ask2": "Using SQL, rank the top 10 features of the main layer by its most important numeric field, and show them in a table.",
     "ask3": "Bin the main point layer into H3 hexagons and tell me where the densest areas are.",
     "ask4": "Count how many features of the point layer fall inside each polygon of the polygon layer, and add the result to the map.",
-    "note": "Your messages, the map's layers and analysis results (including sample rows from your data) go to {{provider}}. The analysis itself runs in this browser."
+    "note": "Your messages, the map's layers, the place you clicked and analysis results (including sample rows from your data) go to {{provider}}. The analysis itself runs in this browser."
   },
   "charts": {
     "name": "Charts assistant",
@@ -96,6 +97,6 @@
     "ask2": "Make a bar chart of the top 10 categories of the main layer by its most important numeric field.",
     "ask3": "Show the distribution of the main layer's most important numeric field as a histogram.",
     "ask4": "Build an instant dashboard for the main layer on the map.",
-    "note": "Your messages, the map's layers and chart figures computed from your data go to {{provider}}."
+    "note": "Your messages, the map's layers, the place you clicked and chart figures computed from your data go to {{provider}}."
   }
 }
