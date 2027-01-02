@@ -1035,3 +1035,15 @@ body.fieldwork-desktop:not(.shared-embed, .shared-tour-only) #app:is(:not([data-
 
 /* The map no longer makes room for them. */
 body.fieldwork-desktop.glass-panels .display-settings [data-i18n="settings:display.dockNote"] { display: none; }
+
+/* Modes this address does not offer (?modes=, js/embed-options.js). Matching controls by what they
+   do also covers the copies drawn later: the phone menu, dialogs and Map Insight. "Standard map"
+   stays: it is the way out of a mode a link opened. */
+:root[data-modes-off~="briefing"] :is([data-mobile-workflow="briefing"], [data-workspace="briefs"], [data-share-export="briefing"], [data-share-export="briefing-share"]),
+:root[data-modes-off~="tours"] :is([data-mobile-workflow="tours"], [data-workspace="tours"], [data-share-export="tour"]),
+:root[data-modes-off~="cinematic"] :is([data-action="mode-cinematic"], [data-action="guide-cinematic"], [data-workspace="cinematic"]),
+:root[data-modes-off~="notes"] :is([data-mobile-workflow="tasks"], [data-route="tasks"], [data-open-field-notes], [data-action="mode-map-notes"], [data-action="mode-data-map-notes"], .workspace-rail [data-workspace="notes"], [data-sidebar-panel-toggle="observations-panel"], #observations-panel, [data-feature-note], [data-feature-map-note], [data-intelligence-note], [data-briefing-add-task]),
+:root[data-modes-off~="field"] :is(.menu__link--field, .mobile-panel-nav__field, .side-news li:has(> a[href$="/field/"])),
+:root[data-modes-off~="classic"] [data-classic-mode],
+:root[data-modes-off~="briefing"][data-modes-off~="tours"][data-modes-off~="cinematic"][data-modes-off~="notes"][data-modes-off~="field"] .desktop-workflows-menu .menu__content > hr:first-of-type { display: none !important; }
+:root[data-modes-off] .mobile-panel-nav { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }

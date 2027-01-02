@@ -2,6 +2,7 @@ import { setLabel, t } from './i18n/index.js?v=0.124.0-main-screen';
 import { optionName } from './map-option-names.js?v=0.124.0-main-screen';
 import { panelName, panelToggleText } from './panel-names.js?v=0.124.0-main-screen';
 import { basemapsForEngine, basemapEntry } from './basemap-catalog.js?v=0.121.0-skin-name';
+import { modeOffered } from './embed-options.js?v=0.125.0-embed-options';
 import { createWorkspacePreferences } from './workspace-preferences.js?v=2';
 
 // One icon family for the shell; all icon-only buttons also have accessible names.
@@ -99,7 +100,9 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
   let storage = null;
   try { storage = globalThis.localStorage; } catch { /* Session-only layout. */ }
   const preferences = createWorkspacePreferences(storage, read('gismap:workspace', 'layers'));
-  let selected = preferences.snapshot().selected;
+  // A workspace this address does not offer (?modes=) gives way to Layers; the saved choice stays.
+  const offered = id => (id === 'notes' && !modeOffered('notes') ? 'layers' : id);
+  let selected = offered(preferences.snapshot().selected);
   const layoutControls = document.createElement('details');
   layoutControls.className = 'workspace-layout-controls';
   layoutControls.innerHTML = '<summary data-i18n="workspace:layout.title">Workspace layout</summary><p data-i18n="workspace:layout.help">Pin panels to keep them visible as you switch workspaces.</p><button type="button" data-layout-restore data-i18n="workspace:layout.previous">Previous workspace</button><button type="button" data-layout-reset data-i18n="workspace:layout.reset">Reset workspace</button>';
@@ -121,10 +124,10 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
     summary.append(pin); pinButtons.set(panel.id, pin);
   });
   layoutControls.querySelector('[data-layout-restore]').addEventListener('click', () => {
-    if (preferences.restore()) { selected = preferences.snapshot().selected; showSidebar(true); syncPanels(); }
+    if (preferences.restore()) { selected = offered(preferences.snapshot().selected); showSidebar(true); syncPanels(); }
   });
   layoutControls.querySelector('[data-layout-reset]').addEventListener('click', () => {
-    preferences.reset(); selected = preferences.snapshot().selected; showSidebar(true); syncPanels();
+    preferences.reset(); selected = offered(preferences.snapshot().selected); showSidebar(true); syncPanels();
   });
   const select = id => {
     // Choosing a workspace replaces the introduction, including one reopened from the rail.

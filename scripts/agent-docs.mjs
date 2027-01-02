@@ -3,6 +3,7 @@
 // api/catalog.json and the /guides/ai-agents/ guide. Pure functions; files are
 // read through readText(path).
 import { POPULAR_SERVICES } from "../js/catalog.js";
+import { EMBED_MODES } from "../js/embed-options.js";
 import { MAP_SPEC_JSON_LIMIT, QR_SAFE_LENGTH } from "../js/map-share.js";
 import { MARKER_GROUPS, MARKER_SYMBOLS } from "../js/renderer-spec.js";
 import { SHARE_BASEMAPS, SHARE_CAMERA_ZOOM_MODES, SHARE_LAYER_TYPES, SHARE_LIMITS, SHARE_STYLE_NAMES } from "../js/share.js";
@@ -92,6 +93,9 @@ export function buildUrlParameters() {
       tutorial: { type: "string", values: ["1"], description: "With briefingExample=historical-quakes, begin its step-by-step walkthrough after the finished briefing loads.", example: "1" },
       spec: { type: "string", format: "uri", description: "HTTPS URL of a CORS-enabled map-v1 JSON file.", example: "https://example.org/corn.map.json" },
       briefing: { type: "string", format: "uri", description: "HTTPS URL of a briefing file (briefing-v1 document, project or the app's briefing file).", example: "https://example.org/corn.briefing.json" },
+      workflow: { type: "string", values: ["briefing", "tours", "tasks"], description: "Open in this mode instead of on the plain map. With modes, it must be one of those (tasks belongs to notes).", example: "briefing" },
+      modes: { type: "string", list: "comma-separated", values: [...EMBED_MODES, "none"], description: "For a page that embeds the whole app: offer only these modes, comma-separated. notes covers field tasks, field notes and map notes; field is the separate Field collection page; none leaves only the map. Without it, all are offered. It hides controls and is not access control; a link that carries a briefing, tour or task still opens it.", example: "briefing,tours" },
+      news: { type: "string", values: ["0"], description: "0 removes What's new from the side panel, and its setting. Nothing is saved in the browser.", example: "0" },
       via: { type: "string", pattern: "^[a-z0-9-]{1,32}$", description: "Optional name of the agent or tool that wrote the link, for aggregate counts only. Never personal data.", example: "claude" },
     },
     fragment: {

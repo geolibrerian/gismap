@@ -92,7 +92,7 @@ test("the error table lists every published error code", async () => {
 });
 
 test("url-parameters.json documents the parameters the app reads", async () => {
-  const share = (await Promise.all(["js/share.js", "js/map-share.js", "js/app.js"].map(text))).join("\n");
+  const share = (await Promise.all(["js/share.js", "js/map-share.js", "js/app.js", "js/embed-options.js"].map(text))).join("\n");
   const parameters = buildUrlParameters();
   for (const name of Object.keys(parameters.query)) {
     assert.ok(share.includes(`"${name}"`), `the app reads ${name}`);

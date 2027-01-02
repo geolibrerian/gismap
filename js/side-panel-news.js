@@ -14,6 +14,7 @@ import { INTERFACE_SKINS, normalizeSkin } from "./skin-catalog.js?v=0.110.0-skin
 import { appUrl } from "./app-root.js";
 import { BRAND, brandName } from "./brand.js";
 import { formatLocale } from "./i18n/index.js?v=0.124.0-main-screen";
+import { readEmbedOptions } from "./embed-options.js?v=0.125.0-embed-options";
 import { STORY_ART } from "./side-panel-news-art.js?v=0.124.0-main-screen";
 
 /** Large cards, one at a time. `go` is what the button does: { example }, { action } or { href }. */
@@ -119,8 +120,8 @@ export function newsFor(now = new Date()) {
   };
 }
 
-/** News is about GISMap Online, so an installation under its own name never shows it. */
-export const newsAvailable = () => brandName() === BRAND.name;
+/** News is about GISMap Online, so an installation under its own name never shows it, nor does an address with ?news=0. */
+export const newsAvailable = ({ search } = {}) => brandName() === BRAND.name && readEmbedOptions(search).news;
 
 /** Whether an address opens a map, briefing, tour or dataset of its own: then the news starts as one line. */
 export const opensFromLink = ({ hash = "", search = "" } = {}) => /^#\w+=/.test(hash) || ["layer", "example", "briefingExample"].some((name) => new URLSearchParams(search).has(name));
