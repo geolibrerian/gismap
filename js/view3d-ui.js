@@ -1,12 +1,13 @@
 // The Style panel's controls for a layer's 3D data view (js/view3d.js).
+import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { listed } from "./listed-text.js?v=0.130.0-tool-windows";
 import { EFFECT_RAMPS, fieldKind } from "./cinematic/effect-data.js?v=0.2.0";
-import { DISTANCE_UNITS, distanceLimits, fromKilometers, toKilometers } from "./distance-units.js?v=0.114.0-analysis-units";
-import { PLAY_REPEATS, PLAY_SECONDS, playSequences } from "./view3d-play.js?v=0.122.0-movement";
-import { VIEW3D_SIZE, VIEW3D_STATISTICS, VIEW3D_TYPES, normalizeView3d, view3dProblem } from "./view3d.js?v=0.122.0-movement";
+import { DISTANCE_UNITS, distanceLimits, fromKilometers, toKilometers } from "./distance-units.js?v=0.130.0-tool-windows";
+import { PLAY_REPEATS, PLAY_SECONDS, playSequences } from "./view3d-play.js?v=0.130.0-tool-windows";
+import { VIEW3D_SIZE, VIEW3D_STATISTICS, VIEW3D_TYPES, normalizeView3d, view3dProblem } from "./view3d.js?v=0.130.0-tool-windows";
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 const option = (value, label, current) => `<option value="${escapeHtml(value)}"${value === current ? " selected" : ""}>${escapeHtml(label)}</option>`;
-const INTRO = "Turn this layer's features into 3D shapes. The data itself does not change.";
 const summarizes = (type) => type === "hexagons" || type === "grid";
 const inUnit = (meters, unit) => fromKilometers(meters / 1000, unit);
 const sizeLimits = (unit) => distanceLimits({ min: VIEW3D_SIZE.min / 1000, max: VIEW3D_SIZE.max / 1000 }, unit);
@@ -21,19 +22,19 @@ export function view3dMarkup(saved, { fields = [], geometryType = "" } = {}) {
   const { play } = settings, sequences = playSequences(numbers), same = (list) => JSON.stringify(list) === JSON.stringify(play?.fields);
   const chosen = !play ? "" : String(sequences.findIndex((item) => same(item.fields))).replace("-1", "custom");
   const types = Object.entries(VIEW3D_TYPES).filter(([type]) => type !== "arcs" || lines || numbers.length > 1);
-  return `<fieldset class="feedback-settings layer-view3d"><legend>3D data view</legend><div class="field-grid">`
-    + `<label class="field"><span>Show as</span><select data-view3d-type>${option("", "Flat map symbols", settings.type || "")}${types.map(([type, { label }]) => option(type, `3D ${label.toLowerCase()}`, settings.type)).join("")}</select></label>`
-    + `<label class="field" data-view3d-row="field"><span data-view3d-field-label>Height shows</span><select data-view3d-field${numbers.length ? "" : " disabled"}>${option("", VIEW3D_STATISTICS.count, settings.field || "")}${fieldOptions(settings.field)}</select></label>`
-    + (lines ? "" : `<label class="field" data-view3d-row="to"><span>Arc ends at longitude</span><select data-view3d-to-x>${option("", "Choose a field…", "")}${fieldOptions(settings.to?.x || guess("lon|lng|x"))}</select></label><label class="field" data-view3d-row="to"><span>Arc ends at latitude</span><select data-view3d-to-y>${option("", "Choose a field…", "")}${fieldOptions(settings.to?.y || guess("lat|y"))}</select></label>`)
-    + `<label class="field" data-view3d-row="statistic"><span>Summarized as</span><select data-view3d-statistic>${Object.entries(VIEW3D_STATISTICS).filter(([key]) => key !== "count").map(([key, label]) => option(key, label, settings.statistic)).join("")}</select></label>`
-    + `<label class="field"><span>Color</span><select data-view3d-color>${option("layer", "Match layer colors", settings.color)}${Object.entries(EFFECT_RAMPS).map(([key, ramp]) => option(key, ramp.label, settings.color)).join("")}</select></label>`
-    + `<div class="field" data-view3d-row="size"><span><label for="view3d-size" data-view3d-size-label>Width</label></span><div class="spatial-analysis__distance"><input id="view3d-size" type="number" min="${limits.min}" max="${limits.max}" step="any" data-view3d-size placeholder="Automatic"${settings.size ? ` value="${inUnit(settings.size, unit)}" data-meters="${settings.size}"` : ""}><select data-view3d-unit data-shown="${unit}" aria-label="Width unit">${DISTANCE_UNITS.map(({ id, label }) => option(id, label, unit)).join("")}</select></div></div>`
-    + (numbers.length < 2 ? "" : `<label class="field" data-view3d-row="play"><span>Movement</span><select data-view3d-play>${option("", "None", chosen)}${sequences.map((item, i) => `<option value="${i}" data-fields="${escapeHtml(JSON.stringify(item.fields))}" data-repeat="${item.repeat}"${String(i) === chosen ? " selected" : ""}>${escapeHtml(item.label)}</option>`).join("")}${option("custom", "Choose fields in order…", chosen)}</select></label>`
-      + `<fieldset class="view3d-steps" data-view3d-row="steps"><legend>Tick in order</legend><div class="view3d-steps__list">${numbers.map((field) => `<label class="display-checkbox"><input type="checkbox" value="${escapeHtml(field.name)}" data-view3d-step${play?.fields.includes(field.name) ? ` checked data-order="${play.fields.indexOf(field.name)}"` : ""}><span>${escapeHtml(field.alias || field.name)}</span><b></b></label>`).join("")}</div></fieldset>`
-      + `<label class="field" data-view3d-row="pace"><span>At the end</span><select data-view3d-repeat>${Object.entries(PLAY_REPEATS).map(([key, label]) => option(key, label, play?.repeat || "bounce")).join("")}</select></label>`
-      + `<label class="field" data-view3d-row="pace"><span>Seconds per step</span><input type="number" min="${PLAY_SECONDS.min}" max="${PLAY_SECONDS.max}" step="any" data-view3d-seconds value="${play?.seconds || PLAY_SECONDS.usual}"></label>`)
-    + `<label class="opacity-row"><span>Height</span><input type="range" min="0.1" max="5" step="0.1" data-view3d-height aria-label="3D height" value="${settings.height || 1}"><output data-view3d-height-output></output></label>`
-    + `<label class="display-checkbox"><input type="checkbox" data-view3d-flat${settings.showFlat ? " checked" : ""}><span>Also show the flat symbols</span></label>`
+  return `<fieldset class="feedback-settings layer-view3d"><legend data-i18n="style:view3d.title">3D data view</legend><div class="field-grid">`
+    + `<label class="field"><span data-i18n="style:view3d.as">Show as</span><select data-view3d-type>${option("", t("style:view3d.flat", { defaultValue: "Flat map symbols" }), settings.type || "")}${types.map(([type, { label }]) => option(type, listed("style", `3D ${label.toLowerCase()}`), settings.type)).join("")}</select></label>`
+    + `<label class="field" data-view3d-row="field"><span data-view3d-field-label>${escapeHtml(t("style:view3d.heightShows", { defaultValue: "Height shows" }))}</span><select data-view3d-field${numbers.length ? "" : " disabled"}>${option("", listed("style", VIEW3D_STATISTICS.count), settings.field || "")}${fieldOptions(settings.field)}</select></label>`
+    + (lines ? "" : `<label class="field" data-view3d-row="to"><span data-i18n="style:view3d.arcLon">Arc ends at longitude</span><select data-view3d-to-x>${option("", t("labels:chooseField", { defaultValue: "Choose a field…" }), "")}${fieldOptions(settings.to?.x || guess("lon|lng|x"))}</select></label><label class="field" data-view3d-row="to"><span data-i18n="style:view3d.arcLat">Arc ends at latitude</span><select data-view3d-to-y>${option("", t("labels:chooseField", { defaultValue: "Choose a field…" }), "")}${fieldOptions(settings.to?.y || guess("lat|y"))}</select></label>`)
+    + `<label class="field" data-view3d-row="statistic"><span data-i18n="style:view3d.summarized">Summarized as</span><select data-view3d-statistic>${Object.entries(VIEW3D_STATISTICS).filter(([key]) => key !== "count").map(([key, label]) => option(key, listed("style", label), settings.statistic)).join("")}</select></label>`
+    + `<label class="field"><span data-i18n="style:color">Color</span><select data-view3d-color>${option("layer", t("style:parts.match", { defaultValue: "Match layer colors" }), settings.color)}${Object.entries(EFFECT_RAMPS).map(([key, ramp]) => option(key, listed("style", ramp.label), settings.color)).join("")}</select></label>`
+    + `<div class="field" data-view3d-row="size"><span><label for="view3d-size" data-view3d-size-label>${escapeHtml(t("style:view3d.width", { defaultValue: "Width" }))}</label></span><div class="spatial-analysis__distance"><input id="view3d-size" type="number" min="${limits.min}" max="${limits.max}" step="any" data-view3d-size placeholder="Automatic" data-i18n-placeholder="style:view3d.automatic"${settings.size ? ` value="${inUnit(settings.size, unit)}" data-meters="${settings.size}"` : ""}><select data-view3d-unit data-shown="${unit}" aria-label="Width unit" data-i18n-aria-label="style:view3d.widthUnit">${DISTANCE_UNITS.map(({ id, label }) => option(id, listed("spatial", label), unit)).join("")}</select></div></div>`
+    + (numbers.length < 2 ? "" : `<label class="field" data-view3d-row="play"><span data-i18n="style:view3d.movement">Movement</span><select data-view3d-play>${option("", t("style:view3d.none", { defaultValue: "None" }), chosen)}${sequences.map((item, i) => `<option value="${i}" data-fields="${escapeHtml(JSON.stringify(item.fields))}" data-repeat="${item.repeat}"${String(i) === chosen ? " selected" : ""}>${escapeHtml(item.label)}</option>`).join("")}${option("custom", t("style:view3d.inOrder", { defaultValue: "Choose fields in order…" }), chosen)}</select></label>`
+      + `<fieldset class="view3d-steps" data-view3d-row="steps"><legend data-i18n="style:view3d.tick">Tick in order</legend><div class="view3d-steps__list">${numbers.map((field) => `<label class="display-checkbox"><input type="checkbox" value="${escapeHtml(field.name)}" data-view3d-step${play?.fields.includes(field.name) ? ` checked data-order="${play.fields.indexOf(field.name)}"` : ""}><span>${escapeHtml(field.alias || field.name)}</span><b></b></label>`).join("")}</div></fieldset>`
+      + `<label class="field" data-view3d-row="pace"><span data-i18n="style:view3d.atEnd">At the end</span><select data-view3d-repeat>${Object.entries(PLAY_REPEATS).map(([key, label]) => option(key, listed("style", label), play?.repeat || "bounce")).join("")}</select></label>`
+      + `<label class="field" data-view3d-row="pace"><span data-i18n="style:view3d.seconds">Seconds per step</span><input type="number" min="${PLAY_SECONDS.min}" max="${PLAY_SECONDS.max}" step="any" data-view3d-seconds value="${play?.seconds || PLAY_SECONDS.usual}"></label>`)
+    + `<label class="opacity-row"><span data-i18n="style:view3d.height">Height</span><input type="range" min="0.1" max="5" step="0.1" data-view3d-height aria-label="3D height" data-i18n-aria-label="style:view3d.heightName" value="${settings.height || 1}"><output data-view3d-height-output></output></label>`
+    + `<label class="display-checkbox"><input type="checkbox" data-view3d-flat${settings.showFlat ? " checked" : ""}><span data-i18n="style:flat">Also show the flat symbols</span></label>`
     + `</div><p class="form-note" data-view3d-note role="status"></p></fieldset>`;
 }
 
@@ -76,9 +77,9 @@ function sync(root) {
   if (type) for (const row of root.querySelectorAll("[data-view3d-row]")) row.hidden = !show[row.dataset.view3dRow];
   const order = stepsOf(root);
   for (const box of root.querySelectorAll("[data-view3d-step]")) box.closest("label").querySelector("b").textContent = box.checked ? order.indexOf(box) + 1 : "";
-  root.querySelector("[data-view3d-field-label]").textContent = type === "arcs" ? "Width shows" : "Height shows";
-  root.querySelector('[data-view3d-field] option[value=""]').textContent = cells ? VIEW3D_STATISTICS.count : "Same for every feature";
-  root.querySelector("[data-view3d-size-label]").textContent = cells ? "Cell width" : "Column width";
+  root.querySelector("[data-view3d-field-label]").textContent = type === "arcs" ? t("style:view3d.widthShows", { defaultValue: "Width shows" }) : t("style:view3d.heightShows", { defaultValue: "Height shows" });
+  root.querySelector('[data-view3d-field] option[value=""]').textContent = cells ? listed("style", VIEW3D_STATISTICS.count) : t("style:parts.same", { defaultValue: "Same for every feature" });
+  root.querySelector("[data-view3d-size-label]").textContent = cells ? t("style:view3d.cellWidth", { defaultValue: "Cell width" }) : t("style:threeD.columnWidth", { defaultValue: "Column width" });
   // A summary cell holds many features, so it has no single layer color to match.
   const color = root.querySelector("[data-view3d-color]"), match = color.querySelector('[value="layer"]');
   match.hidden = match.disabled = cells;
@@ -90,10 +91,10 @@ function sync(root) {
 export function bindView3d(root, layer, apply) {
   if (!root) return;
   const note = root.querySelector("[data-view3d-note]");
-  const problemOf = (settings) => (settings && settings.type !== "arcs" && readPlay(root)?.fields.length < 2 ? "Tick at least two fields to move between, in order." : settings && view3dProblem(settings, layer));
+  const problemOf = (settings) => (settings && settings.type !== "arcs" && readPlay(root)?.fields.length < 2 ? t("style:view3d.tickTwo", { defaultValue: "Tick at least two fields to move between, in order." }) : settings && view3dProblem(settings, layer));
   const say = (settings, problem) => {
-    const only = settings && !problem && root.querySelector("[data-view3d-field]").disabled ? `This layer has no number fields, so ${settings.type === "arcs" ? "every arc has the same width" : summarizes(settings.type) ? "height can only show the number of features" : "every column has the same height"}. ` : "";
-    note.textContent = problem || (settings ? `${VIEW3D_TYPES[settings.type].note} ${only}${settings.play ? "The player on the map pauses it or goes to a step. " : ""}The map legend explains the sizes. Saved with the layer.` : INTRO);
+    const only = settings && !problem && root.querySelector("[data-view3d-field]").disabled ? `${settings.type === "arcs" ? t("style:view3d.onlyArcs", { defaultValue: "This layer has no number fields, so every arc has the same width." }) : summarizes(settings.type) ? t("style:view3d.onlyCells", { defaultValue: "This layer has no number fields, so height can only show the number of features." }) : t("style:view3d.onlyColumns", { defaultValue: "This layer has no number fields, so every column has the same height." })} ` : "";
+    note.textContent = problem || (settings ? `${listed("style", VIEW3D_TYPES[settings.type].note)} ${only}${settings.play ? `${t("style:view3d.player", { defaultValue: "The player on the map pauses it or goes to a step." })} ` : ""}${t("style:view3d.saved", { defaultValue: "The map legend explains the sizes. Saved with the layer." })}` : t("style:view3d.intro", { defaultValue: "Turn this layer's features into 3D shapes. The data itself does not change." }));
   };
   let last = JSON.stringify(readView3d(root)), latest = 0;
   sync(root);
@@ -118,7 +119,7 @@ export function bindView3d(root, layer, apply) {
     if (problem || next === last) return;
     last = next;
     const turn = ++latest;
-    if (settings) note.textContent = "Drawing the 3D view…";
+    if (settings) note.textContent = t("style:view3d.drawing", { defaultValue: "Drawing the 3D view…" });
     try { await apply(settings); if (turn === latest) say(settings); } catch (error) { if (turn === latest) { last = ""; note.textContent = error.message; } }
   });
 }

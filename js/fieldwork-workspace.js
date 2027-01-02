@@ -1,8 +1,8 @@
-import { setLabel, t } from './i18n/index.js?v=0.129.0-data-services';
-import { optionName } from './map-option-names.js?v=0.129.0-data-services';
-import { panelName, panelToggleText } from './panel-names.js?v=0.129.0-data-services';
+import { setLabel, t } from './i18n/index.js?v=0.130.0-tool-windows';
+import { optionName } from './map-option-names.js?v=0.130.0-tool-windows';
+import { panelName, panelToggleText } from './panel-names.js?v=0.130.0-tool-windows';
 import { basemapsForEngine, basemapEntry } from './basemap-catalog.js?v=0.121.0-skin-name';
-import { modeOffered } from './embed-options.js?v=0.129.0-data-services';
+import { modeOffered } from './embed-options.js?v=0.130.0-tool-windows';
 import { createWorkspacePreferences } from './workspace-preferences.js?v=2';
 
 // One icon family for the shell; all icon-only buttons also have accessible names.

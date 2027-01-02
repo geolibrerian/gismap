@@ -1,6 +1,8 @@
 // Portable configuration and MapLibre layer compilation for 3D spatial charts.
 // Source geometries are never changed: these specs create derived render layers.
 
+import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+
 export const SPATIAL_CHART_MODES = Object.freeze([
   "attribute-extrusion",
   "temporal-strata",
@@ -33,7 +35,7 @@ const comparable = (a, b) => {
 const uniqueValues = (values = [], field = "", { sort = true } = {}) => {
   const distinct = [...new Map(values.filter((value) => value !== null && value !== undefined && value !== "").map((value) => [`${typeof value}:${String(value)}`, value])).values()];
   const unique = sort ? distinct.sort(comparable) : distinct;
-  if (unique.length > MAX_SPATIAL_CHART_GROUPS) throw new Error(`${field || "The group field"} has ${unique.length} distinct values; 3D spatial charts support at most ${MAX_SPATIAL_CHART_GROUPS}. Filter the layer or group by a coarser field.`);
+  if (unique.length > MAX_SPATIAL_CHART_GROUPS) throw new Error(t("charting:v.tooMany", { defaultValue: "{{field}} has {{total}} distinct values; 3D spatial charts support at most {{limit}}. Filter the layer or group by a coarser field.", field: field || t("charting:v.theField", { defaultValue: "The group field" }), total: unique.length, limit: MAX_SPATIAL_CHART_GROUPS }));
   return unique;
 };
 const numericType = (type) => /integer|single|double|long|number|float|decimal/i.test(String(type || ""));
@@ -57,22 +59,22 @@ export function listedOrder(chart, reversed) {
 export function normalizeSpatialChart(input, { fields = [], geometryType = "polygon", groupValues = [] } = {}) {
   if (input == null || input === false) return null;
   if (!input || typeof input !== "object") throw new Error("The spatial chart configuration must be an object.");
-  if (geometryType !== "polygon") throw new Error("3D spatial charts currently require polygon features.");
+  if (geometryType !== "polygon") throw new Error(t("charting:v.polygons", { defaultValue: "3D spatial charts currently require polygon features." }));
   const mode = SPATIAL_CHART_MODES.includes(input.mode) ? input.mode : "attribute-extrusion";
   const byName = new Map(fields.map((field) => [field.name, field]));
   if (mode === "terraced-surface") return normalizeTerracedSurface(input, byName);
   const groupBy = fieldName(input.groupBy);
   const heightField = fieldName(input.height?.field);
-  if (mode !== "attribute-extrusion" && (!groupBy || !byName.has(groupBy))) throw new Error("Choose a valid field for the chart's vertical groups.");
-  if (mode === "attribute-extrusion" && (!heightField || !numericType(byName.get(heightField)?.type))) throw new Error("Choose a numeric height field for attribute extrusion.");
-  if (heightField && (!byName.has(heightField) || !numericType(byName.get(heightField)?.type))) throw new Error("The chart height field must be numeric.");
+  if (mode !== "attribute-extrusion" && (!groupBy || !byName.has(groupBy))) throw new Error(t("charting:v.groups", { defaultValue: "Choose a valid field for the chart's vertical groups." }));
+  if (mode === "attribute-extrusion" && (!heightField || !numericType(byName.get(heightField)?.type))) throw new Error(t("charting:v.height", { defaultValue: "Choose a numeric height field for attribute extrusion." }));
+  if (heightField && (!byName.has(heightField) || !numericType(byName.get(heightField)?.type))) throw new Error(t("charting:v.heightNumeric", { defaultValue: "The chart height field must be numeric." }));
   // Groups stack from the bottom up, lowest value first; "descending" puts the highest at the bottom,
   // and "listed" keeps the order of `groups` as given, for values that do not sort, such as geologic ages.
   const listed = input.order === "listed" && input.groups?.length > 0;
   const order = mode === "attribute-extrusion" ? "ascending" : listed ? "listed" : input.order === "descending" ? "descending" : "ascending";
   const sorted = mode === "attribute-extrusion" ? [] : uniqueValues(input.groups?.length ? input.groups : groupValues, groupBy, { sort: !listed });
   const groups = order === "descending" ? sorted.reverse() : sorted;
-  if (mode !== "attribute-extrusion" && !groups.length) throw new Error(`No values were found in ${groupBy}.`);
+  if (mode !== "attribute-extrusion" && !groups.length) throw new Error(t("charting:v.none", { defaultValue: "No values were found in {{field}}.", field: groupBy }));
   const heightMode = mode === "attribute-extrusion" ? "field" : heightField ? "magnitude" : "fixed-slot";
   return {
     type: SPATIAL_CHART_TYPE,
@@ -113,9 +115,9 @@ export function normalizeSpatialChart(input, { fields = [], geometryType = "poly
  */
 function normalizeTerracedSurface(input, byName) {
   const valueField = fieldName(input.height?.field);
-  if (!valueField || !numericType(byName.get(valueField)?.type)) throw new Error("Choose a numeric field for the terraced surface.");
+  if (!valueField || !numericType(byName.get(valueField)?.type)) throw new Error(t("charting:v.terrace", { defaultValue: "Choose a numeric field for the terraced surface." }));
   const weightField = fieldName(input.surface?.weightField);
-  if (weightField && !numericType(byName.get(weightField)?.type)) throw new Error("The terraced surface weight field must be numeric.");
+  if (weightField && !numericType(byName.get(weightField)?.type)) throw new Error(t("charting:v.weight", { defaultValue: "The terraced surface weight field must be numeric." }));
   const groups = [...new Set((input.groups || []).map(Number).filter(Number.isFinite))].sort((a, b) => a - b).slice(0, 20);
   const slotMeters = finite(input.height?.slotMeters, 2000, 1);
   const optional = (value, min, max) => (Number(value) > 0 ? { value: finite(value, null, min, max) } : null);

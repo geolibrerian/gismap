@@ -277,7 +277,7 @@ test("saved charts stay inside standard panels and retain the active skin", () =
   assert.match(runtime, /region: input\.region \|\| "right"/);
   assert.match(runtime, /input\.size \? \{ size: input\.size \}/);
   assert.match(runtime, /chartFilterForRow\(result, row\)/);
-  assert.match(runtime, /data-dashboard-chart-clear>Show all map data/);
+  assert.match(runtime, /data-dashboard-chart-clear>[\s\S]{0,80}Show all map data/);
   assert.match(runtime, /plot\.querySelectorAll\("\[data-chart-row\]"\)/);
   assert.match(css, /\.application-panel\[data-panel-type="charts"\] \.application-panel__body \{ overflow-x:hidden; \}/);
   // The chart fills its panel: resizing the panel resizes the chart.

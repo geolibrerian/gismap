@@ -1,4 +1,4 @@
-import { normalizeBriefing } from "./briefing-document.js?v=0.129.0-data-services";
+import { normalizeBriefing } from "./briefing-document.js?v=0.130.0-tool-windows";
 
 export const BRIEFING_SHARE_VERSION = 1;
 export const BRIEFING_SHARE_LIMITS = Object.freeze({

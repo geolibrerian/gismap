@@ -2,6 +2,8 @@
 // intentionally has no MapLibre, ArcGIS, or ECharts imports: adapters project
 // its anchor/display plans into their native overlay APIs.
 
+import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+
 export const MAP_CHART_MARKS = Object.freeze(["bar", "sparkline", "donut"]);
 export const MAP_CHART_ANCHORS = Object.freeze(["point", "line-midpoint", "polygon-interior", "polygon-centroid", "feature"]);
 export const MAP_CHART_DISPLAYS = Object.freeze(["all", "progressive", "clustered"]);
@@ -163,7 +165,7 @@ export class MapChartOverlayController {
     const token = ++this.token;
     const charts = (this.projectManager?.current?.charts || []).filter((chart) => chart?.presentation?.targets?.includes("map") || chart?.presentation?.target === "map");
     if (!charts.length) { this.items = []; this.render(); return; }
-    const { queryChart } = await import("./charting-tools.js?v=0.122.0-movement");
+    const { queryChart } = await import("./charting-tools.js?v=0.130.0-tool-windows");
     const next = [];
     for (const chart of charts) {
       const layer = this.mapController?.getLayer?.(chart.source?.layerId || chart.data?.layerId);
@@ -183,7 +185,7 @@ export class MapChartOverlayController {
           next.push({ id: `${chart.id}:${index}`, chart, layer, feature, anchor, values, label: `${chart.title} · ${featureLabel}`, presentation: { ...presentation, mark }, priority: values.reduce((sum, value) => sum + Math.abs(value), 0) });
         });
       } catch (error) {
-        this.notify?.(`Map chart “${chart.title || "Untitled chart"}” could not update: ${error.message}`);
+        this.notify?.(t("charting:map.failed", { defaultValue: "Map chart “{{title}}” could not update: {{reason}}", title: chart.title || t("charting:untitled", { defaultValue: "Untitled chart" }), reason: error.message }));
       }
     }
     if (token !== this.token) return;

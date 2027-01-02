@@ -1,3 +1,5 @@
+import { formatLocale } from "./i18n/index.js?v=0.130.0-tool-windows";
+
 // Analysis distances are kept in kilometers. A form and the messages it leads to may use another unit.
 export const DISTANCE_UNITS = Object.freeze([
   { id: "km", label: "Kilometers", km: 1 },
@@ -30,11 +32,11 @@ export const distanceLimits = ({ min, max }, unit) => ({ min: fromKilometers(min
 /** A distance to start from: the option's default as a round number, such as 0.6 mi for 1 km. */
 export const startingDistance = (km, unit) => (unit === "km" ? km : Number(fromKilometers(km, unit).toPrecision(1)));
 
-const written = (value) => value.toLocaleString("en-US", { maximumFractionDigits: 12 });
+const written = (value) => value.toLocaleString(formatLocale() || "en-US", { maximumFractionDigits: 12 });
 
 export const formatDistance = (km, unit = "km") => `${written(fromKilometers(km, unit))} ${unit}`;
 
 export function formatDistanceLimits(option, unit = "km") {
   const { min, max } = distanceLimits(option, unit);
-  return `between ${written(min)} and ${written(max)} ${unit}`;
+  return { min: written(min), max: written(max), unit };
 }

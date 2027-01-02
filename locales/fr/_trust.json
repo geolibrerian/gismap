@@ -8516,5 +8516,4959 @@
       "status": "checked",
       "src": "7390e168ba46"
     }
+  },
+  "charting": {
+    "panel.eyebrow": {
+      "status": "checked",
+      "src": "5b555300b25d"
+    },
+    "panel.title": {
+      "status": "checked",
+      "src": "b0be3beb4da6"
+    },
+    "panel.intro": {
+      "status": "checked",
+      "src": "c8d3b73db1d8"
+    },
+    "panel.placement": {
+      "status": "checked",
+      "src": "4df9939944a7"
+    },
+    "panel.size": {
+      "status": "checked",
+      "src": "8f46090f46f7"
+    },
+    "panel.look": {
+      "status": "checked",
+      "src": "a0de5719f595"
+    },
+    "panel.colours": {
+      "status": "checked",
+      "src": "88f20221cac1"
+    },
+    "panel.match": {
+      "status": "checked",
+      "src": "d9c5f5e8130e"
+    },
+    "panel.neon": {
+      "status": "checked",
+      "src": "618484e2c549"
+    },
+    "panel.matchNote": {
+      "status": "checked",
+      "src": "d97588711f9e"
+    },
+    "panel.applied": {
+      "status": "checked",
+      "src": "0fba0c0b41e6"
+    },
+    "place.right": {
+      "status": "checked",
+      "src": "99722d597a59"
+    },
+    "place.left": {
+      "status": "checked",
+      "src": "5fa972f3d3ea"
+    },
+    "place.bottom": {
+      "status": "checked",
+      "src": "5323eaf73924"
+    },
+    "place.top": {
+      "status": "checked",
+      "src": "7ae3df5064d2"
+    },
+    "place.topMovable": {
+      "status": "checked",
+      "src": "bbcb6130a7b7"
+    },
+    "size.compact": {
+      "status": "checked",
+      "src": "99452646e34b"
+    },
+    "size.regular": {
+      "status": "checked",
+      "src": "b455784ab530"
+    },
+    "size.expanded": {
+      "status": "checked",
+      "src": "e72d5d8d0b16"
+    },
+    "look.auto": {
+      "status": "checked",
+      "src": "beb40e3bda44"
+    },
+    "look.standard": {
+      "status": "checked",
+      "src": "ef6691545d2c"
+    },
+    "look.futuristic": {
+      "status": "checked",
+      "src": "14c047d0fa06"
+    },
+    "title": {
+      "status": "checked",
+      "src": "90b290bfd70e"
+    },
+    "builder": {
+      "status": "checked",
+      "src": "e52c68291bbf"
+    },
+    "gallery": {
+      "status": "checked",
+      "src": "735a4730da05"
+    },
+    "galleryNote": {
+      "status": "checked",
+      "src": "8eb31a16078b"
+    },
+    "starters": {
+      "status": "checked",
+      "src": "f9b46b3a0f49"
+    },
+    "presets": {
+      "status": "checked",
+      "src": "b1726bed2201"
+    },
+    "source": {
+      "status": "checked",
+      "src": "364b0ebbdc69"
+    },
+    "untitledLayer": {
+      "status": "checked",
+      "src": "aed92de863f5"
+    },
+    "type": {
+      "status": "checked",
+      "src": "30e43125e8a0"
+    },
+    "groupBy": {
+      "status": "checked",
+      "src": "956a51f6b098"
+    },
+    "aggregation": {
+      "status": "checked",
+      "src": "749cfaf9af6c"
+    },
+    "value": {
+      "status": "checked",
+      "src": "ca4e5add8d54"
+    },
+    "scopeLabel": {
+      "status": "checked",
+      "src": "0e06a72935af"
+    },
+    "scope.filtered": {
+      "status": "checked",
+      "src": "17c32c2c014a"
+    },
+    "scope.all": {
+      "status": "checked",
+      "src": "eb51e8b87f4e"
+    },
+    "scope.view": {
+      "status": "checked",
+      "src": "51579388cc79"
+    },
+    "chartTitle": {
+      "status": "checked",
+      "src": "f11cdc8d1a1d"
+    },
+    "filter": {
+      "status": "checked",
+      "src": "2d74a125ef5b"
+    },
+    "optional": {
+      "status": "checked",
+      "src": "59be71333c96"
+    },
+    "filterNote": {
+      "status": "checked",
+      "src": "24a0b5306351"
+    },
+    "where": {
+      "status": "checked",
+      "src": "28f17db5f3f2"
+    },
+    "whereNote": {
+      "status": "checked",
+      "src": "f0e6c18d616c"
+    },
+    "to.panel": {
+      "status": "checked",
+      "src": "219f6a7e4f41"
+    },
+    "to.dashboard": {
+      "status": "checked",
+      "src": "8224ddb94dc9"
+    },
+    "to.map": {
+      "status": "checked",
+      "src": "99144f177caf"
+    },
+    "to.brief": {
+      "status": "checked",
+      "src": "be57a162d1a1"
+    },
+    "dest.panel": {
+      "status": "checked",
+      "src": "4516510bcdca"
+    },
+    "dest.map": {
+      "status": "checked",
+      "src": "60be9861750f"
+    },
+    "dest.brief": {
+      "status": "checked",
+      "src": "ac40ae1e8d41"
+    },
+    "dest.project": {
+      "status": "checked",
+      "src": "11453073e002"
+    },
+    "add.more": {
+      "status": "checked",
+      "src": "fe3e3031b0f0"
+    },
+    "add.panel": {
+      "status": "checked",
+      "src": "c495b95e5eb8"
+    },
+    "add.one": {
+      "status": "checked",
+      "src": "191b509dc1df"
+    },
+    "add.many": {
+      "status": "checked",
+      "src": "734d0fa38b07"
+    },
+    "add.none": {
+      "status": "checked",
+      "src": "ee63978fc3b6"
+    },
+    "added": {
+      "status": "checked",
+      "src": "2d57322aa132"
+    },
+    "chooseField": {
+      "status": "checked",
+      "src": "f1ceaf17a2ca"
+    },
+    "noGroup": {
+      "status": "checked",
+      "src": "0a9ecc9ae13e"
+    },
+    "noField": {
+      "status": "checked",
+      "src": "2535589b831a"
+    },
+    "chooseNumeric": {
+      "status": "checked",
+      "src": "30b7fc3934ce"
+    },
+    "noSize": {
+      "status": "checked",
+      "src": "cf0c4356ded8"
+    },
+    "bubble": {
+      "status": "checked",
+      "src": "bda748a704b4"
+    },
+    "measures": {
+      "status": "checked",
+      "src": "d0c016dfe005"
+    },
+    "measuresNote": {
+      "status": "checked",
+      "src": "7f90c0bb56c9"
+    },
+    "glyphLabel": {
+      "status": "checked",
+      "src": "0c1fed829340"
+    },
+    "glyph.standard": {
+      "status": "checked",
+      "src": "9b906c871fcb"
+    },
+    "glyph.svg": {
+      "status": "checked",
+      "src": "03113cbce7c5"
+    },
+    "glyph.html": {
+      "status": "checked",
+      "src": "8984a4d28857"
+    },
+    "anchor": {
+      "status": "checked",
+      "src": "252234cafcb0"
+    },
+    "overlap": {
+      "status": "checked",
+      "src": "1e9e108959e5"
+    },
+    "display": {
+      "status": "checked",
+      "src": "00e5849162ab"
+    },
+    "panelPlacement": {
+      "status": "checked",
+      "src": "85de5677d23c"
+    },
+    "panelSize": {
+      "status": "checked",
+      "src": "d24bc1b967d5"
+    },
+    "mapNote": {
+      "status": "checked",
+      "src": "b995531db5a1"
+    },
+    "loading": {
+      "status": "checked",
+      "src": "5f3a9f89928f"
+    },
+    "loadingNote": {
+      "status": "checked",
+      "src": "ae7a99147654"
+    },
+    "coverage": {
+      "status": "checked",
+      "src": "6459cdb48c9f"
+    },
+    "csv": {
+      "status": "checked",
+      "src": "a4023b89022f"
+    },
+    "noExport": {
+      "status": "checked",
+      "src": "dcd4e98bda89"
+    },
+    "configureFirst": {
+      "status": "checked",
+      "src": "3425f57b4f05"
+    },
+    "addFilter": {
+      "status": "checked",
+      "src": "3f62650de530"
+    },
+    "updating": {
+      "status": "checked",
+      "src": "1b71897d971a"
+    },
+    "updatingNote": {
+      "status": "checked",
+      "src": "9ff411c453e6"
+    },
+    "complete": {
+      "status": "checked",
+      "src": "a58f9ab70b18"
+    },
+    "completeEmpty": {
+      "status": "checked",
+      "src": "1cfbfbed8f22"
+    },
+    "partial": {
+      "status": "checked",
+      "src": "c2ca1fa0e3f8"
+    },
+    "selected_one": {
+      "status": "checked",
+      "src": "72e6eb2445bc"
+    },
+    "selected_other": {
+      "status": "checked",
+      "src": "5a964a42d770"
+    },
+    "unavailable": {
+      "status": "checked",
+      "src": "39d7016fe2e8"
+    },
+    "defaultTitle": {
+      "status": "checked",
+      "src": "86bbab82562a"
+    },
+    "start.spatial": {
+      "status": "checked",
+      "src": "31f0bb0ffcf0"
+    },
+    "start.spatialNote": {
+      "status": "checked",
+      "src": "3270b2548969"
+    },
+    "start.isometric": {
+      "status": "checked",
+      "src": "0b4129749096"
+    },
+    "start.custom": {
+      "status": "checked",
+      "src": "d77e9dae0608"
+    },
+    "start.customNote": {
+      "status": "checked",
+      "src": "3cc03dba3b60"
+    },
+    "data.loading": {
+      "status": "checked",
+      "src": "15998483da1c"
+    },
+    "data.added": {
+      "status": "checked",
+      "src": "269fbac5db5c"
+    },
+    "data.useExample": {
+      "status": "checked",
+      "src": "1882c2ad854a"
+    },
+    "data.failed": {
+      "status": "checked",
+      "src": "287f435a84b0"
+    },
+    "data.tutorial": {
+      "status": "checked",
+      "src": "ba56c7e8e618"
+    },
+    "data.steps": {
+      "status": "checked",
+      "src": "56e4c5b667b3"
+    },
+    "data.step1": {
+      "status": "checked",
+      "src": "e741a63bbc78"
+    },
+    "data.step1Note": {
+      "status": "checked",
+      "src": "9988f48f3a73"
+    },
+    "data.step2": {
+      "status": "checked",
+      "src": "f3443fe1b95a"
+    },
+    "data.step2Note": {
+      "status": "checked",
+      "src": "1a7490501651"
+    },
+    "data.step3": {
+      "status": "checked",
+      "src": "dc5c96c462ed"
+    },
+    "data.step3Note": {
+      "status": "checked",
+      "src": "d9644128da16"
+    },
+    "data.another": {
+      "status": "checked",
+      "src": "5f6aee04b3b6"
+    },
+    "data.title": {
+      "status": "checked",
+      "src": "2cf4c6938ae6"
+    },
+    "data.choose": {
+      "status": "checked",
+      "src": "29e11716d1c6"
+    },
+    "data.intro": {
+      "status": "checked",
+      "src": "6328ec643866"
+    },
+    "data.tutorialNote": {
+      "status": "checked",
+      "src": "c751c58c91d1"
+    },
+    "data.popular": {
+      "status": "checked",
+      "src": "2c264fc7b42b"
+    },
+    "data.popularNote": {
+      "status": "checked",
+      "src": "a46788eefc42"
+    },
+    "data.arcgis": {
+      "status": "checked",
+      "src": "51fedcc7b9e6"
+    },
+    "data.arcgisNote": {
+      "status": "checked",
+      "src": "8dc64df77728"
+    },
+    "data.url": {
+      "status": "checked",
+      "src": "ba0515d03de3"
+    },
+    "data.urlNote": {
+      "status": "checked",
+      "src": "b0c19770c102"
+    },
+    "data.file": {
+      "status": "checked",
+      "src": "092ddf50debc"
+    },
+    "data.fileNote": {
+      "status": "checked",
+      "src": "39f5ee5b3cb5"
+    },
+    "data.example": {
+      "status": "checked",
+      "src": "a48f6793a727"
+    },
+    "data.exampleNote": {
+      "status": "checked",
+      "src": "8adaa1368182"
+    },
+    "list.line-and-area": {
+      "status": "checked",
+      "src": "54c2f448361c"
+    },
+    "list.bar-and-column": {
+      "status": "checked",
+      "src": "2b96b1dee444"
+    },
+    "list.scatter-and-bubble": {
+      "status": "checked",
+      "src": "f805cbe49052"
+    },
+    "list.distribution-and-composition": {
+      "status": "checked",
+      "src": "07ec38a8e4bb"
+    },
+    "list.3d-charts": {
+      "status": "checked",
+      "src": "9c550ba7e3b7"
+    },
+    "list.map-charts": {
+      "status": "checked",
+      "src": "9969eddd86b6"
+    },
+    "list.custom-chart-builder": {
+      "status": "checked",
+      "src": "f8f0bb26df9e"
+    },
+    "list.bar-chart": {
+      "status": "checked",
+      "src": "e006cb3fc3d0"
+    },
+    "list.column-chart": {
+      "status": "checked",
+      "src": "d03c5399cec0"
+    },
+    "list.line-chart": {
+      "status": "checked",
+      "src": "22089151613f"
+    },
+    "list.area-chart": {
+      "status": "checked",
+      "src": "c79cf6b2b7a3"
+    },
+    "list.histogram": {
+      "status": "checked",
+      "src": "b32dc489fba8"
+    },
+    "list.scatterplot": {
+      "status": "checked",
+      "src": "a3b7a13039d0"
+    },
+    "list.bubble-chart": {
+      "status": "checked",
+      "src": "8fc5d10130a0"
+    },
+    "list.box-plot": {
+      "status": "checked",
+      "src": "e4d59eb4ea94"
+    },
+    "list.donut-chart": {
+      "status": "checked",
+      "src": "5469e4073bd4"
+    },
+    "list.metric-card": {
+      "status": "checked",
+      "src": "3875b57d846c"
+    },
+    "list.3d-bar-chart": {
+      "status": "checked",
+      "src": "53615f375050"
+    },
+    "list.3d-scatterplot": {
+      "status": "checked",
+      "src": "76eafe2e5cdb"
+    },
+    "list.count": {
+      "status": "checked",
+      "src": "37bac4952bec"
+    },
+    "list.sum": {
+      "status": "checked",
+      "src": "a21d7df04c33"
+    },
+    "list.average": {
+      "status": "checked",
+      "src": "b38ae2c5b845"
+    },
+    "list.min": {
+      "status": "checked",
+      "src": "dea79332147f"
+    },
+    "list.max": {
+      "status": "checked",
+      "src": "a1a5936d3b0f"
+    },
+    "list.feature-geometry": {
+      "status": "checked",
+      "src": "7084a92f3e7e"
+    },
+    "list.point": {
+      "status": "checked",
+      "src": "2fc0c524431a"
+    },
+    "list.line-midpoint": {
+      "status": "checked",
+      "src": "52292d39b5b9"
+    },
+    "list.polygon-interior": {
+      "status": "checked",
+      "src": "4911d0b9a2fa"
+    },
+    "list.polygon-centroid": {
+      "status": "checked",
+      "src": "94344092e73d"
+    },
+    "list.hide-overlap": {
+      "status": "checked",
+      "src": "ce1147a62bcd"
+    },
+    "list.cluster": {
+      "status": "checked",
+      "src": "c137a7f43e23"
+    },
+    "list.reposition": {
+      "status": "checked",
+      "src": "d70341a984de"
+    },
+    "list.progressive": {
+      "status": "checked",
+      "src": "c21bea0c6d59"
+    },
+    "list.all-features": {
+      "status": "checked",
+      "src": "808ce05268c8"
+    },
+    "list.clustered": {
+      "status": "checked",
+      "src": "838fdf6500f8"
+    },
+    "s.trend": {
+      "status": "checked",
+      "src": "386dfca1db91"
+    },
+    "s.trendNote": {
+      "status": "checked",
+      "src": "003c9a13c8ad"
+    },
+    "s.cumulative": {
+      "status": "checked",
+      "src": "f777212cb94f"
+    },
+    "s.cumulativeNote": {
+      "status": "checked",
+      "src": "363127a6c929"
+    },
+    "s.by": {
+      "status": "checked",
+      "src": "51f9710772c0"
+    },
+    "s.barNote": {
+      "status": "checked",
+      "src": "0e4f74557809"
+    },
+    "s.columnNote": {
+      "status": "checked",
+      "src": "eb1addf2cc65"
+    },
+    "s.box": {
+      "status": "checked",
+      "src": "5e49cbb1d4b2"
+    },
+    "s.boxNote": {
+      "status": "checked",
+      "src": "ff7bfcca33d1"
+    },
+    "s.histogram": {
+      "status": "checked",
+      "src": "22197a16c5a8"
+    },
+    "s.histogramNote": {
+      "status": "checked",
+      "src": "65b272e0c742"
+    },
+    "s.donut": {
+      "status": "checked",
+      "src": "166290b6e569"
+    },
+    "s.donutNote": {
+      "status": "checked",
+      "src": "cbe315d452aa"
+    },
+    "s.scatter": {
+      "status": "checked",
+      "src": "c573fdf6de8c"
+    },
+    "s.scatterNote": {
+      "status": "checked",
+      "src": "d5508def2543"
+    },
+    "s.bubble": {
+      "status": "checked",
+      "src": "f815efe9dbca"
+    },
+    "s.bubbleNote": {
+      "status": "checked",
+      "src": "34443b976ec8"
+    },
+    "s.scatter3d": {
+      "status": "checked",
+      "src": "8378a1f29c71"
+    },
+    "s.scatter3dNote": {
+      "status": "checked",
+      "src": "d4e45e765c96"
+    },
+    "s.bar3d": {
+      "status": "checked",
+      "src": "ce9f3b8c1ae2"
+    },
+    "s.bar3dNote": {
+      "status": "checked",
+      "src": "84b92ac30b4f"
+    },
+    "s.metric": {
+      "status": "checked",
+      "src": "c31f99b797b2"
+    },
+    "s.metricNote": {
+      "status": "checked",
+      "src": "3884d2b33b4a"
+    },
+    "s.mapBars": {
+      "status": "checked",
+      "src": "c61b020724a3"
+    },
+    "s.mapBarsNote": {
+      "status": "checked",
+      "src": "0f068f936070"
+    },
+    "s.mapLines": {
+      "status": "checked",
+      "src": "52d95d700362"
+    },
+    "s.mapLinesNote": {
+      "status": "checked",
+      "src": "28533bafe4f6"
+    },
+    "s.mapDonuts": {
+      "status": "checked",
+      "src": "76d8441ed22e"
+    },
+    "s.mapDonutsNote": {
+      "status": "checked",
+      "src": "287ad8e2efdd"
+    },
+    "noValue": {
+      "status": "checked",
+      "src": "4d1e59cca13d"
+    },
+    "untitled": {
+      "status": "checked",
+      "src": "7a4e89843d86"
+    },
+    "other": {
+      "status": "checked",
+      "src": "7b1202a856be"
+    },
+    "needGroup": {
+      "status": "checked",
+      "src": "31e72a7e0df0"
+    },
+    "needLayer": {
+      "status": "checked",
+      "src": "c3eebc7ebaf4"
+    },
+    "limited": {
+      "status": "checked",
+      "src": "629ce4d94a12"
+    },
+    "colour.categories": {
+      "status": "checked",
+      "src": "6beab61e133f"
+    },
+    "colour.classes": {
+      "status": "checked",
+      "src": "89fb84de45a0"
+    },
+    "colour.ramp": {
+      "status": "checked",
+      "src": "7101b8dff362"
+    },
+    "colour.symbol": {
+      "status": "checked",
+      "src": "f0b7e37da4b0"
+    },
+    "records": {
+      "status": "checked",
+      "src": "a94e7bcfcbed"
+    },
+    "box.median": {
+      "status": "checked",
+      "src": "daab7c435134"
+    },
+    "box.middle": {
+      "status": "checked",
+      "src": "fc54371370b6"
+    },
+    "box.range": {
+      "status": "checked",
+      "src": "833b2d737506"
+    },
+    "box.values": {
+      "status": "checked",
+      "src": "53b09e104f60"
+    },
+    "box.beyond": {
+      "status": "checked",
+      "src": "44b6f4589bac"
+    },
+    "library": {
+      "status": "checked",
+      "src": "7eb21ab428d5"
+    },
+    "scatter3dLabel": {
+      "status": "checked",
+      "src": "53b3cab8bd0b"
+    },
+    "bar3dLabel": {
+      "status": "checked",
+      "src": "770a9ad8f153"
+    },
+    "scatter3dNote": {
+      "status": "checked",
+      "src": "d52431c4716f"
+    },
+    "bar3dNote": {
+      "status": "checked",
+      "src": "1336bda561d5"
+    },
+    "noValues": {
+      "status": "checked",
+      "src": "13c731bc0f26"
+    },
+    "noValuesNote": {
+      "status": "checked",
+      "src": "4e3ef70f41b4"
+    },
+    "map.failed": {
+      "status": "checked",
+      "src": "bbf9b6af9808"
+    },
+    "tools.categories": {
+      "status": "checked",
+      "src": "1ec8cdba1a07"
+    },
+    "tools.show": {
+      "status": "checked",
+      "src": "0df6f1cad36c"
+    },
+    "tools.top": {
+      "status": "checked",
+      "src": "b7871f3c2437"
+    },
+    "tools.all": {
+      "status": "checked",
+      "src": "d2ad029fbdb7"
+    },
+    "tools.rest": {
+      "status": "checked",
+      "src": "05863ec2c378"
+    },
+    "tools.group": {
+      "status": "checked",
+      "src": "376122838223"
+    },
+    "tools.leaveOut": {
+      "status": "checked",
+      "src": "6c6f2d1cfcb7"
+    },
+    "tools.showAll": {
+      "status": "checked",
+      "src": "2150d8df37e4"
+    },
+    "stat.records": {
+      "status": "checked",
+      "src": "47a84e92d5b2"
+    },
+    "stat.sum": {
+      "status": "checked",
+      "src": "ea892b7924e7"
+    },
+    "stat.avg": {
+      "status": "checked",
+      "src": "d09bad097ead"
+    },
+    "stat.min": {
+      "status": "checked",
+      "src": "bcf77c50a61d"
+    },
+    "stat.max": {
+      "status": "checked",
+      "src": "18be56cdde7f"
+    },
+    "stat.matching": {
+      "status": "checked",
+      "src": "f8ab9c9eb310"
+    },
+    "stat.groups": {
+      "status": "checked",
+      "src": "39bbb719fa2b"
+    },
+    "stat.shown": {
+      "status": "checked",
+      "src": "542dbe75d501"
+    },
+    "stat.leading": {
+      "status": "checked",
+      "src": "9a9e5fcebb91"
+    },
+    "stat.leadingGroup": {
+      "status": "checked",
+      "src": "c5657a6cba64"
+    },
+    "leftOut_one": {
+      "status": "checked",
+      "src": "92dad4ae6af8"
+    },
+    "leftOut_other": {
+      "status": "checked",
+      "src": "7254024d917d"
+    },
+    "live.chooseLayer": {
+      "status": "checked",
+      "src": "282c8b97e1aa"
+    },
+    "live.noSource": {
+      "status": "checked",
+      "src": "681b7a0267fe"
+    },
+    "live.computing": {
+      "status": "checked",
+      "src": "eaf51e5cdd14"
+    },
+    "live.applying": {
+      "status": "checked",
+      "src": "29bf38fbc5de"
+    },
+    "live.matching": {
+      "status": "checked",
+      "src": "f1f352a3f207"
+    },
+    "live.active": {
+      "status": "checked",
+      "src": "0a85e4668f69"
+    },
+    "live.hint": {
+      "status": "checked",
+      "src": "575fb0caebaa"
+    },
+    "live.linked": {
+      "status": "checked",
+      "src": "8e24dba6cd24"
+    },
+    "live.clear": {
+      "status": "checked",
+      "src": "9ca574c22041"
+    },
+    "live.record": {
+      "status": "checked",
+      "src": "b7c480b951a0"
+    },
+    "v.tooMany": {
+      "status": "checked",
+      "src": "de8e5f010306"
+    },
+    "v.theField": {
+      "status": "checked",
+      "src": "faf242c9ba55"
+    },
+    "v.polygons": {
+      "status": "checked",
+      "src": "ae0e0551889b"
+    },
+    "v.groups": {
+      "status": "checked",
+      "src": "f6df1cfa7b4d"
+    },
+    "v.height": {
+      "status": "checked",
+      "src": "cb51f59b4d68"
+    },
+    "v.heightNumeric": {
+      "status": "checked",
+      "src": "ebc86e790baf"
+    },
+    "v.none": {
+      "status": "checked",
+      "src": "2ce2a7900e85"
+    },
+    "v.terrace": {
+      "status": "checked",
+      "src": "b547444d85ec"
+    },
+    "v.weight": {
+      "status": "checked",
+      "src": "283b97bb1218"
+    },
+    "frame.settings": {
+      "status": "checked",
+      "src": "74a883a037bc"
+    },
+    "frame.collapse": {
+      "status": "checked",
+      "src": "8ad80bc1bbac"
+    },
+    "frame.drag": {
+      "status": "checked",
+      "src": "b10a39628071"
+    },
+    "frame.navigation": {
+      "status": "checked",
+      "src": "973e8bd1f223"
+    },
+    "frame.tabs": {
+      "status": "checked",
+      "src": "f179c86e8436"
+    },
+    "frame.collapseBottom": {
+      "status": "checked",
+      "src": "5c01037a60a9"
+    },
+    "frame.resizeBottom": {
+      "status": "checked",
+      "src": "5ea2a9f699f2"
+    }
+  },
+  "printing": {
+    "eyebrow": {
+      "status": "checked",
+      "src": "380b174d32de"
+    },
+    "title": {
+      "status": "checked",
+      "src": "f3ffbb5be07a"
+    },
+    "template": {
+      "status": "checked",
+      "src": "86b531798d5d"
+    },
+    "full": {
+      "status": "checked",
+      "src": "39f9a93f02d0"
+    },
+    "exitFull": {
+      "status": "checked",
+      "src": "6687b04a647f"
+    },
+    "preview": {
+      "status": "checked",
+      "src": "39a278eef141"
+    },
+    "capturing": {
+      "status": "checked",
+      "src": "17cf1eaf57c8"
+    },
+    "pageTitle": {
+      "status": "checked",
+      "src": "7e8cd2056da7"
+    },
+    "subtitle": {
+      "status": "checked",
+      "src": "383cd6c0b871"
+    },
+    "description": {
+      "status": "checked",
+      "src": "6caae128296b"
+    },
+    "marginBorder": {
+      "status": "checked",
+      "src": "cf58f0aaa3e1"
+    },
+    "margin": {
+      "status": "checked",
+      "src": "2bf63d817630"
+    },
+    "marginColour": {
+      "status": "checked",
+      "src": "6aa480f9233f"
+    },
+    "border": {
+      "status": "checked",
+      "src": "3b4bdff339e9"
+    },
+    "borderColour": {
+      "status": "checked",
+      "src": "6c9e0b997bed"
+    },
+    "inches": {
+      "status": "checked",
+      "src": "926a820e2a1b"
+    },
+    "pageSize": {
+      "status": "checked",
+      "src": "c3af61894fbb"
+    },
+    "qr": {
+      "status": "checked",
+      "src": "f5cb68c3d794"
+    },
+    "north": {
+      "status": "checked",
+      "src": "f1336ec87de4"
+    },
+    "scale": {
+      "status": "checked",
+      "src": "6f1bb103eba0"
+    },
+    "links": {
+      "status": "checked",
+      "src": "26a0a3f81fcc"
+    },
+    "geo": {
+      "status": "checked",
+      "src": "b4030df0941c"
+    },
+    "flatten": {
+      "status": "checked",
+      "src": "32c1063acb41"
+    },
+    "noQr": {
+      "status": "checked",
+      "src": "d310608d7151"
+    },
+    "images": {
+      "status": "checked",
+      "src": "c856e947527a"
+    },
+    "imagesNote": {
+      "status": "checked",
+      "src": "5b1b945aa4e4"
+    },
+    "addImages": {
+      "status": "checked",
+      "src": "4f6ff1e1cc88"
+    },
+    "pages": {
+      "status": "checked",
+      "src": "9046da16aea9"
+    },
+    "currentView": {
+      "status": "checked",
+      "src": "75ce2db8ece2"
+    },
+    "perBookmark": {
+      "status": "checked",
+      "src": "428b7482dc6e"
+    },
+    "followNote": {
+      "status": "checked",
+      "src": "30b665d139cf"
+    },
+    "smart": {
+      "status": "checked",
+      "src": "ca1fcfeefcc4"
+    },
+    "pdf": {
+      "status": "checked",
+      "src": "6183be0883d2"
+    },
+    "notReady": {
+      "status": "checked",
+      "src": "6039a8a12f11"
+    },
+    "geoOff": {
+      "status": "checked",
+      "src": "df82df657a2d"
+    },
+    "geoBookmarks": {
+      "status": "checked",
+      "src": "73fe1b7cdcd7"
+    },
+    "geoTilted": {
+      "status": "checked",
+      "src": "00a9b7ca358e"
+    },
+    "geoWide": {
+      "status": "checked",
+      "src": "0e87fe64b3ae"
+    },
+    "geoOn": {
+      "status": "checked",
+      "src": "a92a58daf23e"
+    },
+    "status": {
+      "status": "checked",
+      "src": "8d5f68ab3e0e"
+    },
+    "position": {
+      "status": "checked",
+      "src": "6d031af10da7"
+    },
+    "size": {
+      "status": "checked",
+      "src": "1af851907331"
+    },
+    "opacity": {
+      "status": "checked",
+      "src": "6062652e10dd"
+    },
+    "remove": {
+      "status": "checked",
+      "src": "c3812fc4acb8"
+    },
+    "tooLarge": {
+      "status": "checked",
+      "src": "8e2fb8640293"
+    },
+    "notImage": {
+      "status": "checked",
+      "src": "5dd0de0c83d4"
+    },
+    "onePage": {
+      "status": "checked",
+      "src": "16dc8647d808"
+    },
+    "bookmarksNote": {
+      "status": "checked",
+      "src": "5f47588a7b06"
+    },
+    "making": {
+      "status": "checked",
+      "src": "7d10e7be73d9"
+    },
+    "rendering": {
+      "status": "checked",
+      "src": "9ac95e446ed3"
+    },
+    "bookmarkFirst": {
+      "status": "checked",
+      "src": "2f870ea6882c"
+    },
+    "pageOf": {
+      "status": "checked",
+      "src": "b4e5d12e9700"
+    },
+    "ready_one": {
+      "status": "checked",
+      "src": "b5d51afca908"
+    },
+    "ready_other": {
+      "status": "checked",
+      "src": "6ca962627e84"
+    },
+    "map": {
+      "status": "checked",
+      "src": "be176b0015c4"
+    },
+    "layers": {
+      "status": "checked",
+      "src": "0bcd66e677f4"
+    },
+    "layer": {
+      "status": "checked",
+      "src": "ac9ffcb2bf47"
+    },
+    "legend": {
+      "status": "checked",
+      "src": "7482e374b5bd"
+    },
+    "centre": {
+      "status": "checked",
+      "src": "45c19322f7b9"
+    },
+    "notes": {
+      "status": "checked",
+      "src": "8a7525b1492f"
+    },
+    "openLive": {
+      "status": "checked",
+      "src": "2e1391833a2a"
+    },
+    "scanLive": {
+      "status": "checked",
+      "src": "8f93c95cfff1"
+    },
+    "madeWith": {
+      "status": "checked",
+      "src": "dc3c1dc6e839"
+    },
+    "describe": {
+      "status": "checked",
+      "src": "a61a9910a084"
+    },
+    "key.single": {
+      "status": "checked",
+      "src": "4c93327e69f0"
+    },
+    "key.categories": {
+      "status": "checked",
+      "src": "b8b1d894c683"
+    },
+    "key.categoriesBy": {
+      "status": "checked",
+      "src": "2ba8a8797d9d"
+    },
+    "key.classes": {
+      "status": "checked",
+      "src": "9f56d416690c"
+    },
+    "key.classesBy": {
+      "status": "checked",
+      "src": "bf662d8bb373"
+    },
+    "key.heat": {
+      "status": "checked",
+      "src": "c699e6e144c3"
+    },
+    "key.filter": {
+      "status": "checked",
+      "src": "17241bbbbee6"
+    },
+    "key.local": {
+      "status": "checked",
+      "src": "6237069d4614"
+    },
+    "list.branded-landscape": {
+      "status": "checked",
+      "src": "3d4eb86f4fb3"
+    },
+    "list.the-classic-gismap-online-page-framed-map-layer-key-centre-a": {
+      "status": "checked",
+      "src": "c5e763eaa11b"
+    },
+    "list.full-bleed-map": {
+      "status": "checked",
+      "src": "2656f6fdc813"
+    },
+    "list.edge-to-edge-map-with-a-title-plate-scale-north-arrow-and-qr": {
+      "status": "checked",
+      "src": "b493597969c2"
+    },
+    "list.portrait-report": {
+      "status": "checked",
+      "src": "c0637ad5b050"
+    },
+    "list.letter-portrait-title-map-a-short-description-and-a-legend": {
+      "status": "checked",
+      "src": "da10c98cead0"
+    },
+    "list.poster-tabloid": {
+      "status": "checked",
+      "src": "4ce47297d16a"
+    },
+    "list.11-17-in-portrait-with-a-large-title-and-a-legend-strip": {
+      "status": "checked",
+      "src": "aac45a62ed9b"
+    },
+    "list.wall-map-24-36": {
+      "status": "checked",
+      "src": "68e1d05eb01c"
+    },
+    "list.24-36-in-portrait-poster-large-title-big-map-and-a-legend-st": {
+      "status": "checked",
+      "src": "751bc6c14840"
+    },
+    "list.square-wall-map-36-36": {
+      "status": "checked",
+      "src": "fa8f1ecd03c1"
+    },
+    "list.36-36-in-square-print-with-a-large-title-map-and-legend-stri": {
+      "status": "checked",
+      "src": "01340007de95"
+    },
+    "list.field-sheet": {
+      "status": "checked",
+      "src": "949f7b5d321e"
+    },
+    "list.map-with-coordinate-ticks-scale-bar-and-north-arrow-plus-rul": {
+      "status": "checked",
+      "src": "00465e283a61"
+    },
+    "list.briefing-slide-16-9": {
+      "status": "checked",
+      "src": "787611a3e845"
+    },
+    "list.widescreen-title-band-and-map-sized-for-presentations-and-sc": {
+      "status": "checked",
+      "src": "211321916405"
+    },
+    "list.map-with-images": {
+      "status": "checked",
+      "src": "d215a9c8b5bf"
+    },
+    "list.a-framed-map-you-can-place-your-own-images-on-logos-photos-i": {
+      "status": "checked",
+      "src": "13bbffde4301"
+    },
+    "list.top-left": {
+      "status": "checked",
+      "src": "fb7cfe6a8008"
+    },
+    "list.top": {
+      "status": "checked",
+      "src": "28720365c5e7"
+    },
+    "list.top-right": {
+      "status": "checked",
+      "src": "91ff0d6ebe41"
+    },
+    "list.left": {
+      "status": "checked",
+      "src": "360f84035942"
+    },
+    "list.center": {
+      "status": "checked",
+      "src": "f179a509d32b"
+    },
+    "list.right": {
+      "status": "checked",
+      "src": "27042f4e6eca"
+    },
+    "list.bottom-left": {
+      "status": "checked",
+      "src": "fb44cf1147f3"
+    },
+    "list.bottom": {
+      "status": "checked",
+      "src": "be9b7607e070"
+    },
+    "list.bottom-right": {
+      "status": "checked",
+      "src": "7e045e0b35be"
+    }
+  },
+  "spatial": {
+    "failed": {
+      "status": "checked",
+      "src": "a65102508e97"
+    },
+    "failedHelp": {
+      "status": "checked",
+      "src": "ee54a9390868"
+    },
+    "tools": {
+      "status": "checked",
+      "src": "ea93d6a262ec"
+    },
+    "title": {
+      "status": "checked",
+      "src": "e1f43515a46d"
+    },
+    "analysis": {
+      "status": "checked",
+      "src": "e70d8eb90500"
+    },
+    "input": {
+      "status": "checked",
+      "src": "36ecb4f86691"
+    },
+    "overlay": {
+      "status": "checked",
+      "src": "2af93aeb435d"
+    },
+    "studyArea": {
+      "status": "checked",
+      "src": "5a36b47eb396"
+    },
+    "draw": {
+      "status": "checked",
+      "src": "4efdf0c31b98"
+    },
+    "clear": {
+      "status": "checked",
+      "src": "83b12c2216ef"
+    },
+    "outputName": {
+      "status": "checked",
+      "src": "9bfc6dc8aff6"
+    },
+    "outputPlaceholder": {
+      "status": "checked",
+      "src": "20be024cb0ae"
+    },
+    "run": {
+      "status": "checked",
+      "src": "13bf9faf62ff"
+    },
+    "cancel": {
+      "status": "checked",
+      "src": "19766ed6ccb2"
+    },
+    "privacy": {
+      "status": "checked",
+      "src": "d5c82b131ec3"
+    },
+    "none": {
+      "status": "checked",
+      "src": "dc937b598926"
+    },
+    "drawings": {
+      "status": "checked",
+      "src": "460c082def1b"
+    },
+    "unit": {
+      "status": "checked",
+      "src": "70b6261a1bbc"
+    },
+    "drawn": {
+      "status": "checked",
+      "src": "f63d18ee3968"
+    },
+    "pick": {
+      "status": "checked",
+      "src": "ae8f2b02187f"
+    },
+    "accepts": {
+      "status": "checked",
+      "src": "487acb092d48"
+    },
+    "running": {
+      "status": "checked",
+      "src": "46c541363b02"
+    },
+    "checked": {
+      "status": "checked",
+      "src": "94ba51aade98"
+    },
+    "complete": {
+      "status": "checked",
+      "src": "887b4c35ad12"
+    },
+    "incomplete": {
+      "status": "checked",
+      "src": "00caef8409f2"
+    },
+    "useInput": {
+      "status": "checked",
+      "src": "046228c32199"
+    },
+    "useOverlay": {
+      "status": "checked",
+      "src": "cca36550d5ed"
+    },
+    "table": {
+      "status": "checked",
+      "src": "16d1c9050a0b"
+    },
+    "save": {
+      "status": "checked",
+      "src": "3a4ef15311d1"
+    },
+    "cancelled": {
+      "status": "checked",
+      "src": "460d1eb3eb48"
+    },
+    "doneDrawing": {
+      "status": "checked",
+      "src": "892791333637"
+    },
+    "hint.point": {
+      "status": "checked",
+      "src": "7e0482894201"
+    },
+    "hint.many": {
+      "status": "checked",
+      "src": "ced1ce3a7821"
+    },
+    "hint.rectangle": {
+      "status": "checked",
+      "src": "aa91cb679bbc"
+    },
+    "list.point": {
+      "status": "checked",
+      "src": "2fc0c524431a"
+    },
+    "list.line": {
+      "status": "checked",
+      "src": "d7852cd0d245"
+    },
+    "list.polygon": {
+      "status": "checked",
+      "src": "0ef705dd99da"
+    },
+    "list.rectangle": {
+      "status": "checked",
+      "src": "0306996228eb"
+    },
+    "list.points": {
+      "status": "checked",
+      "src": "77deabe238de"
+    },
+    "list.kilometers": {
+      "status": "checked",
+      "src": "357025c97a7b"
+    },
+    "list.meters": {
+      "status": "checked",
+      "src": "efd2ff93442f"
+    },
+    "list.miles": {
+      "status": "checked",
+      "src": "a1161f6445c6"
+    },
+    "list.feet": {
+      "status": "checked",
+      "src": "c59e96abc485"
+    },
+    "list.preparing-overlay": {
+      "status": "checked",
+      "src": "a184cbcf8bf2"
+    },
+    "list.finding-candidates": {
+      "status": "checked",
+      "src": "05afe5f11bbf"
+    },
+    "list.checking-candidates": {
+      "status": "checked",
+      "src": "5504e520f69c"
+    },
+    "list.writing-result": {
+      "status": "checked",
+      "src": "7a41e50bae2c"
+    },
+    "list.adding-layer": {
+      "status": "checked",
+      "src": "14b652fc9d3f"
+    },
+    "list.measure": {
+      "status": "checked",
+      "src": "ebf940f2b3ea"
+    },
+    "list.shape": {
+      "status": "checked",
+      "src": "e0e492707f85"
+    },
+    "list.overlay": {
+      "status": "checked",
+      "src": "2af93aeb435d"
+    },
+    "list.measure-area-and-length": {
+      "status": "checked",
+      "src": "c324dc968d68"
+    },
+    "list.adds-area-km2-and-length-km-to-each-feature-and-reports-the": {
+      "status": "checked",
+      "src": "9efe8eae41b8"
+    },
+    "list.buffer": {
+      "status": "checked",
+      "src": "e44193fd2d21"
+    },
+    "list.a-zone-around-each-feature": {
+      "status": "checked",
+      "src": "ea76d1790b76"
+    },
+    "list.distance": {
+      "status": "checked",
+      "src": "b7bdf7a2d6e7"
+    },
+    "list.dissolve": {
+      "status": "checked",
+      "src": "8bb135de011f"
+    },
+    "list.merges-polygons-optionally-only-those-sharing-a-field-value": {
+      "status": "checked",
+      "src": "9a73d7d83275"
+    },
+    "list.field-optional": {
+      "status": "checked",
+      "src": "682b8d5b37e9"
+    },
+    "list.centroids": {
+      "status": "checked",
+      "src": "4228d22471a6"
+    },
+    "list.the-centre-point-of-each-feature": {
+      "status": "checked",
+      "src": "054f9360db0d"
+    },
+    "list.convex-hull": {
+      "status": "checked",
+      "src": "a47feb6b2ffc"
+    },
+    "list.the-smallest-convex-polygon-around-all-features": {
+      "status": "checked",
+      "src": "6936717371db"
+    },
+    "list.bounding-box": {
+      "status": "checked",
+      "src": "c1af2bd9fa64"
+    },
+    "list.the-rectangle-around-all-features": {
+      "status": "checked",
+      "src": "e6cfb2f24d9f"
+    },
+    "list.simplify": {
+      "status": "checked",
+      "src": "7102ac344b4a"
+    },
+    "list.removes-vertices-tolerance-is-in-degrees": {
+      "status": "checked",
+      "src": "f628b9af9fb2"
+    },
+    "list.tolerance-degrees": {
+      "status": "checked",
+      "src": "7335de2c93fc"
+    },
+    "list.voronoi-polygons": {
+      "status": "checked",
+      "src": "01b781a2fc96"
+    },
+    "list.the-area-closest-to-each-point": {
+      "status": "checked",
+      "src": "300875ada7e4"
+    },
+    "list.k-means-clusters": {
+      "status": "checked",
+      "src": "839156622f97"
+    },
+    "list.assigns-each-point-a-cluster-number": {
+      "status": "checked",
+      "src": "5f52d2c3270f"
+    },
+    "list.clusters": {
+      "status": "checked",
+      "src": "92d5e4c5cd37"
+    },
+    "list.density-clusters": {
+      "status": "checked",
+      "src": "2a4ec606672e"
+    },
+    "list.groups-nearby-points-the-rest-are-marked-as-noise": {
+      "status": "checked",
+      "src": "6d776e1bbb29"
+    },
+    "list.maximum-distance": {
+      "status": "checked",
+      "src": "84729943b395"
+    },
+    "list.minimum-points": {
+      "status": "checked",
+      "src": "1d4bb2b72b70"
+    },
+    "list.hexagon-binning": {
+      "status": "checked",
+      "src": "d1a9827ccd42"
+    },
+    "list.summarises-points-in-hexagons-h3-cells-or-a-grid-of-a-chosen": {
+      "status": "checked",
+      "src": "296f28df856d"
+    },
+    "list.method": {
+      "status": "checked",
+      "src": "52a0f9b65b27"
+    },
+    "list.h3-global-grid": {
+      "status": "checked",
+      "src": "719e81724b47"
+    },
+    "list.custom-hexagon-size": {
+      "status": "checked",
+      "src": "48427e5383e5"
+    },
+    "list.h3-resolution": {
+      "status": "checked",
+      "src": "1b206cc4a90d"
+    },
+    "list.hexagon-side": {
+      "status": "checked",
+      "src": "6ad5aa23e551"
+    },
+    "list.statistic": {
+      "status": "checked",
+      "src": "855c126e96f9"
+    },
+    "list.point-count": {
+      "status": "checked",
+      "src": "145269fecd9c"
+    },
+    "list.points-per-km": {
+      "status": "checked",
+      "src": "0039a94147d9"
+    },
+    "list.sum-of-a-field": {
+      "status": "checked",
+      "src": "bc5551103c11"
+    },
+    "list.mean-of-a-field": {
+      "status": "checked",
+      "src": "67a3ee1acbe1"
+    },
+    "list.minimum-of-a-field": {
+      "status": "checked",
+      "src": "c1c63c4d1a88"
+    },
+    "list.maximum-of-a-field": {
+      "status": "checked",
+      "src": "6a159732ad57"
+    },
+    "list.numeric-field": {
+      "status": "checked",
+      "src": "e7d0a240cde4"
+    },
+    "list.features": {
+      "status": "checked",
+      "src": "5697d03daef4"
+    },
+    "list.whole-layer": {
+      "status": "checked",
+      "src": "56b9c585da8a"
+    },
+    "list.in-the-current-map-view": {
+      "status": "checked",
+      "src": "ce731df87d90"
+    },
+    "list.keep-empty-cells": {
+      "status": "checked",
+      "src": "00a69f0eef8c"
+    },
+    "list.show-in-3d": {
+      "status": "checked",
+      "src": "bb014a51cb97"
+    },
+    "list.random-points-from-a-value": {
+      "status": "checked",
+      "src": "998058fdd76d"
+    },
+    "list.places-one-random-point-per-amount-of-a-numeric-field-such-a": {
+      "status": "checked",
+      "src": "964a3188e7c3"
+    },
+    "list.amount-per-point-blank-about-10-000-points": {
+      "status": "checked",
+      "src": "cc7892ef2c32"
+    },
+    "list.random-seed": {
+      "status": "checked",
+      "src": "8a91c3ae834f"
+    },
+    "list.nearest-feature": {
+      "status": "checked",
+      "src": "ea67344df941"
+    },
+    "list.adds-the-nearest-overlay-point-and-its-distance": {
+      "status": "checked",
+      "src": "0ca3aca716d2"
+    },
+    "list.select-by-location": {
+      "status": "checked",
+      "src": "1968eb678274"
+    },
+    "list.keeps-features-that-touch-the-overlay": {
+      "status": "checked",
+      "src": "fee1638103f3"
+    },
+    "list.spatial-join": {
+      "status": "checked",
+      "src": "ec4195a42a20"
+    },
+    "list.copies-the-fields-of-the-first-overlay-feature-each-feature": {
+      "status": "checked",
+      "src": "5ae358dca049"
+    },
+    "list.count-points-in-polygons": {
+      "status": "checked",
+      "src": "7ff57e65b46e"
+    },
+    "list.adds-point-count-to-each-polygon": {
+      "status": "checked",
+      "src": "0f72fd4ed0eb"
+    },
+    "list.clip": {
+      "status": "checked",
+      "src": "82337888d764"
+    },
+    "list.keeps-the-parts-of-polygons-inside-the-overlay": {
+      "status": "checked",
+      "src": "3e3716ffbdf6"
+    },
+    "list.erase": {
+      "status": "checked",
+      "src": "511a2da097fa"
+    },
+    "list.removes-the-parts-of-polygons-inside-the-overlay": {
+      "status": "checked",
+      "src": "a7f65b313b4c"
+    },
+    "need.source": {
+      "status": "checked",
+      "src": "b1b27790ee88"
+    },
+    "need.any": {
+      "status": "checked",
+      "src": "10461b552288"
+    },
+    "need.point": {
+      "status": "checked",
+      "src": "6bc90e942e93"
+    },
+    "need.polygon": {
+      "status": "checked",
+      "src": "b6c3b741ad5c"
+    },
+    "need.between": {
+      "status": "checked",
+      "src": "b2a48f8c58cd"
+    },
+    "need.betweenUnit": {
+      "status": "checked",
+      "src": "e3c71bc61678"
+    },
+    "need.whole": {
+      "status": "checked",
+      "src": "93fe8f5bbdf3"
+    },
+    "need.overlay": {
+      "status": "checked",
+      "src": "50b62f60e73b"
+    },
+    "need.overlayFor": {
+      "status": "checked",
+      "src": "89daa73fed26"
+    },
+    "need.field": {
+      "status": "checked",
+      "src": "3fa36b5b6711"
+    },
+    "need.hull": {
+      "status": "checked",
+      "src": "8e3909d2b15b"
+    },
+    "need.voronoi": {
+      "status": "checked",
+      "src": "fc63f71b53ed"
+    },
+    "need.clusters": {
+      "status": "checked",
+      "src": "95aa58441b40"
+    },
+    "need.vector": {
+      "status": "checked",
+      "src": "6e90d8bdb73c"
+    },
+    "need.view": {
+      "status": "checked",
+      "src": "85186d0d63b5"
+    },
+    "need.smaller": {
+      "status": "checked",
+      "src": "3181c5884619"
+    },
+    "need.drawings": {
+      "status": "checked",
+      "src": "705997dd5b1d"
+    },
+    "need.complete": {
+      "status": "checked",
+      "src": "00b4e8352bee"
+    },
+    "thatLayer": {
+      "status": "checked",
+      "src": "080d7250ff78"
+    },
+    "library": {
+      "status": "checked",
+      "src": "6e1c4666c8bc"
+    },
+    "libraryH3": {
+      "status": "checked",
+      "src": "840892dba8ce"
+    },
+    "done.measure": {
+      "status": "checked",
+      "src": "4ec6aa01a40d"
+    },
+    "done.buffer": {
+      "status": "checked",
+      "src": "c4f53277a62d"
+    },
+    "done.dissolve": {
+      "status": "checked",
+      "src": "b9367643b110"
+    },
+    "done.centroid": {
+      "status": "checked",
+      "src": "b01d806c8835"
+    },
+    "done.hull": {
+      "status": "checked",
+      "src": "ff73e0c10ce0"
+    },
+    "done.envelope": {
+      "status": "checked",
+      "src": "d5e917b5eef2"
+    },
+    "done.simplify": {
+      "status": "checked",
+      "src": "6923b26e302b"
+    },
+    "done.voronoi": {
+      "status": "checked",
+      "src": "8e00ded3359c"
+    },
+    "done.kmeans": {
+      "status": "checked",
+      "src": "67c3641501cc"
+    },
+    "done.dbscan": {
+      "status": "checked",
+      "src": "fcc25b22eef7"
+    },
+    "done.nearest": {
+      "status": "checked",
+      "src": "1e189fd554b0"
+    },
+    "done.select": {
+      "status": "checked",
+      "src": "5f0749968493"
+    },
+    "done.join": {
+      "status": "checked",
+      "src": "cf57c92ecc40"
+    },
+    "done.count": {
+      "status": "checked",
+      "src": "101b7dc0adea"
+    },
+    "done.clip": {
+      "status": "checked",
+      "src": "6188705b28a1"
+    },
+    "done.erase": {
+      "status": "checked",
+      "src": "3100b2c8fdef"
+    },
+    "done.near": {
+      "status": "checked",
+      "src": "1b3f0bdd7371"
+    },
+    "done.noLayer": {
+      "status": "checked",
+      "src": "6c01eecf5390"
+    },
+    "done.empty": {
+      "status": "checked",
+      "src": "da5d7fef94fd"
+    },
+    "resultName": {
+      "status": "checked",
+      "src": "f3894f1d1b4a"
+    },
+    "resultIncomplete": {
+      "status": "checked",
+      "src": "ff49e678d0ee"
+    },
+    "theDrawings": {
+      "status": "checked",
+      "src": "3d030d600d57"
+    },
+    "partial.made": {
+      "status": "checked",
+      "src": "33e574a27931"
+    },
+    "partial.used": {
+      "status": "checked",
+      "src": "9ddef310cd52"
+    },
+    "partial.usedOf": {
+      "status": "checked",
+      "src": "3e397225bcd6"
+    },
+    "partial.usedOver": {
+      "status": "checked",
+      "src": "86ad3977bb05"
+    },
+    "partial.viewUsed": {
+      "status": "checked",
+      "src": "5bddae70248e"
+    },
+    "partial.viewOf": {
+      "status": "checked",
+      "src": "69372a20c02f"
+    },
+    "partial.viewOver": {
+      "status": "checked",
+      "src": "b07425f31f63"
+    },
+    "partial.fixView": {
+      "status": "checked",
+      "src": "63ad43eaea21"
+    },
+    "partial.fix": {
+      "status": "checked",
+      "src": "2aad77bdef4a"
+    },
+    "note.copy": {
+      "status": "checked",
+      "src": "b407a0d2ae97"
+    },
+    "note.copySimple": {
+      "status": "checked",
+      "src": "cb31f842b310"
+    },
+    "note.whole": {
+      "status": "checked",
+      "src": "33c094aa004e"
+    },
+    "note.flat": {
+      "status": "checked",
+      "src": "64077c974dc8"
+    },
+    "note.tilt": {
+      "status": "checked",
+      "src": "99d3759533cb"
+    },
+    "note.no3d": {
+      "status": "checked",
+      "src": "f0ae8529d7f0"
+    },
+    "note.unstyled": {
+      "status": "checked",
+      "src": "cc39e3dc5633"
+    },
+    "n.point_one": {
+      "status": "checked",
+      "src": "bfca5c2fa18a"
+    },
+    "n.point_other": {
+      "status": "checked",
+      "src": "5bb5ef8bd4d5"
+    },
+    "n.hexagon_one": {
+      "status": "checked",
+      "src": "81618ee1736d"
+    },
+    "n.hexagon_other": {
+      "status": "checked",
+      "src": "d053fa99f714"
+    },
+    "n.emptyCell_one": {
+      "status": "checked",
+      "src": "1a596ec29ad2"
+    },
+    "n.emptyCell_other": {
+      "status": "checked",
+      "src": "fd09533328ff"
+    },
+    "n.randomPoint_one": {
+      "status": "checked",
+      "src": "90770e13737a"
+    },
+    "n.randomPoint_other": {
+      "status": "checked",
+      "src": "2608f40d31c1"
+    },
+    "n.polygon_one": {
+      "status": "checked",
+      "src": "a91f3ac00608"
+    },
+    "n.polygon_other": {
+      "status": "checked",
+      "src": "5d88febd41fe"
+    },
+    "hex.needsField": {
+      "status": "checked",
+      "src": "1491db569b4c"
+    },
+    "hex.noField": {
+      "status": "checked",
+      "src": "d13306697bde"
+    },
+    "hex.resolution": {
+      "status": "checked",
+      "src": "5a617df25bfb"
+    },
+    "hex.study": {
+      "status": "checked",
+      "src": "458190b0650e"
+    },
+    "hex.outside": {
+      "status": "checked",
+      "src": "a0e2ceb967ef"
+    },
+    "hex.invalid": {
+      "status": "checked",
+      "src": "6998ce7a47c1"
+    },
+    "hex.tooManyH3": {
+      "status": "checked",
+      "src": "46e9eb267573"
+    },
+    "hex.tooManyH3Empty": {
+      "status": "checked",
+      "src": "d79fe2e4dd6e"
+    },
+    "hex.tooMany": {
+      "status": "checked",
+      "src": "f1cb37801c5a"
+    },
+    "hex.tooManyEmpty": {
+      "status": "checked",
+      "src": "b868b2033513"
+    },
+    "hex.side": {
+      "status": "checked",
+      "src": "18c25c0f5061"
+    },
+    "hex.scaleH3": {
+      "status": "checked",
+      "src": "ef47e294485d"
+    },
+    "hex.scale": {
+      "status": "checked",
+      "src": "52bc608fa077"
+    },
+    "hex.badCoordinates": {
+      "status": "checked",
+      "src": "24391b717965"
+    },
+    "hex.outsideArea": {
+      "status": "checked",
+      "src": "a62f3c44bd08"
+    },
+    "hex.outsideGrid": {
+      "status": "checked",
+      "src": "acbbd1403ac3"
+    },
+    "hex.noNumber": {
+      "status": "checked",
+      "src": "9cc0d0e833c3"
+    },
+    "hex.summary": {
+      "status": "checked",
+      "src": "c36a2c6f0f22"
+    },
+    "hex.summaryEmpty": {
+      "status": "checked",
+      "src": "2abb55f48a7e"
+    },
+    "hex.many": {
+      "status": "checked",
+      "src": "903625e6b728"
+    },
+    "skipped": {
+      "status": "checked",
+      "src": "8643f31593c0"
+    },
+    "random.needsField": {
+      "status": "checked",
+      "src": "c2b13523e312"
+    },
+    "random.noField": {
+      "status": "checked",
+      "src": "54f8642c2608"
+    },
+    "random.noPositive": {
+      "status": "checked",
+      "src": "2d17d082efe5"
+    },
+    "random.units": {
+      "status": "checked",
+      "src": "85aeff42018d"
+    },
+    "random.tooMany": {
+      "status": "checked",
+      "src": "3e45af7e8e7a"
+    },
+    "random.noNumber": {
+      "status": "checked",
+      "src": "64e3432e8779"
+    },
+    "random.zero": {
+      "status": "checked",
+      "src": "fc5095b1fadd"
+    },
+    "random.thin": {
+      "status": "checked",
+      "src": "e82d47ebd6f6"
+    },
+    "random.summary": {
+      "status": "checked",
+      "src": "0b99173a7ddc"
+    },
+    "random.summaryAuto": {
+      "status": "checked",
+      "src": "fde351256c8a"
+    },
+    "random.note": {
+      "status": "checked",
+      "src": "aeb7b0ba5604"
+    },
+    "read.noRecords": {
+      "status": "checked",
+      "src": "9715c3ef44ae"
+    },
+    "read.selection": {
+      "status": "checked",
+      "src": "339e623ec87b"
+    },
+    "read.extent": {
+      "status": "checked",
+      "src": "9bd0e3692f6b"
+    },
+    "read.noQuery": {
+      "status": "checked",
+      "src": "31b868431daa"
+    },
+    "read.noLocation": {
+      "status": "checked",
+      "src": "e69aca8dec27"
+    },
+    "read.paging": {
+      "status": "checked",
+      "src": "50e2f8c5ce4a"
+    },
+    "read.changed": {
+      "status": "checked",
+      "src": "2490a970f4bd"
+    },
+    "read.edited": {
+      "status": "checked",
+      "src": "b405459b905d"
+    },
+    "read.missing": {
+      "status": "checked",
+      "src": "aa8f6c3d53d7"
+    },
+    "read.limit": {
+      "status": "checked",
+      "src": "fdaa87d2271f"
+    },
+    "read.meridian": {
+      "status": "checked",
+      "src": "ba216b0dd7b0"
+    },
+    "read.pole": {
+      "status": "checked",
+      "src": "9f776f9b452a"
+    },
+    "read.overlaySize": {
+      "status": "checked",
+      "src": "900b622df6c5"
+    },
+    "read.overlayCount": {
+      "status": "checked",
+      "src": "1ed2bd8df517"
+    },
+    "read.overlayEmpty": {
+      "status": "checked",
+      "src": "c9e3e281ed5d"
+    },
+    "read.candidates": {
+      "status": "checked",
+      "src": "8217ad000b8e"
+    },
+    "temp.title": {
+      "status": "checked",
+      "src": "bb763add33a9"
+    },
+    "temp.name": {
+      "status": "checked",
+      "src": "b6db8b764a4d"
+    },
+    "temp.note": {
+      "status": "checked",
+      "src": "3d0b3981788c"
+    },
+    "temp.create": {
+      "status": "checked",
+      "src": "a044d86b7263"
+    },
+    "temp.selected": {
+      "status": "checked",
+      "src": "d6806327cbb2"
+    },
+    "temp.selectedOne": {
+      "status": "checked",
+      "src": "6737243c1450"
+    },
+    "temp.filtered": {
+      "status": "checked",
+      "src": "1ab1124400be"
+    },
+    "temp.all": {
+      "status": "checked",
+      "src": "715a240422ed"
+    },
+    "temp.selection": {
+      "status": "checked",
+      "src": "65045134064d"
+    },
+    "temp.copy": {
+      "status": "checked",
+      "src": "6f5a6034e770"
+    },
+    "temp.progress": {
+      "status": "checked",
+      "src": "cb28d53a8359"
+    },
+    "temp.pick": {
+      "status": "checked",
+      "src": "2543533eccc3"
+    },
+    "temp.reading": {
+      "status": "checked",
+      "src": "ee9733a31dab"
+    },
+    "temp.use": {
+      "status": "checked",
+      "src": "5bd0074df3a8"
+    },
+    "temp.gone": {
+      "status": "checked",
+      "src": "560014cd5031"
+    },
+    "geometry.point": {
+      "status": "checked",
+      "src": "c54a061dfcc1"
+    },
+    "geometry.polygon": {
+      "status": "checked",
+      "src": "810da493c0fa"
+    },
+    "geometry.any": {
+      "status": "checked",
+      "src": "2262eae9e16b"
+    }
+  },
+  "style": {
+    "text": {
+      "status": "checked",
+      "src": "71988c4d8e08"
+    },
+    "box.emptyBox": {
+      "status": "checked",
+      "src": "fc99d0c039db"
+    },
+    "box.run": {
+      "status": "checked",
+      "src": "0fa09ebf5379"
+    },
+    "box.removeRun": {
+      "status": "checked",
+      "src": "efd6d765882e"
+    },
+    "box.help": {
+      "status": "checked",
+      "src": "5f513f246654"
+    },
+    "box.position": {
+      "status": "checked",
+      "src": "b3d50e089ace"
+    },
+    "box.longitude": {
+      "status": "checked",
+      "src": "6d80458fd17d"
+    },
+    "box.latitude": {
+      "status": "checked",
+      "src": "238a676da45a"
+    },
+    "box.z": {
+      "status": "checked",
+      "src": "47c6501f7fb9"
+    },
+    "box.pick": {
+      "status": "checked",
+      "src": "86cbe209b08e"
+    },
+    "box.addRun": {
+      "status": "checked",
+      "src": "703dbe265be9"
+    },
+    "box.frame": {
+      "status": "checked",
+      "src": "0917fdaa3c2c"
+    },
+    "box.delete": {
+      "status": "checked",
+      "src": "29a631fef969"
+    },
+    "box.most": {
+      "status": "checked",
+      "src": "b97e9ce5a7c1"
+    },
+    "box.place": {
+      "status": "checked",
+      "src": "b7222b90d8ee"
+    },
+    "box.move": {
+      "status": "checked",
+      "src": "753960fae931"
+    },
+    "box.new": {
+      "status": "checked",
+      "src": "2bda0a8b2753"
+    },
+    "box.more": {
+      "status": "checked",
+      "src": "c0dc8f2dbbcf"
+    },
+    "box.title": {
+      "status": "checked",
+      "src": "449d1c52f1b8"
+    },
+    "box.zoomNow": {
+      "status": "checked",
+      "src": "3ae756541804"
+    },
+    "box.zoomHelp": {
+      "status": "checked",
+      "src": "49c448aec9e5"
+    },
+    "edit": {
+      "status": "checked",
+      "src": "464c4ffd019e"
+    },
+    "draw": {
+      "status": "checked",
+      "src": "61517c08b3bf"
+    },
+    "list.sans-serif": {
+      "status": "checked",
+      "src": "afb6b97420b6"
+    },
+    "list.serif": {
+      "status": "checked",
+      "src": "1b5e747e5031"
+    },
+    "list.monospace": {
+      "status": "checked",
+      "src": "64c223c2036f"
+    },
+    "list.condensed": {
+      "status": "checked",
+      "src": "ec5ac7c37133"
+    },
+    "list.handwritten": {
+      "status": "checked",
+      "src": "6a50cef3cf60"
+    },
+    "list.red": {
+      "status": "checked",
+      "src": "ba19e9c3d5f4"
+    },
+    "list.gold": {
+      "status": "checked",
+      "src": "6249df4367d0"
+    },
+    "list.green": {
+      "status": "checked",
+      "src": "d486dfbd5fb5"
+    },
+    "list.blue": {
+      "status": "checked",
+      "src": "ec7d56a01607"
+    },
+    "list.violet": {
+      "status": "checked",
+      "src": "2a36428839a3"
+    },
+    "list.pink": {
+      "status": "checked",
+      "src": "bd38ed773240"
+    },
+    "list.is-at-least": {
+      "status": "checked",
+      "src": "d65b493ab0b3"
+    },
+    "list.is-at-most": {
+      "status": "checked",
+      "src": "4766393325f8"
+    },
+    "list.equals": {
+      "status": "checked",
+      "src": "e93cb41d4a7d"
+    },
+    "list.is-on-or-after": {
+      "status": "checked",
+      "src": "4432741b427e"
+    },
+    "list.is-on-or-before": {
+      "status": "checked",
+      "src": "414df845892a"
+    },
+    "list.is-on": {
+      "status": "checked",
+      "src": "9dbc08055d64"
+    },
+    "list.is": {
+      "status": "checked",
+      "src": "fa51fd49abf6"
+    },
+    "list.is-not": {
+      "status": "checked",
+      "src": "e1bf1560b1c2"
+    },
+    "list.flame-height": {
+      "status": "checked",
+      "src": "f493ae6edaff"
+    },
+    "list.effect-size": {
+      "status": "checked",
+      "src": "3574a0a1cbe4"
+    },
+    "list.yellow-to-red": {
+      "status": "checked",
+      "src": "6ab99e0c68b5"
+    },
+    "list.blue-to-red": {
+      "status": "checked",
+      "src": "94506d6524c6"
+    },
+    "list.pale-to-violet": {
+      "status": "checked",
+      "src": "cba9e9be3f85"
+    },
+    "list.violet-to-yellow": {
+      "status": "checked",
+      "src": "6a5668042194"
+    },
+    "list.greens": {
+      "status": "checked",
+      "src": "2de7de149983"
+    },
+    "list.blues": {
+      "status": "checked",
+      "src": "91f25e3a2ff2"
+    },
+    "list.reds": {
+      "status": "checked",
+      "src": "30de917ac4a7"
+    },
+    "list.oranges": {
+      "status": "checked",
+      "src": "0c7aae56ebe5"
+    },
+    "list.purples": {
+      "status": "checked",
+      "src": "0a91792c7581"
+    },
+    "list.viridis": {
+      "status": "checked",
+      "src": "c75cd16a227b"
+    },
+    "list.magma": {
+      "status": "checked",
+      "src": "47a5a4a6a912"
+    },
+    "list.red-blue-diverging": {
+      "status": "checked",
+      "src": "71c985ad90e7"
+    },
+    "list.brown-teal-diverging": {
+      "status": "checked",
+      "src": "ea5298f077f0"
+    },
+    "list.3d-columns": {
+      "status": "checked",
+      "src": "ed19b769a26b"
+    },
+    "list.3d-hexagons": {
+      "status": "checked",
+      "src": "2134741402a8"
+    },
+    "list.3d-squares": {
+      "status": "checked",
+      "src": "4d4da1c4716f"
+    },
+    "list.3d-arcs": {
+      "status": "checked",
+      "src": "a0893c7a4e33"
+    },
+    "list.one-column-per-feature": {
+      "status": "checked",
+      "src": "52ab73d14095"
+    },
+    "list.features-summarized-in-hexagons-taller-means-more": {
+      "status": "checked",
+      "src": "1fc4c8d116ec"
+    },
+    "list.features-summarized-in-square-cells-taller-means-more": {
+      "status": "checked",
+      "src": "ad9c0eed6237"
+    },
+    "list.an-arc-from-each-start-to-its-end": {
+      "status": "checked",
+      "src": "1b81e1f31724"
+    },
+    "list.number-of-features": {
+      "status": "checked",
+      "src": "e1cf80fe5df9"
+    },
+    "list.sum": {
+      "status": "checked",
+      "src": "a21d7df04c33"
+    },
+    "list.average": {
+      "status": "checked",
+      "src": "b38ae2c5b845"
+    },
+    "list.highest": {
+      "status": "checked",
+      "src": "d402ef10d054"
+    },
+    "list.back-and-forth": {
+      "status": "checked",
+      "src": "c1c1cc537e7e"
+    },
+    "list.start-again": {
+      "status": "checked",
+      "src": "962e64b76196"
+    },
+    "list.play-once": {
+      "status": "checked",
+      "src": "53ea717bd3b2"
+    },
+    "list.temporal-strata": {
+      "status": "checked",
+      "src": "6bb28f187cdb"
+    },
+    "list.stacked-footprints": {
+      "status": "checked",
+      "src": "d4d7d3b494a1"
+    },
+    "list.exploded-timeline": {
+      "status": "checked",
+      "src": "90657d85d1f3"
+    },
+    "list.none": {
+      "status": "checked",
+      "src": "dc937b598926"
+    },
+    "list.essentials": {
+      "status": "checked",
+      "src": "98d94f75c7b4"
+    },
+    "list.hazards-and-weather": {
+      "status": "checked",
+      "src": "469f42193319"
+    },
+    "list.water-and-flow": {
+      "status": "checked",
+      "src": "d04db3a3a8cd"
+    },
+    "list.vehicles-and-movement": {
+      "status": "checked",
+      "src": "57ebcea44e7c"
+    },
+    "list.flight": {
+      "status": "checked",
+      "src": "d839f0fdd5d9"
+    },
+    "list.data-transformation": {
+      "status": "checked",
+      "src": "b2261a24e9ae"
+    },
+    "list.glow": {
+      "status": "checked",
+      "src": "f534ed976dc8"
+    },
+    "list.glow-marks-observed-outlines-and-points-it-is-decoration-not": {
+      "status": "checked",
+      "src": "5af3dbae54f8"
+    },
+    "list.flames": {
+      "status": "checked",
+      "src": "526a6f621559"
+    },
+    "list.flames-and-embers-decorate-the-observed-outline-or-area-they": {
+      "status": "checked",
+      "src": "0625fb999969"
+    },
+    "list.earthquake-glow": {
+      "status": "checked",
+      "src": "84fd4551dc0f"
+    },
+    "list.each-observed-quake-glows-on-the-ground-where-it-struck-size": {
+      "status": "checked",
+      "src": "96c3dc3b2174"
+    },
+    "list.seismic-pulse": {
+      "status": "checked",
+      "src": "d3e8fe960a53"
+    },
+    "list.rings-pulse-out-from-observed-points-ring-size-follows-the-m": {
+      "status": "checked",
+      "src": "b2fef4ec1c98"
+    },
+    "list.air-quality-pulse": {
+      "status": "checked",
+      "src": "97acc3d642a1"
+    },
+    "list.a-soft-expanding-halo-marks-monitoring-stations-the-pulse-is": {
+      "status": "checked",
+      "src": "efc35bd75daf"
+    },
+    "list.wind": {
+      "status": "checked",
+      "src": "d151346fe7ee"
+    },
+    "list.streaks-blow-along-the-observed-direction-field-without-one": {
+      "status": "checked",
+      "src": "0a0220faf1a5"
+    },
+    "list.falling-snow": {
+      "status": "checked",
+      "src": "c8306dc34975"
+    },
+    "list.snowfall-is-a-looping-decorative-field-at-observed-features": {
+      "status": "checked",
+      "src": "a3a0df74495e"
+    },
+    "list.lightning": {
+      "status": "checked",
+      "src": "41e68f2cdb38"
+    },
+    "list.lightning-flashes-at-observed-points-its-timing-and-path-are": {
+      "status": "checked",
+      "src": "77d81ee3b06a"
+    },
+    "list.tornado": {
+      "status": "checked",
+      "src": "3582d91acb1d"
+    },
+    "list.a-stylised-funnel-marks-observed-locations-it-does-not-model": {
+      "status": "checked",
+      "src": "00164e287e2f"
+    },
+    "list.hurricane-spiral": {
+      "status": "checked",
+      "src": "ab05905ecffb"
+    },
+    "list.a-spiral-marks-the-observed-location-it-is-not-a-forecast-co": {
+      "status": "checked",
+      "src": "c9acc4a3d4b3"
+    },
+    "list.storm-cell": {
+      "status": "checked",
+      "src": "a4c8e96ab88c"
+    },
+    "list.a-rotating-storm-cell-marker-is-decorative-not-a-radar-or-fo": {
+      "status": "checked",
+      "src": "b62faf3c464e"
+    },
+    "list.falling-rain": {
+      "status": "checked",
+      "src": "604f61ff4c2e"
+    },
+    "list.rainfall-is-a-looping-decorative-field-at-observed-features": {
+      "status": "checked",
+      "src": "5e610f64996a"
+    },
+    "list.drifting-fog": {
+      "status": "checked",
+      "src": "ffca31fda129"
+    },
+    "list.fog-drifts-over-observed-features-as-a-decorative-field-it-i": {
+      "status": "checked",
+      "src": "bea3439307e2"
+    },
+    "list.flowing-lava": {
+      "status": "checked",
+      "src": "f61f8e962d58"
+    },
+    "list.lava-decorates-an-observed-line-or-edge-it-is-not-a-lava-flo": {
+      "status": "checked",
+      "src": "f32e84575d67"
+    },
+    "list.pond-ripples": {
+      "status": "checked",
+      "src": "093f4b56925b"
+    },
+    "list.ripples-decorate-observed-water-areas-they-are-not-a-flow-or": {
+      "status": "checked",
+      "src": "dda646e436b9"
+    },
+    "list.water-flow": {
+      "status": "checked",
+      "src": "1be3b68abc7a"
+    },
+    "list.light-moves-along-observed-waterways-in-their-drawn-order-it": {
+      "status": "checked",
+      "src": "9f53101f4ba5"
+    },
+    "list.flow": {
+      "status": "checked",
+      "src": "f1273dc72c95"
+    },
+    "list.light-travels-along-observed-lines-in-their-drawn-order": {
+      "status": "checked",
+      "src": "154098eed3a5"
+    },
+    "list.electric-flow": {
+      "status": "checked",
+      "src": "d50fed1a5ca3"
+    },
+    "list.pulses-decorate-observed-utility-lines-they-do-not-show-meas": {
+      "status": "checked",
+      "src": "55a45bdf499b"
+    },
+    "list.traffic": {
+      "status": "checked",
+      "src": "4876efb7ff7c"
+    },
+    "list.car-lights-move-both-ways-along-each-road-their-speed-and-sp": {
+      "status": "checked",
+      "src": "4dd94b493fba"
+    },
+    "list.trains": {
+      "status": "checked",
+      "src": "ba15f461e42a"
+    },
+    "list.trains-run-both-ways-along-each-line-they-are-not-real-vehic": {
+      "status": "checked",
+      "src": "efe11be56960"
+    },
+    "list.sailboats": {
+      "status": "checked",
+      "src": "d0497ec0878b"
+    },
+    "list.sailboats-travel-along-observed-water-lines-they-are-illustr": {
+      "status": "checked",
+      "src": "384e2fdcf1a2"
+    },
+    "list.ships": {
+      "status": "checked",
+      "src": "cf7c1e56a457"
+    },
+    "list.ships-travel-along-observed-sea-routes-they-are-illustrative": {
+      "status": "checked",
+      "src": "e9e726e579c2"
+    },
+    "list.birds": {
+      "status": "checked",
+      "src": "89e7dc3b9ebf"
+    },
+    "list.bird-movement-is-decorative-unless-it-uses-recorded-tracks-i": {
+      "status": "checked",
+      "src": "71dea4b140b2"
+    },
+    "list.drones": {
+      "status": "checked",
+      "src": "b3d30444cb71"
+    },
+    "list.drone-movement-is-decorative-unless-it-uses-recorded-tracks": {
+      "status": "checked",
+      "src": "0d0016c96a83"
+    },
+    "list.airplanes": {
+      "status": "checked",
+      "src": "ce1968180b44"
+    },
+    "list.aircraft-movement-is-decorative-unless-it-uses-recorded-trac": {
+      "status": "checked",
+      "src": "63e4ecfe4429"
+    },
+    "list.helicopters": {
+      "status": "checked",
+      "src": "be65aa73f441"
+    },
+    "list.helicopter-movement-is-decorative-unless-it-uses-recorded-tr": {
+      "status": "checked",
+      "src": "81be30ffeaac"
+    },
+    "list.walking-people": {
+      "status": "checked",
+      "src": "7677ba5416b7"
+    },
+    "list.people-walk-symbolically-along-observed-paths-they-do-not-sh": {
+      "status": "checked",
+      "src": "65dea557f5e6"
+    },
+    "list.rise-extrude": {
+      "status": "checked",
+      "src": "4a6cc571fba6"
+    },
+    "list.areas-rise-to-their-value-of-the-chosen-field-the-rise-is-an": {
+      "status": "checked",
+      "src": "a265d95a6cb3"
+    },
+    "list.grow-from-the-ground": {
+      "status": "checked",
+      "src": "58f5cfd20723"
+    },
+    "list.each-area-grows-out-of-the-ground-to-its-own-height-and-colo": {
+      "status": "checked",
+      "src": "355ee6a8b6e0"
+    },
+    "list.reveal": {
+      "status": "checked",
+      "src": "36b830bdb447"
+    },
+    "list.features-appear-one-after-another-in-the-order-of-a-field-or": {
+      "status": "checked",
+      "src": "53c0eede03cc"
+    },
+    "list.strata-timeline": {
+      "status": "checked",
+      "src": "61814c8fab80"
+    },
+    "list.each-step-s-records-drop-onto-the-top-of-a-3d-stack-earliest": {
+      "status": "checked",
+      "src": "bcbef8a5c25f"
+    },
+    "drawing.eyebrow": {
+      "status": "checked",
+      "src": "e4469f56afc9"
+    },
+    "drawing.title": {
+      "status": "checked",
+      "src": "d9f342d9dfb6"
+    },
+    "drawing.help": {
+      "status": "checked",
+      "src": "40dd46b5f0a9"
+    },
+    "drawing.color": {
+      "status": "checked",
+      "src": "6dbcbf1f4438"
+    },
+    "drawing.width": {
+      "status": "checked",
+      "src": "9df01aeb5263"
+    },
+    "drawing.point": {
+      "status": "checked",
+      "src": "11f33bb76176"
+    },
+    "drawing.fill": {
+      "status": "checked",
+      "src": "a0a8af389eaf"
+    },
+    "drawing.cinematic": {
+      "status": "checked",
+      "src": "cdce22931aa6"
+    },
+    "drawing.density": {
+      "status": "checked",
+      "src": "77a283d69258"
+    },
+    "drawing.note": {
+      "status": "checked",
+      "src": "4d2839d54d9d"
+    },
+    "drawing.apply": {
+      "status": "checked",
+      "src": "0df19c5db9a9"
+    },
+    "drawing.applied": {
+      "status": "checked",
+      "src": "691b2a6e7d0c"
+    },
+    "effect.effect": {
+      "status": "checked",
+      "src": "2252d5cf9376"
+    },
+    "effect.soft": {
+      "status": "checked",
+      "src": "6c353e37227d"
+    },
+    "effect.balanced": {
+      "status": "checked",
+      "src": "5386ea5db81c"
+    },
+    "effect.crisp": {
+      "status": "checked",
+      "src": "36cda857e1b1"
+    },
+    "effect.vivid": {
+      "status": "checked",
+      "src": "acbbdc931814"
+    },
+    "effect.opacity": {
+      "status": "checked",
+      "src": "6ec38ac44f28"
+    },
+    "effect.intensity": {
+      "status": "checked",
+      "src": "a6d01dcff3bf"
+    },
+    "effect.speed": {
+      "status": "checked",
+      "src": "3ee76766a2fa"
+    },
+    "effect.title": {
+      "status": "checked",
+      "src": "6f965e7fc2d1"
+    },
+    "effect.visual": {
+      "status": "checked",
+      "src": "e00cf1143c6c"
+    },
+    "effect.intensityName": {
+      "status": "checked",
+      "src": "7cff67189286"
+    },
+    "effect.density": {
+      "status": "checked",
+      "src": "720a37e487c9"
+    },
+    "effect.fromData": {
+      "status": "checked",
+      "src": "ed2a3884814e"
+    },
+    "effect.applies": {
+      "status": "checked",
+      "src": "303c1cf3d0e7"
+    },
+    "effect.intro": {
+      "status": "checked",
+      "src": "31c8506d2cfc"
+    },
+    "effect.needsEngine": {
+      "status": "checked",
+      "src": "4203c439f8dd"
+    },
+    "effect.needsFeatures": {
+      "status": "checked",
+      "src": "bb9b063600bc"
+    },
+    "effect.failed": {
+      "status": "checked",
+      "src": "a14f89ddccf1"
+    },
+    "effect.auto": {
+      "status": "checked",
+      "src": "8b0a1f301f3a"
+    },
+    "eyebrow": {
+      "status": "checked",
+      "src": "8604f2f0270b"
+    },
+    "title": {
+      "status": "checked",
+      "src": "df0badf97b66"
+    },
+    "place": {
+      "status": "checked",
+      "src": "d6ef14648666"
+    },
+    "aLayer": {
+      "status": "checked",
+      "src": "dac1d7cfa950"
+    },
+    "aCapture": {
+      "status": "checked",
+      "src": "460ee6aa3a80"
+    },
+    "layer": {
+      "status": "checked",
+      "src": "ac9ffcb2bf47"
+    },
+    "tabs": {
+      "status": "checked",
+      "src": "75c95784d17e"
+    },
+    "advanced": {
+      "status": "checked",
+      "src": "9f088dbebd6c"
+    },
+    "varies": {
+      "status": "checked",
+      "src": "1cfe60278923"
+    },
+    "mode.keep": {
+      "status": "checked",
+      "src": "ef0094769ae9"
+    },
+    "mode.service": {
+      "status": "checked",
+      "src": "f7462e43b0ac"
+    },
+    "mode.simple": {
+      "status": "checked",
+      "src": "4c93327e69f0"
+    },
+    "mode.category": {
+      "status": "checked",
+      "src": "89d14a606ff1"
+    },
+    "mode.color": {
+      "status": "checked",
+      "src": "34838b1c9eb9"
+    },
+    "mode.size": {
+      "status": "checked",
+      "src": "2deb2e1b0134"
+    },
+    "mode.both": {
+      "status": "checked",
+      "src": "2551a6e209f0"
+    },
+    "heatmap": {
+      "status": "checked",
+      "src": "c699e6e144c3"
+    },
+    "field": {
+      "status": "checked",
+      "src": "51ce596d3a93"
+    },
+    "noFields": {
+      "status": "checked",
+      "src": "fa0701b8de60"
+    },
+    "noNumbers": {
+      "status": "checked",
+      "src": "1214e4933f24"
+    },
+    "fillOpacity": {
+      "status": "checked",
+      "src": "644af7259517"
+    },
+    "noFill": {
+      "status": "checked",
+      "src": "e8b7fe4b0876"
+    },
+    "marker.title": {
+      "status": "checked",
+      "src": "1052250e5040"
+    },
+    "marker.help": {
+      "status": "checked",
+      "src": "def1cdd25630"
+    },
+    "marker.moving": {
+      "status": "checked",
+      "src": "603e32fa33a3"
+    },
+    "marker.still": {
+      "status": "checked",
+      "src": "bae970cd3dcb"
+    },
+    "marker.category": {
+      "status": "checked",
+      "src": "fc72eb55e272"
+    },
+    "threeD.title": {
+      "status": "checked",
+      "src": "1f4e2f8b5ffb"
+    },
+    "threeD.columns": {
+      "status": "checked",
+      "src": "9998fe2b4c62"
+    },
+    "threeD.chart": {
+      "status": "checked",
+      "src": "87fbe97e6162"
+    },
+    "threeD.source": {
+      "status": "checked",
+      "src": "83fa87b7d923"
+    },
+    "threeD.field": {
+      "status": "checked",
+      "src": "e7d0a240cde4"
+    },
+    "threeD.fixed": {
+      "status": "checked",
+      "src": "eb3e0991304a"
+    },
+    "threeD.slab": {
+      "status": "checked",
+      "src": "1db0327cd42f"
+    },
+    "threeD.columnHeight": {
+      "status": "checked",
+      "src": "3f7064bd4c63"
+    },
+    "threeD.displayMeters": {
+      "status": "checked",
+      "src": "8e6ea98796d9"
+    },
+    "threeD.meters": {
+      "status": "checked",
+      "src": "ff884a9aae6e"
+    },
+    "threeD.heightField": {
+      "status": "checked",
+      "src": "99beb7cc4cd3"
+    },
+    "threeD.multiplier": {
+      "status": "checked",
+      "src": "475ade0d905f"
+    },
+    "threeD.columnWidth": {
+      "status": "checked",
+      "src": "86f4e582ca67"
+    },
+    "threeD.columnNote": {
+      "status": "checked",
+      "src": "4f72369b1bbe"
+    },
+    "threeD.type": {
+      "status": "checked",
+      "src": "5a696352d0d9"
+    },
+    "threeD.extrusion": {
+      "status": "checked",
+      "src": "34ba27e1a565"
+    },
+    "threeD.strata": {
+      "status": "checked",
+      "src": "23bad6853946"
+    },
+    "threeD.stacked": {
+      "status": "checked",
+      "src": "c6b8bae1c682"
+    },
+    "threeD.exploded": {
+      "status": "checked",
+      "src": "f6e8b83115d3"
+    },
+    "threeD.group": {
+      "status": "checked",
+      "src": "96dbdf9f54e4"
+    },
+    "threeD.thickness": {
+      "status": "checked",
+      "src": "23f1b95df0b8"
+    },
+    "threeD.heightOrThickness": {
+      "status": "checked",
+      "src": "e9ef3a6b680d"
+    },
+    "threeD.slot": {
+      "status": "checked",
+      "src": "05c29a39f98c"
+    },
+    "threeD.gap": {
+      "status": "checked",
+      "src": "cb129306bc6f"
+    },
+    "threeD.outlines": {
+      "status": "checked",
+      "src": "c9edc4c4e50d"
+    },
+    "threeD.outlinesHelp": {
+      "status": "checked",
+      "src": "0d4836230d08"
+    },
+    "threeD.reverse": {
+      "status": "checked",
+      "src": "582c9f26f07f"
+    },
+    "threeD.reverseListed": {
+      "status": "checked",
+      "src": "0f67f06142bd"
+    },
+    "threeD.reverseHigh": {
+      "status": "checked",
+      "src": "069500008140"
+    },
+    "threeD.slabColors": {
+      "status": "checked",
+      "src": "5fba8bf8c48c"
+    },
+    "threeD.ownColors": {
+      "status": "checked",
+      "src": "4fd57997c3d1"
+    },
+    "threeD.slabPalette": {
+      "status": "checked",
+      "src": "84913b00a257"
+    },
+    "threeD.slabNote": {
+      "status": "checked",
+      "src": "fdf92cac8e15"
+    },
+    "threeD.note": {
+      "status": "checked",
+      "src": "dba6d2a17d3a"
+    },
+    "threeD.noteGrouped": {
+      "status": "checked",
+      "src": "6e3a7f37861d"
+    },
+    "threeD.noteHeight": {
+      "status": "checked",
+      "src": "7ecfa33c1dd7"
+    },
+    "threeD.extrusionTitle": {
+      "status": "checked",
+      "src": "f221a08bb636"
+    },
+    "threeD.unavailable": {
+      "status": "checked",
+      "src": "8f559d90316e"
+    },
+    "threeD.applyFirst": {
+      "status": "checked",
+      "src": "ac59e7c4db60"
+    },
+    "default": {
+      "status": "checked",
+      "src": "21b111cbfe6e"
+    },
+    "reverse": {
+      "status": "checked",
+      "src": "cd3b45e7cad6"
+    },
+    "colorFor": {
+      "status": "checked",
+      "src": "e1eb1595c664"
+    },
+    "symbolFor": {
+      "status": "checked",
+      "src": "2593ee522962"
+    },
+    "flat": {
+      "status": "checked",
+      "src": "ea9d52fdfa6f"
+    },
+    "below": {
+      "status": "checked",
+      "src": "6059deeefe16"
+    },
+    "options.title": {
+      "status": "checked",
+      "src": "740d0dad219a"
+    },
+    "options.suggest": {
+      "status": "checked",
+      "src": "17903ca38d2a"
+    },
+    "options.field": {
+      "status": "checked",
+      "src": "044405ff4b25"
+    },
+    "options.ramp": {
+      "status": "checked",
+      "src": "d2cbd55130c8"
+    },
+    "options.readingField": {
+      "status": "checked",
+      "src": "d2a3c7b37157"
+    },
+    "options.areas3d": {
+      "status": "checked",
+      "src": "e44d33c262ac"
+    },
+    "options.columns3d": {
+      "status": "checked",
+      "src": "ed19b769a26b"
+    },
+    "options.heightFrom": {
+      "status": "checked",
+      "src": "18dd1edcc82f"
+    },
+    "options.heightFixed": {
+      "status": "checked",
+      "src": "2818587f341d"
+    },
+    "options.range": {
+      "status": "checked",
+      "src": "bc30842c1b30"
+    },
+    "options.noData": {
+      "status": "checked",
+      "src": "eaef58c683ea"
+    },
+    "options.sampled": {
+      "status": "checked",
+      "src": "cf620ed54e92"
+    },
+    "options.distinct": {
+      "status": "checked",
+      "src": "178b63a66d23"
+    },
+    "options.noValues": {
+      "status": "checked",
+      "src": "0354f72870bb"
+    },
+    "options.recommended": {
+      "status": "checked",
+      "src": "d70604e84304"
+    },
+    "options.use": {
+      "status": "checked",
+      "src": "368d93750d2c"
+    },
+    "options.applied": {
+      "status": "checked",
+      "src": "3de7be3ae96f"
+    },
+    "options.appliedSaved": {
+      "status": "checked",
+      "src": "a1dfb9e8bd47"
+    },
+    "symbolColor": {
+      "status": "checked",
+      "src": "87197a019dcd"
+    },
+    "outline": {
+      "status": "checked",
+      "src": "eabbf3abaf8d"
+    },
+    "outlineWidth": {
+      "status": "checked",
+      "src": "ce044329ef92"
+    },
+    "sizeWidth": {
+      "status": "checked",
+      "src": "f779d698bce1"
+    },
+    "classes.title": {
+      "status": "checked",
+      "src": "50628334def3"
+    },
+    "classes.palette": {
+      "status": "checked",
+      "src": "85794effd6e8"
+    },
+    "classes.count": {
+      "status": "checked",
+      "src": "84637286c5b7"
+    },
+    "classes.breaks": {
+      "status": "checked",
+      "src": "6d027fce254d"
+    },
+    "classes.natural": {
+      "status": "checked",
+      "src": "665f6e2b115e"
+    },
+    "classes.quantile": {
+      "status": "checked",
+      "src": "cdcbd431a056"
+    },
+    "classes.equal": {
+      "status": "checked",
+      "src": "f9c881c89b58"
+    },
+    "classes.each": {
+      "status": "checked",
+      "src": "3b5b5232ce9f"
+    },
+    "classes.pictures": {
+      "status": "checked",
+      "src": "e8f12d545bab"
+    },
+    "classes.note": {
+      "status": "checked",
+      "src": "0f4052b3df73"
+    },
+    "classes.reading": {
+      "status": "checked",
+      "src": "969d1af668f6"
+    },
+    "classes.none": {
+      "status": "checked",
+      "src": "8463dbe55a04"
+    },
+    "classes.failed": {
+      "status": "checked",
+      "src": "7ba15103f19e"
+    },
+    "live": {
+      "status": "checked",
+      "src": "f65ddc1ff37b"
+    },
+    "apply": {
+      "status": "checked",
+      "src": "1745c4124fdc"
+    },
+    "status.updated": {
+      "status": "checked",
+      "src": "b8f9e0f07c4a"
+    },
+    "status.saved": {
+      "status": "checked",
+      "src": "532939567533"
+    },
+    "status.styled": {
+      "status": "checked",
+      "src": "e53fbeb77e65"
+    },
+    "status.styledSaved": {
+      "status": "checked",
+      "src": "f0dadc1b244a"
+    },
+    "refresh.eyebrow": {
+      "status": "checked",
+      "src": "a991aed496e3"
+    },
+    "refresh.title": {
+      "status": "checked",
+      "src": "74d6efec8ec0"
+    },
+    "refresh.interval": {
+      "status": "checked",
+      "src": "39f9aeef2311"
+    },
+    "refresh.help": {
+      "status": "checked",
+      "src": "28c26b085311"
+    },
+    "refresh.now": {
+      "status": "checked",
+      "src": "148677068467"
+    },
+    "refresh.requested": {
+      "status": "checked",
+      "src": "9b051253f962"
+    },
+    "refresh.save": {
+      "status": "checked",
+      "src": "d0a300f3a4cb"
+    },
+    "suggest.categories": {
+      "status": "checked",
+      "src": "2ba8a8797d9d"
+    },
+    "suggest.categoriesAll": {
+      "status": "checked",
+      "src": "297e532db652"
+    },
+    "suggest.categoriesTop": {
+      "status": "checked",
+      "src": "ad7074a54fa4"
+    },
+    "suggest.density": {
+      "status": "checked",
+      "src": "2b2218de94b6"
+    },
+    "suggest.densityWhy": {
+      "status": "checked",
+      "src": "4e9c59f957d8"
+    },
+    "suggest.noData_one": {
+      "status": "checked",
+      "src": "b9a4985ee62b"
+    },
+    "suggest.noData_other": {
+      "status": "checked",
+      "src": "13d263f95f19"
+    },
+    "suggest.diverging": {
+      "status": "checked",
+      "src": "7c8b8e357e5a"
+    },
+    "suggest.single": {
+      "status": "checked",
+      "src": "01eb37f05e87"
+    },
+    "suggest.singleWhy": {
+      "status": "checked",
+      "src": "be73c74c9b07"
+    },
+    "suggest.quantileWhy": {
+      "status": "checked",
+      "src": "d1c665fd90d0"
+    },
+    "suggest.naturalWhy": {
+      "status": "checked",
+      "src": "e066aa016237"
+    },
+    "suggest.equalWhy": {
+      "status": "checked",
+      "src": "04a3ba2eaec5"
+    },
+    "suggest.skewed": {
+      "status": "checked",
+      "src": "f977e04a175c"
+    },
+    "suggest.clustered": {
+      "status": "checked",
+      "src": "6c56e7da49d8"
+    },
+    "suggest.even": {
+      "status": "checked",
+      "src": "ba4ba3e1c7ad"
+    },
+    "suggest.natural": {
+      "status": "checked",
+      "src": "02959f588ff8"
+    },
+    "suggest.quantile": {
+      "status": "checked",
+      "src": "de00222d4f99"
+    },
+    "suggest.equal": {
+      "status": "checked",
+      "src": "0a94916e9c31"
+    },
+    "suggest.colours": {
+      "status": "checked",
+      "src": "0be0cefa3dd4"
+    },
+    "suggest.sized": {
+      "status": "checked",
+      "src": "9630fea5d662"
+    },
+    "suggest.points": {
+      "status": "checked",
+      "src": "eef04bd58c22"
+    },
+    "suggest.pointsWhy": {
+      "status": "checked",
+      "src": "963301d848c8"
+    },
+    "suggest.both": {
+      "status": "checked",
+      "src": "6339b61a4706"
+    },
+    "suggest.bothWhy": {
+      "status": "checked",
+      "src": "e661f9cb18a5"
+    },
+    "suggest.weighted": {
+      "status": "checked",
+      "src": "cccffe4eff38"
+    },
+    "suggest.weightedWhy": {
+      "status": "checked",
+      "src": "f7e79e8ee58f"
+    },
+    "suggest.lines": {
+      "status": "checked",
+      "src": "64a75759af69"
+    },
+    "suggest.linesWhy": {
+      "status": "checked",
+      "src": "363b6237e995"
+    },
+    "suggest.perValue": {
+      "status": "checked",
+      "src": "99d927a52bde"
+    },
+    "suggest.perValueWhy": {
+      "status": "checked",
+      "src": "f3096a134cd7"
+    },
+    "parts.named": {
+      "status": "checked",
+      "src": "73b0e9326ac6"
+    },
+    "parts.color": {
+      "status": "checked",
+      "src": "7e6bb633f3e0"
+    },
+    "parts.from": {
+      "status": "checked",
+      "src": "4f0ffff4c870"
+    },
+    "parts.range": {
+      "status": "checked",
+      "src": "c8cb9c8fcb63"
+    },
+    "parts.custom": {
+      "status": "checked",
+      "src": "b9db9f03c476"
+    },
+    "parts.match": {
+      "status": "checked",
+      "src": "d577eaec01cc"
+    },
+    "parts.customName": {
+      "status": "checked",
+      "src": "494ca78f7374"
+    },
+    "parts.byField": {
+      "status": "checked",
+      "src": "4de25d26201c"
+    },
+    "parts.same": {
+      "status": "checked",
+      "src": "310f9eb8a3a4"
+    },
+    "parts.where": {
+      "status": "checked",
+      "src": "5e736fe45123"
+    },
+    "parts.everything": {
+      "status": "checked",
+      "src": "aaca6e27e375"
+    },
+    "parts.comparison": {
+      "status": "checked",
+      "src": "571527339d0e"
+    },
+    "parts.value": {
+      "status": "checked",
+      "src": "8e37953d23da"
+    },
+    "parts.chooseValue": {
+      "status": "checked",
+      "src": "f764a674ea1c"
+    },
+    "parts.linesBorders": {
+      "status": "checked",
+      "src": "5fd4b953eb93"
+    },
+    "parts.border": {
+      "status": "checked",
+      "src": "3b4bdff339e9"
+    },
+    "parts.interior": {
+      "status": "checked",
+      "src": "25b5c8ed560b"
+    },
+    "color": {
+      "status": "checked",
+      "src": "6b73191a0a4b"
+    },
+    "view3d.title": {
+      "status": "checked",
+      "src": "7e7f9e8b144e"
+    },
+    "view3d.as": {
+      "status": "checked",
+      "src": "e6565cb811a7"
+    },
+    "view3d.flat": {
+      "status": "checked",
+      "src": "2c940c0910c6"
+    },
+    "view3d.heightShows": {
+      "status": "checked",
+      "src": "0b6a1245e779"
+    },
+    "view3d.widthShows": {
+      "status": "checked",
+      "src": "efbc824d56ad"
+    },
+    "view3d.arcLon": {
+      "status": "checked",
+      "src": "7b59d9df4943"
+    },
+    "view3d.arcLat": {
+      "status": "checked",
+      "src": "d0171e013706"
+    },
+    "view3d.summarized": {
+      "status": "checked",
+      "src": "9cf17b2de966"
+    },
+    "view3d.width": {
+      "status": "checked",
+      "src": "3019947b6daf"
+    },
+    "view3d.cellWidth": {
+      "status": "checked",
+      "src": "7db4e5c4cbca"
+    },
+    "view3d.automatic": {
+      "status": "checked",
+      "src": "d461a493a375"
+    },
+    "view3d.widthUnit": {
+      "status": "checked",
+      "src": "b28962849922"
+    },
+    "view3d.movement": {
+      "status": "checked",
+      "src": "49ba63e89af6"
+    },
+    "view3d.none": {
+      "status": "checked",
+      "src": "dc937b598926"
+    },
+    "view3d.inOrder": {
+      "status": "checked",
+      "src": "b84ad5eb0432"
+    },
+    "view3d.tick": {
+      "status": "checked",
+      "src": "4c5b9867e9eb"
+    },
+    "view3d.atEnd": {
+      "status": "checked",
+      "src": "54b962b83ffc"
+    },
+    "view3d.seconds": {
+      "status": "checked",
+      "src": "89c31cc73b05"
+    },
+    "view3d.height": {
+      "status": "checked",
+      "src": "bfe2eca40179"
+    },
+    "view3d.heightName": {
+      "status": "checked",
+      "src": "9ead85ce2f14"
+    },
+    "view3d.intro": {
+      "status": "checked",
+      "src": "716167b4fc97"
+    },
+    "view3d.tickTwo": {
+      "status": "checked",
+      "src": "d7f6c92f16d9"
+    },
+    "view3d.onlyArcs": {
+      "status": "checked",
+      "src": "3e89690af013"
+    },
+    "view3d.onlyCells": {
+      "status": "checked",
+      "src": "276d8845e9fe"
+    },
+    "view3d.onlyColumns": {
+      "status": "checked",
+      "src": "781701d8e594"
+    },
+    "view3d.player": {
+      "status": "checked",
+      "src": "5f72f04e83ce"
+    },
+    "view3d.saved": {
+      "status": "checked",
+      "src": "a1feade6207d"
+    },
+    "view3d.drawing": {
+      "status": "checked",
+      "src": "eae9e2402886"
+    },
+    "view3d.tide": {
+      "status": "checked",
+      "src": "fd316eaad312"
+    },
+    "view3d.series": {
+      "status": "checked",
+      "src": "0470017c51dc"
+    },
+    "view3d.notNumber": {
+      "status": "checked",
+      "src": "108aaf2f5f6d"
+    },
+    "view3d.needsEnds": {
+      "status": "checked",
+      "src": "7c35f2f04e2b"
+    },
+    "view3d.endsNumbers": {
+      "status": "checked",
+      "src": "3f18428bda2f"
+    },
+    "lab.filter": {
+      "status": "checked",
+      "src": "638e249f4a15"
+    },
+    "lab.layerFilter": {
+      "status": "checked",
+      "src": "c13a2b9483a8"
+    },
+    "lab.remove": {
+      "status": "checked",
+      "src": "c3812fc4acb8"
+    },
+    "lab.matching": {
+      "status": "checked",
+      "src": "2224ad92d62c"
+    },
+    "lab.saved": {
+      "status": "checked",
+      "src": "d9243cf4aa38"
+    },
+    "lab.name": {
+      "status": "checked",
+      "src": "b33922cd5711"
+    },
+    "lab.namePlaceholder": {
+      "status": "checked",
+      "src": "ca54c7960ccf"
+    },
+    "lab.save": {
+      "status": "checked",
+      "src": "03a543fb6fb9"
+    },
+    "lab.import": {
+      "status": "checked",
+      "src": "c755963f0afa"
+    },
+    "lab.share": {
+      "status": "checked",
+      "src": "0a5754d7a57e"
+    },
+    "lab.mapLink": {
+      "status": "checked",
+      "src": "444d5281c0a7"
+    },
+    "lab.briefing": {
+      "status": "checked",
+      "src": "0c5e9ea5e327"
+    },
+    "lab.tourHelp": {
+      "status": "checked",
+      "src": "848d612505a7"
+    },
+    "lab.tour": {
+      "status": "checked",
+      "src": "c0323ea228dc"
+    },
+    "lab.tourCount": {
+      "status": "checked",
+      "src": "8b09a35e6bee"
+    },
+    "lab.stops": {
+      "status": "checked",
+      "src": "93dc77265fc6"
+    },
+    "lab.addCondition": {
+      "status": "checked",
+      "src": "05c8bd720b23"
+    },
+    "lab.updating": {
+      "status": "checked",
+      "src": "2c9eca2277fa"
+    },
+    "lab.onlyMatching": {
+      "status": "checked",
+      "src": "68241aead9c5"
+    },
+    "lab.every": {
+      "status": "checked",
+      "src": "3b983f140a07"
+    },
+    "lab.savedToast": {
+      "status": "checked",
+      "src": "6746c924133c"
+    },
+    "lab.apply": {
+      "status": "checked",
+      "src": "31e392d1c037"
+    },
+    "lab.download": {
+      "status": "checked",
+      "src": "d6eafe823591"
+    },
+    "lab.delete": {
+      "status": "checked",
+      "src": "e2d0a54968ea"
+    },
+    "lab.deleteNamed": {
+      "status": "checked",
+      "src": "b939ca9d78e6"
+    },
+    "lab.none": {
+      "status": "checked",
+      "src": "4fff85cbeeaf"
+    },
+    "lab.confirmDelete": {
+      "status": "checked",
+      "src": "71010e1ec12d"
+    },
+    "lab.applied": {
+      "status": "checked",
+      "src": "fc6f1cecf6a1"
+    },
+    "lab.imported": {
+      "status": "checked",
+      "src": "27e2a91a751e"
+    },
+    "lab.importedFor": {
+      "status": "checked",
+      "src": "fae8c8ef443e"
+    },
+    "lab.confirmApply": {
+      "status": "checked",
+      "src": "e4db40f8a6e1"
+    },
+    "lab.thisLayer": {
+      "status": "checked",
+      "src": "afe19f409995"
+    },
+    "lab.copy": {
+      "status": "checked",
+      "src": "dbf362d4f210"
+    },
+    "lab.open": {
+      "status": "checked",
+      "src": "306ef19c8ac3"
+    },
+    "lab.linkNote": {
+      "status": "checked",
+      "src": "3f4763e88df1"
+    },
+    "lab.copied": {
+      "status": "checked",
+      "src": "71af38a2d56b"
+    },
+    "lab.slides2": {
+      "status": "checked",
+      "src": "0f18a14d3ec2"
+    },
+    "lab.slides3": {
+      "status": "checked",
+      "src": "0307cb95eb2e"
+    },
+    "lab.slidesNote": {
+      "status": "checked",
+      "src": "950edfebc058"
+    },
+    "lab.aFeature": {
+      "status": "checked",
+      "src": "3d377ae910dc"
+    },
+    "lab.noPlaces": {
+      "status": "checked",
+      "src": "11ef870cfedb"
+    },
+    "lab.top": {
+      "status": "checked",
+      "src": "adeff8e7e9d5"
+    },
+    "look.service": {
+      "status": "checked",
+      "src": "187c13000b36"
+    },
+    "look.categories": {
+      "status": "checked",
+      "src": "f3f2fdf9ae53"
+    },
+    "look.classes": {
+      "status": "checked",
+      "src": "42bfe42b4e9a"
+    },
+    "look.sized": {
+      "status": "checked",
+      "src": "9aff0f580f9e"
+    },
+    "look.automatic": {
+      "status": "checked",
+      "src": "25e85e8deb5f"
+    },
+    "look.arcgis": {
+      "status": "checked",
+      "src": "d56f12fa4380"
+    },
+    "look.height": {
+      "status": "checked",
+      "src": "a79d3ce4d2bc"
+    },
+    "look.grouped": {
+      "status": "checked",
+      "src": "f209cfa871f4"
+    },
+    "look.filter": {
+      "status": "checked",
+      "src": "17241bbbbee6"
+    },
+    "look.opacity": {
+      "status": "checked",
+      "src": "51572353bc63"
+    },
+    "list.terraced-surface": {
+      "status": "checked",
+      "src": "8543fbdf6df5"
+    },
+    "animate.title": {
+      "status": "checked",
+      "src": "3f20c4ffd2b9"
+    },
+    "animate.intro": {
+      "status": "checked",
+      "src": "79341a287f6a"
+    },
+    "animate.more": {
+      "status": "checked",
+      "src": "152c4de3dafe"
+    },
+    "animate.onMap": {
+      "status": "checked",
+      "src": "3716eda92031"
+    },
+    "animate.open": {
+      "status": "checked",
+      "src": "947c6bb313e1"
+    },
+    "animate.play": {
+      "status": "checked",
+      "src": "e5a0f9dfbd55"
+    },
+    "animate.failed": {
+      "status": "checked",
+      "src": "90e4799f264c"
+    },
+    "animate.noCinematic": {
+      "status": "checked",
+      "src": "7c07e386e0d2"
+    },
+    "animate.timeline": {
+      "status": "checked",
+      "src": "9dcff98e275f"
+    },
+    "animate.scenario": {
+      "status": "checked",
+      "src": "2fcb5d374697"
+    },
+    "animate.ambient": {
+      "status": "checked",
+      "src": "44bb0e5fb370"
+    },
+    "animate.sequence": {
+      "status": "checked",
+      "src": "0740f4bade2a"
+    },
+    "animate.observed": {
+      "status": "checked",
+      "src": "604cee807f64"
+    },
+    "animate.illustrative": {
+      "status": "checked",
+      "src": "495b651357ec"
+    },
+    "animate.points": {
+      "status": "checked",
+      "src": "c54a061dfcc1"
+    },
+    "animate.lines": {
+      "status": "checked",
+      "src": "5ea44c3961f1"
+    },
+    "animate.areas": {
+      "status": "checked",
+      "src": "9f88d2d7bf21"
+    },
+    "animate.features": {
+      "status": "checked",
+      "src": "5b8a8b56dada"
+    },
+    "animate.playBy": {
+      "status": "checked",
+      "src": "0f877084819e"
+    },
+    "animate.playByWhy": {
+      "status": "checked",
+      "src": "ec2c4893e57f"
+    },
+    "animate.buildUpWhy": {
+      "status": "checked",
+      "src": "76848f5290c9"
+    },
+    "animate.strata": {
+      "status": "checked",
+      "src": "f56a3b738243"
+    },
+    "animate.strataWhy": {
+      "status": "checked",
+      "src": "2a175949d07a"
+    },
+    "animate.trains": {
+      "status": "checked",
+      "src": "00b69409a9fc"
+    },
+    "animate.trainsWhy": {
+      "status": "checked",
+      "src": "8ddecd2eff6c"
+    },
+    "animate.electric": {
+      "status": "checked",
+      "src": "b90f0256f460"
+    },
+    "animate.electricWhy": {
+      "status": "checked",
+      "src": "aa99e9fa1182"
+    },
+    "animate.routes": {
+      "status": "checked",
+      "src": "39de9848f77f"
+    },
+    "animate.vesselsWhy": {
+      "status": "checked",
+      "src": "305a807d5b79"
+    },
+    "animate.routesWhy": {
+      "status": "checked",
+      "src": "116526cabb99"
+    },
+    "animate.traffic": {
+      "status": "checked",
+      "src": "0c57c37a2306"
+    },
+    "animate.trafficWhy": {
+      "status": "checked",
+      "src": "ad6d8ea0e1fd"
+    },
+    "animate.flow": {
+      "status": "checked",
+      "src": "a1c5500a6005"
+    },
+    "animate.flowWhy": {
+      "status": "checked",
+      "src": "b0ef3595e2df"
+    },
+    "animate.flowFieldsWhy": {
+      "status": "checked",
+      "src": "afeb854cb68e"
+    },
+    "animate.and": {
+      "status": "checked",
+      "src": "6201111b83a0"
+    },
+    "animate.grow": {
+      "status": "checked",
+      "src": "342835964a44"
+    },
+    "animate.growWhy": {
+      "status": "checked",
+      "src": "4e0834f46966"
+    },
+    "animate.rise": {
+      "status": "checked",
+      "src": "4aec3bd61c65"
+    },
+    "animate.riseWhy": {
+      "status": "checked",
+      "src": "3f7e7988e4d8"
+    },
+    "animate.wind": {
+      "status": "checked",
+      "src": "4d14e9caa3c1"
+    },
+    "animate.quake": {
+      "status": "checked",
+      "src": "9664a4fb7bcb"
+    },
+    "animate.pulse": {
+      "status": "checked",
+      "src": "1c3e8087b1a9"
+    },
+    "animate.pointsWhy": {
+      "status": "checked",
+      "src": "8aff3134f1f9"
+    },
+    "animate.pointsSizedWhy": {
+      "status": "checked",
+      "src": "2287a6405d2a"
+    },
+    "animate.sweep": {
+      "status": "checked",
+      "src": "29c2ae26aac6"
+    },
+    "animate.sweepWhy": {
+      "status": "checked",
+      "src": "6b41a5a5e435"
+    },
+    "animate.every": {
+      "status": "checked",
+      "src": "dea4b6f20578"
+    },
+    "animate.everyWhy": {
+      "status": "checked",
+      "src": "bb50b8c89c8d"
+    },
+    "animate.reveal": {
+      "status": "checked",
+      "src": "dac11f68b0f2"
+    },
+    "animate.revealAny": {
+      "status": "checked",
+      "src": "dc2ee506e235"
+    },
+    "animate.revealWhy": {
+      "status": "checked",
+      "src": "1a1bacdda958"
+    },
+    "animate.revealAnyWhy": {
+      "status": "checked",
+      "src": "96294d7de6a8"
+    },
+    "ground.draw": {
+      "status": "checked",
+      "src": "8a673edc9c7e"
+    },
+    "ground.lines": {
+      "status": "checked",
+      "src": "950c500b14fb"
+    },
+    "ground.points": {
+      "status": "checked",
+      "src": "3f79e319d7bf"
+    },
+    "ground.areas": {
+      "status": "checked",
+      "src": "3c902f4df1e3"
+    },
+    "ground.depth": {
+      "status": "checked",
+      "src": "f1dbc33978a9"
+    },
+    "ground.thickness": {
+      "status": "checked",
+      "src": "7b5944144275"
+    },
+    "ground.diameter": {
+      "status": "checked",
+      "src": "54a7193484e0"
+    },
+    "ground.toPipe": {
+      "status": "checked",
+      "src": "b3473ad04051"
+    },
+    "ground.toBottom": {
+      "status": "checked",
+      "src": "34732b012749"
+    },
+    "ground.toTop": {
+      "status": "checked",
+      "src": "84fa3f755135"
+    },
+    "ground.topToBase": {
+      "status": "checked",
+      "src": "7989d5efcfe9"
+    },
+    "ground.wide": {
+      "status": "checked",
+      "src": "397f60557db3"
+    },
+    "ground.from": {
+      "status": "checked",
+      "src": "a28605b348a3"
+    },
+    "ground.units": {
+      "status": "checked",
+      "src": "2fee1531db34"
+    },
+    "ground.fixed": {
+      "status": "checked",
+      "src": "e1b164e3cd3d"
+    },
+    "ground.fieldIn.metres": {
+      "status": "checked",
+      "src": "8634797b5813"
+    },
+    "ground.fieldIn.feet": {
+      "status": "checked",
+      "src": "a91aa3cfde59"
+    },
+    "ground.fieldIn.inches": {
+      "status": "checked",
+      "src": "4324d47f165d"
+    },
+    "ground.fieldIn.centimetres": {
+      "status": "checked",
+      "src": "aad0a28aec79"
+    },
+    "ground.fieldIn.millimetres": {
+      "status": "checked",
+      "src": "dbe0fe518790"
+    },
+    "ground.empty": {
+      "status": "checked",
+      "src": "9b1e7b780583"
+    },
+    "ground.metres": {
+      "status": "checked",
+      "src": "1f15301ec0f2"
+    },
+    "ground.exaggeration": {
+      "status": "checked",
+      "src": "fe50b6b70710"
+    },
+    "ground.colour": {
+      "status": "checked",
+      "src": "3a9dfa58df63"
+    },
+    "ground.layerStyle": {
+      "status": "checked",
+      "src": "8687785a6be5"
+    },
+    "ground.oneColour": {
+      "status": "checked",
+      "src": "95230b16d21c"
+    },
+    "ground.ownColour": {
+      "status": "checked",
+      "src": "12cfee9c88c0"
+    },
+    "ground.note": {
+      "status": "checked",
+      "src": "7e2f601ded80"
+    },
+    "ground.on": {
+      "status": "checked",
+      "src": "6bf661c4d94b"
+    },
+    "ground.failed": {
+      "status": "checked",
+      "src": "0be6672da058"
+    },
+    "fit": {
+      "status": "checked",
+      "src": "a36cb149f9da"
+    }
+  },
+  "symbols": {
+    "list.circle": {
+      "status": "checked",
+      "src": "b93d3bcecff5"
+    },
+    "list.general": {
+      "status": "checked",
+      "src": "c910d474dcd7"
+    },
+    "list.agriculture": {
+      "status": "checked",
+      "src": "f0b1b07aa8f1"
+    },
+    "list.forestry": {
+      "status": "checked",
+      "src": "a033c55d3ed4"
+    },
+    "list.plants-and-fungi": {
+      "status": "checked",
+      "src": "b00207b05419"
+    },
+    "list.animals": {
+      "status": "checked",
+      "src": "85c3f9fa6f30"
+    },
+    "list.biology": {
+      "status": "checked",
+      "src": "aea1058d135f"
+    },
+    "list.hydrology": {
+      "status": "checked",
+      "src": "9376ca7bee00"
+    },
+    "list.industry": {
+      "status": "checked",
+      "src": "b44484a0fa28"
+    },
+    "list.manufacturing": {
+      "status": "checked",
+      "src": "c6838ed989fd"
+    },
+    "list.firefighting": {
+      "status": "checked",
+      "src": "0c7415c90fec"
+    },
+    "list.police": {
+      "status": "checked",
+      "src": "2efeeeb01318"
+    },
+    "list.coast-guard": {
+      "status": "checked",
+      "src": "ba01226e720e"
+    },
+    "list.college-campus": {
+      "status": "checked",
+      "src": "64bf0c703114"
+    },
+    "list.stores-and-groceries": {
+      "status": "checked",
+      "src": "a411f39e7cf1"
+    },
+    "list.real-estate": {
+      "status": "checked",
+      "src": "133a8c12d13d"
+    },
+    "list.animated": {
+      "status": "checked",
+      "src": "d1d632796f8a"
+    },
+    "list.fire": {
+      "status": "checked",
+      "src": "c141faa80e43"
+    },
+    "list.sensor": {
+      "status": "checked",
+      "src": "162cc64ca1e4"
+    },
+    "list.quake": {
+      "status": "checked",
+      "src": "46dc99ecbadf"
+    },
+    "list.place": {
+      "status": "checked",
+      "src": "e9463dccf054"
+    },
+    "list.crop": {
+      "status": "checked",
+      "src": "98caf7c43c6f"
+    },
+    "list.orchard": {
+      "status": "checked",
+      "src": "776af52a875f"
+    },
+    "list.livestock": {
+      "status": "checked",
+      "src": "bb63d8718ecd"
+    },
+    "list.farm": {
+      "status": "checked",
+      "src": "3457b1617fe5"
+    },
+    "list.tractor": {
+      "status": "checked",
+      "src": "b797c4277fd8"
+    },
+    "list.irrigation": {
+      "status": "checked",
+      "src": "213ed8aee7be"
+    },
+    "list.conifer": {
+      "status": "checked",
+      "src": "0a5af12d5822"
+    },
+    "list.broadleaf": {
+      "status": "checked",
+      "src": "8e00c82352bc"
+    },
+    "list.seedling": {
+      "status": "checked",
+      "src": "1fd12cfa4260"
+    },
+    "list.timber": {
+      "status": "checked",
+      "src": "cf2220833b73"
+    },
+    "list.logging": {
+      "status": "checked",
+      "src": "d3ef01b4a9c9"
+    },
+    "list.flower": {
+      "status": "checked",
+      "src": "77dc2a655f8e"
+    },
+    "list.leaf": {
+      "status": "checked",
+      "src": "b83382a973db"
+    },
+    "list.grass": {
+      "status": "checked",
+      "src": "84573c57ccfd"
+    },
+    "list.cactus": {
+      "status": "checked",
+      "src": "d3ba9ece936f"
+    },
+    "list.fungi": {
+      "status": "checked",
+      "src": "bed879fefd56"
+    },
+    "list.mammal": {
+      "status": "checked",
+      "src": "91bff5f5b9c3"
+    },
+    "list.bird": {
+      "status": "checked",
+      "src": "68b515e1903e"
+    },
+    "list.fish": {
+      "status": "checked",
+      "src": "3f3f8baad08c"
+    },
+    "list.reptile": {
+      "status": "checked",
+      "src": "bd490091b2b9"
+    },
+    "list.amphibian": {
+      "status": "checked",
+      "src": "55bf561b25ae"
+    },
+    "list.insect": {
+      "status": "checked",
+      "src": "262110988e78"
+    },
+    "list.microscope": {
+      "status": "checked",
+      "src": "ad29bc9b8ce9"
+    },
+    "list.dna": {
+      "status": "checked",
+      "src": "4d9e779cd9bd"
+    },
+    "list.cell": {
+      "status": "checked",
+      "src": "75fa386342e8"
+    },
+    "list.bacteria": {
+      "status": "checked",
+      "src": "b5357b076d42"
+    },
+    "list.virus": {
+      "status": "checked",
+      "src": "58bab4650c56"
+    },
+    "list.sample": {
+      "status": "checked",
+      "src": "95a2f1edb08a"
+    },
+    "list.animal-tracks": {
+      "status": "checked",
+      "src": "2bb8457b3734"
+    },
+    "list.nest": {
+      "status": "checked",
+      "src": "e5716be7dc8f"
+    },
+    "list.shell": {
+      "status": "checked",
+      "src": "a733285486d5"
+    },
+    "list.coral": {
+      "status": "checked",
+      "src": "56ac628a2f10"
+    },
+    "list.water": {
+      "status": "checked",
+      "src": "7ca7dea90680"
+    },
+    "list.river": {
+      "status": "checked",
+      "src": "07f189675870"
+    },
+    "list.lake": {
+      "status": "checked",
+      "src": "520827939415"
+    },
+    "list.spring": {
+      "status": "checked",
+      "src": "db29e82a9287"
+    },
+    "list.waterfall": {
+      "status": "checked",
+      "src": "6b53bc225e0a"
+    },
+    "list.wetland": {
+      "status": "checked",
+      "src": "5718dd5c86f5"
+    },
+    "list.well": {
+      "status": "checked",
+      "src": "bdc7e9651448"
+    },
+    "list.stream-gauge": {
+      "status": "checked",
+      "src": "4ef16423265d"
+    },
+    "list.tide-station": {
+      "status": "checked",
+      "src": "a97578c48522"
+    },
+    "list.dam": {
+      "status": "checked",
+      "src": "cd8661c09a4e"
+    },
+    "list.factory": {
+      "status": "checked",
+      "src": "c4b97afe643d"
+    },
+    "list.mine": {
+      "status": "checked",
+      "src": "f57afb7d275a"
+    },
+    "list.oil-and-gas": {
+      "status": "checked",
+      "src": "592049040b1c"
+    },
+    "list.power": {
+      "status": "checked",
+      "src": "848e96567d6b"
+    },
+    "list.wind-turbine": {
+      "status": "checked",
+      "src": "3c2b2780ab29"
+    },
+    "list.storage-tank": {
+      "status": "checked",
+      "src": "370d9b7c4b0d"
+    },
+    "list.machinery": {
+      "status": "checked",
+      "src": "ae8b35a29243"
+    },
+    "list.robot-arm": {
+      "status": "checked",
+      "src": "60fd2cc88d7d"
+    },
+    "list.assembly-line": {
+      "status": "checked",
+      "src": "96a48e3b0680"
+    },
+    "list.warehouse": {
+      "status": "checked",
+      "src": "2a625c251683"
+    },
+    "list.forklift": {
+      "status": "checked",
+      "src": "d722fdef2ce1"
+    },
+    "list.hydrant": {
+      "status": "checked",
+      "src": "b625ee22bcc5"
+    },
+    "list.fire-helmet": {
+      "status": "checked",
+      "src": "1a64abf989eb"
+    },
+    "list.extinguisher": {
+      "status": "checked",
+      "src": "f3d2cb7676bd"
+    },
+    "list.fire-station": {
+      "status": "checked",
+      "src": "adcef59f7053"
+    },
+    "list.fire-lookout": {
+      "status": "checked",
+      "src": "34c883d3f5be"
+    },
+    "list.badge": {
+      "status": "checked",
+      "src": "002474e36821"
+    },
+    "list.police-station": {
+      "status": "checked",
+      "src": "d83ae1047710"
+    },
+    "list.emergency-light": {
+      "status": "checked",
+      "src": "e504dbf2b445"
+    },
+    "list.handcuffs": {
+      "status": "checked",
+      "src": "6b8babfd4ed3"
+    },
+    "list.security-camera": {
+      "status": "checked",
+      "src": "411e2852b992"
+    },
+    "list.life-ring": {
+      "status": "checked",
+      "src": "11be410baebf"
+    },
+    "list.anchor": {
+      "status": "checked",
+      "src": "a4ae750b610e"
+    },
+    "list.lighthouse": {
+      "status": "checked",
+      "src": "68bd571fcc5b"
+    },
+    "list.patrol-boat": {
+      "status": "checked",
+      "src": "d03273aecfe8"
+    },
+    "list.buoy": {
+      "status": "checked",
+      "src": "22c81d88870b"
+    },
+    "list.college": {
+      "status": "checked",
+      "src": "05f00f61bbd7"
+    },
+    "list.graduation": {
+      "status": "checked",
+      "src": "9efe2b4d3d00"
+    },
+    "list.library": {
+      "status": "checked",
+      "src": "dc20b3d5d2cd"
+    },
+    "list.laboratory": {
+      "status": "checked",
+      "src": "5e37d1bb9d04"
+    },
+    "list.dormitory": {
+      "status": "checked",
+      "src": "ca4c507d91b1"
+    },
+    "list.athletics": {
+      "status": "checked",
+      "src": "ec1345a87fbf"
+    },
+    "list.grocery-store": {
+      "status": "checked",
+      "src": "fe27b7d26ead"
+    },
+    "list.shop": {
+      "status": "checked",
+      "src": "d00aae6b7fbf"
+    },
+    "list.shopping": {
+      "status": "checked",
+      "src": "b5b68f9d45ff"
+    },
+    "list.bakery": {
+      "status": "checked",
+      "src": "75ddaf84bb51"
+    },
+    "list.produce": {
+      "status": "checked",
+      "src": "f94467760bf4"
+    },
+    "list.dairy": {
+      "status": "checked",
+      "src": "6ac3fe23c8df"
+    },
+    "list.house": {
+      "status": "checked",
+      "src": "2526c620c181"
+    },
+    "list.apartments": {
+      "status": "checked",
+      "src": "35807ac1baf4"
+    },
+    "list.office": {
+      "status": "checked",
+      "src": "9e380d9991e6"
+    },
+    "list.for-sale": {
+      "status": "checked",
+      "src": "aedf56fc02b4"
+    },
+    "list.rental": {
+      "status": "checked",
+      "src": "dbd6652e88f2"
+    },
+    "list.lot": {
+      "status": "checked",
+      "src": "23ea1b1beb55"
+    },
+    "list.moving-tractor": {
+      "status": "checked",
+      "src": "5ee3deab4ba2"
+    },
+    "list.lawn-mower": {
+      "status": "checked",
+      "src": "55951f5edd42"
+    },
+    "list.car": {
+      "status": "checked",
+      "src": "a5cdf07dbbc1"
+    },
+    "list.truck": {
+      "status": "checked",
+      "src": "1195427e2c1c"
+    },
+    "list.bus": {
+      "status": "checked",
+      "src": "bb3d83ff198b"
+    },
+    "list.police-car": {
+      "status": "checked",
+      "src": "e08a92e2d556"
+    },
+    "list.fire-truck": {
+      "status": "checked",
+      "src": "b9de32a01f43"
+    },
+    "list.ambulance": {
+      "status": "checked",
+      "src": "5db2f0ea0053"
+    },
+    "list.helicopter": {
+      "status": "checked",
+      "src": "0fa9e71f0805"
+    },
+    "list.christmas-tree": {
+      "status": "checked",
+      "src": "e963e8ffe724"
+    }
   }
 }

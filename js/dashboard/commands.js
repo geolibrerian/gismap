@@ -2,9 +2,9 @@
 // from the editor, a template or an agent, is a named command with validated
 // input. Each one either commits a new valid document (and an undo step) or
 // returns an actionable error and changes nothing.
-import { normalizeFilter, normalizeWidgetFilter, upsertFilter, WIDGET_FILTER_LIMIT } from "./filters.js?v=0.129.0-data-services";
+import { normalizeFilter, normalizeWidgetFilter, upsertFilter, WIDGET_FILTER_LIMIT } from "./filters.js?v=0.130.0-tool-windows";
 import { compact, findFreeCell, mobileLayout, normalizeCell, resolveCollisions } from "./layout.js?v=0.4.0-styles";
-import { createDashboard, newId, serializeDashboard, THEMES, validateDashboard } from "./schema.js?v=0.129.0-data-services";
+import { createDashboard, newId, serializeDashboard, THEMES, validateDashboard } from "./schema.js?v=0.130.0-tool-windows";
 import { STORY_TYPES, stopsFor } from "./story.js?v=0.4.0-styles";
 import { BUILT_IN_TEMPLATES, instantiateTemplate, suggestFields } from "./templates.js?v=0.4.0-styles";
 import { COLOR_ROLES, EFFECTS, FONT_ROLES, FONTS, LOOKS, lookStyle, normalizeStyle } from "./theme.js?v=0.4.0-styles";

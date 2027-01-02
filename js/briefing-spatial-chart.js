@@ -1,5 +1,5 @@
-import { createSlide, normalizeBriefing } from "./briefing-document.js?v=0.129.0-data-services";
-import { normalizeSpatialChart, spatialChartAxis } from "./spatial-chart.js?v=0.71.0-subsurface";
+import { createSlide, normalizeBriefing } from "./briefing-document.js?v=0.130.0-tool-windows";
+import { normalizeSpatialChart, spatialChartAxis } from "./spatial-chart.js?v=0.130.0-tool-windows";
 
 const MAX_NEW_SLIDES = 5;
 

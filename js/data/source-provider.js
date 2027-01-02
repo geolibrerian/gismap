@@ -1,6 +1,7 @@
+import { formatLocale, t } from "../i18n/index.js?v=0.130.0-tool-windows";
 import { RESPONSE_TOO_LARGE, describeArcGIS, parseQueryUrl, queryGeometry, requestArcGIS } from "../engines/maplibre/arcgis-service.js?v=0.105.0-select";
 import { retainedIdBytes } from "./memory-budget.js?v=0.105.0-select";
-import { serviceSpatialReference, wholeInstead } from "./select-plan.js?v=0.105.0-select";
+import { serviceSpatialReference, wholeInstead } from "./select-plan.js?v=0.130.0-tool-windows";
 import { graphicToGeoJSONFeature } from "../export/export-core.js?v=0.18.2";
 import { intersectsBox } from "./box-intersects.js?v=0.101.0-data";
 
@@ -53,12 +54,12 @@ export function captureSource(mapController, { uid, scope = "filtered", objectId
     url = target.href;
   } catch { /* Local file adapters have no service URL. */ }
   const explicit = scope === "selected" || scope === "feature";
-  if (explicit && objectIds?.length > DATA_LIMITS.selectionRows) throw new Error("The selection exceeds the in-memory limit. Narrow the selection.");
+  if (explicit && objectIds?.length > DATA_LIMITS.selectionRows) throw new Error(t("spatial:read.selection", { defaultValue: "The selection exceeds the in-memory limit. Narrow the selection." }));
   const ids = explicit ? [...new Set((objectIds || []).map((id) => { featureKey(id); return id; }))] : null;
-  if (explicit && !ids.length) throw new Error("No features are selected. Select records before continuing.");
-  if (ids?.length > DATA_LIMITS.selectionRows) throw new Error("The selection exceeds the in-memory limit. Narrow the selection.");
+  if (explicit && !ids.length) throw new Error(t("spatial:read.noRecords", { defaultValue: "No features are selected. Select records before continuing." }));
+  if (ids?.length > DATA_LIMITS.selectionRows) throw new Error(t("spatial:read.selection", { defaultValue: "The selection exceeds the in-memory limit. Narrow the selection." }));
   const extent = scope === "extent" ? geometry || mapController.getViewExtent() : geometry;
-  if (scope === "extent" && !extent) throw new Error("The map extent is not available yet.");
+  if (scope === "extent" && !extent) throw new Error(t("spatial:read.extent", { defaultValue: "The map extent is not available yet." }));
   return Object.freeze({ uid: layer.uid, title: layer.title, url: remote ? url : null, scope,
     where: and(original?.where, !explicit && scope !== "source" ? layer.where : null, where),
     objectIds: ids ? Object.freeze(ids) : null, geometry: extent ? structuredClone(extent) : null,
@@ -70,8 +71,8 @@ export function captureSource(mapController, { uid, scope = "filtered", objectId
 /** Says plainly when a service cannot narrow a query to an area. */
 function checkSpatialQuery(json) {
   const relations = json?.supportedSpatialRelationships;
-  if (typeof json?.capabilities === "string" && !/\bquery\b/i.test(json.capabilities)) throw new Error("This service does not allow queries, so its features cannot be selected by location.");
-  if (!json?.geometryType || (Array.isArray(relations) && relations.length && !relations.includes("esriSpatialRelIntersects"))) throw wholeInstead(new Error("This service cannot search by location. Extract a filtered working layer first, then select from that."));
+  if (typeof json?.capabilities === "string" && !/\bquery\b/i.test(json.capabilities)) throw new Error(t("spatial:read.noQuery", { defaultValue: "This service does not allow queries, so its features cannot be selected by location." }));
+  if (!json?.geometryType || (Array.isArray(relations) && relations.length && !relations.includes("esriSpatialRelIntersects"))) throw wholeInstead(new Error(t("spatial:read.noLocation", { defaultValue: "This service cannot search by location. Extract a filtered working layer first, then select from that." })));
 }
 
 /**
@@ -130,7 +131,7 @@ export async function openSource(mapController, snapshot, { signal, request = re
   const listIds = () => {
     idList ??= (async () => {
       const total = await count();
-      if (total > DATA_LIMITS.selectionRows) throw new Error("This source cannot page safely at this size. Narrow the filter.");
+      if (total > DATA_LIMITS.selectionRows) throw new Error(t("spatial:read.paging", { defaultValue: "This source cannot page safely at this size. Narrow the filter." }));
       const ids = remote ? (await ask({ returnIdsOnly: true })).objectIds || (total ? null : []) : await mapController.queryObjectIds(snapshot.uid, base, localOptions);
       if (!Array.isArray(ids) || ids.length !== total || new Set(ids.map(featureKey)).size !== total) throw new Error("The source returned an incomplete or repeated ID list.");
       return ids;
@@ -187,7 +188,7 @@ export async function openSource(mapController, snapshot, { signal, request = re
   async function* readPages({ maxFeatures = DATA_LIMITS.outputRows, returnGeometry = true, idsOnly = false, partial = false, rows = size, firstRows = DATA_LIMITS.outlineRows, target = DATA_LIMITS.pageTarget, ahead: most = DATA_LIMITS.readAhead, onCount = () => {}, onRetain = null } = {}) {
     const total = await count();
     onCount(total);
-    if (total > maxFeatures && !partial) throw new Error(`This operation is limited to ${maxFeatures.toLocaleString()} features in memory. Narrow the filter or selection.`);
+    if (total > maxFeatures && !partial) throw new Error(t("spatial:read.limit", { defaultValue: "This operation is limited to {{limit}} features in memory. Narrow the filter or selection.", limit: maxFeatures.toLocaleString(formatLocale()) }));
     const goal = Math.min(total, maxFeatures);
     const seen = new Set(); // Bounded by maxFeatures; never retain geometry between pages.
     const outlines = remote && returnGeometry && !/point/.test(service.geometryType || "point");
@@ -244,7 +245,7 @@ export async function openSource(mapController, snapshot, { signal, request = re
           seen.add(key);
           if (onRetain) retained += retainedIdBytes(key);
         }
-        if (expected?.size || (expected && result.exceededTransferLimit)) throw new Error("Some selected records were not returned. Narrow the selection or retry.");
+        if (expected?.size || (expected && result.exceededTransferLimit)) throw new Error(t("spatial:read.missing", { defaultValue: "Some selected records were not returned. Narrow the selection or retry." }));
         if (!expected && goal === total && seen.size === total && result.exceededTransferLimit) throw new Error("The source reports more records than its count. Completeness could not be verified.");
         if (got < want) queue.unshift({ start: start + got, want: want - got }); // Cut short: the rest comes next.
         if (result.bytes) num = Math.max(1, Math.min(largest, num * 2, Math.floor((got * target) / result.bytes)));
@@ -255,10 +256,10 @@ export async function openSource(mapController, snapshot, { signal, request = re
       signal?.removeEventListener("abort", stop);
       abort.abort(); // Pages requested ahead of an error, or of a reader that stopped.
     }
-    if (!snapshot.objectIds && await count() !== total) throw new Error("The source count changed during retrieval. Retry the operation.");
+    if (!snapshot.objectIds && await count() !== total) throw new Error(t("spatial:read.changed", { defaultValue: "The source count changed during retrieval. Retry the operation." }));
     if (remote && service.json?.editingInfo?.lastEditDate != null) {
       const current = await request(snapshot.url, {}, { ...transport, maxResponseBytes: DATA_LIMITS.pageBytes });
-      if (current.editingInfo?.lastEditDate !== service.json.editingInfo.lastEditDate) throw new Error("The source was edited during retrieval. Retry the operation.");
+      if (current.editingInfo?.lastEditDate !== service.json.editingInfo.lastEditDate) throw new Error(t("spatial:read.edited", { defaultValue: "The source was edited during retrieval. Retry the operation." }));
     }
   }
   return { snapshot, geometry, field, fields: service?.fields || layer.fields, pageSize: size, paginated, count, page, readPages,

@@ -1,4 +1,5 @@
 import { brandWordmark } from "./brand.js";
+import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
 // Prebuilt map page templates. Each one draws a whole page onto a canvas from
 // the current map capture and a few project details; the same page becomes the
 // preview, the PDF (as one full-page image plus link areas) and the Smart Image.
@@ -142,7 +143,7 @@ function swatch(context, entry, x, y, size) {
 }
 
 /** Layer legend in a column; returns the y below it. `columns` > 1 flows entries across. */
-function legend(context, data, x, y, width, { size, bottom = Infinity, columns = 1, heading = "Legend" }) {
+function legend(context, data, x, y, width, { size, bottom = Infinity, columns = 1, heading = t("printing:legend", { defaultValue: "Legend" }) }) {
   const layers = data.legend.length ? data.legend : data.layers.map((layer) => ({ title: layer.title, entries: [] }));
   if (!layers.length) return y;
   if (heading) y = text(context, heading, x, y, width, { size: size * 1.25, weight: 700, color: data.palette.accent }) + size * 0.4;
@@ -234,7 +235,7 @@ function northArrow(context, cx, cy, size, heading = 0, { light = false } = {}) 
 }
 
 /** QR code with a caption; returns a link rectangle. */
-function qr(context, data, x, y, size, { caption = "Open the live map", color = "#17201d" } = {}) {
+function qr(context, data, x, y, size, { caption = t("printing:openLive", { defaultValue: "Open the live map" }), color = "#17201d" } = {}) {
   if (!data.qr) return null;
   context.fillStyle = "#ffffff";
   context.fillRect(x, y, size, size);
@@ -333,7 +334,7 @@ function overlays(context, data, rect) {
 }
 
 function footer(context, data, x, y, width, size) {
-  const credit = [data.credits, `Made with GISMap Online · ${data.date}`].filter(Boolean).join(" · ");
+  const credit = [data.credits, t("printing:madeWith", { defaultValue: "Made with GISMap Online · {{date}}", date: data.date })].filter(Boolean).join(" · ");
   text(context, credit, x, y, width, { size, color: "#5c6966", maxLines: 2 });
 }
 
@@ -407,9 +408,9 @@ const templates = [
       overlays(context, data, rect);
       frame(context, rect, data.palette.frame, 0.03 * k);
       const column = { x: 7.9 * k, w: 2.6 * k };
-      let y = legend(context, data, column.x, 1.5 * k, column.w, { size: 0.13 * k, bottom: 4.7 * k, heading: "Layers" });
+      let y = legend(context, data, column.x, 1.5 * k, column.w, { size: 0.13 * k, bottom: 4.7 * k, heading: t("printing:layers", { defaultValue: "Layers" }) });
       if (data.center) {
-        y = text(context, "Centre", column.x, y + 0.1 * k, column.w, { size: 0.13 * k, weight: 700 });
+        y = text(context, t("printing:centre", { defaultValue: "Centre" }), column.x, y + 0.1 * k, column.w, { size: 0.13 * k, weight: 700 });
         const end = text(context, centreText(data), column.x, y, column.w, { size: 0.12 * k, color: "#0d6680" });
         if (data.centerUrl) pageLinks.push({ x: column.x, y, w: column.w * 0.7, h: end - y, url: data.centerUrl });
       }
@@ -468,10 +469,10 @@ const templates = [
       frame(context, rect, "#c7cfcc", 0.015 * k);
       scaleBar(context, data, rect, 0.6 * k, 7.6 * k, 1.8 * k, 0.13 * k);
       northArrow(context, 7.65 * k, 7.78 * k, 0.36 * k, data.heading);
-      y = text(context, data.description || "Describe what this map shows: its purpose, data sources and anything a reader should notice.", 0.6 * k, 8.25 * k, 4.4 * k, { size: 0.13 * k, color: data.description ? "#17201d" : "#8a9693", maxLines: 12 });
+      y = text(context, data.description || t("printing:describe", { defaultValue: "Describe what this map shows: its purpose, data sources and anything a reader should notice." }), 0.6 * k, 8.25 * k, 4.4 * k, { size: 0.13 * k, color: data.description ? "#17201d" : "#8a9693", maxLines: 12 });
       legend(context, data, 5.3 * k, 8.25 * k, 2.6 * k, { size: 0.12 * k, bottom: 10.2 * k });
       const link = qr(context, data, 0.6 * k, 9.75 * k, 0.75 * k, { caption: "" });
-      if (link) text(context, "Scan to open the live map", 1.5 * k, 9.95 * k, 3 * k, { size: 0.12 * k, weight: 700, color: "#0d6680" });
+      if (link) text(context, t("printing:scanLive", { defaultValue: "Scan to open the live map" }), 1.5 * k, 9.95 * k, 3 * k, { size: 0.12 * k, weight: 700, color: "#0d6680" });
       footer(context, data, 0.6 * k, 10.6 * k, 7.3 * k, 0.1 * k);
       return [link, data.linkUrl && { ...rect, url: data.linkUrl }];
     },
@@ -522,7 +523,7 @@ const templates = [
       scaleBar(context, data, rect, 0.85 * k, 7.95 * k, 2.2 * k, 0.14 * k);
       northArrow(context, 7.3 * k, 8.1 * k, 0.45 * k, data.heading);
       const link = qr(context, data, 4.35 * k, 7.85 * k, 0.65 * k, { caption: "" });
-      text(context, "Notes", 0.6 * k, 8.7 * k, 3 * k, { size: 0.14 * k, weight: 700 });
+      text(context, t("printing:notes", { defaultValue: "Notes" }), 0.6 * k, 8.7 * k, 3 * k, { size: 0.14 * k, weight: 700 });
       context.save();
       context.strokeStyle = "#b9c2bf";
       context.lineWidth = 0.01 * k;

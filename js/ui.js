@@ -1,11 +1,11 @@
-import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.114.0-analysis-units";
+import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.130.0-tool-windows";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { MAX_PANEL_TRANSPARENCY, createPanelGlass, normalizePanelTransparency } from "./panel-glass.js?v=0.119.0-still-map";
-import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.129.0-data-services";
+import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.130.0-tool-windows";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
-import { DOCKABLE_PANELS, panelName, panelToggleText } from "./panel-names.js?v=0.129.0-data-services";
-import { optionName } from "./map-option-names.js?v=0.129.0-data-services";
-import { renderNotesHub } from "./notes-hub.js?v=0.129.0-data-services";
+import { DOCKABLE_PANELS, panelName, panelToggleText } from "./panel-names.js?v=0.130.0-tool-windows";
+import { optionName } from "./map-option-names.js?v=0.130.0-tool-windows";
+import { renderNotesHub } from "./notes-hub.js?v=0.130.0-tool-windows";
 import { bindPhoneMenu, closePhoneMenuFolds, foldPhoneMenu } from "./phone-menu.js?v=0.116.0-autosave";
 import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
 import { openDataMapNotesPanel } from "./data-map-notes-panel.js?v=0.73.0-si-notes";
@@ -15,25 +15,25 @@ import { openMapNotesPanel } from "./map-notes-panel.js?v=0.121.0-skin-name";
 import { refreshNoteRelationships } from "./note-relationships-ui.js?v=0.1.0";
 import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
 import { POPULAR_SERVICES } from "./catalog.js?v=0.122.0-movement";
-import { exampleText, serviceText } from "./catalog-text.js?v=0.129.0-data-services";
+import { exampleText, serviceText } from "./catalog-text.js?v=0.130.0-tool-windows";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
-import { modeOffered } from "./embed-options.js?v=0.129.0-data-services";
-import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.129.0-data-services";
+import { modeOffered } from "./embed-options.js?v=0.130.0-tool-windows";
+import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.130.0-tool-windows";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
-import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.129.0-data-services";
+import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.130.0-tool-windows";
 import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.121.0-skin-name";
-import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.129.0-data-services";
-import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.129.0-data-services";
-import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.129.0-data-services";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.130.0-tool-windows";
+import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.130.0-tool-windows";
+import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.130.0-tool-windows";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.121.0-skin-name";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.129.0-data-services";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.129.0-data-services";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.130.0-tool-windows";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.130.0-tool-windows";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.129.0-data-services";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.130.0-tool-windows";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
-import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.129.0-data-services";
+import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.130.0-tool-windows";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.110.0-skins";
 import { formatAttributeValue } from "./attribute-format.js?v=0.18.2";
@@ -48,42 +48,42 @@ import { bindMobileSheetResize } from "./mobile-sheet-resize.js?v=0.52.7";
 import { BRAND } from "./brand.js";
 import { BRAND_LOGO, PdfDocument, brandedMapImage, brandedQrCanvas, imageToJpeg, loadBrandLogo, printPalette, qrAsset } from "./pdf-document.js?v=0.110.0-skins";
 import { fitsMercator } from "./geo-fit.js?v=0.110.0-skins";
-import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImage, renderTemplate, templateCompact, templateMapAspect } from "./map-templates.js?v=0.103.7-christmas";
-import { withLegendPictures } from "./legend-pictures.js?v=0.122.0-movement";
+import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImage, renderTemplate, templateCompact, templateMapAspect } from "./map-templates.js?v=0.130.0-tool-windows";
+import { withLegendPictures } from "./legend-pictures.js?v=0.130.0-tool-windows";
 import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.121.0-skin-name";
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
-import { layerScaleNote } from "./layer-scale-note.js?v=0.129.0-data-services";
+import { layerScaleNote } from "./layer-scale-note.js?v=0.130.0-tool-windows";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides, addIncludedText } from "./briefing-slides.js?v=0.129.0-data-services";
-import { briefingLabel } from "./briefing-text.js?v=0.129.0-data-services";
-import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.129.0-data-services";
-import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.129.0-data-services";
-import { createFilterBuilder } from "./filter-builder.js?v=0.129.0-data-services";
-import { conditionsToWhere } from "./filter-sql.js?v=0.129.0-data-services";
-import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.129.0-data-services";
+import { BriefingSlides, addIncludedText } from "./briefing-slides.js?v=0.130.0-tool-windows";
+import { briefingLabel } from "./briefing-text.js?v=0.130.0-tool-windows";
+import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.130.0-tool-windows";
+import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.130.0-tool-windows";
+import { createFilterBuilder } from "./filter-builder.js?v=0.130.0-tool-windows";
+import { conditionsToWhere } from "./filter-sql.js?v=0.130.0-tool-windows";
+import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.130.0-tool-windows";
 import { briefingFileStem } from "./briefing-pdf.js?v=0.110.0-skins";
-import { MARKER_GROUPS, MARKER_SYMBOLS, RAMPS, markerSymbolName, rampColors, compileRenderer } from "./renderer-spec.js?v=0.122.0-movement";
+import { MARKER_GROUPS, MARKER_SYMBOLS, RAMPS, markerSymbolName, rampColors, compileRenderer } from "./renderer-spec.js?v=0.130.0-tool-windows";
 import { bindPointCloudControls, pointCloudControlsMarkup } from "./pointcloud-controls.js?v=0.108.0-captures";
 import { describePlacement } from "./capture-align.js?v=0.108.0-captures";
 import { bindSplatControls, splatControlsMarkup } from "./splat-controls.js?v=0.108.0-captures";
-import { bindSubsurfaceControls, canDrawBelowGround, subsurfaceControlsMarkup } from "./subsurface-controls.js?v=0.103.4-markers";
-import { listedOrder, spatialChartColor, spatialChartGroupColor, spreadColors } from "./spatial-chart.js?v=0.71.0-subsurface";
+import { bindSubsurfaceControls, canDrawBelowGround, subsurfaceControlsMarkup } from "./subsurface-controls.js?v=0.130.0-tool-windows";
+import { listedOrder, spatialChartColor, spatialChartGroupColor, spreadColors } from "./spatial-chart.js?v=0.130.0-tool-windows";
 import { saveEngine } from "./engine-preference.js?v=0.52.1";
 import { BASEMAPS } from "./basemap-catalog.js?v=0.121.0-skin-name";
 import { initializeStudioTabs } from "./studio-tabs.js?v=0.55.0-fieldwork1";
-import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.129.0-data-services";
+import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.130.0-tool-windows";
 import { extrusionRoute, fitPointColumns, readPointColumns } from "./point-columns.js?v=0.103.2-point-columns";
 import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=0.121.0-skin-name";
 import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.110.1-world";
-import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.129.0-data-services";
-import { CinematicModeController } from "./cinematic/mode.js?v=0.122.0-movement";
-import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.122.0-movement";
-import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.122.0-movement";
-import { WORLD, bindEnginePickers, engineOptionsMarkup, syncEnginePickers, worldAddress } from "./engine-picker.js?v=0.129.0-data-services";
-import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.122.0-movement";
+import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.130.0-tool-windows";
+import { CinematicModeController } from "./cinematic/mode.js?v=0.130.0-tool-windows";
+import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.130.0-tool-windows";
+import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.130.0-tool-windows";
+import { WORLD, bindEnginePickers, engineOptionsMarkup, syncEnginePickers, worldAddress } from "./engine-picker.js?v=0.130.0-tool-windows";
+import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.130.0-tool-windows";
 import { PROVENANCE_STATUSES } from "./cinematic/clock.js?v=0.1.0";
-import { recommendAnimations } from "./cinematic/recommend.js?v=0.122.0-movement";
+import { recommendAnimations } from "./cinematic/recommend.js?v=0.130.0-tool-windows";
 
 // What each provenance label tells a viewer about a track's displayed progression.
 const PROVENANCE_HELP = Object.freeze({
@@ -94,17 +94,18 @@ const PROVENANCE_HELP = Object.freeze({
   illustrative: "Illustrative: decorative motion that does not measure anything.",
 });
 import { numericFieldCandidates, temporalFieldCandidates, textFieldCandidates } from "./cinematic/temporal-adapter.js?v=0.4.0-sequence";
-import { buildClipPackage, clipToCinematicSpec, createCinematicClip, exportCinematicClip, normalizeCinematicClip } from "./cinematic/clip-model.js?v=0.122.0-movement";
-import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, exportCinematicVideo, observationIndexAt, renderClipPoster } from "./cinematic/clip-export.js?v=0.122.0-movement";
-import { CHART_PANEL_PLACEMENTS, CHART_TYPES, PRESENTATION_TARGETS, chartFields, chartOption, createChartSpec, displayChartRows, loadECharts, queryChart, recommendCharts, renderChartFallback, rowsAsCsv } from "./charting-tools.js?v=0.122.0-movement";
-import { MapChartOverlayController } from "./map-chart-tools.js?v=0.122.0-movement";
-import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummary } from "./text-box-editor.js?v=0.117.0-glass";
-import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.129.0-data-services";
-import { normalizeLabeling } from "./layer-labels.js?v=0.117.0-glass";
+import { buildClipPackage, clipToCinematicSpec, createCinematicClip, exportCinematicClip, normalizeCinematicClip } from "./cinematic/clip-model.js?v=0.130.0-tool-windows";
+import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, exportCinematicVideo, observationIndexAt, renderClipPoster } from "./cinematic/clip-export.js?v=0.130.0-tool-windows";
+import { CHART_PANEL_PLACEMENTS, CHART_TYPES, PRESENTATION_TARGETS, chartFields, chartOption, createChartSpec, displayChartRows, loadECharts, queryChart, recommendCharts, renderChartFallback, rowsAsCsv } from "./charting-tools.js?v=0.130.0-tool-windows";
+import { MapChartOverlayController } from "./map-chart-tools.js?v=0.130.0-tool-windows";
+import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummary } from "./text-box-editor.js?v=0.130.0-tool-windows";
+import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.130.0-tool-windows";
+import { normalizeLabeling } from "./layer-labels.js?v=0.130.0-tool-windows";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
-import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.129.0-data-services";
-import { defaultRun } from "./text-boxes.js?v=0.117.0-glass";
-import { availableLocales, formatLocale, interfaceLanguage, saveLocale, setInterfaceLanguage, setLabel, t } from "./i18n/index.js?v=0.129.0-data-services";
+import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.130.0-tool-windows";
+import { defaultRun } from "./text-boxes.js?v=0.130.0-tool-windows";
+import { listed } from "./listed-text.js?v=0.130.0-tool-windows";
+import { availableLocales, formatLocale, interfaceLanguage, saveLocale, setInterfaceLanguage, setLabel, t } from "./i18n/index.js?v=0.130.0-tool-windows";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 /** Local file formats whose stored name is not how they are written. */
@@ -970,10 +971,10 @@ export class UIController {
   }
 
   async #placeTextBox() {
-    this.toast("Click the map to place the text box. Press Escape to cancel.");
+    this.toast(t("style:box.place", { defaultValue: "Click the map to place the text box. Press Escape to cancel." }));
     const coordinates = await this.mapController.pickMapCoordinate();
     if (!coordinates) return;
-    const box = this.mapController.addTextBox({ coordinates, runs: [defaultRun({ text: "New label" })] });
+    const box = this.mapController.addTextBox({ coordinates, runs: [defaultRun({ text: t("style:box.new", { defaultValue: "New label" }) })] });
     this.#openTextBoxEditor(box.id);
   }
 
@@ -982,7 +983,7 @@ export class UIController {
     if (!list) return;
     const boxes = this.mapController.getTextBoxes?.() || [];
     list.hidden = !boxes.length;
-    list.innerHTML = boxes.map((box) => `<div class="text-box-list__item"><span>${escapeHtml(textBoxSummary(box))}</span><button type="button" data-text-box-edit="${escapeHtml(box.id)}">Edit</button><button type="button" class="button--quiet" data-text-box-remove="${escapeHtml(box.id)}" aria-label="Delete text box">✕</button></div>`).join("");
+    list.innerHTML = boxes.map((box) => `<div class="text-box-list__item"><span>${escapeHtml(textBoxSummary(box))}</span><button type="button" data-text-box-edit="${escapeHtml(box.id)}" data-i18n="style:edit">Edit</button><button type="button" class="button--quiet" data-text-box-remove="${escapeHtml(box.id)}" aria-label="Delete text box" data-i18n-aria-label="style:box.delete">✕</button></div>`).join("");
   }
 
   #openTextBoxEditor(id, { returnToPrint = false } = {}) {
@@ -992,12 +993,12 @@ export class UIController {
     const backToPrint = returnToPrint || Boolean(this.dialog.open && this.dialog.querySelector(".map-templates"));
     const printDocked = this.dialog.classList.contains("app-dialog--docked");
     this.mapController.selectTextBox(id);
-    this.openDialog({ eyebrow: "Draw", title: "Text box", content: textBoxEditorMarkup(box) });
+    this.openDialog({ eyebrow: t("style:draw", { defaultValue: "Draw" }), title: t("style:box.title", { defaultValue: "Text box" }), content: textBoxEditorMarkup(box) });
     const root = this.dialog;
     const session = this.dialogSession;
     let currentZoom = null;
     try { currentZoom = this.mapController.getCamera()?.zoom; } catch { /* Not ready. */ }
-    root.querySelector("[data-text-zoom-note]").textContent = `${Number.isFinite(currentZoom) ? `The map is at zoom ${currentZoom.toFixed(1)}. ` : ""}Leave min and max blank to show the label at every zoom.`;
+    root.querySelector("[data-text-zoom-note]").textContent = `${Number.isFinite(currentZoom) ? `${t("style:box.zoomNow", { defaultValue: "The map is at zoom {{zoom}}.", zoom: currentZoom.toFixed(1) })} ` : ""}${t("style:box.zoomHelp", { defaultValue: "Leave min and max blank to show the label at every zoom." })}`;
     const apply = () => {
       const next = readTextBoxEditor(root, id);
       this.mapController.updateTextBox(id, next);
@@ -1006,14 +1007,14 @@ export class UIController {
     const runs = root.querySelector("[data-text-runs]");
     const renumber = () => runs.querySelectorAll("[data-text-run]").forEach((run, index) => {
       run.dataset.textRun = index;
-      run.querySelector("legend").textContent = `Text run ${index + 1}`;
+      run.querySelector("legend").textContent = t("style:box.run", { defaultValue: "Text run {{number}}", number: index + 1 });
       run.querySelector("[data-remove-run]").dataset.removeRun = index;
     });
     root.querySelector(".text-box-editor").addEventListener("input", apply);
     root.querySelector(".text-box-editor").addEventListener("change", apply);
     root.querySelector("[data-add-run]").addEventListener("click", () => {
       const last = readTextBoxEditor(root, id).runs.at(-1);
-      runs.insertAdjacentHTML("beforeend", textBoxRunMarkup({ ...(last || defaultRun()), text: " more text" }, runs.children.length));
+      runs.insertAdjacentHTML("beforeend", textBoxRunMarkup({ ...(last || defaultRun()), text: ` ${t("style:box.more", { defaultValue: "more text" })}` }, runs.children.length));
       apply();
     });
     runs.addEventListener("click", (event) => {
@@ -1027,7 +1028,7 @@ export class UIController {
     root.querySelector("[data-text-pick]").addEventListener("click", async () => {
       picking = true;
       this.dialog.close();
-      this.toast("Click the map to move the text box. Press Escape to cancel.");
+      this.toast(t("style:box.move", { defaultValue: "Click the map to move the text box. Press Escape to cancel." }));
       const coordinates = await this.mapController.pickMapCoordinate();
       if (coordinates) this.mapController.updateTextBox(id, { coordinates });
       this.#openTextBoxEditor(id, { returnToPrint: backToPrint });
@@ -1054,9 +1055,9 @@ export class UIController {
     const effect = style.animatedEffect || {};
     const suggested = "glow";
     this.openDialog({
-      eyebrow: "Drawings",
-      title: "Advanced drawing style",
-      content: `<div class="workspace-tool"><p class="form-note">Applies to every point, line, polygon, and rectangle in this drawing layer.</p><div class="field-grid"><label class="field"><span>Drawing colour</span><input type="color" data-drawing-color value="${escapeHtml(style.color || "#d9951e")}"></label><label class="field"><span>Outline colour</span><input type="color" data-drawing-outline value="${escapeHtml(style.outline || "#ffffff")}"></label><label class="field"><span>Line width</span><input type="number" min="0.5" max="20" step="0.5" data-drawing-width value="${Number(style.width || 3)}"></label><label class="field"><span>Point size</span><input type="number" min="1" max="40" step="1" data-drawing-radius value="${Number(style.pointRadius || 6)}"></label><label class="opacity-row"><span>Polygon fill</span><input type="range" min="0" max="1" step="0.05" data-drawing-fill value="${Number(style.fillOpacity ?? 0.18)}"><output data-drawing-fill-output>${Math.round(Number(style.fillOpacity ?? 0.18) * 100)}%</output></label></div><fieldset class="feedback-settings layer-effect"><legend>Cinematic effect</legend><div class="field-grid"><label class="field"><span>Effect</span><select data-drawing-effect>${this.#cinematicEffectOptions(effect.type || "none", suggested)}</select></label><label class="field"><span>Style</span><select data-drawing-effect-style><option value="soft"${effect.style === "soft" ? " selected" : ""}>Soft glow</option><option value="balanced"${!effect.style || effect.style === "balanced" ? " selected" : ""}>Balanced</option><option value="crisp"${effect.style === "crisp" ? " selected" : ""}>Crisp</option><option value="vivid"${effect.style === "vivid" ? " selected" : ""}>Vivid</option></select></label>${effectPartsMarkup("drawing-effect", effect, { type: effect.type === "auto" ? suggested : effect.type, areas: true, mixed: true })}<label class="opacity-row"><span>Effect opacity</span><input type="range" min="0.05" max="1" step="0.05" data-drawing-effect-opacity value="${Number(effect.opacity ?? 1)}"><output data-drawing-effect-opacity-output>${Math.round(Number(effect.opacity ?? 1) * 100)}%</output></label><label class="opacity-row"><span>Intensity</span><input type="range" min="0.25" max="2" step="0.25" data-drawing-effect-intensity value="${Number(effect.intensity ?? 1)}"><output data-drawing-effect-intensity-output>${Number(effect.intensity ?? 1).toFixed(2).replace(/\.00$/, "")}×</output></label><label class="opacity-row"><span>Motion speed</span><input type="range" min="0.1" max="3" step="0.1" data-drawing-effect-speed value="${Number(effect.speed ?? 1)}"><output data-drawing-effect-speed-output>${Number(effect.speed ?? 1).toFixed(1)}×</output></label><label class="opacity-row"><span>Density</span><input type="range" min="0.25" max="2.5" step="0.05" data-drawing-effect-density value="${Number(effect.density ?? 1)}"><output data-drawing-effect-density-output>${Number(effect.density ?? 1).toFixed(2).replace(/0$/, "")}×</output></label></div><p class="form-note">Effects decorate your drawings. They do not represent observed fire, traffic, weather, or movement.</p></fieldset><div class="workspace-tool__actions"><button type="button" class="button--primary" data-apply-drawing-style>Apply drawing style</button></div></div>`,
+      eyebrow: t("style:drawing.eyebrow", { defaultValue: "Drawings" }),
+      title: t("style:drawing.title", { defaultValue: "Advanced drawing style" }),
+      content: `<div class="workspace-tool"><p class="form-note" data-i18n="style:drawing.help">Applies to every point, line, polygon, and rectangle in this drawing layer.</p><div class="field-grid"><label class="field"><span data-i18n="style:drawing.color">Drawing colour</span><input type="color" data-drawing-color value="${escapeHtml(style.color || "#d9951e")}"></label><label class="field"><span data-i18n="labels:outline">Outline colour</span><input type="color" data-drawing-outline value="${escapeHtml(style.outline || "#ffffff")}"></label><label class="field"><span data-i18n="style:drawing.width">Line width</span><input type="number" min="0.5" max="20" step="0.5" data-drawing-width value="${Number(style.width || 3)}"></label><label class="field"><span data-i18n="style:drawing.point">Point size</span><input type="number" min="1" max="40" step="1" data-drawing-radius value="${Number(style.pointRadius || 6)}"></label><label class="opacity-row"><span data-i18n="style:drawing.fill">Polygon fill</span><input type="range" min="0" max="1" step="0.05" data-drawing-fill value="${Number(style.fillOpacity ?? 0.18)}"><output data-drawing-fill-output>${Math.round(Number(style.fillOpacity ?? 0.18) * 100)}%</output></label></div><fieldset class="feedback-settings layer-effect"><legend data-i18n="style:drawing.cinematic">Cinematic effect</legend><div class="field-grid"><label class="field"><span data-i18n="style:effect.effect">Effect</span><select data-drawing-effect>${this.#cinematicEffectOptions(effect.type || "none", suggested)}</select></label><label class="field"><span data-i18n="labels:style">Style</span><select data-drawing-effect-style><option value="soft"${effect.style === "soft" ? " selected" : ""} data-i18n="style:effect.soft">Soft glow</option><option value="balanced"${!effect.style || effect.style === "balanced" ? " selected" : ""} data-i18n="style:effect.balanced">Balanced</option><option value="crisp"${effect.style === "crisp" ? " selected" : ""} data-i18n="style:effect.crisp">Crisp</option><option value="vivid"${effect.style === "vivid" ? " selected" : ""} data-i18n="style:effect.vivid">Vivid</option></select></label>${effectPartsMarkup("drawing-effect", effect, { type: effect.type === "auto" ? suggested : effect.type, areas: true, mixed: true })}<label class="opacity-row"><span data-i18n="style:effect.opacity">Effect opacity</span><input type="range" min="0.05" max="1" step="0.05" data-drawing-effect-opacity value="${Number(effect.opacity ?? 1)}"><output data-drawing-effect-opacity-output>${Math.round(Number(effect.opacity ?? 1) * 100)}%</output></label><label class="opacity-row"><span data-i18n="style:effect.intensity">Intensity</span><input type="range" min="0.25" max="2" step="0.25" data-drawing-effect-intensity value="${Number(effect.intensity ?? 1)}"><output data-drawing-effect-intensity-output>${Number(effect.intensity ?? 1).toFixed(2).replace(/\.00$/, "")}×</output></label><label class="opacity-row"><span data-i18n="style:effect.speed">Motion speed</span><input type="range" min="0.1" max="3" step="0.1" data-drawing-effect-speed value="${Number(effect.speed ?? 1)}"><output data-drawing-effect-speed-output>${Number(effect.speed ?? 1).toFixed(1)}×</output></label><label class="opacity-row"><span data-i18n="style:drawing.density">Density</span><input type="range" min="0.25" max="2.5" step="0.05" data-drawing-effect-density value="${Number(effect.density ?? 1)}"><output data-drawing-effect-density-output>${Number(effect.density ?? 1).toFixed(2).replace(/0$/, "")}×</output></label></div><p class="form-note" data-i18n="style:drawing.note">Effects decorate your drawings. They do not represent observed fire, traffic, weather, or movement.</p></fieldset><div class="workspace-tool__actions"><button type="button" class="button--primary" data-apply-drawing-style data-i18n="style:drawing.apply">Apply drawing style</button></div></div>`,
     });
     const root = this.dialog;
     const output = (input, target, format) => root.querySelector(input)?.addEventListener("input", (event) => { root.querySelector(target).value = format(Number(event.currentTarget.value)); });
@@ -1072,7 +1073,7 @@ export class UIController {
     root.querySelector("[data-apply-drawing-style]")?.addEventListener("click", async () => {
       const get = (selector) => root.querySelector(selector).value;
       await this.mapController.setDrawingsStyle({ color: get("[data-drawing-color]"), outline: get("[data-drawing-outline]"), width: Number(get("[data-drawing-width]")), pointRadius: Number(get("[data-drawing-radius]")), fillOpacity: Number(get("[data-drawing-fill]")), animatedEffect: { type: get("[data-drawing-effect]"), style: get("[data-drawing-effect-style]"), ...readEffectParts(effectParts), opacity: Number(get("[data-drawing-effect-opacity]")), intensity: Number(get("[data-drawing-effect-intensity]")), speed: Number(get("[data-drawing-effect-speed]")), density: Number(get("[data-drawing-effect-density]")) } });
-      this.toast("Drawing style applied.");
+      this.toast(t("style:drawing.applied", { defaultValue: "Drawing style applied." }));
     });
   }
 
@@ -2245,12 +2246,12 @@ export class UIController {
           break;
         }
         case "tools-spatial-analysis": {
-          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.114.0-analysis-units");
+          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.130.0-tool-windows");
           openSpatialAnalysis(this, globalThis.gisMapOnline.analysis);
           break;
         }
         case "tools-stac-search": {
-          const { openStacSearch } = await import("./stac-search-panel.js?v=0.129.0-data-services");
+          const { openStacSearch } = await import("./stac-search-panel.js?v=0.130.0-tool-windows");
           openStacSearch(this);
           break;
         }
@@ -2442,7 +2443,7 @@ export class UIController {
     }
     const selected = layers.find((layer) => layer.uid === this.presentationState.layerUid) || layers[0];
     const supportsBoundaryGlow = this.mapController.getCapabilities().includes("three-3d");
-    const options = () => layers.map((layer) => `<option value="${escapeHtml(layer.uid)}">${escapeHtml(layer.title || "Untitled layer")}</option>`).join("");
+    const options = () => layers.map((layer) => `<option value="${escapeHtml(layer.uid)}">${escapeHtml(layer.title || t("charting:untitledLayer", { defaultValue: "Untitled layer" }))}</option>`).join("");
     this.openDialog({
       eyebrow: "Cinematic mode",
       title: "Animate a layer",
@@ -2802,34 +2803,37 @@ export class UIController {
     this.printFrame = null;
     const project = this.projectManager.current;
     const fields = this.#templateFields();
-    const options = MAP_TEMPLATES.map((template) => `<label class="map-template"><input type="radio" name="map-template" value="${template.id}"${template.id === templateId ? " checked" : ""}><strong>${escapeHtml(template.label)}</strong><small>${escapeHtml(template.description)}</small><small class="map-template__size">${template.page.width} × ${template.page.height} in</small></label>`).join("");
-    const anchors = (selected) => IMAGE_ANCHORS.map((anchor) => `<option value="${anchor}"${anchor === selected ? " selected" : ""}>${anchor.replace("-", " ")}</option>`).join("");
+    const named = (english) => listed("printing", english);
+    const sheetSize = ({ width, height }) => t("printing:pageSize", { defaultValue: "{{width}} × {{height}} in", width: width.toLocaleString(formatLocale()), height: height.toLocaleString(formatLocale()) });
+    const inches = (size) => t("printing:inches", { defaultValue: "{{size}} in", size: size.toLocaleString(formatLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
+    const options = MAP_TEMPLATES.map((template) => `<label class="map-template"><input type="radio" name="map-template" value="${template.id}"${template.id === templateId ? " checked" : ""}><strong>${escapeHtml(named(template.label))}</strong><small>${escapeHtml(named(template.description))}</small><small class="map-template__size">${escapeHtml(sheetSize(template.page))}</small></label>`).join("");
+    const anchors = (selected) => IMAGE_ANCHORS.map((anchor) => `<option value="${anchor}"${anchor === selected ? " selected" : ""}>${escapeHtml(named(anchor.replace("-", " ")))}</option>`).join("");
     this.openDialog({
-      eyebrow: "PDF & Smart Image",
-      title: "Print Editor",
+      eyebrow: t("printing:eyebrow", { defaultValue: "PDF & Smart Image" }),
+      title: t("printing:title", { defaultValue: "Print Editor" }),
       content: `<div class="map-templates">
-        <div class="map-templates__list" role="radiogroup" aria-label="Page template">${options}</div>
+        <div class="map-templates__list" role="radiogroup" aria-label="Page template" data-i18n-aria-label="printing:template">${options}</div>
         <div class="map-templates__side">
-          <button type="button" class="map-templates__expand" data-template-fullwindow aria-pressed="false">⤢ Full window</button>
-          <div class="map-templates__preview"><canvas data-template-preview aria-label="Page preview"></canvas><p class="form-note" data-template-status>Capturing the map…</p></div>
+          <button type="button" class="map-templates__expand" data-template-fullwindow aria-pressed="false">${escapeHtml(t("printing:full", { defaultValue: "⤢ Full window" }))}</button>
+          <div class="map-templates__preview"><canvas data-template-preview aria-label="Page preview" data-i18n-aria-label="printing:preview"></canvas><p class="form-note" data-template-status>${escapeHtml(t("printing:capturing", { defaultValue: "Capturing the map…" }))}</p></div>
           <div class="map-templates__fields">
-          <label class="field"><span>Title</span><input type="text" maxlength="120" data-template-title value="${escapeHtml(fields.title)}"></label>
-          <label class="field"><span>Subtitle</span><input type="text" maxlength="160" data-template-subtitle value="${escapeHtml(fields.subtitle)}"></label>
-          <label class="field"><span>Description (report and poster)</span><textarea rows="3" maxlength="900" data-template-description>${escapeHtml(fields.description)}</textarea></label>
-          <fieldset class="feedback-settings map-templates__frame"><legend>Margin &amp; border</legend><div class="field-grid">
-            <label class="opacity-row"><span>Margin</span><input type="range" min="0" max="1" step="0.05" data-frame-margin value="${frame.margin}"><output>${frame.margin.toFixed(2)} in</output></label>
-            <label class="field"><span>Margin colour</span><input type="color" data-frame-margin-color value="${escapeHtml(frame.marginColor)}"></label>
-            <label class="opacity-row"><span>Border</span><input type="range" min="0" max="12" step="0.5" data-frame-border value="${frame.borderWidth}"><output>${frame.borderWidth} pt</output></label>
-            <label class="field"><span>Border colour</span><input type="color" data-frame-border-color value="${escapeHtml(frame.borderColor)}"></label>
-          </div><label class="menu__toggle map-templates__qr"><input type="checkbox" data-frame-qr${frame.showQr !== false ? " checked" : ""}><span>Show QR code</span></label><label class="menu__toggle"><input type="checkbox" data-frame-north${frame.showNorth !== false ? " checked" : ""}><span>Show north arrow</span></label><label class="menu__toggle"><input type="checkbox" data-frame-scale${frame.showScale !== false ? " checked" : ""}><span>Show scale bar</span></label><label class="menu__toggle"><input type="checkbox" data-frame-links${frame.links !== false ? " checked" : ""}><span>Clickable links in the PDF</span></label><label class="menu__toggle"><input type="checkbox" data-frame-geo${frame.georeference !== false ? " checked" : ""}><span>Georeferenced PDF (GeoPDF)</span></label><p class="form-note" data-frame-geo-note></p><button type="button" class="map-templates__flatten" data-frame-flatten hidden>Flatten the map (north up, no tilt)</button><p class="form-note" data-frame-qr-note hidden>No QR code: the live-map link needs a public web layer or a text box on the map.</p></fieldset>
-          <fieldset class="feedback-settings map-templates__images" data-template-images-panel hidden><legend>Images on the map</legend>
-            <p class="form-note">Add logos, photos or callouts. They stay in this browser session and are not saved in the project.</p>
+          <label class="field"><span data-i18n="printing:pageTitle">Title</span><input type="text" maxlength="120" data-template-title value="${escapeHtml(fields.title)}"></label>
+          <label class="field"><span data-i18n="printing:subtitle">Subtitle</span><input type="text" maxlength="160" data-template-subtitle value="${escapeHtml(fields.subtitle)}"></label>
+          <label class="field"><span data-i18n="printing:description">Description (report and poster)</span><textarea rows="3" maxlength="900" data-template-description>${escapeHtml(fields.description)}</textarea></label>
+          <fieldset class="feedback-settings map-templates__frame"><legend>${escapeHtml(t("printing:marginBorder", { defaultValue: "Margin & border" }))}</legend><div class="field-grid">
+            <label class="opacity-row"><span data-i18n="printing:margin">Margin</span><input type="range" min="0" max="1" step="0.05" data-frame-margin value="${frame.margin}"><output>${escapeHtml(inches(frame.margin))}</output></label>
+            <label class="field"><span data-i18n="printing:marginColour">Margin colour</span><input type="color" data-frame-margin-color value="${escapeHtml(frame.marginColor)}"></label>
+            <label class="opacity-row"><span data-i18n="printing:border">Border</span><input type="range" min="0" max="12" step="0.5" data-frame-border value="${frame.borderWidth}"><output>${frame.borderWidth} pt</output></label>
+            <label class="field"><span data-i18n="printing:borderColour">Border colour</span><input type="color" data-frame-border-color value="${escapeHtml(frame.borderColor)}"></label>
+          </div><label class="menu__toggle map-templates__qr"><input type="checkbox" data-frame-qr${frame.showQr !== false ? " checked" : ""}><span data-i18n="printing:qr">Show QR code</span></label><label class="menu__toggle"><input type="checkbox" data-frame-north${frame.showNorth !== false ? " checked" : ""}><span data-i18n="printing:north">Show north arrow</span></label><label class="menu__toggle"><input type="checkbox" data-frame-scale${frame.showScale !== false ? " checked" : ""}><span data-i18n="printing:scale">Show scale bar</span></label><label class="menu__toggle"><input type="checkbox" data-frame-links${frame.links !== false ? " checked" : ""}><span data-i18n="printing:links">Clickable links in the PDF</span></label><label class="menu__toggle"><input type="checkbox" data-frame-geo${frame.georeference !== false ? " checked" : ""}><span data-i18n="printing:geo">Georeferenced PDF (GeoPDF)</span></label><p class="form-note" data-frame-geo-note></p><button type="button" class="map-templates__flatten" data-frame-flatten hidden data-i18n="printing:flatten">Flatten the map (north up, no tilt)</button><p class="form-note" data-frame-qr-note hidden data-i18n="printing:noQr">No QR code: the live-map link needs a public web layer or a text box on the map.</p></fieldset>
+          <fieldset class="feedback-settings map-templates__images" data-template-images-panel hidden><legend data-i18n="printing:images">Images on the map</legend>
+            <p class="form-note" data-i18n="printing:imagesNote">Add logos, photos or callouts. They stay in this browser session and are not saved in the project.</p>
             <div data-template-images></div>
-            <label class="map-templates__add"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" multiple data-template-image-input> Add images…</label>
+            <label class="map-templates__add"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" multiple data-template-image-input> <span data-i18n="printing:addImages">Add images…</span></label>
           </fieldset>
-          <label class="field"><span>Pages</span><select data-template-pages><option value="view">Current map view</option><option value="bookmarks"${(this.projectManager.current.bookmarks ?? []).length ? "" : " disabled"}>One page per bookmark (${(this.projectManager.current.bookmarks ?? []).length})</option></select></label>
-          <p class="form-note" data-template-pages-note>The preview follows the map. Dock the editor in the workspace panel to pan and zoom while you watch.</p>
-          <div class="workspace-tool__actions map-templates__actions"><button type="button" data-template-export="smart-image"${output === "smart-image" ? ' class="button--primary"' : ""}>Download Smart Image</button><button type="button" data-template-export="pdf"${output === "pdf" ? ' class="button--primary"' : ""}>Download PDF</button></div>
+          <label class="field"><span data-i18n="printing:pages">Pages</span><select data-template-pages><option value="view" data-i18n="printing:currentView">Current map view</option><option value="bookmarks"${(this.projectManager.current.bookmarks ?? []).length ? "" : " disabled"}>${escapeHtml(t("printing:perBookmark", { defaultValue: "One page per bookmark ({{total}})", total: (this.projectManager.current.bookmarks ?? []).length }))}</option></select></label>
+          <p class="form-note" data-template-pages-note>${escapeHtml(t("printing:followNote", { defaultValue: "The preview follows the map. Dock the editor in the workspace panel to pan and zoom while you watch." }))}</p>
+          <div class="workspace-tool__actions map-templates__actions"><button type="button" data-template-export="smart-image"${output === "smart-image" ? ' class="button--primary"' : ""} data-i18n="printing:smart">Download Smart Image</button><button type="button" data-template-export="pdf"${output === "pdf" ? ' class="button--primary"' : ""} data-i18n="printing:pdf">Download PDF</button></div>
         </div></div></div>`,
     });
     const root = this.dialog;
@@ -2847,7 +2851,7 @@ export class UIController {
     };
     const data = async () => {
       const base = await details;
-      if (!base) throw new Error("The map is not ready yet.");
+      if (!base) throw new Error(t("printing:notReady", { defaultValue: "The map is not ready yet." }));
       const page = await this.#templatePage(templateId, base, frame, capture, {
         title: root.querySelector("[data-template-title]").value.trim(),
         subtitle: root.querySelector("[data-template-subtitle]").value.trim(),
@@ -2863,13 +2867,13 @@ export class UIController {
       const on = frame.georeference !== false;
       const bookmarks = root.querySelector("[data-template-pages]").value === "bookmarks";
       root.querySelector("[data-frame-geo-note]").textContent = !on
-        ? "Off: the PDF will not carry map coordinates."
+        ? t("printing:geoOff", { defaultValue: "Off: the PDF will not carry map coordinates." })
         : bookmarks
-          ? "Each bookmark saved flat and north up is georeferenced. Tilted or rotated bookmarks, and very zoomed-out ones, stay plain pages."
+          ? t("printing:geoBookmarks", { defaultValue: "Each bookmark saved flat and north up is georeferenced. Tilted or rotated bookmarks, and very zoomed-out ones, stay plain pages." })
           : {
-            tilted: "Not georeferenced: the map is tilted or rotated, so it does not line up with a grid. Flatten it to make a GeoPDF.",
-            wide: "Not georeferenced: the map is zoomed out too far. Zoom in to make a GeoPDF.",
-          }[geoIssue] || "The map frame will be georeferenced (Web Mercator, EPSG:3857), so GIS apps such as QGIS, ArcGIS and Avenza open the PDF in place.";
+            tilted: t("printing:geoTilted", { defaultValue: "Not georeferenced: the map is tilted or rotated, so it does not line up with a grid. Flatten it to make a GeoPDF." }),
+            wide: t("printing:geoWide", { defaultValue: "Not georeferenced: the map is zoomed out too far. Zoom in to make a GeoPDF." }),
+          }[geoIssue] || t("printing:geoOn", { defaultValue: "The map frame will be georeferenced (Web Mercator, EPSG:3857), so GIS apps such as QGIS, ArcGIS and Avenza open the PDF in place." });
       root.querySelector("[data-frame-flatten]").hidden = !on || bookmarks || geoIssue !== "tilted";
     };
     let pending = 0;
@@ -2884,7 +2888,7 @@ export class UIController {
         fields: Object.fromEntries(["title", "subtitle", "description"].map((key) => [key, root.querySelector(`[data-template-${key}]`).value])),
       };
       root.querySelector("[data-template-images-panel]").hidden = !getTemplate(templateId).images;
-      status.textContent = "Capturing the map…";
+      status.textContent = t("printing:capturing", { defaultValue: "Capturing the map…" });
       const sheet = getTemplate(templateId).page;
       const ppi = Math.min(this.dialog.classList.contains("app-dialog--fullwindow") ? 96 : 48, 1100 / Math.max(sheet.width, sheet.height));
       const page = this.#renderPage(templateId, await data(), { ppi, frame });
@@ -2893,17 +2897,17 @@ export class UIController {
       canvas.width = page.canvas.width;
       canvas.height = page.canvas.height;
       canvas.getContext("2d").drawImage(page.canvas, 0, 0);
-      status.textContent = `${page.template.label} · ${page.template.page.width} × ${page.template.page.height} in`;
+      status.textContent = t("printing:status", { defaultValue: "{{template}} · {{size}}", template: named(page.template.label), size: sheetSize(page.template.page) });
       geoIssue = page.geoIssue;
       showGeo();
     };
     const renderImages = () => {
       root.querySelector("[data-template-images]").innerHTML = this.templateImages.map((item, index) => `<div class="map-templates__image" data-template-image="${index}">
         <img src="${item.image.src}" alt="">
-        <label class="field"><span>Position</span><select data-image-anchor>${anchors(item.anchor)}</select></label>
-        <label class="opacity-row"><span>Size</span><input type="range" min="5" max="80" step="1" data-image-size value="${item.size}"><output>${item.size}%</output></label>
-        <label class="opacity-row"><span>Opacity</span><input type="range" min="0.1" max="1" step="0.05" data-image-opacity value="${item.opacity}"><output>${Math.round(item.opacity * 100)}%</output></label>
-        <button type="button" class="button--quiet" data-image-remove>Remove</button></div>`).join("");
+        <label class="field"><span data-i18n="printing:position">Position</span><select data-image-anchor>${anchors(item.anchor)}</select></label>
+        <label class="opacity-row"><span data-i18n="printing:size">Size</span><input type="range" min="5" max="80" step="1" data-image-size value="${item.size}"><output>${item.size}%</output></label>
+        <label class="opacity-row"><span data-i18n="printing:opacity">Opacity</span><input type="range" min="0.1" max="1" step="0.05" data-image-opacity value="${item.opacity}"><output>${Math.round(item.opacity * 100)}%</output></label>
+        <button type="button" class="button--quiet" data-image-remove data-i18n="printing:remove">Remove</button></div>`).join("");
     };
     renderImages();
     root.querySelector(".map-templates__list").addEventListener("change", (event) => {
@@ -2914,9 +2918,9 @@ export class UIController {
     for (const selector of ["[data-template-title]", "[data-template-subtitle]", "[data-template-description]"]) root.querySelector(selector).addEventListener("input", () => preview());
     root.querySelector("[data-template-image-input]").addEventListener("change", async (event) => {
       for (const file of [...event.target.files].slice(0, 8)) {
-        if (file.size > 15 * 1024 * 1024) { this.error(`${file.name} is larger than 15 MB.`); continue; }
+        if (file.size > 15 * 1024 * 1024) { this.error(t("printing:tooLarge", { defaultValue: "{{file}} is larger than 15 MB.", file: file.name })); continue; }
         const image = await loadImage(URL.createObjectURL(file));
-        if (!image) { this.error(`${file.name} could not be read as an image.`); continue; }
+        if (!image) { this.error(t("printing:notImage", { defaultValue: "{{file}} could not be read as an image.", file: file.name })); continue; }
         this.templateImages.push({ image, anchor: ["top-right", "bottom-left", "top-left", "bottom-right"][this.templateImages.length % 4], size: 22, opacity: 1 });
       }
       event.target.value = "";
@@ -2934,7 +2938,7 @@ export class UIController {
       frame.showScale = frameInputs.querySelector("[data-frame-scale]").checked;
       frame.links = frameInputs.querySelector("[data-frame-links]").checked;
       frame.georeference = frameInputs.querySelector("[data-frame-geo]").checked;
-      frameInputs.querySelector("[data-frame-margin] + output").value = `${frame.margin.toFixed(2)} in`;
+      frameInputs.querySelector("[data-frame-margin] + output").value = inches(frame.margin);
       frameInputs.querySelector("[data-frame-border] + output").value = `${frame.borderWidth} pt`;
       try { localStorage.setItem("gismap.mapTemplateFrame", JSON.stringify(frame)); } catch { /* Preference only. */ }
       preview();
@@ -2966,7 +2970,7 @@ export class UIController {
     const isFull = () => this.dialog.classList.contains("app-dialog--fullwindow") && !this.dialog.classList.contains("app-dialog--docked");
     function syncExpand() {
       expand.setAttribute("aria-pressed", String(isFull()));
-      expand.textContent = isFull() ? "⤡ Exit full window" : "⤢ Full window";
+      expand.textContent = isFull() ? t("printing:exitFull", { defaultValue: "⤡ Exit full window" }) : t("printing:full", { defaultValue: "⤢ Full window" });
     }
     expand.addEventListener("click", () => setFullWindow(!isFull()));
     // The preview follows the map: a moved view or edited label recaptures it.
@@ -2986,10 +2990,10 @@ export class UIController {
     pagesSelect.addEventListener("change", () => {
       const many = pagesSelect.value === "bookmarks";
       smartButton.disabled = many;
-      smartButton.title = many ? "A Smart Image holds one page; choose Current map view." : "";
+      smartButton.title = many ? t("printing:onePage", { defaultValue: "A Smart Image holds one page; choose Current map view." }) : "";
       root.querySelector("[data-template-pages-note]").textContent = many
-        ? "The PDF gets one page per bookmark, each titled with its name. The map visits every bookmark while it is made, then returns here."
-        : "The preview follows the map. Dock the editor in the workspace panel to pan and zoom while you watch.";
+        ? t("printing:bookmarksNote", { defaultValue: "The PDF gets one page per bookmark, each titled with its name. The map visits every bookmark while it is made, then returns here." })
+        : t("printing:followNote", { defaultValue: "The preview follows the map. Dock the editor in the workspace panel to pan and zoom while you watch." });
       showGeo();
     });
     if ((() => { try { return localStorage.getItem("gismap.mapTemplateFullWindow") === "1"; } catch { return false; } })()) setFullWindow(true);
@@ -3020,7 +3024,7 @@ export class UIController {
           this.#download((await this.#templatePdf(pages, `${this.#fileStem()}${stem}-bookmarks.pdf`, frame)).file);
           return;
         }
-        this.toast(kind === "pdf" ? "Making the map PDF…" : "Rendering the Smart Image…");
+        this.toast(kind === "pdf" ? t("printing:making", { defaultValue: "Making the map PDF…" }) : t("printing:rendering", { defaultValue: "Rendering the Smart Image…" }));
         const page = this.#renderPage(templateId, await data(), { ppi: this.#templatePpi(templateId, kind === "pdf" ? 150 : 120), frame });
         const stem = (page.template.id === "branded" ? "" : `-${page.template.id}`);
         if (kind === "pdf") this.#download((await this.#templatePdf(page, `${this.#fileStem()}${stem}-map.pdf`, frame)).file);
@@ -3043,12 +3047,18 @@ export class UIController {
     return { ...DEFAULT_PAGE_FRAME, showQr: true, showNorth: true, showScale: true, links: true, georeference: true, ...(() => { try { return JSON.parse(localStorage.getItem("gismap.mapTemplateFrame")) || {}; } catch { return {}; } })() };
   }
 
+  /** The project's name as a printed title; an unnamed project's stored name is shown translated. */
+  #pageTitle() {
+    const { name } = this.projectManager.current;
+    return name === "Untitled project" ? t("workspace:project.untitled", { defaultValue: "Untitled project" }) : name || t("printing:map", { defaultValue: "Map" });
+  }
+
   /** The editor's title, subtitle and description for the current project. */
   #templateFields() {
     const project = this.projectManager.current;
     return {
-      title: project.name || "Map",
-      subtitle: `${new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })} · ${this.#basemapLabel(this.mapController.getBasemapId())}`,
+      title: this.#pageTitle(),
+      subtitle: `${new Date().toLocaleDateString(formatLocale(), { year: "numeric", month: "long", day: "numeric" })} · ${this.#basemapLabel(this.mapController.getBasemapId())}`,
       description: "",
       // Fields typed earlier in this session come back, e.g. after editing a text box.
       ...(this.printState?.projectId === project.id ? this.printState.fields : {}),
@@ -3148,9 +3158,9 @@ export class UIController {
       heading,
       center: Number.isFinite(latitude) ? { longitude, latitude } : null,
       centerUrl: Number.isFinite(latitude) ? locationUrl(location.href, { latitude, longitude }) : null,
-      date: new Date().toLocaleString(),
+      date: new Date().toLocaleString(formatLocale()),
       credits,
-      layers: this.mapController.getAllLayerConfigs().filter((config) => config.visible !== false).map((config) => ({ title: config.title || "Layer" })),
+      layers: this.mapController.getAllLayerConfigs().filter((config) => config.visible !== false).map((config) => ({ title: config.title || t("printing:layer", { defaultValue: "Layer" }) })),
       legend: await withLegendPictures((() => { try { return this.mapController.getLegendData?.() || []; } catch { return []; } })()),
     };
   }
@@ -3251,14 +3261,14 @@ export class UIController {
   /** One rendered page per bookmark; the map visits each and then returns to where it was. */
   async #bookmarkPages(templateId, data, frame, status) {
     const bookmarks = (this.projectManager.current.bookmarks ?? []).filter((bookmark) => bookmark.viewpoint);
-    if (!bookmarks.length) throw new Error("Add a bookmark first.");
+    if (!bookmarks.length) throw new Error(t("printing:bookmarkFirst", { defaultValue: "Add a bookmark first." }));
     const base = await data();
     const previous = this.mapController.getViewState();
     const aspect = templateMapAspect(templateId, { compact: base.compact });
     const pages = [];
     try {
       for (const [index, bookmark] of bookmarks.entries()) {
-        status.textContent = `Page ${index + 1} of ${bookmarks.length}: ${bookmark.name}`;
+        status.textContent = t("printing:pageOf", { defaultValue: "Page {{page}} of {{total}}: {{name}}", page: index + 1, total: bookmarks.length, name: bookmark.name });
         await this.mapController.restoreView(bookmark.viewpoint);
         await new Promise((resolve) => setTimeout(resolve, 250));
         const shot = await this.#templateCapture(aspect);
@@ -3276,7 +3286,7 @@ export class UIController {
       }
     } finally {
       await this.mapController.restoreView(previous).catch(() => {});
-      status.textContent = `${pages.length} bookmark page${pages.length === 1 ? "" : "s"} ready`;
+      status.textContent = t("printing:ready", { defaultValue: "{{total}} bookmark pages ready", defaultValue_one: "{{total}} bookmark page ready", count: pages.length, total: pages.length });
     }
     return pages;
   }
@@ -3300,7 +3310,7 @@ export class UIController {
   }
 
   async #downloadMapPdf() {
-    this.toast("Making the map PDF…");
+    this.toast(t("printing:making", { defaultValue: "Making the map PDF…" }));
     const link = await this.#mapShareLink().catch(() => null);
     const file = await this.#mapPdfFile(link);
     const anchor = document.createElement("a");
@@ -3314,39 +3324,38 @@ export class UIController {
   async #mapPdfFile(link = null) {
     const skin = document.documentElement.dataset.skin || this.projectManager.current.presentation?.skin;
     const palette = printPalette(skin);
-    const title = this.projectManager.current.name || "Map";
+    const title = this.#pageTitle();
     const now = new Date();
     const [shot] = await this.mapController.captureViews([null], { aspect: 1.45 });
     const geo = shot ? this.#viewCrop(1.45)?.geo : null;
-    const framed = shot ? await brandedMapImage(shot, { title, subtitle: `${now.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })} · ${this.#basemapLabel(this.mapController.getBasemapId())}`, palette }) : null;
+    const framed = shot ? await brandedMapImage(shot, { title, subtitle: `${now.toLocaleDateString(formatLocale(), { year: "numeric", month: "long", day: "numeric" })} · ${this.#basemapLabel(this.mapController.getBasemapId())}`, palette }) : null;
     const pdf = new PdfDocument({ heading: title.toUpperCase(), logo: await loadBrandLogo(palette), palette, pageWidth: 792, pageHeight: 612 });
     const column = { x: 548, width: 196 };
     if (framed) pdf.addImageAt(framed, { x: 48, y: pdf.top + 12, width: 484, height: pdf.top - 34, link: link?.url || null, geo });
-    let y = pdf.addTextAt("Layers", { x: column.x, y: pdf.top, width: column.width, size: 12, bold: true, color: pdf.colors.accent });
+    let y = pdf.addTextAt(t("printing:layers", { defaultValue: "Layers" }), { x: column.x, y: pdf.top, width: column.width, size: 12, bold: true, color: pdf.colors.accent });
     const styleLabel = (renderer) => {
       const field = renderer?.field1 || renderer?.field;
-      return ({ simple: "Single symbol", uniqueValue: field ? `Categories by ${field}` : "Categories", classBreaks: field ? `Classes by ${field}` : "Graduated classes", heatmap: "Heat map" })[renderer?.type] || "";
+      return ({ simple: t("printing:key.single", { defaultValue: "Single symbol" }), uniqueValue: field ? t("printing:key.categoriesBy", { defaultValue: "Categories by {{field}}", field }) : t("printing:key.categories", { defaultValue: "Categories" }), classBreaks: field ? t("printing:key.classesBy", { defaultValue: "Classes by {{field}}", field }) : t("printing:key.classes", { defaultValue: "Graduated classes" }), heatmap: t("printing:key.heat", { defaultValue: "Heat map" }) })[renderer?.type] || "";
     };
     for (const config of this.mapController.getAllLayerConfigs().filter((item) => item.visible !== false).slice(0, 10)) {
-      y = pdf.addTextAt(config.title || "Layer", { x: column.x, y: y - 4, width: column.width, size: 9.5, bold: true });
-      const details = [styleLabel(config.renderer), hasDataFilter(config.definitionExpression) && `Filter: ${config.definitionExpression}`, config.local && "From a local file"].filter(Boolean).join(" · ");
+      y = pdf.addTextAt(config.title || t("printing:layer", { defaultValue: "Layer" }), { x: column.x, y: y - 4, width: column.width, size: 9.5, bold: true });
+      const details = [styleLabel(config.renderer), hasDataFilter(config.definitionExpression) && t("printing:key.filter", { defaultValue: "Filter: {{filter}}", filter: config.definitionExpression }), config.local && t("printing:key.local", { defaultValue: "From a local file" })].filter(Boolean).join(" · ");
       if (details) y = pdf.addTextAt(details, { x: column.x, y: y + 2, width: column.width, size: 7.5, leading: 10, color: "0.36 0.44 0.41" });
     }
     const [longitude, latitude] = this.mapController.getViewState().center || [];
     const center = Number.isFinite(latitude) ? { longitude, latitude } : null;
     if (center) {
-      y = pdf.addTextAt("Centre", { x: column.x, y: y - 8, width: column.width, size: 9.5, bold: true });
+      y = pdf.addTextAt(t("printing:centre", { defaultValue: "Centre" }), { x: column.x, y: y - 8, width: column.width, size: 9.5, bold: true });
       y = pdf.addTextAt(`${center.latitude.toFixed(5)}, ${center.longitude.toFixed(5)}`, { x: column.x, y: y + 2, width: column.width, size: 8.5, link: locationUrl(location.href, { latitude: center.latitude, longitude: center.longitude }) });
     }
     if (link?.url) {
       const code = link.qr ? await qrAsset(link.url, { dark: palette.band }).catch(() => null) : null;
       if (code) pdf.addImageAt(code, { x: column.x, y: 196, width: 120, height: 120, link: link.url });
-      pdf.addTextAt("Open the live map", { x: column.x, y: code ? 64 : 120, width: column.width, size: 10, bold: true, link: link.url });
+      pdf.addTextAt(t("printing:openLive", { defaultValue: "Open the live map" }), { x: column.x, y: code ? 64 : 120, width: column.width, size: 10, bold: true, link: link.url });
     }
-    pdf.addTextAt(`Made with GISMap Online · ${now.toLocaleString()}`, { x: 48, y: 22, width: 400, size: 7.5, color: "0.36 0.44 0.41", bottom: 0 });
+    pdf.addTextAt(t("printing:madeWith", { defaultValue: "Made with GISMap Online · {{date}}", date: now.toLocaleString(formatLocale()) }), { x: 48, y: 22, width: 400, size: 7.5, color: "0.36 0.44 0.41", bottom: 0 });
     pdf.addSiteLink(22);
-    const stem = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "map";
-    return new File([pdf.toBlob()], `${stem}-map.pdf`, { type: "application/pdf" });
+    return new File([pdf.toBlob()], `${this.#fileStem()}-map.pdf`, { type: "application/pdf" });
   }
 
   /**
@@ -3559,7 +3568,7 @@ export class UIController {
             const descriptor = client.analysisDatasets?.get(table);
             return { table, title: descriptor?.title || table, ...(descriptor?.coverage ? { coverage: descriptor.coverage } : {}), ...(descriptor?.geometry?.field ? { geometry: descriptor.geometry.field } : {}), ...(client.relationProvenance?.get(table) ? { provenance: client.relationProvenance.get(table) } : {}) };
           }),
-          layers: analysisLayerChoices(this.mapController, runtime).filter((layer) => !prepared.has(layer.uid)).map((layer) => ({ id: layer.uid, title: layer.title || "Untitled layer" })),
+          layers: analysisLayerChoices(this.mapController, runtime).filter((layer) => !prepared.has(layer.uid)).map((layer) => ({ id: layer.uid, title: layer.title || t("charting:untitledLayer", { defaultValue: "Untitled layer" }) })),
         };
       },
       prepare: async (uid) => {
@@ -3763,7 +3772,7 @@ export class UIController {
     const layers = this.#styleLayers();
     const current = this.mapController.getLayer(uid);
     if (current && !layers.some((layer) => layer.uid === uid)) layers.unshift(current);
-    return layers.map((layer) => `<option value="${escapeHtml(layer.uid)}"${layer.uid === uid ? " selected" : ""}>${escapeHtml(layer.title || "Untitled layer")}</option>`).join("");
+    return layers.map((layer) => `<option value="${escapeHtml(layer.uid)}"${layer.uid === uid ? " selected" : ""}>${escapeHtml(layer.title || t("charting:untitledLayer", { defaultValue: "Untitled layer" }))}</option>`).join("");
   }
 
   /** The filter, saved styles and sharing sections of Style › Advanced (cartography-lab.js). */
@@ -3797,9 +3806,9 @@ export class UIController {
     const chart = panel.settings?.chart ? createChartSpec(panel.settings.chart) : null;
     const style = chart?.style || null;
     this.openDialog({
-      eyebrow: "Chart panel",
-      title: "Chart panel settings",
-      content: `<section class="chart-panel-settings"><p class="form-note">Choose where this chart sits in the workspace. Top overlay panels can be dragged and resized directly on the map.</p><div class="field-grid"><label class="field"><span>Placement</span><select data-chart-panel-placement><option value="right"${placement === "right" ? " selected" : ""}>Right side</option><option value="left"${placement === "left" ? " selected" : ""}>Left side</option><option value="bottom"${placement === "bottom" ? " selected" : ""}>Bottom strip</option><option value="floating-top"${placement === "floating-top" ? " selected" : ""}>Top overlay</option></select></label><label class="field"><span>Panel size</span><select data-chart-panel-size><option value="compact"${initialSize === "compact" ? " selected" : ""}>Compact</option><option value="regular"${initialSize === "regular" ? " selected" : ""}>Regular</option><option value="expanded"${initialSize === "expanded" ? " selected" : ""}>Expanded</option></select></label>${style ? `<label class="field"><span>Look</span><select data-chart-panel-theme><option value="auto"${style.theme === "auto" ? " selected" : ""}>Match the skin</option><option value="standard"${style.theme === "standard" ? " selected" : ""}>Standard</option><option value="futuristic"${style.theme === "futuristic" ? " selected" : ""}>Futuristic HUD</option></select></label><label class="field"><span>Colours</span><select data-chart-panel-palette><option value="inherit"${style.palette === "inherit" ? " selected" : ""}>Match the map style</option><option value="theme"${style.palette === "theme" ? " selected" : ""} data-i18n="projects:skin.legend">Interface skin</option><option value="neon"${style.palette === "neon" ? " selected" : ""}>Neon</option></select></label>` : ""}</div>${style ? `<p class="form-note">“Match the map style” uses the layer's own category colours or colour ramp, so the chart and the map read the same way. Top N, Other and hidden categories are set on the chart itself.</p>` : ""}</section>`,
+      eyebrow: t("charting:panel.eyebrow", { defaultValue: "Chart panel" }),
+      title: t("charting:panel.title", { defaultValue: "Chart panel settings" }),
+      content: `<section class="chart-panel-settings"><p class="form-note" data-i18n="charting:panel.intro">Choose where this chart sits in the workspace. Top overlay panels can be dragged and resized directly on the map.</p><div class="field-grid"><label class="field"><span data-i18n="charting:panel.placement">Placement</span><select data-chart-panel-placement><option value="right"${placement === "right" ? " selected" : ""} data-i18n="charting:place.right">Right side</option><option value="left"${placement === "left" ? " selected" : ""} data-i18n="charting:place.left">Left side</option><option value="bottom"${placement === "bottom" ? " selected" : ""} data-i18n="charting:place.bottom">Bottom strip</option><option value="floating-top"${placement === "floating-top" ? " selected" : ""} data-i18n="charting:place.top">Top overlay</option></select></label><label class="field"><span data-i18n="charting:panel.size">Panel size</span><select data-chart-panel-size><option value="compact"${initialSize === "compact" ? " selected" : ""} data-i18n="charting:size.compact">Compact</option><option value="regular"${initialSize === "regular" ? " selected" : ""} data-i18n="charting:size.regular">Regular</option><option value="expanded"${initialSize === "expanded" ? " selected" : ""} data-i18n="charting:size.expanded">Expanded</option></select></label>${style ? `<label class="field"><span data-i18n="charting:panel.look">Look</span><select data-chart-panel-theme><option value="auto"${style.theme === "auto" ? " selected" : ""} data-i18n="charting:look.auto">Match the skin</option><option value="standard"${style.theme === "standard" ? " selected" : ""} data-i18n="charting:look.standard">Standard</option><option value="futuristic"${style.theme === "futuristic" ? " selected" : ""} data-i18n="charting:look.futuristic">Futuristic HUD</option></select></label><label class="field"><span data-i18n="charting:panel.colours">Colours</span><select data-chart-panel-palette><option value="inherit"${style.palette === "inherit" ? " selected" : ""} data-i18n="charting:panel.match">Match the map style</option><option value="theme"${style.palette === "theme" ? " selected" : ""} data-i18n="projects:skin.legend">Interface skin</option><option value="neon"${style.palette === "neon" ? " selected" : ""} data-i18n="charting:panel.neon">Neon</option></select></label>` : ""}</div>${style ? `<p class="form-note" data-i18n="charting:panel.matchNote">“Match the map style” uses the layer's own category colours or colour ramp, so the chart and the map read the same way. Top N, Other and hidden categories are set on the chart itself.</p>` : ""}</section>`,
       actions: [
         { label: t("projects:cancel", { defaultValue: "Cancel" }), handler: () => this.dialog.close() },
         { label: t("projects:skin.apply", { defaultValue: "Apply" }), primary: true, handler: async () => {
@@ -3826,7 +3835,7 @@ export class UIController {
             }
           }
           this.dialog.close();
-          this.toast("Chart panel settings applied.");
+          this.toast(t("charting:panel.applied", { defaultValue: "Chart panel settings applied." }));
         } },
       ],
     });
@@ -3859,18 +3868,20 @@ export class UIController {
     let chartFilter = null;
     let request = 0;
 
-    const choice = (items, selected, empty = "Choose a field") => `<option value="">${empty}</option>${items.map((field) => `<option value="${escapeHtml(field.name)}"${field.name === selected ? " selected" : ""}>${escapeHtml(field.alias || field.name)} (${escapeHtml(field.name)})</option>`).join("")}`;
+    const choice = (items, selected, empty = t("charting:chooseField", { defaultValue: "Choose a field" })) => `<option value="">${empty}</option>${items.map((field) => `<option value="${escapeHtml(field.name)}"${field.name === selected ? " selected" : ""}>${escapeHtml(field.alias || field.name)} (${escapeHtml(field.name)})</option>`).join("")}`;
     const selectedValue = (name) => this.dialog.querySelector(`[data-chart-${name}]`)?.value || "";
     const selectedValues = (name) => [...(this.dialog.querySelector(`[data-chart-${name}]`)?.selectedOptions || [])].map((option) => option.value).filter(Boolean);
     const selectedTargets = () => [...this.dialog.querySelectorAll("[data-chart-target]:checked")].map((control) => control.value);
-    const destinationName = (target) => target === "panel" ? "chart panel" : target === "dashboard" ? "Instant Dashboard" : target === "map" ? "map" : "Brief";
+    const destinationName = (target) => target === "panel" ? t("charting:dest.panel", { defaultValue: "chart panel" }) : target === "dashboard" ? t("charting:to.dashboard", { defaultValue: "Instant Dashboard" }) : target === "map" ? t("charting:dest.map", { defaultValue: "map" }) : t("charting:dest.brief", { defaultValue: "Brief" });
+    const unnamedTitle = () => t("charting:defaultTitle", { defaultValue: "{{layer}} chart", layer: layer.title || t("style:layer", { defaultValue: "Layer" }) });
+    const named = (english) => listed("charting", english);
     const primaryActionLabel = (targets) => {
       if (targets.includes("panel")) {
         const additional = targets.length - 1;
-        return additional ? `Add chart panel + ${additional} more` : "Add chart panel to site";
+        return additional ? t("charting:add.more", { defaultValue: "Add chart panel + {{total}} more", total: additional }) : t("charting:add.panel", { defaultValue: "Add chart panel to site" });
       }
-      if (targets.length === 1) return `Add chart to ${destinationName(targets[0])}`;
-      return targets.length ? `Add chart to ${targets.length} destinations` : "Choose a destination";
+      if (targets.length === 1) return t("charting:add.one", { defaultValue: "Add chart to {{place}}", place: destinationName(targets[0]) });
+      return targets.length ? t("charting:add.many", { defaultValue: "Add chart to {{total}} destinations", total: targets.length }) : t("charting:add.none", { defaultValue: "Choose a destination" });
     };
     const syncPrimaryAction = () => {
       const targets = selectedTargets();
@@ -3889,7 +3900,7 @@ export class UIController {
       const where = chartFilterWhere();
       return createChartSpec({
         id: spec?.id,
-        title: selectedValue("title") || `${layer.title || "Layer"} chart`,
+        title: selectedValue("title") || unnamedTitle(),
         type: selectedValue("type") || spec?.type || "bar",
         preset: spec?.preset,
         source: { layerId: layer.uid, scope: selectedValue("scope") || "filtered", ...(chartFilter ? { filter: chartFilter, ...(where ? { where } : {}) } : {}) },
@@ -3913,7 +3924,7 @@ export class UIController {
       if (chartFilter == null && spec?.source?.filter) chartFilter = structuredClone(spec.source.filter);
       const roles = chartFields(fields);
       const recommendations = recommendCharts(fields, { family });
-      const gallery = recommendations.length ? recommendations : family === "3d" ? [{ preset: "bar-3d", type: "bar3d", dimension: roles.categoricalFields[0]?.name || roles.temporalFields[0]?.name || "", measure: roles.numericFields[0]?.name || "", aggregation: "sum", label: "3D category comparison", description: "An analytical isometric chart in the panel." }, { preset: "spatial-3d", type: "bar", label: "Geographic spatial 3D", description: "Extrude actual polygons and features in Advanced style.", spatial: true }] : [{ preset: "custom", type: "bar", label: "Start from this layer", description: "Choose the chart type and fields below." }];
+      const gallery = recommendations.length ? recommendations : family === "3d" ? [{ preset: "bar-3d", type: "bar3d", dimension: roles.categoricalFields[0]?.name || roles.temporalFields[0]?.name || "", measure: roles.numericFields[0]?.name || "", aggregation: "sum", label: t("charting:s.bar3d", { defaultValue: "3D category comparison" }), description: t("charting:start.isometric", { defaultValue: "An analytical isometric chart in the panel." }) }, { preset: "spatial-3d", type: "bar", label: t("charting:start.spatial", { defaultValue: "Geographic spatial 3D" }), description: t("charting:start.spatialNote", { defaultValue: "Extrude actual polygons and features in Advanced style." }), spatial: true }] : [{ preset: "custom", type: "bar", label: t("charting:start.custom", { defaultValue: "Start from this layer" }), description: t("charting:start.customNote", { defaultValue: "Choose the chart type and fields below." }) }];
       const type = spec?.type || recommendations[0]?.type || "bar";
       const dimension = spec?.dimension?.field || recommendations[0]?.dimension || roles.categoricalFields[0]?.name || roles.temporalFields[0]?.name || "";
       const measure = spec?.measure?.field || recommendations[0]?.measure || roles.numericFields[0]?.name || "";
@@ -3923,42 +3934,42 @@ export class UIController {
       const targets = new Set(spec?.presentation?.targets || (family === "map" ? ["map"] : ["panel"]));
       const presentation = spec?.presentation || {};
       const chartFilterOpen = Boolean(chartFilter?.conditions?.length);
-      const galleryLabel = family === "custom" ? "Data-aware starters" : `${family.replaceAll("-", " ")} presets`;
+      const galleryLabel = family === "custom" ? t("charting:starters", { defaultValue: "Data-aware starters" }) : t("charting:presets", { defaultValue: "{{family}} presets", family: named(CHART_FAMILY_LABELS[family] || CHART_FAMILY_LABELS.custom) });
       this.openDialog({
-        eyebrow: "Chart tools",
-        title: family === "custom" ? "Custom Chart Builder" : "Chart Builder",
+        eyebrow: t("charting:title", { defaultValue: "Chart tools" }),
+        title: family === "custom" ? named("Custom Chart Builder") : t("charting:builder", { defaultValue: "Chart Builder" }),
         content: `<div class="chart-builder">
-          <section class="chart-builder__gallery" aria-label="Chart gallery">
-            <div><span class="eyebrow">${escapeHtml(galleryLabel)}</span><p>Choose a starting point. The same builder keeps the data query and saved chart definition consistent.</p></div>
+          <section class="chart-builder__gallery" aria-label="Chart gallery" data-i18n-aria-label="charting:gallery">
+            <div><span class="eyebrow">${escapeHtml(galleryLabel)}</span><p data-i18n="charting:galleryNote">Choose a starting point. The same builder keeps the data query and saved chart definition consistent.</p></div>
             <div class="chart-builder__gallery-grid">${gallery.map((item, index) => `<button type="button" class="chart-gallery-card" data-chart-suggestion="${index}"${item.spatial ? " data-chart-spatial=\"true\"" : ""}><span class="chart-gallery-card__glyph chart-gallery-card__glyph--${escapeHtml(item.type)}" aria-hidden="true"></span><strong>${escapeHtml(item.label)}</strong><small>${escapeHtml(item.description || "")}</small></button>`).join("")}</div>
           </section>
           <div class="chart-builder__controls">
-            <label class="field"><span>Source layer</span><select data-chart-layer>${layers.map((item) => `<option value="${escapeHtml(item.uid)}"${item.uid === layer.uid ? " selected" : ""}>${escapeHtml(item.title || "Untitled layer")}</option>`).join("")}</select></label>
-            <label class="field"><span>Chart type</span><select data-chart-type>${CHART_TYPES.map((entry) => `<option value="${entry.id}"${entry.id === type ? " selected" : ""}>${entry.label}</option>`).join("")}</select></label>
-            <label class="field"><span>Group by</span><select data-chart-dimension>${choice(roles.analysisFields, dimension, "No grouping (metric)")}</select></label>
-            <label class="field"><span>Aggregation</span><select data-chart-aggregation>${["count", "sum", "avg", "min", "max"].map((item) => `<option value="${item}"${item === aggregation ? " selected" : ""}>${item === "avg" ? "Average" : item[0].toUpperCase() + item.slice(1)}</option>`).join("")}</select></label>
-            <label class="field"><span>Value field</span><select data-chart-measure>${choice(roles.numericFields, measure, aggregation === "count" ? "No field needed for count" : "Choose a numeric field")}</select></label>
-            <label class="field"><span>Data scope</span><select data-chart-scope><option value="filtered"${(spec?.source?.scope || "filtered") === "filtered" ? " selected" : ""}>Current layer filters</option><option value="all"${spec?.source?.scope === "all" ? " selected" : ""}>All source records</option><option value="viewport"${spec?.source?.scope === "viewport" ? " selected" : ""}>Features in map extent</option></select></label>
-            <label class="field chart-builder__title"><span>Chart title</span><input data-chart-title value="${escapeHtml(spec?.title || `${layer.title || "Layer"} chart`)}" /></label>
+            <label class="field"><span data-i18n="charting:source">Source layer</span><select data-chart-layer>${layers.map((item) => `<option value="${escapeHtml(item.uid)}"${item.uid === layer.uid ? " selected" : ""}>${escapeHtml(item.title || t("charting:untitledLayer", { defaultValue: "Untitled layer" }))}</option>`).join("")}</select></label>
+            <label class="field"><span data-i18n="charting:type">Chart type</span><select data-chart-type>${CHART_TYPES.map((entry) => `<option value="${entry.id}"${entry.id === type ? " selected" : ""}>${escapeHtml(named(entry.label))}</option>`).join("")}</select></label>
+            <label class="field"><span data-i18n="charting:groupBy">Group by</span><select data-chart-dimension>${choice(roles.analysisFields, dimension, t("charting:noGroup", { defaultValue: "No grouping (metric)" }))}</select></label>
+            <label class="field"><span data-i18n="charting:aggregation">Aggregation</span><select data-chart-aggregation>${["count", "sum", "avg", "min", "max"].map((item) => `<option value="${item}"${item === aggregation ? " selected" : ""}>${escapeHtml(named(item === "avg" ? "Average" : item[0].toUpperCase() + item.slice(1)))}</option>`).join("")}</select></label>
+            <label class="field"><span data-i18n="charting:value">Value field</span><select data-chart-measure>${choice(roles.numericFields, measure, aggregation === "count" ? t("charting:noField", { defaultValue: "No field needed for count" }) : t("charting:chooseNumeric", { defaultValue: "Choose a numeric field" }))}</select></label>
+            <label class="field"><span data-i18n="charting:scopeLabel">Data scope</span><select data-chart-scope><option value="filtered"${(spec?.source?.scope || "filtered") === "filtered" ? " selected" : ""} data-i18n="charting:scope.filtered">Current layer filters</option><option value="all"${spec?.source?.scope === "all" ? " selected" : ""} data-i18n="charting:scope.all">All source records</option><option value="viewport"${spec?.source?.scope === "viewport" ? " selected" : ""} data-i18n="charting:scope.view">Features in map extent</option></select></label>
+            <label class="field chart-builder__title"><span data-i18n="charting:chartTitle">Chart title</span><input data-chart-title value="${escapeHtml(spec?.title || unnamedTitle())}" /></label>
           </div>
-          <details class="chart-builder__filter"${chartFilterOpen ? " open" : ""}><summary>Filter chart data <span>Optional</span></summary><p class="form-note">Narrow this chart without changing the map. When using Current layer filters, both the layer filter and this chart filter apply.</p><div data-chart-filter-builder></div></details>
-          <fieldset class="chart-builder__targets"><legend>Where should this chart appear?</legend><p class="form-note">Choose one or more destinations. “Chart panel” adds this interactive chart to the current site.</p>${PRESENTATION_TARGETS.map((target) => `<label><input type="checkbox" data-chart-target value="${target}"${targets.has(target) ? " checked" : ""}> ${target === "panel" ? "Chart panel on this site" : target === "dashboard" ? "Instant Dashboard" : target === "map" ? "On the map" : "Brief slide"}</label>`).join("")}</fieldset>
+          <details class="chart-builder__filter"${chartFilterOpen ? " open" : ""}><summary>${escapeHtml(t("charting:filter", { defaultValue: "Filter chart data" }))} <span>${escapeHtml(t("charting:optional", { defaultValue: "Optional" }))}</span></summary><p class="form-note" data-i18n="charting:filterNote">Narrow this chart without changing the map. When using Current layer filters, both the layer filter and this chart filter apply.</p><div data-chart-filter-builder></div></details>
+          <fieldset class="chart-builder__targets"><legend data-i18n="charting:where">Where should this chart appear?</legend><p class="form-note" data-i18n="charting:whereNote">Choose one or more destinations. “Chart panel” adds this interactive chart to the current site.</p>${PRESENTATION_TARGETS.map((target) => `<label><input type="checkbox" data-chart-target value="${target}"${targets.has(target) ? " checked" : ""}> ${escapeHtml(target === "panel" ? t("charting:to.panel", { defaultValue: "Chart panel on this site" }) : target === "dashboard" ? t("charting:to.dashboard", { defaultValue: "Instant Dashboard" }) : target === "map" ? t("charting:to.map", { defaultValue: "On the map" }) : t("charting:to.brief", { defaultValue: "Brief slide" }))}</label>`).join("")}</fieldset>
           <details class="chart-builder__advanced"><summary data-i18n="data:url.advanced">Advanced settings</summary><div class="chart-builder__controls">
-            <label class="field"><span>Bubble size</span><select data-chart-size>${choice(roles.numericFields, size, "No size encoding")}</select></label>
-            <label class="field"><span>Map measures <small>2–4 fields when available</small></span><select data-chart-map-fields multiple size="3">${roles.numericFields.map((field) => `<option value="${escapeHtml(field.name)}"${mapFields.includes(field.name) ? " selected" : ""}>${escapeHtml(field.alias || field.name)}</option>`).join("")}</select></label>
-            <label class="field"><span>Map glyph</span><select data-chart-render-mode><option value="standard"${(presentation.renderMode || "standard") === "standard" ? " selected" : ""}>Standard panel</option><option value="svg"${presentation.renderMode === "svg" ? " selected" : ""}>SVG mini chart</option><option value="html"${presentation.renderMode === "html" ? " selected" : ""}>HTML mini chart</option></select></label>
-            <label class="field"><span>Map anchor</span><select data-chart-anchor>${[["feature", "Feature geometry"], ["point", "Point"], ["line-midpoint", "Line midpoint"], ["polygon-interior", "Polygon interior"], ["polygon-centroid", "Polygon centroid"]].map(([value, label]) => `<option value="${value}"${(presentation.anchor || "feature") === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>
-            <label class="field"><span>Map overlap</span><select data-chart-collision>${[["hide-overlap", "Hide overlap"], ["cluster", "Cluster"], ["reposition", "Reposition"]].map(([value, label]) => `<option value="${value}"${(presentation.collision || "hide-overlap") === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>
-            <label class="field"><span>Map display</span><select data-chart-display>${[["progressive", "Progressive"], ["all", "All features"], ["clustered", "Clustered"]].map(([value, label]) => `<option value="${value}"${(presentation.display || "progressive") === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>
-            <label class="field"><span>Chart panel placement</span><select data-chart-placement>${CHART_PANEL_PLACEMENTS.map((value) => `<option value="${value}"${(presentation.placement || "right") === value ? " selected" : ""}>${value === "right" ? "Right side" : value === "left" ? "Left side" : value === "bottom" ? "Bottom strip" : "Top overlay (movable)"}</option>`).join("")}</select></label>
-            <label class="field"><span>Chart panel size</span><select data-chart-presentation-size>${[["compact", "Compact"], ["regular", "Regular"], ["expanded", "Expanded"]].map(([value, label]) => `<option value="${value}"${(presentation.size || "regular") === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>
-          </div><p class="form-note">Map charts anchor compact SVG bars, sparklines, and donuts to visible features. Conventional 3D charts stay in this panel; Spatial Charts remain the geographic 3D path.</p></details>
-          <div class="chart-builder__preview" data-chart-preview><div class="chart-builder__empty"><strong>Loading chart…</strong><p>Using the selected layer and its active filter.</p></div></div>
-          <p class="form-note" data-chart-coverage>Charts use the layer’s canonical current filter. Map navigation does not alter a filtered chart.</p>
+            <label class="field"><span data-i18n="charting:bubble">Bubble size</span><select data-chart-size>${choice(roles.numericFields, size, t("charting:noSize", { defaultValue: "No size encoding" }))}</select></label>
+            <label class="field"><span>${escapeHtml(t("charting:measures", { defaultValue: "Map measures" }))} <small>${escapeHtml(t("charting:measuresNote", { defaultValue: "2–4 fields when available" }))}</small></span><select data-chart-map-fields multiple size="3">${roles.numericFields.map((field) => `<option value="${escapeHtml(field.name)}"${mapFields.includes(field.name) ? " selected" : ""}>${escapeHtml(field.alias || field.name)}</option>`).join("")}</select></label>
+            <label class="field"><span data-i18n="charting:glyphLabel">Map glyph</span><select data-chart-render-mode><option value="standard"${(presentation.renderMode || "standard") === "standard" ? " selected" : ""} data-i18n="charting:glyph.standard">Standard panel</option><option value="svg"${presentation.renderMode === "svg" ? " selected" : ""} data-i18n="charting:glyph.svg">SVG mini chart</option><option value="html"${presentation.renderMode === "html" ? " selected" : ""} data-i18n="charting:glyph.html">HTML mini chart</option></select></label>
+            <label class="field"><span data-i18n="charting:anchor">Map anchor</span><select data-chart-anchor>${[["feature", "Feature geometry"], ["point", "Point"], ["line-midpoint", "Line midpoint"], ["polygon-interior", "Polygon interior"], ["polygon-centroid", "Polygon centroid"]].map(([value, label]) => `<option value="${value}"${(presentation.anchor || "feature") === value ? " selected" : ""}>${escapeHtml(named(label))}</option>`).join("")}</select></label>
+            <label class="field"><span data-i18n="charting:overlap">Map overlap</span><select data-chart-collision>${[["hide-overlap", "Hide overlap"], ["cluster", "Cluster"], ["reposition", "Reposition"]].map(([value, label]) => `<option value="${value}"${(presentation.collision || "hide-overlap") === value ? " selected" : ""}>${escapeHtml(named(label))}</option>`).join("")}</select></label>
+            <label class="field"><span data-i18n="charting:display">Map display</span><select data-chart-display>${[["progressive", "Progressive"], ["all", "All features"], ["clustered", "Clustered"]].map(([value, label]) => `<option value="${value}"${(presentation.display || "progressive") === value ? " selected" : ""}>${escapeHtml(named(label))}</option>`).join("")}</select></label>
+            <label class="field"><span data-i18n="charting:panelPlacement">Chart panel placement</span><select data-chart-placement>${CHART_PANEL_PLACEMENTS.map((value) => `<option value="${value}"${(presentation.placement || "right") === value ? " selected" : ""}>${escapeHtml(value === "right" ? t("charting:place.right", { defaultValue: "Right side" }) : value === "left" ? t("charting:place.left", { defaultValue: "Left side" }) : value === "bottom" ? t("charting:place.bottom", { defaultValue: "Bottom strip" }) : t("charting:place.topMovable", { defaultValue: "Top overlay (movable)" }))}</option>`).join("")}</select></label>
+            <label class="field"><span data-i18n="charting:panelSize">Chart panel size</span><select data-chart-presentation-size>${[["compact", t("charting:size.compact", { defaultValue: "Compact" })], ["regular", t("charting:size.regular", { defaultValue: "Regular" })], ["expanded", t("charting:size.expanded", { defaultValue: "Expanded" })]].map(([value, label]) => `<option value="${value}"${(presentation.size || "regular") === value ? " selected" : ""}>${escapeHtml(label)}</option>`).join("")}</select></label>
+          </div><p class="form-note" data-i18n="charting:mapNote">Map charts anchor compact SVG bars, sparklines, and donuts to visible features. Conventional 3D charts stay in this panel; Spatial Charts remain the geographic 3D path.</p></details>
+          <div class="chart-builder__preview" data-chart-preview><div class="chart-builder__empty"><strong data-i18n="charting:loading">Loading chart…</strong><p data-i18n="charting:loadingNote">Using the selected layer and its active filter.</p></div></div>
+          <p class="form-note" data-chart-coverage data-i18n="charting:coverage">Charts use the layer’s canonical current filter. Map navigation does not alter a filtered chart.</p>
         </div>`,
         actions: [
-          { label: "Download CSV", handler: () => {
-            if (!result?.rows?.length) return this.error("There is no chart data to export.");
+          { label: t("charting:csv", { defaultValue: "Download CSV" }), handler: () => {
+            if (!result?.rows?.length) return this.error(t("charting:noExport", { defaultValue: "There is no chart data to export." }));
             const link = document.createElement("a");
             link.href = URL.createObjectURL(new Blob([rowsAsCsv(result)], { type: "text/csv;charset=utf-8" }));
             link.download = `${(spec?.title || "chart").replace(/[^a-z0-9]+/gi, "-").replace(/(^-|-$)/g, "").toLowerCase() || "chart"}.csv`;
@@ -3967,7 +3978,7 @@ export class UIController {
           { label: t("projects:close", { defaultValue: "Close" }), handler: () => this.dialog.close() },
           { label: primaryActionLabel([...targets]), primary: true, handler: async () => {
             spec = currentSpec();
-            if (!result?.rows?.length) return this.error("Configure a chart with data before saving it.");
+            if (!result?.rows?.length) return this.error(t("charting:configureFirst", { defaultValue: "Configure a chart with data before saving it." }));
             const charts = this.projectManager.current.charts || [];
             this.projectManager.setCharts?.([...charts.filter((item) => item.id !== spec.id), spec]);
             // A chart panel is a first-class site panel. Dashboard remains a
@@ -3986,7 +3997,7 @@ export class UIController {
             });
             this.dialog.close();
             const destinations = spec.presentation.targets.map(destinationName);
-            this.toast(`Chart added to ${destinations.join(", ") || "this project"}.`);
+            this.toast(t("charting:added", { defaultValue: "Chart added to {{places}}.", places: destinations.join(", ") || t("charting:dest.project", { defaultValue: "this project" }) }));
           } },
         ],
       });
@@ -3998,7 +4009,7 @@ export class UIController {
         fields: roles.analysisFields,
         conditions: chartFilter?.conditions || [],
         logic: chartFilter?.logic || "and",
-        addLabel: "Add chart filter",
+        addLabel: t("charting:addFilter", { defaultValue: "Add chart filter" }),
         valuesFor: async (name) => (await this.mapController.distinctValues(layer, name).catch(() => ({ values: [] }))).values || [],
         onChange: ({ conditions, logic }) => {
           chartFilter = conditions.length ? { conditions, logic } : null;
@@ -4010,14 +4021,14 @@ export class UIController {
         spec = currentSpec();
         const preview = this.dialog.querySelector("[data-chart-preview]");
         const coverage = this.dialog.querySelector("[data-chart-coverage]");
-        preview.innerHTML = `<div class="chart-builder__empty"><strong>Updating chart…</strong><p>Aggregating the selected records.</p></div>`;
+        preview.innerHTML = `<div class="chart-builder__empty"><strong data-i18n="charting:updating">Updating chart…</strong><p data-i18n="charting:updatingNote">Aggregating the selected records.</p></div>`;
         try {
           result = await queryChart(this.mapController, layer, spec);
           if (token !== request || !this.dialog.open) return;
           const quality = result.quality;
           coverage.textContent = quality.status === "complete"
-            ? `${quality.processedRecords.toLocaleString()} matching records · complete result${quality.excludedNullMeasures ? ` · ${quality.excludedNullMeasures} empty measures excluded` : ""}`
-            : quality.warning || "This chart is based on a partial result.";
+            ? (quality.excludedNullMeasures ? t("charting:completeEmpty", { defaultValue: "{{total}} matching records · complete result · {{empty}} empty measures excluded", total: quality.processedRecords.toLocaleString(formatLocale()), empty: quality.excludedNullMeasures }) : t("charting:complete", { defaultValue: "{{total}} matching records · complete result", total: quality.processedRecords.toLocaleString(formatLocale()) }))
+            : quality.warning || t("charting:partial", { defaultValue: "This chart is based on a partial result." });
           const displayRows = displayChartRows(result);
           preview.innerHTML = `${renderChartFallback(result, { rows: displayRows })}<div class="chart-builder__selection" data-chart-selection aria-live="polite"></div>`;
           const fallback = preview.querySelector(".chart-fallback");
@@ -4026,7 +4037,7 @@ export class UIController {
             const ids = records.map((record) => record.attributes?.[result.layer.objectIdField]).filter((value) => value != null);
             this.applicationRuntime.state.dispatch("selection:set", { layerId: result.layer.uid, objectIds: ids, features: records.slice(0, 100).map((record) => ({ attributes: record.attributes || {}, geometry: record.geometry || null, layerTitle: result.layer.title })) }, { undoable: false });
             if (records[0]) void this.mapController.highlightFeature({ kind: "feature", layerUid: result.layer.uid, layerTitle: result.layer.title, attributes: records[0].attributes || {}, geometry: records[0].geometry || null }, { pulse: false });
-            preview.querySelector("[data-chart-selection]").textContent = `${records.length.toLocaleString()} matching feature${records.length === 1 ? "" : "s"} selected on the map.`;
+            preview.querySelector("[data-chart-selection]").textContent = t("charting:selected", { defaultValue: "{{total}} matching features selected on the map.", defaultValue_one: "{{total}} matching feature selected on the map.", count: records.length, total: records.length.toLocaleString(formatLocale()) });
           };
           fallback?.querySelectorAll("[data-chart-row]").forEach((button) => {
             const select = () => selectRow(displayRows[Number(button.dataset.chartRow)]);
@@ -4051,7 +4062,7 @@ export class UIController {
           }
         } catch (error) {
           if (token !== request || !this.dialog.open) return;
-          preview.innerHTML = `<div class="chart-builder__empty"><strong>Chart unavailable</strong><p>${escapeHtml(error.message)}</p></div>`;
+          preview.innerHTML = `<div class="chart-builder__empty"><strong data-i18n="charting:unavailable">Chart unavailable</strong><p>${escapeHtml(error.message)}</p></div>`;
         }
       };
       this.dialog.querySelector("[data-chart-layer]").addEventListener("change", async (event) => {
@@ -4089,7 +4100,7 @@ export class UIController {
       layer = await this.mapController.loadLayer(layer.uid, { allowTruncated: false });
       fields = layer.fields || [];
       const suggestion = recommendCharts(fields, { family })[0] || {};
-      spec = createChartSpec({ title: suggestion.label || `${layer.title || "Layer"} chart`, preset: suggestion.preset, layerId: layer.uid, type: suggestion.type, dimension: suggestion.dimension, measure: { field: suggestion.measure, aggregation: suggestion.aggregation }, encoding: { sizeField: suggestion.size }, presentation: { target: suggestion.target || (family === "map" ? "map" : "panel"), targets: [suggestion.target || (family === "map" ? "map" : "panel")], renderMode: suggestion.renderMode || (family === "map" ? "svg" : "standard") } });
+      spec = createChartSpec({ title: suggestion.label || unnamedTitle(), preset: suggestion.preset, layerId: layer.uid, type: suggestion.type, dimension: suggestion.dimension, measure: { field: suggestion.measure, aggregation: suggestion.aggregation }, encoding: { sizeField: suggestion.size }, presentation: { target: suggestion.target || (family === "map" ? "map" : "panel"), targets: [suggestion.target || (family === "map" ? "map" : "panel")], renderMode: suggestion.renderMode || (family === "map" ? "svg" : "standard") } });
       render();
     } catch (error) {
       this.error(error.message);
@@ -4098,7 +4109,7 @@ export class UIController {
 
   /** A chart-specific way into data when a workspace has no queryable layer yet. */
   #openChartDataStarter({ family = "custom" } = {}) {
-    const familyLabel = CHART_FAMILY_LABELS[family] || CHART_FAMILY_LABELS.custom;
+    const familyLabel = listed("charting", CHART_FAMILY_LABELS[family] || CHART_FAMILY_LABELS.custom);
     const reopenBuilder = async () => this.#openChartsAnalytics({ family });
     const openSource = (source) => {
       this.dialog.close();
@@ -4119,31 +4130,31 @@ export class UIController {
     };
     const startExample = async (button) => {
       button.disabled = true;
-      button.textContent = "Loading example…";
+      button.textContent = t("charting:data.loading", { defaultValue: "Loading example…" });
       try {
         const file = new File([JSON.stringify(chartExampleFeatureCollection())], "chart-starter-example.geojson", { type: "application/geo+json" });
         const layer = await this.mapController.addLocalFile(file);
         this.dialog.close();
-        this.toast("Chart starter example added. Try the preset, then change its fields.");
+        this.toast(t("charting:data.added", { defaultValue: "Chart starter example added. Try the preset, then change its fields." }));
         await this.mapController.goToLayerOnInitialLoad(layer).catch(() => {});
         await reopenBuilder();
       } catch (error) {
         button.disabled = false;
-        button.textContent = "Use the built-in example";
-        this.error(`Could not add the chart example: ${error.message}`);
+        button.textContent = t("charting:data.useExample", { defaultValue: "Use the built-in example" });
+        this.error(t("charting:data.failed", { defaultValue: "Could not add the chart example: {{reason}}", reason: error.message }));
       }
     };
     const renderTutorial = () => {
       const content = this.dialog.querySelector("#dialog-content");
       content.innerHTML = `<section class="chart-data-starter chart-data-starter--tutorial">
-        <span class="eyebrow">Chart tutorial</span>
-        <h3>Build a ${escapeHtml(familyLabel)} chart in three steps</h3>
+        <span class="eyebrow" data-i18n="charting:data.tutorial">Chart tutorial</span>
+        <h3>${escapeHtml(t("charting:data.steps", { defaultValue: "Build a {{family}} chart in three steps", family: familyLabel }))}</h3>
         <ol>
-          <li><strong>Start with a layer.</strong><span>Use the local example or add a service, URL, or file.</span></li>
-          <li><strong>Choose a clear comparison.</strong><span>Pick a category or time field and a numeric value; record IDs are never selected as defaults.</span></li>
-          <li><strong>Preview, then share.</strong><span>Select a bar or point to link it to the map, then save it to a panel, dashboard, map, or brief.</span></li>
+          <li><strong data-i18n="charting:data.step1">Start with a layer.</strong><span data-i18n="charting:data.step1Note">Use the local example or add a service, URL, or file.</span></li>
+          <li><strong data-i18n="charting:data.step2">Choose a clear comparison.</strong><span data-i18n="charting:data.step2Note">Pick a category or time field and a numeric value; record IDs are never selected as defaults.</span></li>
+          <li><strong data-i18n="charting:data.step3">Preview, then share.</strong><span data-i18n="charting:data.step3Note">Select a bar or point to link it to the map, then save it to a panel, dashboard, map, or brief.</span></li>
         </ol>
-        <div class="chart-data-starter__tutorial-actions"><button type="button" data-chart-data-start="example">Use the built-in example</button><button type="button" data-chart-data-start="back">Choose another source</button></div>
+        <div class="chart-data-starter__tutorial-actions"><button type="button" data-chart-data-start="example" data-i18n="charting:data.useExample">Use the built-in example</button><button type="button" data-chart-data-start="back" data-i18n="charting:data.another">Choose another source</button></div>
       </section>`;
       bind();
     };
@@ -4157,19 +4168,19 @@ export class UIController {
       }));
     };
     this.openDialog({
-      eyebrow: "Chart tools",
-      title: "Start with data",
+      eyebrow: t("charting:title", { defaultValue: "Chart tools" }),
+      title: t("charting:data.title", { defaultValue: "Start with data" }),
       content: `<section class="chart-data-starter">
         <span class="eyebrow">${escapeHtml(familyLabel)}</span>
-        <h3>Choose a dataset for your chart</h3>
-        <p>A chart needs one queryable feature layer. Choose a source below; the Chart Builder will continue with this chart family after it loads.</p>
+        <h3 data-i18n="charting:data.choose">Choose a dataset for your chart</h3>
+        <p data-i18n="charting:data.intro">A chart needs one queryable feature layer. Choose a source below; the Chart Builder will continue with this chart family after it loads.</p>
         <div class="chart-data-starter__grid">
-          <button type="button" data-chart-data-start="tutorial"><strong>Chart tutorial</strong><small>Learn the workflow, then start with an example.</small></button>
-          <button type="button" data-chart-data-start="popular"><strong>Popular data services</strong><small>Browse curated public GIS data.</small></button>
-          <button type="button" data-chart-data-start="arcgis"><strong>ArcGIS REST service</strong><small>Connect a feature service or layer URL.</small></button>
-          <button type="button" data-chart-data-start="geo-url"><strong>Geo URL</strong><small>Open a GeoJSON or GeoParquet URL.</small></button>
-          <button type="button" data-chart-data-start="local"><strong>Local data file</strong><small>Add GeoJSON, KML, GPX, Shapefile, GeoPackage, FlatGeobuf, or GeoParquet.</small></button>
-          <button type="button" data-chart-data-start="example"><strong>Example dataset</strong><small>Load an offline-ready sample and open the builder.</small></button>
+          <button type="button" data-chart-data-start="tutorial"><strong data-i18n="charting:data.tutorial">Chart tutorial</strong><small data-i18n="charting:data.tutorialNote">Learn the workflow, then start with an example.</small></button>
+          <button type="button" data-chart-data-start="popular"><strong data-i18n="charting:data.popular">Popular data services</strong><small data-i18n="charting:data.popularNote">Browse curated public GIS data.</small></button>
+          <button type="button" data-chart-data-start="arcgis"><strong data-i18n="charting:data.arcgis">ArcGIS REST service</strong><small data-i18n="charting:data.arcgisNote">Connect a feature service or layer URL.</small></button>
+          <button type="button" data-chart-data-start="geo-url"><strong data-i18n="charting:data.url">Geo URL</strong><small data-i18n="charting:data.urlNote">Open a GeoJSON or GeoParquet URL.</small></button>
+          <button type="button" data-chart-data-start="local"><strong data-i18n="charting:data.file">Local data file</strong><small data-i18n="charting:data.fileNote">Add GeoJSON, KML, GPX, Shapefile, GeoPackage, FlatGeobuf, or GeoParquet.</small></button>
+          <button type="button" data-chart-data-start="example"><strong data-i18n="charting:data.example">Example dataset</strong><small data-i18n="charting:data.exampleNote">Load an offline-ready sample and open the builder.</small></button>
         </div>
       </section>`,
       actions: [{ label: t("projects:close", { defaultValue: "Close" }), primary: true, handler: () => this.dialog.close() }],
@@ -5165,7 +5176,7 @@ export class UIController {
 
   /** Data › Add data from a link: detect the link's type, then use the loader GISMap has for it. */
   async #openLinkLoader(prefill = "") {
-    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.129.0-data-services");
+    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.130.0-tool-windows");
     const fillAndRun = (url) => {
       const field = this.dialog.querySelector("[data-connection-url]");
       if (!field) return;
@@ -5227,7 +5238,7 @@ export class UIController {
         fillAndRun(url.replace(/\/collections(\/.*)?$/i, ""));
       },
       openStac: async (url) => {
-        const { openStacSearch } = await import("./stac-search-panel.js?v=0.129.0-data-services");
+        const { openStacSearch } = await import("./stac-search-panel.js?v=0.130.0-tool-windows");
         openStacSearch(this, url);
       },
       openPmtiles: async (url) => {
@@ -6588,20 +6599,20 @@ export class UIController {
     const layer = this.mapController.getLayer(uid);
     if (!host || !layer?.queryable) return;
     const suggestions = recommendAnimations(layer);
-    const kindName = { time: "Timeline", number: "Scenario", none: "Ambient", sequence: "Sequence" };
-    const cards = suggestions.map((item, index) => `<article class="animate-option"><header><span class="animate-option__kind">${kindName[item.order ? "sequence" : item.kind]}</span><span class="cinematic-badge cinematic-badge--${item.provenance}">${item.provenance}</span></header><strong>${escapeHtml(item.label.replace(/^[A-Za-z]+: /, ""))}</strong><p>${escapeHtml(item.reason)}</p><div class="animate-option__actions">${item.kind === "none" ? `<button type="button" class="button--primary" data-animate-apply="${index}">Animate on the map</button>` : ""}<button type="button" data-animate-cinematic="${index}">${item.kind === "none" ? "Open in Cinematic" : "Play in Cinematic"}</button></div></article>`).join("");
-    host.innerHTML = `<details class="studio-disclosure"><summary>Suggested animations</summary><p class="form-note">Suggested from this layer's shape and fields. A Timeline needs a real date field; without one, layers can still loop (Ambient) or sweep a number (Scenario). Effects decorate the data and never change it.</p><div class="animate-options">${cards}</div><p class="form-note"><button type="button" class="link-button" data-animate-more>More options in Cinematic setup…</button></p></details>`;
+    const kindName = { time: t("style:animate.timeline", { defaultValue: "Timeline" }), number: t("style:animate.scenario", { defaultValue: "Scenario" }), none: t("style:animate.ambient", { defaultValue: "Ambient" }), sequence: t("style:animate.sequence", { defaultValue: "Sequence" }) };
+    const cards = suggestions.map((item, index) => `<article class="animate-option"><header><span class="animate-option__kind">${escapeHtml(kindName[item.order ? "sequence" : item.kind])}</span><span class="cinematic-badge cinematic-badge--${item.provenance}">${escapeHtml(item.provenance === "observed" ? t("style:animate.observed", { defaultValue: "observed" }) : t("style:animate.illustrative", { defaultValue: "illustrative" }))}</span></header><strong>${escapeHtml(item.label.replace(/^[A-Za-z]+: /, ""))}</strong><p>${escapeHtml(item.reason)}</p><div class="animate-option__actions">${item.kind === "none" ? `<button type="button" class="button--primary" data-animate-apply="${index}" data-i18n="style:animate.onMap">Animate on the map</button>` : ""}<button type="button" data-animate-cinematic="${index}">${escapeHtml(item.kind === "none" ? t("style:animate.open", { defaultValue: "Open in Cinematic" }) : t("style:animate.play", { defaultValue: "Play in Cinematic" }))}</button></div></article>`).join("");
+    host.innerHTML = `<details class="studio-disclosure"><summary data-i18n="style:animate.title">Suggested animations</summary><p class="form-note" data-i18n="style:animate.intro">Suggested from this layer's shape and fields. A Timeline needs a real date field; without one, layers can still loop (Ambient) or sweep a number (Scenario). Effects decorate the data and never change it.</p><div class="animate-options">${cards}</div><p class="form-note"><button type="button" class="link-button" data-animate-more data-i18n="style:animate.more">More options in Cinematic setup…</button></p></details>`;
     const pick = (index) => suggestions[Number(index)];
     host.querySelectorAll("[data-animate-apply]").forEach((button) => button.addEventListener("click", async () => {
       const item = pick(button.dataset.animateApply);
       try {
         await this.mapController.setLayerEffect(uid, { type: item.effect, intensity: 1, ...(item.field ? { field: item.field } : {}) });
-        this.toast(`${layer.title}: ${CINEMATIC_EFFECTS[item.effect]?.label || item.effect} on.`);
+        this.toast(`${layer.title}: ${listed("style", CINEMATIC_EFFECTS[item.effect]?.label) || item.effect} on.`);
         if (this.utilityStyleLayerUid === uid) this.#openSymbologyUtility(uid, { view: "advanced", section: "animation" });
-      } catch (error) { this.error(`Could not animate the layer: ${error.message}`); }
+      } catch (error) { this.error(t("style:animate.failed", { defaultValue: "Could not animate the layer: {{reason}}", reason: error.message })); }
     }));
     host.querySelectorAll("[data-animate-cinematic]").forEach((button) => button.addEventListener("click", () => {
-      this.#startCinematicFromSuggestion(layer, pick(button.dataset.animateCinematic)).catch((error) => this.error(`Could not start Cinematic mode: ${error.message}`));
+      this.#startCinematicFromSuggestion(layer, pick(button.dataset.animateCinematic)).catch((error) => this.error(t("style:animate.noCinematic", { defaultValue: "Could not start Cinematic mode: {{reason}}", reason: error.message })));
     }));
     host.querySelector("[data-animate-more]").addEventListener("click", () => {
       this.presentationState.layerUid = uid;
@@ -6658,7 +6669,7 @@ export class UIController {
     const inScene = new Set(state.layers.map((item) => item.uid));
     const candidates = this.mapController.getLayers().filter((layer) => layer.queryable && layer.objectIdField && !inScene.has(layer.uid));
     const rows = state.layers.map((item) => `<li><span><b>${escapeHtml(item.title)}</b><small>${escapeHtml(kindLabel(item))} · <span data-cinematic-track-count="${escapeHtml(item.uid)}">${item.observedCount.toLocaleString()}</span> shown</small></span>${supportsEffects ? `<select data-cinematic-track-effect="${escapeHtml(item.uid)}" aria-label="Effect for ${escapeHtml(item.title)}">${this.#cinematicEffectOptions(item.effectType, item.effect, { cinematic: true })}</select>` : ""}${state.layers.length > 1 ? `<button type="button" class="cinematic-track-remove" data-cinematic-track-remove="${escapeHtml(item.uid)}" aria-label="Remove ${escapeHtml(item.title)} from the scene">Remove</button>` : ""}${supportsEffects ? this.#cinematicTrackMotion(item) : ""}</li>`).join("");
-    const add = candidates.length ? `<div class="cinematic-track-add"><label>Add layer <select data-cinematic-track-layer>${candidates.map((layer) => `<option value="${escapeHtml(layer.uid)}">${escapeHtml(layer.title || "Untitled layer")}</option>`).join("")}</select></label><label>As <select data-cinematic-track-kind></select></label><button type="button" data-cinematic-track-add>Add track</button></div>` : '<p class="form-note">Add another queryable layer to the map to animate it here too.</p>';
+    const add = candidates.length ? `<div class="cinematic-track-add"><label>Add layer <select data-cinematic-track-layer>${candidates.map((layer) => `<option value="${escapeHtml(layer.uid)}">${escapeHtml(layer.title || t("charting:untitledLayer", { defaultValue: "Untitled layer" }))}</option>`).join("")}</select></label><label>As <select data-cinematic-track-kind></select></label><button type="button" data-cinematic-track-add>Add track</button></div>` : '<p class="form-note">Add another queryable layer to the map to animate it here too.</p>';
     const open = this.cinematicDisclosureState?.tracks === true;
     return `<details class="cinematic-disclosure cinematic-disclosure--tracks"${open ? " open" : ""}><summary>Tracks (${state.layers.length})</summary><ul class="cinematic-tracks">${rows}</ul>${add}<p class="form-note">Ambient tracks show every feature with a looping effect beside the timeline. Timeline tracks step with it under the same clock.</p></details>`;
   }
@@ -6730,9 +6741,9 @@ export class UIController {
   /** Effect menu options. `cinematic` adds the effects that need a timeline (Strata timeline). */
   #cinematicEffectOptions(selected, suggested, { cinematic = false } = {}) {
     const one = (type, label) => `<option value="${type}"${type === selected ? " selected" : ""}>${escapeHtml(label)}</option>`;
-    return one("auto", `Auto · ${CINEMATIC_EFFECTS[suggested]?.label || "Glow"}`)
-      + one("none", "None")
-      + CINEMATIC_EFFECT_CATEGORIES.map((category) => `<optgroup label="${escapeHtml(category)}">${Object.entries(CINEMATIC_EFFECTS).filter(([type, effect]) => type !== "none" && effect.category === category && (cinematic || !effect.cinematicOnly)).map(([type, effect]) => one(type, effect.label)).join("")}</optgroup>`).join("");
+    return one("auto", t("style:effect.auto", { defaultValue: "Auto · {{effect}}", effect: listed("style", CINEMATIC_EFFECTS[suggested]?.label || "Glow") }))
+      + one("none", listed("style", "None"))
+      + CINEMATIC_EFFECT_CATEGORIES.map((category) => `<optgroup label="${escapeHtml(listed("style", category))}">${Object.entries(CINEMATIC_EFFECTS).filter(([type, effect]) => type !== "none" && effect.category === category && (cinematic || !effect.cinematicOnly)).map(([type, effect]) => one(type, listed("style", effect.label))).join("")}</optgroup>`).join("");
   }
 
   #rememberCinematicDisclosureState(root = document) {
@@ -7090,7 +7101,7 @@ export class UIController {
     const chartLabel = fields.fields.find((field) => field.name === state.chartField)?.alias || state.chartField || "Numeric field";
     const activeRange = state.rangeMin != null || state.rangeMax != null;
     root.innerHTML = `<section class="mode-dashboard mode-dashboard--explorer presentation-workspace">
-      <header class="presentation-compact-header"><span class="eyebrow">Dataset explorer</span><h2>${escapeHtml(presentation.title || layer.title || "Explore records")}</h2><label class="compact-dataset"><span>Dataset</span><select data-mode-dataset>${this.mapController.getLayers().filter((item) => item.queryable).map((item) => `<option value="${escapeHtml(item.uid)}"${item.uid === layer.uid ? " selected" : ""}>${escapeHtml(item.title || "Untitled layer")}</option>`).join("")}</select></label></header>
+      <header class="presentation-compact-header"><span class="eyebrow">Dataset explorer</span><h2>${escapeHtml(presentation.title || layer.title || "Explore records")}</h2><label class="compact-dataset"><span>Dataset</span><select data-mode-dataset>${this.mapController.getLayers().filter((item) => item.queryable).map((item) => `<option value="${escapeHtml(item.uid)}"${item.uid === layer.uid ? " selected" : ""}>${escapeHtml(item.title || t("charting:untitledLayer", { defaultValue: "Untitled layer" }))}</option>`).join("")}</select></label></header>
       <div class="explorer-counts"><button data-coverage-open><b>${Number.isFinite(total) ? total.toLocaleString() : "—"}</b><span>Total${Number.isFinite(total) ? "" : " unknown"}</span></button><button data-coverage-open><b>${loaded.toLocaleString()}</b><span>Available locally</span></button><button data-mode-zoom><b>${state.visibleRecords.length.toLocaleString()}</b><span>Match filters</span></button><button data-selection-zoom><b>${state.selectedIds.size}</b><span>Selected</span></button></div>
       <p class="explorer-coverage ${incomplete ? "is-partial" : ""}">${incomplete ? `Working with ${loaded.toLocaleString()} locally available records out of ${total.toLocaleString()} reported by the service.` : `Working with ${loaded.toLocaleString()} records available to this browser.`}</p>
       <section class="explorer-toolbar"><div class="explorer-search-grid"><label class="field"><span>Search field</span><select data-search-field><option value="*"${state.searchField === "*" ? " selected" : ""}>All searchable text fields</option>${this.#fieldOptions(fields.fields, state.searchField)}</select></label><label class="field explorer-search-input"><span>Search records</span><input data-mode-search list="presentation-search-values" value="${escapeHtml(state.search)}" placeholder="Search ${escapeHtml(searchField?.alias || "text fields")}" /><datalist id="presentation-search-values">${state.searchField && state.searchField !== "*" ? [...new Set(state.records.map((record) => record.attributes?.[state.searchField]).filter((value) => value != null && value !== "").map(String))].slice(0, 60).map((value) => `<option value="${escapeHtml(value)}"></option>`).join("") : ""}</datalist></label></div>
@@ -7785,8 +7796,8 @@ export class UIController {
     const results = await Promise.all(contextual.map(async (layer) => {
       try {
         const query = { geometry: selected.geometry, spatialRelationship: "intersects", distance: settings.perimeter, units: settings.units, where: layer.where || "1=1" };
-        return { title: layer.title || "Untitled layer", count: await this.mapController.queryFeatureCount(layer.uid, query), status: "intersecting" };
-      } catch { return { title: layer.title || "Untitled layer", count: null, status: "unavailable" }; }
+        return { title: layer.title || t("charting:untitledLayer", { defaultValue: "Untitled layer" }), count: await this.mapController.queryFeatureCount(layer.uid, query), status: "intersecting" };
+      } catch { return { title: layer.title || t("charting:untitledLayer", { defaultValue: "Untitled layer" }), count: null, status: "unavailable" }; }
     }));
     if (!this.briefingRequest.valid(token) || this.presentationState.selected !== selected || !output.isConnected) return;
     output.innerHTML = results.map((result) => result.count == null ? `<span>${escapeHtml(t("briefing:layerUnavailable", { defaultValue: "{{layer}}: unavailable", layer: result.title }))}</span>` : `<button type="button" class="context-fact"><b>${result.count}</b> ${escapeHtml(t("briefing:intersecting", { defaultValue: "features of {{layer}} intersect the selected geometry", defaultValue_one: "feature of {{layer}} intersects the selected geometry", layer: result.title, count: result.count }))}</button>`).join("") || t("briefing:noIntersections", { defaultValue: "No intersections found." });
@@ -8121,7 +8132,7 @@ export class UIController {
   }
 
   #basemapLabel(id) {
-    return BASEMAP_OPTIONS.find(([value]) => value === id)?.[1] || id;
+    return optionName(BASEMAP_OPTIONS.find(([value]) => value === id)?.[1] || id);
   }
 
   #stopAtlasStory() {
@@ -8936,7 +8947,7 @@ export class UIController {
         const fieldControl = ["charts", "attributes"].includes(panel.type) && fields.length
           ? `<select data-builder-field aria-label="Field configuration"><option value="">Automatic field</option>${fields.map((field) => `<option value="${escapeHtml(field.name)}"${panel.settings?.field === field.name ? " selected" : ""}>${escapeHtml(field.alias || field.name)}</option>`).join("")}</select>`
           : "";
-        return `<div class="application-builder__instance" data-builder-instance="${escapeHtml(panel.instanceId)}"><button type="button" class="application-builder__drag" data-builder-drag draggable="true" aria-label="Drag ${escapeHtml(panel.title)} to reorder" title="Drag to reorder">⠿</button><label class="application-builder__instance-title"><span>Panel</span><input data-builder-panel-title value="${escapeHtml(panel.title)}" /></label><label><span>Position</span><select data-builder-region aria-label="Panel placement">${["left", "right", "bottom", "floating"].map((region) => `<option value="${region}"${panel.placement.region === region ? " selected" : ""}>${region === "floating" ? "Floating" : `${region[0].toUpperCase()}${region.slice(1)} dock`}</option>`).join("")}</select></label><label><span>Dataset</span><select data-builder-layer aria-label="Dataset binding"><option value="">Follow active layer</option>${layers.map((layer) => `<option value="${escapeHtml(layer.uid)}"${panel.binding?.layerId === layer.uid ? " selected" : ""}>${escapeHtml(layer.title || "Untitled layer")}</option>`).join("")}</select></label>${fieldControl ? `<label><span>Field</span>${fieldControl}</label>` : ""}<label class="application-builder__audience"><input data-builder-audience type="checkbox"${panel.audienceVisible ? " checked" : ""} /> Show to audience</label><span class="application-builder__order"><button type="button" class="button--quiet" data-builder-up aria-label="Move ${escapeHtml(panel.title)} earlier"${panelIndex === 0 ? " disabled" : ""}>↑</button><button type="button" class="button--quiet" data-builder-down aria-label="Move ${escapeHtml(panel.title)} later"${panelIndex === draft.panels.length - 1 ? " disabled" : ""}>↓</button></span><button type="button" class="button--quiet application-builder__remove" data-builder-remove aria-label="Remove ${escapeHtml(panel.title)}">Remove</button></div>`;
+        return `<div class="application-builder__instance" data-builder-instance="${escapeHtml(panel.instanceId)}"><button type="button" class="application-builder__drag" data-builder-drag draggable="true" aria-label="Drag ${escapeHtml(panel.title)} to reorder" title="Drag to reorder">⠿</button><label class="application-builder__instance-title"><span>Panel</span><input data-builder-panel-title value="${escapeHtml(panel.title)}" /></label><label><span>Position</span><select data-builder-region aria-label="Panel placement">${["left", "right", "bottom", "floating"].map((region) => `<option value="${region}"${panel.placement.region === region ? " selected" : ""}>${region === "floating" ? "Floating" : `${region[0].toUpperCase()}${region.slice(1)} dock`}</option>`).join("")}</select></label><label><span>Dataset</span><select data-builder-layer aria-label="Dataset binding"><option value="">Follow active layer</option>${layers.map((layer) => `<option value="${escapeHtml(layer.uid)}"${panel.binding?.layerId === layer.uid ? " selected" : ""}>${escapeHtml(layer.title || t("charting:untitledLayer", { defaultValue: "Untitled layer" }))}</option>`).join("")}</select></label>${fieldControl ? `<label><span>Field</span>${fieldControl}</label>` : ""}<label class="application-builder__audience"><input data-builder-audience type="checkbox"${panel.audienceVisible ? " checked" : ""} /> Show to audience</label><span class="application-builder__order"><button type="button" class="button--quiet" data-builder-up aria-label="Move ${escapeHtml(panel.title)} earlier"${panelIndex === 0 ? " disabled" : ""}>↑</button><button type="button" class="button--quiet" data-builder-down aria-label="Move ${escapeHtml(panel.title)} later"${panelIndex === draft.panels.length - 1 ? " disabled" : ""}>↓</button></span><button type="button" class="button--quiet application-builder__remove" data-builder-remove aria-label="Remove ${escapeHtml(panel.title)}">Remove</button></div>`;
       }).join("");
       root.innerHTML = `<section class="application-builder__views"><div><h3>Choose a dashboard view</h3><p>Start with a recognizable arrangement, then fine-tune it below.</p></div><div class="application-builder__view-grid">${dashboardViews.map((view) => `<button type="button" class="application-builder__view${draft.preset === view.id ? " is-selected" : ""}" data-builder-preset="${view.id}" aria-pressed="${draft.preset === view.id}"><span class="application-builder__view-preview application-builder__view-preview--${view.preview}"><i></i><i></i><i></i><i></i></span><strong>${view.label}</strong><small>${view.description}</small></button>`).join("")}</div></section><div class="application-builder__top"><label class="field"><span>Dashboard title</span><input data-builder-title value="${escapeHtml(draft.title)}" placeholder="Wildfire briefing" /></label><label class="field"><span>Skin</span><select data-builder-skin>${skinOptionsMarkup(draft.skin)}</select></label><label class="field"><span>View</span><select data-builder-mode><option value="edit"${draft.mode === "edit" ? " selected" : ""}>Edit</option><option value="present"${draft.mode === "present" ? " selected" : ""}>Present</option></select></label></div><div class="application-builder__section"><div><h3>Dashboard panels</h3><p class="application-builder__hint">Drag rows to reorder them. Position sends a panel to the left, right, bottom, or a floating window.</p></div><div class="application-builder__instances">${panelRows || `<p class="application-builder__notice">Add at least one panel. The map and project data remain available even when no panels are shown.</p>`}</div></div><div class="application-builder__section"><h3>Add a working panel</h3><div class="application-builder__gallery">${usablePanels.map((panel) => galleryCard(panel)).join("")}</div>${unavailablePanels.length ? `<details class="application-builder__roadmap"><summary>Unavailable and planned panels (${unavailablePanels.length})</summary><p>These stay hidden until their required data or implementation is available.</p><div class="application-builder__gallery">${unavailablePanels.map((panel) => galleryCard(panel, true)).join("")}</div></details>` : ""}</div><p class="application-builder__notice">Panel settings live here instead of on every dashboard panel. Removing a panel removes only its interface; project layers, drawings, filters, and saved analysis remain.</p><div class="application-builder__secondary-actions"><button type="button" class="button--quiet" data-builder-reset-layout>Reset positions</button><button type="button" class="button--quiet" data-builder-save-copy>Save as new dashboard</button></div>`;
       const layoutField = document.createElement("label");
@@ -9090,7 +9101,7 @@ export class UIController {
   /** Dashboard Studio (js/dashboard/) loads only when it is first opened. */
   async #openDashboardStudio(intent = "start", shared = null) {
     try {
-      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.129.0-data-services");
+      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.130.0-tool-windows");
       await openDashboardStudio({ mapController: this.mapController, projectManager: this.projectManager, events: this.events, intent, shared, share: (parts) => this.#shareDashboard(parts), addData: (action) => {
         // A dialog docked beside the map would open behind the studio.
         if (this.dialog.open) this.dialog.close();
@@ -10258,7 +10269,7 @@ export class UIController {
           this.#openLabelEditor(uid);
           break;
         case "random-points": {
-          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.114.0-analysis-units");
+          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.130.0-tool-windows");
           const fields = numericLayerFields(layer);
           const field = fields.find((item) => /pop/i.test(item.name)) || fields[0];
           await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -10266,7 +10277,7 @@ export class UIController {
           break;
         }
         case "hexbin": {
-          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.114.0-analysis-units");
+          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.130.0-tool-windows");
           // Activating the layer redraws the side panel; the tool docks once that has settled.
           await new Promise((resolve) => requestAnimationFrame(resolve));
           openSpatialAnalysis(this, globalThis.gisMapOnline.analysis, { operation: "hexbin", input: uid });
@@ -10436,31 +10447,31 @@ export class UIController {
     const chartGroupField = savedChart?.groupBy || fields.find((field) => /year|date|time|period/i.test(`${field.name} ${field.alias || ""}`))?.name || fields[0]?.name || "";
     const fieldOptions = (items, emptyLabel, selected = "") => items.length
       ? items.map((field) => `<option value="${escapeHtml(field.name)}"${field.name === selected ? " selected" : ""}>${escapeHtml(field.alias || field.name)} (${escapeHtml(field.name)})</option>`).join("")
-      : `<option value="">${emptyLabel}</option>`;
+      : `<option value="">${escapeHtml(emptyLabel)}</option>`;
     const rendererControls = fields.length
-      ? `<label class="field"><span>What varies</span><select data-style-mode>${layerConfig.styled && !selectedSpec ? '<option value="keep">Current custom style</option>' : ""}<option value="service">Original style</option><option value="simple">Single symbol</option><option value="categorized">Category color</option><option value="color">Color by value</option><option value="graduated">Size by value</option><option value="size-color">Size and color by value</option><option value="heatmap">Heat map</option></select></label><label class="field" data-style-field-control hidden><span>Style field</span><select data-style-field>${fieldOptions(fields, "No fields available", currentField || preferredNumericField?.name)}</select></label>`
+      ? `<label class="field"><span data-i18n="style:varies">What varies</span><select data-style-mode>${layerConfig.styled && !selectedSpec ? '<option value="keep" data-i18n="style:mode.keep">Current custom style</option>' : ""}<option value="service" data-i18n="style:mode.service">Original style</option><option value="simple" data-i18n="style:mode.simple">Single symbol</option><option value="categorized" data-i18n="style:mode.category">Category color</option><option value="color" data-i18n="style:mode.color">Color by value</option><option value="graduated" data-i18n="style:mode.size">Size by value</option><option value="size-color" data-i18n="style:mode.both">Size and color by value</option><option value="heatmap" data-i18n="style:heatmap">Heat map</option></select></label><label class="field" data-style-field-control hidden><span data-i18n="style:field">Style field</span><select data-style-field>${fieldOptions(fields, t("style:noFields", { defaultValue: "No fields available" }), currentField || preferredNumericField?.name)}</select></label>`
       : "";
     // Fill opacity and outline width are ArcGIS symbol settings; MapLibre draws every area alike.
     const flatFills = layer.geometryType === "polygon" && this.mapController.getEngineId() === "arcgis";
     const polygonControls = flatFills
-      ? '<label class="opacity-row" data-single-only><span>Fill opacity</span><input data-symbol-fill-opacity type="range" min="0" max="1" step="0.05" value="1" /><output>100%</output></label><label class="display-checkbox" data-single-only><input data-symbol-no-fill type="checkbox" /><span>No fill — outline only</span></label>'
+      ? '<label class="opacity-row" data-single-only><span data-i18n="style:fillOpacity">Fill opacity</span><input data-symbol-fill-opacity type="range" min="0" max="1" step="0.05" value="1" /><output>100%</output></label><label class="display-checkbox" data-single-only><input data-symbol-no-fill type="checkbox" /><span data-i18n="style:noFill">No fill — outline only</span></label>'
       : "";
-    const markerChoice = ({ url = "", label, picture }) => `<button type="button" class="symbol-gallery__choice${selectedMarkerSymbol === url ? " is-selected" : ""}" data-symbol-gallery="${url}" role="radio" aria-checked="${selectedMarkerSymbol === url}">${picture || `<img src="${url}" alt="" loading="lazy">`}<span>${label}</span></button>`;
+    const markerChoice = ({ url = "", label, picture }) => `<button type="button" class="symbol-gallery__choice${selectedMarkerSymbol === url ? " is-selected" : ""}" data-symbol-gallery="${url}" role="radio" aria-checked="${selectedMarkerSymbol === url}">${picture || `<img src="${url}" alt="" loading="lazy">`}<span>${escapeHtml(listed("symbols", label))}</span></button>`;
     const markerGroups = Object.entries(MARKER_GROUPS).map(([group, heading]) => {
       const symbols = Object.values(MARKER_SYMBOLS).filter((symbol) => symbol.group === group);
       const choices = [...(group === "general" ? [{ label: "Circle", picture: '<span class="symbol-gallery__dot"></span>' }] : []), ...symbols];
       const open = group === "general" || symbols.some(({ url }) => url === selectedMarkerSymbol);
-      return `<details class="symbol-gallery__group"${open ? " open" : ""}><summary>${heading}</summary><div class="symbol-gallery__choices">${choices.map(markerChoice).join("")}</div></details>`;
+      return `<details class="symbol-gallery__group"${open ? " open" : ""}><summary>${escapeHtml(listed("symbols", heading))}</summary><div class="symbol-gallery__choices">${choices.map(markerChoice).join("")}</div></details>`;
     }).join("");
-    const movingNote = this.mapController.getEngineId() === "maplibre" ? " Animated symbols move on the map." : " Animated symbols stand still on the ArcGIS engine; switch to MapLibre to see them move.";
+    const movingNote = this.mapController.getEngineId() === "maplibre" ? t("style:marker.moving", { defaultValue: "Animated symbols move on the map." }) : t("style:marker.still", { defaultValue: "Animated symbols stand still on the ArcGIS engine; switch to MapLibre to see them move." });
     const pointSymbolControls = /point/i.test(layer.geometryType || "")
-      ? `<fieldset class="feedback-settings symbol-gallery" data-marker-gallery><legend>Marker symbol </legend><div role="radiogroup" aria-label="Marker symbol">${markerGroups}</div><p class="form-note">Applies right away. Pictures keep their own colors; size follows Size / width or Size by value.${movingNote} For a different picture per category, set What varies to Category color.</p></fieldset>`
+      ? `<fieldset class="feedback-settings symbol-gallery" data-marker-gallery><legend data-i18n="style:marker.title">Marker symbol</legend><div role="radiogroup" aria-label="Marker symbol" data-i18n-aria-label="style:marker.title">${markerGroups}</div><p class="form-note">${escapeHtml([t("style:marker.help", { defaultValue: "Applies right away. Pictures keep their own colors; size follows Size / width or Size by value." }), movingNote, t("style:marker.category", { defaultValue: "For a different picture per category, set What varies to Category color." })].join(" "))}</p></fieldset>`
       : "";
     const extrusionControls = !extrudes && this.mapController.getCapabilities().includes("deck-3d") ? "" : extrudes === "columns"
-      ? `<fieldset class="feedback-settings" data-advanced="3d"><legend>3D visualization</legend><label class="display-checkbox"><input data-extrusion-enabled type="checkbox"${savedColumns ? " checked" : ""} /><span>Show as 3D columns</span></label><div data-extrusion-options hidden><div class="field-grid"><label class="field"><span>Height source</span><select data-extrusion-source><option value="field"${initialExtrusionSource === "field" ? " selected" : ""}>Numeric field</option><option value="fixed"${initialExtrusionSource === "fixed" ? " selected" : ""}>Fixed height</option></select></label><label class="field" data-extrusion-value-control><span>Column height <small>display meters</small></span><input data-extrusion-value type="number" min="1" step="any" value="${savedColumns?.value || 250}" /></label><label class="field" data-extrusion-field-control hidden><span>Height field</span><select data-extrusion-field>${fieldOptions(numericFields, "No numeric fields available", extrusionField)}</select></label><label class="field" data-extrusion-multiplier-control hidden><span>Height multiplier</span><input data-extrusion-multiplier type="number" min="0" step="any" value="${savedColumns?.multiplier ?? 1}" /></label><label class="field"><span>Column width <small>meters</small></span><input data-extrusion-width type="number" min="1" step="any" value="${savedColumns?.width || 650}" /></label></div><p class="form-note">Height is a display value, separate from terrain or physical altitude. Columns keep the layer’s colors; tilt the map to see them.</p></div></fieldset>`
+      ? `<fieldset class="feedback-settings" data-advanced="3d"><legend data-i18n="style:threeD.title">3D visualization</legend><label class="display-checkbox"><input data-extrusion-enabled type="checkbox"${savedColumns ? " checked" : ""} /><span data-i18n="style:threeD.columns">Show as 3D columns</span></label><div data-extrusion-options hidden><div class="field-grid"><label class="field"><span data-i18n="style:threeD.source">Height source</span><select data-extrusion-source><option value="field"${initialExtrusionSource === "field" ? " selected" : ""} data-i18n="style:threeD.field">Numeric field</option><option value="fixed"${initialExtrusionSource === "fixed" ? " selected" : ""} data-i18n="style:threeD.fixed">Fixed height</option></select></label><label class="field" data-extrusion-value-control><span>${escapeHtml(t("style:threeD.columnHeight", { defaultValue: "Column height" }))} <small>${escapeHtml(t("style:threeD.displayMeters", { defaultValue: "display meters" }))}</small></span><input data-extrusion-value type="number" min="1" step="any" value="${savedColumns?.value || 250}" /></label><label class="field" data-extrusion-field-control hidden><span data-i18n="style:threeD.heightField">Height field</span><select data-extrusion-field>${fieldOptions(numericFields, t("style:noNumbers", { defaultValue: "No numeric fields available" }), extrusionField)}</select></label><label class="field" data-extrusion-multiplier-control hidden><span data-i18n="style:threeD.multiplier">Height multiplier</span><input data-extrusion-multiplier type="number" min="0" step="any" value="${savedColumns?.multiplier ?? 1}" /></label><label class="field"><span>${escapeHtml(t("style:threeD.columnWidth", { defaultValue: "Column width" }))} <small>${escapeHtml(t("style:threeD.meters", { defaultValue: "meters" }))}</small></span><input data-extrusion-width type="number" min="1" step="any" value="${savedColumns?.width || 650}" /></label></div><p class="form-note" data-i18n="style:threeD.columnNote">Height is a display value, separate from terrain or physical altitude. Columns keep the layer’s colors; tilt the map to see them.</p></div></fieldset>`
       : extrudes
-      ? `<fieldset class="feedback-settings" data-advanced="3d"><legend>3D visualization</legend><label class="display-checkbox"><input data-extrusion-enabled type="checkbox"${extrusionEnabledByRenderer ? " checked" : ""} /><span>Show as a 3D chart</span></label><div data-extrusion-options hidden><div class="field-grid"><label class="field"><span>Visualization type</span><select data-spatial-chart-mode><option value="attribute-extrusion">Attribute extrusion</option><option value="temporal-strata">Temporal strata</option><option value="stacked-footprints">Stacked footprints</option><option value="exploded-timeline">Exploded timeline</option></select></label><label class="field" data-spatial-group-control hidden><span>Vertical group field</span><select data-spatial-group-field>${fieldOptions(fields, "No fields available", chartGroupField)}</select></label><label class="field"><span>Height source</span><select data-extrusion-source><option value="fixed"${initialExtrusionSource === "fixed" ? " selected" : ""}>Fixed slab</option><option value="field"${initialExtrusionSource === "field" ? " selected" : ""}>Numeric field</option></select></label><label class="field" data-extrusion-value-control><span>Slab thickness <small>display meters</small></span><input data-extrusion-value type="number" min="1" step="1" value="${savedChart?.height?.thicknessMeters || Number(objectSymbol?.height ?? objectSymbol?.size) || 250}" /></label><label class="field" data-extrusion-field-control hidden><span>Height / thickness field</span><select data-extrusion-field>${fieldOptions(numericFields, "No numeric fields available", extrusionField)}</select></label><label class="field" data-extrusion-multiplier-control hidden><span>Height multiplier</span><input data-extrusion-multiplier type="number" min="0" step="0.01" value="${savedChart?.height?.scale ?? (Number.isFinite(expressionMultiplier) ? expressionMultiplier : 1)}" /></label><label class="field" data-spatial-slot-control hidden><span>Slot separation <small>display meters</small></span><input data-spatial-slot type="number" min="1" step="50" value="${savedChart?.height?.slotMeters || 400}" /></label><label class="field" data-spatial-gap-control hidden><span>Gap <small>display meters</small></span><input data-spatial-gap type="number" min="0" step="25" value="${savedChart?.height?.gapMeters ?? 100}" /></label><label class="display-checkbox"><input data-spatial-ground-outlines type="checkbox"${savedChart?.groundOutlines ? " checked" : ""} /><span>Show outlines on the ground <small>the flat perimeters under the 3D shapes</small></span></label><label class="display-checkbox" data-spatial-order-control hidden><input data-spatial-order type="checkbox"${savedChart?.order === "descending" || savedChart?.reversed ? " checked" : ""} /><span>Reverse stacking order <small>${savedChart?.order === "listed" ? "last listed group at the bottom" : "highest value at the bottom"}; colours follow</small></span></label><div class="field" data-spatial-colors-control hidden><span>Slab colours</span><label class="display-checkbox"><input data-spatial-original type="checkbox"${savedChart?.groupBy && savedChart.color?.strategy === "original" ? " checked" : ""} /><span>Keep the layer’s own colours</span></label><div class="style-class-palette"><select data-spatial-palette aria-label="Slab colour palette"><option value="">Default</option>${Object.keys(RAMPS).map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("")}</select><label class="display-checkbox"><input data-spatial-palette-reverse type="checkbox" /><span>Reverse palette</span></label></div><div data-spatial-colors></div><p class="form-note">These colour the 3D slabs. Classes and colors above style the flat map.</p></div></div><p class="form-note" data-spatial-chart-note>Virtual Z is separate from terrain elevation. The legend labels what height and vertical position mean.</p></div></fieldset>`
-      : `<fieldset class="feedback-settings" data-advanced="3d"><legend>3D extrusion</legend><p class="form-note">3D extrusion is not available for this layer’s geometry in the current engine.</p></fieldset>`;
+      ? `<fieldset class="feedback-settings" data-advanced="3d"><legend data-i18n="style:threeD.title">3D visualization</legend><label class="display-checkbox"><input data-extrusion-enabled type="checkbox"${extrusionEnabledByRenderer ? " checked" : ""} /><span data-i18n="style:threeD.chart">Show as a 3D chart</span></label><div data-extrusion-options hidden><div class="field-grid"><label class="field"><span data-i18n="style:threeD.type">Visualization type</span><select data-spatial-chart-mode><option value="attribute-extrusion" data-i18n="style:threeD.extrusion">Attribute extrusion</option><option value="temporal-strata" data-i18n="style:threeD.strata">Temporal strata</option><option value="stacked-footprints" data-i18n="style:threeD.stacked">Stacked footprints</option><option value="exploded-timeline" data-i18n="style:threeD.exploded">Exploded timeline</option></select></label><label class="field" data-spatial-group-control hidden><span data-i18n="style:threeD.group">Vertical group field</span><select data-spatial-group-field>${fieldOptions(fields, t("style:noFields", { defaultValue: "No fields available" }), chartGroupField)}</select></label><label class="field"><span data-i18n="style:threeD.source">Height source</span><select data-extrusion-source><option value="fixed"${initialExtrusionSource === "fixed" ? " selected" : ""} data-i18n="style:threeD.slab">Fixed slab</option><option value="field"${initialExtrusionSource === "field" ? " selected" : ""} data-i18n="style:threeD.field">Numeric field</option></select></label><label class="field" data-extrusion-value-control><span>${escapeHtml(t("style:threeD.thickness", { defaultValue: "Slab thickness" }))} <small>${escapeHtml(t("style:threeD.displayMeters", { defaultValue: "display meters" }))}</small></span><input data-extrusion-value type="number" min="1" step="1" value="${savedChart?.height?.thicknessMeters || Number(objectSymbol?.height ?? objectSymbol?.size) || 250}" /></label><label class="field" data-extrusion-field-control hidden><span data-i18n="style:threeD.heightOrThickness">Height / thickness field</span><select data-extrusion-field>${fieldOptions(numericFields, t("style:noNumbers", { defaultValue: "No numeric fields available" }), extrusionField)}</select></label><label class="field" data-extrusion-multiplier-control hidden><span data-i18n="style:threeD.multiplier">Height multiplier</span><input data-extrusion-multiplier type="number" min="0" step="0.01" value="${savedChart?.height?.scale ?? (Number.isFinite(expressionMultiplier) ? expressionMultiplier : 1)}" /></label><label class="field" data-spatial-slot-control hidden><span>${escapeHtml(t("style:threeD.slot", { defaultValue: "Slot separation" }))} <small>${escapeHtml(t("style:threeD.displayMeters", { defaultValue: "display meters" }))}</small></span><input data-spatial-slot type="number" min="1" step="50" value="${savedChart?.height?.slotMeters || 400}" /></label><label class="field" data-spatial-gap-control hidden><span>${escapeHtml(t("style:threeD.gap", { defaultValue: "Gap" }))} <small>${escapeHtml(t("style:threeD.displayMeters", { defaultValue: "display meters" }))}</small></span><input data-spatial-gap type="number" min="0" step="25" value="${savedChart?.height?.gapMeters ?? 100}" /></label><label class="display-checkbox"><input data-spatial-ground-outlines type="checkbox"${savedChart?.groundOutlines ? " checked" : ""} /><span>${escapeHtml(t("style:threeD.outlines", { defaultValue: "Show outlines on the ground" }))} <small>${escapeHtml(t("style:threeD.outlinesHelp", { defaultValue: "the flat perimeters under the 3D shapes" }))}</small></span></label><label class="display-checkbox" data-spatial-order-control hidden><input data-spatial-order type="checkbox"${savedChart?.order === "descending" || savedChart?.reversed ? " checked" : ""} /><span>${escapeHtml(t("style:threeD.reverse", { defaultValue: "Reverse stacking order" }))} <small>${escapeHtml(savedChart?.order === "listed" ? t("style:threeD.reverseListed", { defaultValue: "last listed group at the bottom; colours follow" }) : t("style:threeD.reverseHigh", { defaultValue: "highest value at the bottom; colours follow" }))}</small></span></label><div class="field" data-spatial-colors-control hidden><span data-i18n="style:threeD.slabColors">Slab colours</span><label class="display-checkbox"><input data-spatial-original type="checkbox"${savedChart?.groupBy && savedChart.color?.strategy === "original" ? " checked" : ""} /><span data-i18n="style:threeD.ownColors">Keep the layer’s own colours</span></label><div class="style-class-palette"><select data-spatial-palette aria-label="Slab colour palette" data-i18n-aria-label="style:threeD.slabPalette"><option value="">${escapeHtml(t("style:default", { defaultValue: "Default" }))}</option>${Object.keys(RAMPS).map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(listed("style", name.replaceAll("-", " ")))}</option>`).join("")}</select><label class="display-checkbox"><input data-spatial-palette-reverse type="checkbox" /><span data-i18n="style:reverse">Reverse palette</span></label></div><div data-spatial-colors></div><p class="form-note" data-i18n="style:threeD.slabNote">These colour the 3D slabs. Classes and colors above style the flat map.</p></div></div><p class="form-note" data-spatial-chart-note>${escapeHtml(t("style:threeD.note", { defaultValue: "Virtual Z is separate from terrain elevation. The legend labels what height and vertical position mean." }))}</p></div></fieldset>`
+      : `<fieldset class="feedback-settings" data-advanced="3d"><legend data-i18n="style:threeD.extrusionTitle">3D extrusion</legend><p class="form-note" data-i18n="style:threeD.unavailable">3D extrusion is not available for this layer’s geometry in the current engine.</p></fieldset>`;
     const view3dAvailable = this.mapController.getCapabilities().includes("deck-3d") && Boolean(layer.geometryType);
     const view3dControls = view3dAvailable ? view3dMarkup(layerConfig.view3d, { fields, geometryType: layer.geometryType }) : "";
     // Animated effect: Cinematic mode's decorative effects on an ordinary layer (MapLibre draws them with three.js).
@@ -10468,24 +10479,24 @@ export class UIController {
     const savedEffect = layerConfig.animatedEffect || null;
     const suggestedEffect = suggestEffect({ title: layer.title, geometryType: layer.geometryType, fields });
     const effectNote = (type, effect = savedEffect) => {
-      if (type !== "none" && readsData(effect)) return "Color or size comes from this layer's data; the map legend explains it. The movement itself is decoration. Applies right away and is saved with the layer.";
+      if (type !== "none" && readsData(effect)) return t("style:effect.fromData", { defaultValue: "Color or size comes from this layer's data; the map legend explains it. The movement itself is decoration. Applies right away and is saved with the layer." });
       const resolved = type === "auto" ? suggestedEffect : type;
-      return resolved && resolved !== "none" ? `${CINEMATIC_EFFECTS[resolved]?.note || ""} Applies right away and is saved with the layer.` : "Animate this layer with glow, flames, seismic pulses, wind, water or flow. Decorative only; it never changes the data.";
+      return resolved && resolved !== "none" ? `${listed("style", CINEMATIC_EFFECTS[resolved]?.note)} ${t("style:effect.applies", { defaultValue: "Applies right away and is saved with the layer." })}` : t("style:effect.intro", { defaultValue: "Animate this layer with glow, flames, seismic pulses, wind, water or flow. Decorative only; it never changes the data." });
     };
     const resolvedEffect = (type) => (type === "auto" ? suggestedEffect : type || "none");
     const effectControls = effectsAvailable
-      ? `<fieldset class="feedback-settings layer-effect" data-advanced="animation"><legend>Animated effect</legend><div class="field-grid"><label class="field"><span>Effect</span><select data-layer-effect>${this.#cinematicEffectOptions(savedEffect?.type || "none", suggestedEffect)}</select></label><label class="field"><span>Visual style</span><select data-layer-effect-style${savedEffect ? "" : " disabled"}><option value="soft"${savedEffect?.style === "soft" ? " selected" : ""}>Soft glow</option><option value="balanced"${!savedEffect?.style || savedEffect.style === "balanced" ? " selected" : ""}>Balanced</option><option value="crisp"${savedEffect?.style === "crisp" ? " selected" : ""}>Crisp</option><option value="vivid"${savedEffect?.style === "vivid" ? " selected" : ""}>Vivid</option></select></label>${effectPartsMarkup("layer-effect", savedEffect, { type: resolvedEffect(savedEffect?.type), areas: /polygon/i.test(layer.geometryType || ""), disabled: !savedEffect, fields })}<label class="opacity-row"><span>Effect opacity</span><input type="range" data-layer-effect-opacity min="0.05" max="1" step="0.05" value="${savedEffect?.opacity ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-opacity-output>${Math.round((savedEffect?.opacity ?? 1) * 100)}%</output></label><label class="opacity-row"><span>Intensity</span><input type="range" data-layer-effect-intensity min="0.25" max="2" step="0.25" value="${savedEffect?.intensity ?? 1}"${savedEffect ? "" : " disabled"} aria-label="Effect intensity"><output data-layer-effect-intensity-output>${Number(savedEffect?.intensity ?? 1).toFixed(2).replace(/\.00$/, "")}×</output></label><label class="opacity-row"><span>Motion speed</span><input type="range" data-layer-effect-speed min="0.1" max="3" step="0.1" value="${savedEffect?.speed ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-speed-output>${Number(savedEffect?.speed ?? 1).toFixed(1)}×</output></label><label class="opacity-row"><span>Symbol density</span><input type="range" data-layer-effect-density min="0.25" max="2.5" step="0.05" value="${savedEffect?.density ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-density-output>${Number(savedEffect?.density ?? 1).toFixed(2).replace(/0$/, "")}×</output></label>${/point/i.test(layer.geometryType || "") ? `<label class="display-checkbox"><input type="checkbox" data-layer-effect-flat${savedEffect?.showFlat ? " checked" : ""}${savedEffect ? "" : " disabled"}><span>Also show the flat symbols</span></label>` : ""}</div><p class="form-note" data-layer-effect-note>${escapeHtml(effectNote(savedEffect?.type || "none"))}</p><div data-animate-suggestions></div></fieldset>`
-      : `<fieldset class="feedback-settings layer-effect" data-advanced="animation"><legend>Animated effect</legend><p class="form-note">${layer.geometryType ? "Animated effects need the MapLibre engine (Display settings → Map engine)." : "Animated effects need a layer with features."}</p></fieldset>`;
+      ? `<fieldset class="feedback-settings layer-effect" data-advanced="animation"><legend data-i18n="style:effect.title">Animated effect</legend><div class="field-grid"><label class="field"><span data-i18n="style:effect.effect">Effect</span><select data-layer-effect>${this.#cinematicEffectOptions(savedEffect?.type || "none", suggestedEffect)}</select></label><label class="field"><span data-i18n="style:effect.visual">Visual style</span><select data-layer-effect-style${savedEffect ? "" : " disabled"}><option value="soft"${savedEffect?.style === "soft" ? " selected" : ""} data-i18n="style:effect.soft">Soft glow</option><option value="balanced"${!savedEffect?.style || savedEffect.style === "balanced" ? " selected" : ""} data-i18n="style:effect.balanced">Balanced</option><option value="crisp"${savedEffect?.style === "crisp" ? " selected" : ""} data-i18n="style:effect.crisp">Crisp</option><option value="vivid"${savedEffect?.style === "vivid" ? " selected" : ""} data-i18n="style:effect.vivid">Vivid</option></select></label>${effectPartsMarkup("layer-effect", savedEffect, { type: resolvedEffect(savedEffect?.type), areas: /polygon/i.test(layer.geometryType || ""), disabled: !savedEffect, fields })}<label class="opacity-row"><span data-i18n="style:effect.opacity">Effect opacity</span><input type="range" data-layer-effect-opacity min="0.05" max="1" step="0.05" value="${savedEffect?.opacity ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-opacity-output>${Math.round((savedEffect?.opacity ?? 1) * 100)}%</output></label><label class="opacity-row"><span data-i18n="style:effect.intensity">Intensity</span><input type="range" data-layer-effect-intensity min="0.25" max="2" step="0.25" value="${savedEffect?.intensity ?? 1}"${savedEffect ? "" : " disabled"} aria-label="Effect intensity" data-i18n-aria-label="style:effect.intensityName"><output data-layer-effect-intensity-output>${Number(savedEffect?.intensity ?? 1).toFixed(2).replace(/\.00$/, "")}×</output></label><label class="opacity-row"><span data-i18n="style:effect.speed">Motion speed</span><input type="range" data-layer-effect-speed min="0.1" max="3" step="0.1" value="${savedEffect?.speed ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-speed-output>${Number(savedEffect?.speed ?? 1).toFixed(1)}×</output></label><label class="opacity-row"><span data-i18n="style:effect.density">Symbol density</span><input type="range" data-layer-effect-density min="0.25" max="2.5" step="0.05" value="${savedEffect?.density ?? 1}"${savedEffect ? "" : " disabled"}><output data-layer-effect-density-output>${Number(savedEffect?.density ?? 1).toFixed(2).replace(/0$/, "")}×</output></label>${/point/i.test(layer.geometryType || "") ? `<label class="display-checkbox"><input type="checkbox" data-layer-effect-flat${savedEffect?.showFlat ? " checked" : ""}${savedEffect ? "" : " disabled"}><span data-i18n="style:flat">Also show the flat symbols</span></label>` : ""}</div><p class="form-note" data-layer-effect-note>${escapeHtml(effectNote(savedEffect?.type || "none"))}</p><div data-animate-suggestions></div></fieldset>`
+      : `<fieldset class="feedback-settings layer-effect" data-advanced="animation"><legend data-i18n="style:effect.title">Animated effect</legend><p class="form-note">${escapeHtml(layer.geometryType ? t("style:effect.needsEngine", { defaultValue: "Animated effects need the MapLibre engine (Display settings → Map engine)." }) : t("style:effect.needsFeatures", { defaultValue: "Animated effects need a layer with features." }))}</p></fieldset>`;
     // Below ground: pipes, tunnels, wells and rock units drawn under the surface (js/subsurface.js).
     const belowControls = canDrawBelowGround(layer, this.mapController.getCapabilities())
-      ? `<fieldset class="feedback-settings" data-advanced="below"><legend>Below ground</legend>${subsurfaceControlsMarkup(layer, layerConfig.subsurface || null)}</fieldset>`
+      ? `<fieldset class="feedback-settings" data-advanced="below"><legend data-i18n="style:below">Below ground</legend>${subsurfaceControlsMarkup(layer, layerConfig.subsurface || null)}</fieldset>`
       : "";
     // Ranked styles computed from the field's values (renderer-spec.js suggestRenderers).
     const canSuggest = fields.length && layer.queryable;
     const styleOptions = canSuggest
-      ? `<section class="style-options" aria-label="Style options"><div class="style-options__head"><strong>Style options</strong><button type="button" class="link-button" data-suggest-styles>Suggest styles for this field</button></div><div class="field-grid"><label class="field"><span>Suggestion field</span><select data-suggestion-field>${fieldOptions(fields, "No fields available", currentField || preferredNumericField?.name)}</select></label><label class="field"><span>Colour range</span><select data-style-ramp>${Object.keys(RAMPS).map((name) => `<option value="${name}">${escapeHtml(name.replaceAll("-", " "))}</option>`).join("")}</select></label></div><div class="style-options__list" data-style-options-list aria-live="polite"></div></section>`
+      ? `<section class="style-options" aria-label="Style options" data-i18n-aria-label="style:options.title"><div class="style-options__head"><strong data-i18n="style:options.title">Style options</strong><button type="button" class="link-button" data-suggest-styles data-i18n="style:options.suggest">Suggest styles for this field</button></div><div class="field-grid"><label class="field"><span data-i18n="style:options.field">Suggestion field</span><select data-suggestion-field>${fieldOptions(fields, t("style:noFields", { defaultValue: "No fields available" }), currentField || preferredNumericField?.name)}</select></label><label class="field"><span data-i18n="style:options.ramp">Colour range</span><select data-style-ramp>${Object.keys(RAMPS).map((name) => `<option value="${name}">${escapeHtml(listed("style", name.replaceAll("-", " ")))}</option>`).join("")}</select></label></div><div class="style-options__list" data-style-options-list aria-live="polite"></div></section>`
       : "";
-    pane.innerHTML = `<div class="workspace-tool cartography-lab"><p class="eyebrow">Layer presentation</p><h3>Style ${escapeHtml(layer.title || "layer")}</h3>${this.#styleLayers().length > 1 ? `<label class="field"><span>Layer</span><select data-style-layer>${this.#styleLayerOptions(uid)}</select></label>` : ""}<nav class="studio-tabs" role="tablist" aria-label="Layer style"><button type="button" data-studio-tab="style">Style</button><button type="button" data-studio-tab="advanced">Advanced</button></nav><section data-studio-pane="style">${styleOptions}<div class="field-grid">${rendererControls}<label class="field" data-single-color><span>Symbol color</span><input data-symbol-color type="color" value="#1b7f6a" /></label><label class="field" data-single-only><span>Outline</span><input data-symbol-outline type="color" value="#ffffff" /></label><label class="field" ${layer.geometryType === "polygon" && !flatFills ? "hidden" : "data-single-only"}><span>${layer.geometryType === "polygon" ? "Outline width" : "Size / width"}</span><input data-symbol-size type="number" min="0.5" max="40" step="0.5" value="${/polygon/i.test(layer.geometryType || "") ? 0.5 : 9}" /></label></div>${pointSymbolControls}<section data-class-editor hidden><h4>Classes and colors</h4><div class="field-grid"><label class="field"><span>Palette</span><select data-class-ramp>${Object.keys(RAMPS).map((name) => `<option value="${name}">${escapeHtml(name.replaceAll("-", " "))}</option>`).join("")}</select></label><label class="display-checkbox"><input type="checkbox" data-class-reverse> Reverse palette</label><label class="field" data-class-numeric><span>Classes</span><select data-class-count>${[3, 4, 5, 6, 7, 8, 9].map((count) => `<option value="${count}"${count === 5 ? " selected" : ""}>${count}</option>`).join("")}</select></label><label class="field" data-class-numeric><span>Breaks</span><select data-class-method><option value="natural-breaks">Natural breaks</option><option value="quantile">Quantile</option><option value="equal-interval">Equal interval</option></select></label></div><p class="form-note">Colors can be changed individually.</p><p class="form-note" data-category-marker-note hidden>Give any category a picture instead of a circle. Pictures apply right away and keep their own colors.</p><div data-class-list aria-live="polite"></div></section>${polygonControls}<p class="form-note">Class previews use up to 20,000 loaded values matching the layer filter. Styles are stored with the project.</p></section><section data-studio-pane="advanced">${extrusionControls}${view3dControls && `<div data-advanced="view3d">${view3dControls}</div>`}${effectControls}${belowControls}<div data-style-extras></div></section><div class="cartography-lab__actions"><label class="display-checkbox"><input type="checkbox" data-style-live checked> Live preview</label><button type="button" class="button--primary" data-apply-symbology>Apply style</button><span class="form-note" data-style-status aria-live="polite"></span></div></div>`;
+    pane.innerHTML = `<div class="workspace-tool cartography-lab"><p class="eyebrow" data-i18n="style:eyebrow">Layer presentation</p><h3>${escapeHtml(t("style:title", { defaultValue: "Style {{layer}}", layer: layer.title || t("style:aLayer", { defaultValue: "layer" }) }))}</h3>${this.#styleLayers().length > 1 ? `<label class="field"><span data-i18n="style:layer">Layer</span><select data-style-layer>${this.#styleLayerOptions(uid)}</select></label>` : ""}<nav class="studio-tabs" role="tablist" aria-label="Layer style" data-i18n-aria-label="style:tabs"><button type="button" data-studio-tab="style" data-i18n="labels:style">Style</button><button type="button" data-studio-tab="advanced" data-i18n="style:advanced">Advanced</button></nav><section data-studio-pane="style">${styleOptions}<div class="field-grid">${rendererControls}<label class="field" data-single-color><span data-i18n="style:symbolColor">Symbol color</span><input data-symbol-color type="color" value="#1b7f6a" /></label><label class="field" data-single-only><span data-i18n="style:outline">Outline</span><input data-symbol-outline type="color" value="#ffffff" /></label><label class="field" ${layer.geometryType === "polygon" && !flatFills ? "hidden" : "data-single-only"}><span>${escapeHtml(layer.geometryType === "polygon" ? t("style:outlineWidth", { defaultValue: "Outline width" }) : t("style:sizeWidth", { defaultValue: "Size / width" }))}</span><input data-symbol-size type="number" min="0.5" max="40" step="0.5" value="${/polygon/i.test(layer.geometryType || "") ? 0.5 : 9}" /></label></div>${pointSymbolControls}<section data-class-editor hidden><h4 data-i18n="style:classes.title">Classes and colors</h4><div class="field-grid"><label class="field"><span data-i18n="style:classes.palette">Palette</span><select data-class-ramp>${Object.keys(RAMPS).map((name) => `<option value="${name}">${escapeHtml(listed("style", name.replaceAll("-", " ")))}</option>`).join("")}</select></label><label class="display-checkbox"><input type="checkbox" data-class-reverse> <span data-i18n="style:reverse">Reverse palette</span></label><label class="field" data-class-numeric><span data-i18n="style:classes.count">Classes</span><select data-class-count>${[3, 4, 5, 6, 7, 8, 9].map((count) => `<option value="${count}"${count === 5 ? " selected" : ""}>${count}</option>`).join("")}</select></label><label class="field" data-class-numeric><span data-i18n="style:classes.breaks">Breaks</span><select data-class-method><option value="natural-breaks" data-i18n="style:classes.natural">Natural breaks</option><option value="quantile" data-i18n="style:classes.quantile">Quantile</option><option value="equal-interval" data-i18n="style:classes.equal">Equal interval</option></select></label></div><p class="form-note" data-i18n="style:classes.each">Colors can be changed individually.</p><p class="form-note" data-category-marker-note hidden data-i18n="style:classes.pictures">Give any category a picture instead of a circle. Pictures apply right away and keep their own colors.</p><div data-class-list aria-live="polite"></div></section>${polygonControls}<p class="form-note" data-i18n="style:classes.note">Class previews use up to 20,000 loaded values matching the layer filter. Styles are stored with the project.</p></section><section data-studio-pane="advanced">${extrusionControls}${view3dControls && `<div data-advanced="view3d">${view3dControls}</div>`}${effectControls}${belowControls}<div data-style-extras></div></section><div class="cartography-lab__actions"><label class="display-checkbox"><input type="checkbox" data-style-live checked> <span data-i18n="style:live">Live preview</span></label><button type="button" class="button--primary" data-apply-symbology data-i18n="style:apply">Apply style</button><span class="form-note" data-style-status aria-live="polite"></span></div></div>`;
     pane.querySelector("[data-style-layer]")?.addEventListener("change", (event) => {
       const tab = pane.querySelector('[data-studio-tab][aria-selected="true"]')?.dataset.studioTab;
       this.#openSymbologyUtility(event.target.value, { view: tab });
@@ -10511,7 +10522,7 @@ export class UIController {
           speed: Number(pane.querySelector("[data-layer-effect-speed]").value) || 1,
           density: Number(pane.querySelector("[data-layer-effect-density]").value) || 1,
         });
-      } catch (error) { this.error(`Could not apply the animated effect: ${error.message}`); }
+      } catch (error) { this.error(t("style:effect.failed", { defaultValue: "Could not apply the animated effect: {{message}}", message: error.message })); }
     };
     effectSelect?.addEventListener("change", () => void applyEffect());
     bindView3d(pane.querySelector(".layer-view3d"), { fields, geometryType: layer.geometryType }, (view) => this.mapController.setLayerView3d(uid, view));
@@ -10566,7 +10577,7 @@ export class UIController {
       const numeric = ["graduated", "color", "size-color"].includes(styleMode.value);
       const available = numeric ? numericFields : fields;
       const previous = styleField.value;
-      styleField.innerHTML = fieldOptions(available, numeric ? "No numeric fields available" : "No fields available", available.some((item) => item.name === previous) ? previous : currentField || preferredNumericField?.name);
+      styleField.innerHTML = fieldOptions(available, numeric ? t("style:noNumbers", { defaultValue: "No numeric fields available" }) : t("style:noFields", { defaultValue: "No fields available" }), available.some((item) => item.name === previous) ? previous : currentField || preferredNumericField?.name);
       styleField.disabled = !available.length;
     };
     if (layer.geometryType === "polygon" && styleMode) ["graduated", "size-color"].forEach((value) => { styleMode.querySelector(`option[value="${value}"]`).disabled = true; });
@@ -10603,7 +10614,7 @@ export class UIController {
       if (!classed) return;
       // Rows for the same field stay up while they refresh, so a picture choice keeps its place and focus.
       const listed = `${spec.type}:${spec.field}`;
-      if (classList.dataset.listed !== listed) { classList.dataset.listed = listed; classList.textContent = "Reading values…"; }
+      if (classList.dataset.listed !== listed) { classList.dataset.listed = listed; classList.textContent = t("style:classes.reading", { defaultValue: "Reading values…" }); }
       try {
         const raw = await this.mapController.fieldValues(uid, spec.field);
         if (request !== classRequest || selectedSpec !== spec) return;
@@ -10619,10 +10630,10 @@ export class UIController {
         const focused = classList.contains(document.activeElement) ? ["classMarker", "classColor"].filter((key) => document.activeElement.dataset[key] !== undefined).map((key) => `[data-${key === "classMarker" ? "class-marker" : "class-color"}="${document.activeElement.dataset[key]}"]`)[0] : undefined;
         const markerSelect = (entry, index) => {
           const chosen = markerSymbolName(entry.symbol.url);
-          const groups = Object.entries(MARKER_GROUPS).map(([group, heading]) => `<optgroup label="${heading}">${Object.entries(MARKER_SYMBOLS).filter(([, symbol]) => symbol.group === group).map(([name, { label }]) => `<option value="${name}"${name === chosen ? " selected" : ""}>${label}</option>`).join("")}</optgroup>`).join("");
-          return `<select data-class-marker="${index}" aria-label="Symbol for ${escapeHtml(entry.label || entry.value)}"><option value="">Circle</option>${groups}</select>`;
+          const groups = Object.entries(MARKER_GROUPS).map(([group, heading]) => `<optgroup label="${escapeHtml(listed("symbols", heading))}">${Object.entries(MARKER_SYMBOLS).filter(([, symbol]) => symbol.group === group).map(([name, { label }]) => `<option value="${name}"${name === chosen ? " selected" : ""}>${escapeHtml(listed("symbols", label))}</option>`).join("")}</optgroup>`).join("");
+          return `<select data-class-marker="${index}" aria-label="${escapeHtml(t("style:symbolFor", { defaultValue: "Symbol for {{name}}", name: entry.label || entry.value }))}"><option value="">${escapeHtml(listed("symbols", "Circle"))}</option>${groups}</select>`;
         };
-        classList.innerHTML = entries.length ? entries.map((entry, index) => `<${pictured ? "div" : "label"} class="style-class-row">${entry.symbol.url ? `<img src="${escapeHtml(entry.symbol.url)}" alt="">` : `<input type="color" data-class-color="${index}" aria-label="Color for ${escapeHtml(entry.label || entry.value)}" value="${escapeHtml(entry.symbol.color || "#1b7f6a")}">`}<span>${escapeHtml(entry.label || entry.value)}${spec.type === "graduated-symbols" ? ` · ${Math.round((entry.symbol.size ?? entry.symbol.width ?? 0) * 10) / 10} pt` : ""}</span>${pictured ? markerSelect(entry, index) : ""}</${pictured ? "div" : "label"}>`).join("") : '<p class="form-note">No values available to classify.</p>';
+        classList.innerHTML = entries.length ? entries.map((entry, index) => `<${pictured ? "div" : "label"} class="style-class-row">${entry.symbol.url ? `<img src="${escapeHtml(entry.symbol.url)}" alt="">` : `<input type="color" data-class-color="${index}" aria-label="${escapeHtml(t("style:colorFor", { defaultValue: "Color for {{name}}", name: entry.label || entry.value }))}" value="${escapeHtml(entry.symbol.color || "#1b7f6a")}">`}<span>${escapeHtml(entry.label || entry.value)}${spec.type === "graduated-symbols" ? ` · ${Math.round((entry.symbol.size ?? entry.symbol.width ?? 0) * 10) / 10} pt` : ""}</span>${pictured ? markerSelect(entry, index) : ""}</${pictured ? "div" : "label"}>`).join("") : '<p class="form-note" data-i18n="style:classes.none">No values available to classify.</p>';
         if (focused) classList.querySelector(focused)?.focus();
         // Applying swaps selectedSpec for a copy, so rows change the current one.
         classList.querySelectorAll("[data-class-color]").forEach((input) => input.addEventListener("input", () => {
@@ -10638,7 +10649,7 @@ export class UIController {
           else delete selectedSpec.markers;
           void applyStyle({ quiet: true });
         }));
-      } catch (error) { if (request === classRequest) { delete classList.dataset.listed; classList.textContent = `Could not preview classes: ${error.message}`; } }
+      } catch (error) { if (request === classRequest) { delete classList.dataset.listed; classList.textContent = t("style:classes.failed", { defaultValue: "Could not preview classes: {{message}}", message: error.message }); } }
     };
     const applyPalette = () => {
       if (!selectedSpec) return;
@@ -10692,14 +10703,14 @@ export class UIController {
       if (!spatialColors) return;
       const chart = this.mapController.getLayerConfig(layer)?.spatialChart || savedChart;
       const sameField = chart?.groups?.length && chart.groupBy === pane.querySelector("[data-spatial-group-field]")?.value;
-      if (!sameField) { spatialColors.innerHTML = `<p class="form-note">Apply the 3D chart to list its groups, then pick their colours here.</p>`; return; }
+      if (!sameField) { spatialColors.innerHTML = `<p class="form-note">${escapeHtml(t("style:threeD.applyFirst", { defaultValue: "Apply the 3D chart to list its groups, then pick their colours here." }))}</p>`; return; }
       const groups = chart.groups;
       const ramp = spatialPalette?.value ? spreadColors(RAMPS[spatialPalette.value], groups.length) : groups.map((_, index) => spatialChartColor(index, groups.length));
       if (spatialPaletteReverse?.checked) ramp.reverse();
       const current = [...spatialColors.querySelectorAll("[data-spatial-color]")].reduce((all, input) => ({ ...all, [input.dataset.spatialColor]: input.value }), {});
       spatialColors.innerHTML = groups.map((value, index) => ({ value, index })).reverse().map(({ value, index }) => {
         const color = fromPalette ? ramp[index] : current[String(value)] || spatialChartGroupColor(chart, index);
-        return `<label class="style-class-row"><input type="color" data-spatial-color="${escapeHtml(String(value))}" data-spatial-default="${escapeHtml(spatialChartColor(index, groups.length))}" aria-label="Colour for ${escapeHtml(String(value))}" value="${escapeHtml(color)}"><span>${escapeHtml(String(value))}</span></label>`;
+        return `<label class="style-class-row"><input type="color" data-spatial-color="${escapeHtml(String(value))}" data-spatial-default="${escapeHtml(spatialChartColor(index, groups.length))}" aria-label="${escapeHtml(t("style:colorFor", { defaultValue: "Color for {{name}}", name: String(value) }))}" value="${escapeHtml(color)}"><span>${escapeHtml(String(value))}</span></label>`;
       }).join("");
     };
     spatialPalette?.addEventListener("change", () => renderSpatialColors(true));
@@ -10723,8 +10734,8 @@ export class UIController {
       if (extrusionMultiplierControl) extrusionMultiplierControl.hidden = !usingField;
       const note = pane.querySelector("[data-spatial-chart-note]");
       if (note) note.textContent = grouped
-        ? "Vertical position is a display slot, not physical altitude. Source footprints are preserved; this fast display does not calculate exact overlap partitions."
-        : "Height is a display value, separate from terrain or physical altitude.";
+        ? t("style:threeD.noteGrouped", { defaultValue: "Vertical position is a display slot, not physical altitude. Source footprints are preserved; this fast display does not calculate exact overlap partitions." })
+        : t("style:threeD.noteHeight", { defaultValue: "Height is a display value, separate from terrain or physical altitude." });
     };
     extrusionEnabled?.addEventListener("change", syncExtrusion);
     extrusionSource?.addEventListener("change", syncExtrusion);
@@ -10909,8 +10920,8 @@ export class UIController {
           if (turn !== applyTurn) return;
           void renderClasses();
           const persisted = this.projectManager.persistCurrentIfSaved();
-          styleStatus(`Map updated${persisted ? " and saved" : ""}.`);
-          if (!quiet) this.toast(`Updated ${layer.title || "layer"} style${persisted ? " and saved it" : ""}.`);
+          styleStatus(persisted ? t("style:status.saved", { defaultValue: "Map updated and saved." }) : t("style:status.updated", { defaultValue: "Map updated." }));
+          if (!quiet) this.toast(persisted ? t("style:status.styledSaved", { defaultValue: "Updated {{layer}} style and saved it.", layer: layer.title || t("style:aLayer", { defaultValue: "layer" }) }) : t("style:status.styled", { defaultValue: "Updated {{layer}} style.", layer: layer.title || t("style:aLayer", { defaultValue: "layer" }) }));
         } catch (error) { if (quiet) styleStatus(error.message); else this.error(error.message); }
       });
       return applying;
@@ -10949,7 +10960,7 @@ export class UIController {
 
   /** The Style panel for a point cloud (pointcloud-controls.js): it has points to colour, not features to classify. */
   #openPointCloudStyle(layer, pane) {
-    pane.innerHTML = `<div class="workspace-tool cartography-lab"><p class="eyebrow">Layer presentation</p><h3>Style ${escapeHtml(layer.title || "layer")}</h3>${this.#styleLayers().length ? `<label class="field"><span>Layer</span><select data-style-layer>${this.#styleLayerOptions(layer.uid)}</select></label>` : ""}<div data-point-cloud>${pointCloudControlsMarkup(layer)}</div></div>`;
+    pane.innerHTML = `<div class="workspace-tool cartography-lab"><p class="eyebrow" data-i18n="style:eyebrow">Layer presentation</p><h3>${escapeHtml(t("style:title", { defaultValue: "Style {{layer}}", layer: layer.title || t("style:aLayer", { defaultValue: "layer" }) }))}</h3>${this.#styleLayers().length ? `<label class="field"><span data-i18n="style:layer">Layer</span><select data-style-layer>${this.#styleLayerOptions(layer.uid)}</select></label>` : ""}<div data-point-cloud>${pointCloudControlsMarkup(layer)}</div></div>`;
     pane.querySelector("[data-style-layer]")?.addEventListener("change", (event) => this.#openSymbologyUtility(event.target.value));
     bindPointCloudControls(pane.querySelector("[data-point-cloud]"), { uid: layer.uid, mapController: this.mapController, events: this.events, error: (message) => this.error(message) });
     this.#syncUtilityPanel("style");
@@ -10957,7 +10968,7 @@ export class UIController {
 
   /** The Style panel for a photographic capture (splat-controls.js): it is placed, not styled. */
   #openSplatStyle(layer, pane) {
-    pane.innerHTML = `<div class="workspace-tool cartography-lab"><p class="eyebrow">Layer presentation</p><h3>Place ${escapeHtml(layer.title || "capture")}</h3>${this.#styleLayers().length ? `<label class="field"><span>Layer</span><select data-style-layer>${this.#styleLayerOptions(layer.uid)}</select></label>` : ""}<div data-splat-capture>${splatControlsMarkup(layer)}</div></div>`;
+    pane.innerHTML = `<div class="workspace-tool cartography-lab"><p class="eyebrow" data-i18n="style:eyebrow">Layer presentation</p><h3>${escapeHtml(t("style:place", { defaultValue: "Place {{layer}}", layer: layer.title || t("style:aCapture", { defaultValue: "capture" }) }))}</h3>${this.#styleLayers().length ? `<label class="field"><span data-i18n="style:layer">Layer</span><select data-style-layer>${this.#styleLayerOptions(layer.uid)}</select></label>` : ""}<div data-splat-capture>${splatControlsMarkup(layer)}</div></div>`;
     pane.querySelector("[data-style-layer]")?.addEventListener("change", (event) => this.#openSymbologyUtility(event.target.value));
     bindSplatControls(pane.querySelector("[data-splat-capture]"), { uid: layer.uid, mapController: this.mapController, center: () => this.#mapCenter(), error: (message) => this.error(message) });
     this.#syncUtilityPanel("style");
@@ -10989,7 +11000,7 @@ export class UIController {
     const input = control?.querySelector("input");
     if (!input || !pane.querySelector("[data-spatial-chart-mode]")) return;
     let own = Boolean(savedChart);
-    control.insertAdjacentHTML("beforeend", '<button type="button" class="link-button" data-extrusion-fit>Fit to view</button>');
+    control.insertAdjacentHTML("beforeend", '<button type="button" class="link-button" data-extrusion-fit data-i18n="style:fit">Fit to view</button>');
     const fit = async () => {
       const field = pane.querySelector("[data-extrusion-field]").value;
       if (!field) return;
@@ -11010,7 +11021,7 @@ export class UIController {
 
   async #showStyleOptions(uid, list, field, applySuggestion, layer) {
     if (!list) return;
-    list.innerHTML = '<p class="form-note">Reading the field’s values…</p>';
+    list.innerHTML = '<p class="form-note" data-i18n="style:options.readingField">Reading the field’s values…</p>';
     let suggestion;
     try {
       suggestion = await this.mapController.suggestRenderers(uid, { field });
@@ -11028,14 +11039,14 @@ export class UIController {
     }
     if (extrusionRoute({ engineId: this.mapController.getEngineId(), geometryType: layer.geometryType })) {
       const heightField = stats.min != null && stats.min >= 0 && stats.max > 0 ? field : null;
-      options.push({ label: layer.geometryType === "polygon" ? "3D extruded areas" : "3D columns", reason: heightField ? `Height is based on ${fieldAlias}; adjust its multiplier under Advanced.` : "A fixed height gives features depth; adjust it under Advanced.", is3d: true, heightField, spec: {} });
+      options.push({ label: layer.geometryType === "polygon" ? t("style:options.areas3d", { defaultValue: "3D extruded areas" }) : t("style:options.columns3d", { defaultValue: "3D columns" }), reason: heightField ? t("style:options.heightFrom", { defaultValue: "Height is based on {{field}}; adjust its multiplier under Advanced.", field: fieldAlias }) : t("style:options.heightFixed", { defaultValue: "A fixed height gives features depth; adjust it under Advanced." }), is3d: true, heightField, spec: {} });
     }
-    const number = (value) => (value == null ? "" : Number(value).toLocaleString("en-US", { maximumFractionDigits: 2 }));
+    const number = (value) => (value == null ? "" : Number(value).toLocaleString(formatLocale() || "en-US", { maximumFractionDigits: 2 }));
     const summary = stats.min !== undefined && stats.min !== null
-      ? `${number(stats.count)} values from ${number(stats.min)} to ${number(stats.max)}${stats.excluded ? ` · ${number(stats.excluded)} shown as “No data”` : ""}${suggestion.sampled ? " · first 20,000 features" : ""}`
-      : `${number(stats.distinct ?? 0)} distinct values`;
+      ? [t("style:options.range", { defaultValue: "{{total}} values from {{min}} to {{max}}", total: number(stats.count), min: number(stats.min), max: number(stats.max) }), stats.excluded ? t("style:options.noData", { defaultValue: "{{total}} shown as “No data”", total: number(stats.excluded) }) : "", suggestion.sampled ? t("style:options.sampled", { defaultValue: "first 20,000 features" }) : ""].filter(Boolean).join(" · ")
+      : t("style:options.distinct", { defaultValue: "{{total}} distinct values", total: number(stats.distinct ?? 0) });
     if (!options.length) {
-      list.innerHTML = `<p class="form-note">${escapeHtml(fieldAlias)} has no values to style by.</p>`;
+      list.innerHTML = `<p class="form-note">${escapeHtml(t("style:options.noValues", { defaultValue: "{{field}} has no values to style by.", field: fieldAlias }))}</p>`;
       return;
     }
     const preview = (option) => {
@@ -11050,7 +11061,7 @@ export class UIController {
         return `<li title="${escapeHtml(label)}"><span class="style-option__swatch${spec.type === "graduated-symbols" ? " is-symbol" : ""}" style="background:${colors[index]};width:${size}px;height:${size}px"></span>${escapeHtml(label)}</li>`;
       }).join("")}</ol>`;
     };
-    list.innerHTML = `<p class="form-note">${escapeHtml(fieldAlias)}: ${escapeHtml(summary)}</p>${options.map((option, index) => `<article class="style-option${option.recommended ? " is-recommended" : ""}" data-option-type="${escapeHtml(option.spec?.type || "3d")}" data-option-ramp="${option.spec?.ramp ? "true" : "false"}"><div class="style-option__title"><strong>${escapeHtml(option.label)}</strong>${option.recommended ? '<span class="style-option__badge">Recommended</span>' : ""}</div><p>${escapeHtml(option.reason)}</p>${preview(option)}<button type="button" class="button--secondary" data-use-style-option="${index}">Use this style</button></article>`).join("")}`;
+    list.innerHTML = `<p class="form-note">${escapeHtml(fieldAlias)}: ${escapeHtml(summary)}</p>${options.map((option, index) => `<article class="style-option${option.recommended ? " is-recommended" : ""}" data-option-type="${escapeHtml(option.spec?.type || "3d")}" data-option-ramp="${option.spec?.ramp ? "true" : "false"}"><div class="style-option__title"><strong>${escapeHtml(option.label)}</strong>${option.recommended ? '<span class="style-option__badge" data-i18n="style:options.recommended">Recommended</span>' : ""}</div><p>${escapeHtml(option.reason)}</p>${preview(option)}<button type="button" class="button--secondary" data-use-style-option="${index}" data-i18n="style:options.use">Use this style</button></article>`).join("")}`;
     if (rampControl) rampControl.onchange = () => {
       rampControl.dataset.userSelected = "true";
       list.querySelectorAll('[data-option-type="choropleth"], [data-option-type="graduated-symbols"][data-option-ramp="true"]').forEach((card) => {
@@ -11069,7 +11080,7 @@ export class UIController {
         await applySuggestion(adjusted);
         list.querySelectorAll(".style-option").forEach((card, cardIndex) => card.classList.toggle("is-applied", cardIndex === Number(button.dataset.useStyleOption)));
         const persisted = this.projectManager.persistCurrentIfSaved();
-        this.toast(`Styled by ${fieldAlias}: ${option.label.toLowerCase()}${persisted ? ", and saved" : ""}.`);
+        this.toast(persisted ? t("style:options.appliedSaved", { defaultValue: "Styled by {{field}}: {{style}}, and saved.", field: fieldAlias, style: option.label.toLowerCase() }) : t("style:options.applied", { defaultValue: "Styled by {{field}}: {{style}}.", field: fieldAlias, style: option.label.toLowerCase() }));
       } catch (error) { this.error(error.message); }
     }));
   }
@@ -11078,12 +11089,12 @@ export class UIController {
     const layer = this.mapController.getLayer(uid);
     const current = layer.refreshInterval;
     this.openDialog({
-      eyebrow: "Live data",
-      title: `Refresh ${layer?.title || "layer"}`,
-      content: `<label class="field"><span>Refresh interval <small>minutes; 0 disables</small></span><input id="layer-refresh" type="number" min="0" step="0.5" value="${current}" /></label>`,
+      eyebrow: t("style:refresh.eyebrow", { defaultValue: "Live data" }),
+      title: t("style:refresh.title", { defaultValue: "Refresh {{layer}}", layer: layer?.title || t("style:aLayer", { defaultValue: "layer" }) }),
+      content: `<label class="field"><span>${escapeHtml(t("style:refresh.interval", { defaultValue: "Refresh interval" }))} <small>${escapeHtml(t("style:refresh.help", { defaultValue: "minutes; 0 disables" }))}</small></span><input id="layer-refresh" type="number" min="0" step="0.5" value="${current}" /></label>`,
       actions: [
-        { label: "Refresh now", handler: () => { this.mapController.refreshLayer(uid); this.toast("Refresh requested."); } },
-        { label: "Save interval", primary: true, handler: () => {
+        { label: t("style:refresh.now", { defaultValue: "Refresh now" }), handler: () => { this.mapController.refreshLayer(uid); this.toast(t("style:refresh.requested", { defaultValue: "Refresh requested." })); } },
+        { label: t("style:refresh.save", { defaultValue: "Save interval" }), primary: true, handler: () => {
           try {
             this.mapController.setRefreshInterval(uid, this.dialog.querySelector("#layer-refresh").value);
             this.dialog.close();

@@ -3,9 +3,11 @@
 // chart, a filter and opacity — apart from the map it was made on. The
 // Style › Advanced saves them per layer, and they become map-v1 layers,
 // briefings and tours.
-import { validateRendererSpec } from "./renderer-spec.js?v=0.122.0-movement";
-import { SPATIAL_CHART_MODES, SPATIAL_CHART_TYPE } from "./spatial-chart.js?v=0.71.0-subsurface";
-import { createSlide, normalizeBriefing } from "./briefing-document.js?v=0.129.0-data-services";
+import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { listed } from "./listed-text.js?v=0.130.0-tool-windows";
+import { validateRendererSpec } from "./renderer-spec.js?v=0.130.0-tool-windows";
+import { SPATIAL_CHART_MODES, SPATIAL_CHART_TYPE } from "./spatial-chart.js?v=0.130.0-tool-windows";
+import { createSlide, normalizeBriefing } from "./briefing-document.js?v=0.130.0-tool-windows";
 
 export const LAYER_STYLE_TYPE = "gismap-layer-style";
 export const LAYER_STYLE_VERSION = 1;
@@ -111,17 +113,17 @@ export function layerStyleFromLayer(info, { name, description = "", filter = nul
 /** What the style does, in one line: "Choropleth of ACRES (oranges) · 3D attribute extrusion · Filter: YEAR_ >= 2019". */
 export function describeLayerStyle(style) {
   const r = style.renderer;
-  const parts = [!r ? "Service style"
-    : r.type === "simple" ? "Single colour"
-    : r.type === "categories" ? `Categories of ${r.field}`
-    : r.type === "choropleth" ? `Classes of ${r.field}${r.ramp ? ` (${r.ramp})` : ""}`
-    : r.type === "graduated-symbols" ? `Sized by ${r.field}`
-    : r.type === "heatmap" ? "Heat map"
-    : r.type === "auto" ? "Automatic style" : "ArcGIS renderer"];
+  const parts = [!r ? t("style:look.service", { defaultValue: "Service style" })
+    : r.type === "simple" ? t("style:suggest.single", { defaultValue: "Single colour" })
+    : r.type === "categories" ? t("style:look.categories", { defaultValue: "Categories of {{field}}", field: r.field })
+    : r.type === "choropleth" ? `${t("style:look.classes", { defaultValue: "Classes of {{field}}", field: r.field })}${r.ramp ? ` (${listed("style", r.ramp.replaceAll("-", " "))})` : ""}`
+    : r.type === "graduated-symbols" ? t("style:look.sized", { defaultValue: "Sized by {{field}}", field: r.field })
+    : r.type === "heatmap" ? t("style:heatmap", { defaultValue: "Heat map" })
+    : r.type === "auto" ? t("style:look.automatic", { defaultValue: "Automatic style" }) : t("style:look.arcgis", { defaultValue: "ArcGIS renderer" })];
   const chart = style.spatialChart;
-  if (chart) parts.push(chart.mode === "attribute-extrusion" ? `3D height ${chart.height?.field} × ${chart.height?.scale ?? 1}` : `3D ${chart.mode.replaceAll("-", " ")} by ${chart.groupBy}`);
-  if (style.where) parts.push(`Filter: ${style.where}`);
-  if (style.opacity < 1) parts.push(`${Math.round(style.opacity * 100)}% opacity`);
+  if (chart) parts.push(chart.mode === "attribute-extrusion" ? t("style:look.height", { defaultValue: "3D height {{field}} × {{scale}}", field: chart.height?.field, scale: chart.height?.scale ?? 1 }) : t("style:look.grouped", { defaultValue: "3D {{chart}} by {{field}}", chart: listed("style", chart.mode.replaceAll("-", " ")), field: chart.groupBy }));
+  if (style.where) parts.push(t("style:look.filter", { defaultValue: "Filter: {{filter}}", filter: style.where }));
+  if (style.opacity < 1) parts.push(t("style:look.opacity", { defaultValue: "{{percent}}% opacity", percent: Math.round(style.opacity * 100) }));
   return parts.join(" · ");
 }
 

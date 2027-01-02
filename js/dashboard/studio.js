@@ -2,18 +2,18 @@
 // GISMap Online's Project and Modes menus. Everything the toolbar, panels and
 // canvas do goes through the DashboardSession command dispatcher, so the
 // editor, templates and agents share one validated path.
-import { DashboardSession, DASHBOARD_COMMANDS, resolveLayer, widgetNeedsSetup, widgetWaitsForData } from "./commands.js?v=0.129.0-data-services";
-import { DashboardData } from "./data.js?v=0.129.0-data-services";
-import { DashboardRenderer, escapeHtml } from "./renderer.js?v=0.129.0-data-services";
-import { DASHBOARD_FILE_EXTENSION, parseDashboard, THEMES } from "./schema.js?v=0.129.0-data-services";
+import { DashboardSession, DASHBOARD_COMMANDS, resolveLayer, widgetNeedsSetup, widgetWaitsForData } from "./commands.js?v=0.130.0-tool-windows";
+import { DashboardData } from "./data.js?v=0.130.0-tool-windows";
+import { DashboardRenderer, escapeHtml } from "./renderer.js?v=0.130.0-tool-windows";
+import { DASHBOARD_FILE_EXTENSION, parseDashboard, THEMES } from "./schema.js?v=0.130.0-tool-windows";
 import { DashboardLibrary } from "./storage.js?v=0.4.0-styles";
 import { BUILT_IN_TEMPLATES } from "./templates.js?v=0.4.0-styles";
-import { packDashboard, unpackDashboard } from "./share.js?v=0.129.0-data-services";
+import { packDashboard, unpackDashboard } from "./share.js?v=0.130.0-tool-windows";
 import { hasIcon, icon } from "./icons.js?v=0.4.0-styles";
 import { createWidgetRegistry } from "./widgets.js?v=0.4.0-styles";
-import { widgetFilterLabel } from "./filters.js?v=0.129.0-data-services";
+import { widgetFilterLabel } from "./filters.js?v=0.130.0-tool-windows";
 import { COLOR_ROLES, COLOR_VAR, EFFECTS, FONT_ROLES, FONTS, fontsHref, LOOKS, styleWarnings } from "./theme.js?v=0.4.0-styles";
-import { createFilterBuilder } from "../filter-builder.js?v=0.129.0-data-services";
+import { createFilterBuilder } from "../filter-builder.js?v=0.130.0-tool-windows";
 import { brandName } from "../brand.js";
 import { BASEMAPS } from "../basemap-catalog.js?v=0.121.0-skin-name";
 import { STORY_TYPES, bookmarkFromView, findStoryLayer, goToStop, mapSnapshot, projectStories, restoreMapSnapshot } from "./story.js?v=0.4.0-styles";

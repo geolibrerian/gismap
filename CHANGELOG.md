@@ -8,7 +8,13 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 - **French.** Choose **Français** under **Modes → Layout & display… → Language**, or add `?lang=fr` to a link. It covers everything Spanish and Portuguese do, with the same 12 guides at `/fr/`. The translation is a machine draft; no native speaker has reviewed it yet.
 - **The AI connection window follows the language.** **Tools → Connect to AI**, its help, and the results of **Test connection** are now in Spanish, Portuguese and French.
-- **More windows follow the language.** In Spanish, Portuguese and French: the Map, Analysis and Charts assistants; **Add data from a link** and the other windows for adding services; the starter catalog and ArcGIS folder lists; creating, saving, downloading and deleting projects; **Share & export**, the share window and **Export data**; the layer filter; **Labels**; and **Interface Skin**. An open assistant changes with the language and keeps what you were typing. Some other tool windows are still in English.
+- **More windows follow the language.** In Spanish, Portuguese and French: the Map, Analysis and Charts assistants; **Add data from a link** and the other windows for adding services; the starter catalog and ArcGIS folder lists; creating, saving, downloading and deleting projects; **Share & export**, the share window and **Export data**; the layer filter; **Labels**; and **Interface Skin**. An open assistant changes with the language and keeps what you were typing.
+- **The big tool windows follow the language.** In Spanish, Portuguese and French:
+  - **Style**, with its effects, 3D views, marker symbols and suggestions, and the editors for text boxes and drawing styles.
+  - **Spatial Analysis**, with every analysis, its options, its results and its error messages, and **Create temporary layer**.
+  - **Chart tools**: the Chart Builder, its suggestions, the chart panel and its settings, and **Start with data**.
+  - The **Print Editor** and **Map PDF**, with the wording printed on the page. Names and titles you typed stay as they are.
+  - Still in English: Dashboard Studio, Infographics, Query Data, the server connections, Cinematic and tour settings, and the map legend.
 - **Data services follow the language.** In **Popular data services**, the names and descriptions of the datasets and example projects, the GIS Server Directory text and its error messages are now in Spanish, Portuguese and French. The dataset names under “What’s new” change too, and a dataset you add keeps the name its card shows. Data providers’ names, and the content of the example projects, stay in English.
 - Fixed: the Ollama help in that window named a **Test Ollama** button. The button is called **Test connection**.
 - **Choose what an embedded app offers.** A page that frames the whole of GISMap Online can now set this in the address. Nothing is saved in the browser.

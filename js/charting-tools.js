@@ -1,10 +1,12 @@
 // Provider-neutral Charting Tools model. Chart configurations belong to
 // GISMap Online; ECharts is only the lazy-loaded renderer for a configuration.
 
+import { formatLocale, t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { listed } from "./listed-text.js?v=0.130.0-tool-windows";
 import { fieldKind, featureFilterFor } from "./presentation-query.js";
 // Pure renderer-JSON readers (no SDK), shared with the map legend so a chart's
 // colours are the colours the legend shows.
-import { rendererValue, symbolColor, symbolPaint } from "./engines/maplibre/arcgis-renderer.js?v=0.122.0-movement";
+import { rendererValue, symbolColor, symbolPaint } from "./engines/maplibre/arcgis-renderer.js?v=0.130.0-tool-windows";
 import { loadUmdLibrary } from "./umd-loader.js?v=0.102.2-umd-loader";
 
 export const CHART_SCHEMA_VERSION = 1;
@@ -52,7 +54,11 @@ export const CHART_DEFAULT_TOP = Object.freeze({ bar: 16, column: 12, donut: 8, 
 const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const id = () => globalThis.crypto?.randomUUID?.() || `chart-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 const numeric = (value) => value !== "" && value != null && Number.isFinite(Number(value)) ? Number(value) : null;
-const label = (value) => value == null || value === "" ? "(No value)" : String(value);
+// The stored name of the empty group, since hidden groups are saved by name; `chartLabel` is what people read.
+const NO_VALUE = "(No value)";
+const label = (value) => value == null || value === "" ? NO_VALUE : String(value);
+/** A group's name as the interface language writes it. */
+export const chartLabel = (name) => name === NO_VALUE ? t("charting:noValue", { defaultValue: "(No value)" }) : name;
 const allowed = (value, values, fallback) => values.includes(value) ? value : fallback;
 const unique = (values) => [...new Set(values)];
 const normalizeFilter = (value) => {
@@ -94,29 +100,29 @@ export function recommendCharts(fields = [], { family = "all" } = {}) {
   const recommendations = [];
   const add = (item, families) => { if (family === "all" || family === "custom" || families.includes(family)) recommendations.push(item); };
   if (temporal && numeric) {
-    add({ preset: "trend-line", type: "line", dimension: temporal, measure: numeric, aggregation: "sum", label: "Trend over time", description: "A time-based trend from the first temporal and numeric fields." }, ["line-area"]);
-    add({ preset: "cumulative-area", type: "area", dimension: temporal, measure: numeric, aggregation: "sum", label: "Cumulative area", description: "A filled trend for change over time." }, ["line-area"]);
+    add({ preset: "trend-line", type: "line", dimension: temporal, measure: numeric, aggregation: "sum", label: t("charting:s.trend", { defaultValue: "Trend over time" }), description: t("charting:s.trendNote", { defaultValue: "A time-based trend from the first temporal and numeric fields." }) }, ["line-area"]);
+    add({ preset: "cumulative-area", type: "area", dimension: temporal, measure: numeric, aggregation: "sum", label: t("charting:s.cumulative", { defaultValue: "Cumulative area" }), description: t("charting:s.cumulativeNote", { defaultValue: "A filled trend for change over time." }) }, ["line-area"]);
   }
   if (category && numeric) {
     const categoryLabel = categoricalFields[0]?.alias || category;
     const measureLabel = numericFields[0]?.alias || numeric;
-    add({ preset: "category-bar", type: "bar", dimension: category, measure: numeric, aggregation: "sum", label: `${measureLabel} by ${categoryLabel}`, description: "A horizontal comparison of category totals." }, ["bar-column"]);
-    add({ preset: "category-column", type: "column", dimension: category, measure: numeric, aggregation: "sum", label: `${measureLabel} by ${categoryLabel}`, description: "A vertical category comparison." }, ["bar-column"]);
-    add({ preset: "boxplot", type: "boxplot", dimension: category, measure: numeric, aggregation: "avg", label: "Distribution by category", description: "Quartiles and outliers for each category." }, ["distribution-composition"]);
+    add({ preset: "category-bar", type: "bar", dimension: category, measure: numeric, aggregation: "sum", label: t("charting:s.by", { defaultValue: "{{measure}} by {{category}}", measure: measureLabel, category: categoryLabel }), description: t("charting:s.barNote", { defaultValue: "A horizontal comparison of category totals." }) }, ["bar-column"]);
+    add({ preset: "category-column", type: "column", dimension: category, measure: numeric, aggregation: "sum", label: t("charting:s.by", { defaultValue: "{{measure}} by {{category}}", measure: measureLabel, category: categoryLabel }), description: t("charting:s.columnNote", { defaultValue: "A vertical category comparison." }) }, ["bar-column"]);
+    add({ preset: "boxplot", type: "boxplot", dimension: category, measure: numeric, aggregation: "avg", label: t("charting:s.box", { defaultValue: "Distribution by category" }), description: t("charting:s.boxNote", { defaultValue: "Quartiles and outliers for each category." }) }, ["distribution-composition"]);
   }
-  if (numeric) add({ preset: "histogram", type: "histogram", dimension: null, measure: numeric, aggregation: "count", label: "Value distribution", description: "A binned distribution of a numeric field." }, ["distribution-composition"]);
-  if (category) add({ preset: "donut", type: "donut", dimension: category, measure: null, aggregation: "count", label: "Category composition", description: "A share-of-total view." }, ["distribution-composition"]);
+  if (numeric) add({ preset: "histogram", type: "histogram", dimension: null, measure: numeric, aggregation: "count", label: t("charting:s.histogram", { defaultValue: "Value distribution" }), description: t("charting:s.histogramNote", { defaultValue: "A binned distribution of a numeric field." }) }, ["distribution-composition"]);
+  if (category) add({ preset: "donut", type: "donut", dimension: category, measure: null, aggregation: "count", label: t("charting:s.donut", { defaultValue: "Category composition" }), description: t("charting:s.donutNote", { defaultValue: "A share-of-total view." }) }, ["distribution-composition"]);
   if (numeric && secondNumeric) {
-    add({ preset: "scatter", type: "scatter", dimension: numeric, measure: secondNumeric, aggregation: "count", label: "Numeric relationship", description: "Compare two numeric fields feature by feature." }, ["scatter-bubble"]);
-    add({ preset: "bubble", type: "bubble", dimension: numeric, measure: secondNumeric, size: numericFields[2]?.name || null, aggregation: "count", label: "Bubble comparison", description: "A relationship with bubble size as a third measure." }, ["scatter-bubble"]);
-    add({ preset: "scatter-3d", type: "scatter3d", dimension: numeric, measure: secondNumeric, size: numericFields[2]?.name || numeric, aggregation: "count", label: "3D numeric relationship", description: "A conventional three-axis scatter plot in the chart panel." }, ["3d"]);
+    add({ preset: "scatter", type: "scatter", dimension: numeric, measure: secondNumeric, aggregation: "count", label: t("charting:s.scatter", { defaultValue: "Numeric relationship" }), description: t("charting:s.scatterNote", { defaultValue: "Compare two numeric fields feature by feature." }) }, ["scatter-bubble"]);
+    add({ preset: "bubble", type: "bubble", dimension: numeric, measure: secondNumeric, size: numericFields[2]?.name || null, aggregation: "count", label: t("charting:s.bubble", { defaultValue: "Bubble comparison" }), description: t("charting:s.bubbleNote", { defaultValue: "A relationship with bubble size as a third measure." }) }, ["scatter-bubble"]);
+    add({ preset: "scatter-3d", type: "scatter3d", dimension: numeric, measure: secondNumeric, size: numericFields[2]?.name || numeric, aggregation: "count", label: t("charting:s.scatter3d", { defaultValue: "3D numeric relationship" }), description: t("charting:s.scatter3dNote", { defaultValue: "A conventional three-axis scatter plot in the chart panel." }) }, ["3d"]);
   }
-  if (category && numeric) add({ preset: "bar-3d", type: "bar3d", dimension: category, measure: numeric, aggregation: "sum", label: "3D category comparison", description: "A conventional isometric bar chart; it is not a geographic extrusion." }, ["3d"]);
-  if (numeric) add({ preset: "metric", type: "kpi", dimension: null, measure: numeric, aggregation: "sum", label: "Total metric", description: "One headline value." }, ["custom"]);
+  if (category && numeric) add({ preset: "bar-3d", type: "bar3d", dimension: category, measure: numeric, aggregation: "sum", label: t("charting:s.bar3d", { defaultValue: "3D category comparison" }), description: t("charting:s.bar3dNote", { defaultValue: "A conventional isometric bar chart; it is not a geographic extrusion." }) }, ["3d"]);
+  if (numeric) add({ preset: "metric", type: "kpi", dimension: null, measure: numeric, aggregation: "sum", label: t("charting:s.metric", { defaultValue: "Total metric" }), description: t("charting:s.metricNote", { defaultValue: "One headline value." }) }, ["custom"]);
   if (family === "map") {
-    if (category && numeric) recommendations.push({ preset: "map-bars", type: "bar", dimension: category, measure: numeric, aggregation: "sum", label: "Map mini bars", description: "Compact SVG bars, ready for geographic feature anchors.", target: "map", renderMode: "svg" });
-    if (temporal && numeric) recommendations.push({ preset: "map-sparkline", type: "line", dimension: temporal, measure: numeric, aggregation: "sum", label: "Map sparklines", description: "Compact SVG trends, ready for geographic feature anchors.", target: "map", renderMode: "svg" });
-    if (category) recommendations.push({ preset: "map-donut", type: "donut", dimension: category, measure: numeric, aggregation: numeric ? "sum" : "count", label: "Map donuts", description: "Compact geographic donuts, ready for feature anchors.", target: "map", renderMode: "svg" });
+    if (category && numeric) recommendations.push({ preset: "map-bars", type: "bar", dimension: category, measure: numeric, aggregation: "sum", label: t("charting:s.mapBars", { defaultValue: "Map mini bars" }), description: t("charting:s.mapBarsNote", { defaultValue: "Compact SVG bars, ready for geographic feature anchors." }), target: "map", renderMode: "svg" });
+    if (temporal && numeric) recommendations.push({ preset: "map-sparkline", type: "line", dimension: temporal, measure: numeric, aggregation: "sum", label: t("charting:s.mapLines", { defaultValue: "Map sparklines" }), description: t("charting:s.mapLinesNote", { defaultValue: "Compact SVG trends, ready for geographic feature anchors." }), target: "map", renderMode: "svg" });
+    if (category) recommendations.push({ preset: "map-donut", type: "donut", dimension: category, measure: numeric, aggregation: numeric ? "sum" : "count", label: t("charting:s.mapDonuts", { defaultValue: "Map donuts" }), description: t("charting:s.mapDonutsNote", { defaultValue: "Compact geographic donuts, ready for feature anchors." }), target: "map", renderMode: "svg" });
   }
   if (family === "map") return recommendations.map((item) => ({ ...item, target: "map", renderMode: "svg" }));
   return recommendations;
@@ -137,7 +143,7 @@ export function createChartSpec(input = {}) {
   return {
     schemaVersion: CHART_SCHEMA_VERSION,
     id: input.id || id(),
-    title: String(input.title || "Untitled chart").slice(0, 160),
+    title: String(input.title || t("charting:untitled", { defaultValue: "Untitled chart" })).slice(0, 160),
     type,
     // chartType/data are aliases for the portable contract; type/source remain
     // for existing dashboard panels and saved projects.
@@ -269,7 +275,7 @@ export function aggregateChart(records = [], spec = {}) {
     return { chart, rows: value == null ? [] : [{ label: chart.measure.aggregation, value, records }], quality, selection: (row) => row.records };
   }
   const dimension = chart.dimension?.field;
-  if (!dimension) return { chart, rows: [], quality: { ...quality, warning: "Choose a field to group this chart." }, selection: () => [] };
+  if (!dimension) return { chart, rows: [], quality: { ...quality, warning: t("charting:needGroup", { defaultValue: "Choose a field to group this chart." }) }, selection: () => [] };
   const groups = new Map();
   records.forEach((record) => {
     const value = record.attributes?.[dimension];
@@ -309,7 +315,7 @@ const CHART_MAX_RECORDS = 50000;
 
 export async function queryChart(mapController, layer, spec) {
   const chart = createChartSpec(spec);
-  if (!layer?.queryable) throw new Error("Choose a queryable feature layer.");
+  if (!layer?.queryable) throw new Error(t("charting:needLayer", { defaultValue: "Choose a queryable feature layer." }));
   const loaded = await mapController.loadLayer(layer.uid, { allowTruncated: false });
   const fields = [chart.dimension?.field, chart.measure?.field, chart.encoding?.sizeField, ...(chart.encoding?.mapFields || []), mapColorField(loaded, mapController), loaded.objectIdField].filter(Boolean);
   // With the filtered scope, the engine combines this chart-only clause with
@@ -329,7 +335,7 @@ export async function queryChart(mapController, layer, spec) {
     response.exceededTransferLimit = next.exceededTransferLimit;
   }
   const result = aggregateChart(response.features, chart);
-  if (response.exceededTransferLimit) result.quality = { ...result.quality, status: "partial", warning: "The source limited this query. Refine its filter before using this chart." };
+  if (response.exceededTransferLimit) result.quality = { ...result.quality, status: "partial", warning: t("charting:limited", { defaultValue: "The source limited this query. Refine its filter before using this chart." }) };
   return { ...result, layer: loaded, features: response.features };
 }
 
@@ -368,7 +374,7 @@ export function displayChartRows(result, { limit = null } = {}) {
   const remainder = ranked.slice(keep);
   const shown = rows.filter((row) => retained.has(row));
   if (style.other === "hide" || type === "boxplot") return shown;
-  return [...shown, { label: `Other (${remainder.length})`, other: true, members: remainder.map((row) => row.label), value: remainder.reduce((total, row) => total + rowScalar(row), 0), records: remainder.flatMap((row) => row.records || []) }];
+  return [...shown, { label: t("charting:other", { defaultValue: "Other ({{total}})", total: remainder.length }), other: true, members: remainder.map((row) => row.label), value: remainder.reduce((total, row) => total + rowScalar(row), 0), records: remainder.flatMap((row) => row.records || []) }];
 }
 
 const symbolFill = (symbol) => {
@@ -476,7 +482,7 @@ export function chartColors(result, rows = displayChartRows(result), { renderer 
   const dimension = chart.dimension?.field;
   if (symbology.kind === "categories" && dimension && symbology.field === dimension) {
     const colors = rows.map((row, index) => row.other ? (symbology.defaultColor || OTHER_COLOR) : symbology.categories.get(String(row.records?.[0]?.attributes?.[dimension] ?? row.label)) || symbology.categories.get(String(row.label)) || symbology.defaultColor || base[index % base.length]);
-    return { colors, source: "map", note: `Colours match the map's ${dimension} categories.` };
+    return { colors, source: "map", note: t("charting:colour.categories", { defaultValue: "Colours match the map's {{field}} categories.", field: dimension }) };
   }
   // Grouped another way, a mark whose records all fall in one map category is drawn in its colour.
   if (symbology.kind === "categories" && dimension && !multiple) {
@@ -484,7 +490,7 @@ export function chartColors(result, rows = displayChartRows(result), { renderer 
       const values = new Set((row.records || []).map((record) => record.attributes?.[symbology.field]));
       return row.other || values.size !== 1 ? null : symbology.categories.get(String([...values][0])) || null;
     });
-    if (rows.length && rows.every((row, index) => row.other || colors[index])) return { colors: colors.map((color) => color || OTHER_COLOR), source: "map", note: `Colours match the map's ${symbology.field} categories.` };
+    if (rows.length && rows.every((row, index) => row.other || colors[index])) return { colors: colors.map((color) => color || OTHER_COLOR), source: "map", note: t("charting:colour.categories", { defaultValue: "Colours match the map's {{field}} categories.", field: symbology.field }) };
   }
   if (symbology.kind === "classes") {
     const ramp = symbology.classes.map((item) => item.color);
@@ -495,13 +501,13 @@ export function chartColors(result, rows = displayChartRows(result), { renderer 
       if (sameScale && !symbology.continuous) return classColor(symbology.classes, chart.type === "histogram" ? (Number(row.min) + Number(row.max)) / 2 : rowScalar(row)) || ramp.at(-1);
       return along(ramp, position(rowScalar(row)));
     });
-    return { colors, source: "map", note: sameScale ? `Colours use the map's ${symbology.field} classes.` : "Colours follow the map's colour ramp, low to high." };
+    return { colors, source: "map", note: sameScale ? t("charting:colour.classes", { defaultValue: "Colours use the map's {{field}} classes.", field: symbology.field }) : t("charting:colour.ramp", { defaultValue: "Colours follow the map's colour ramp, low to high." }) };
   }
   if (symbology.kind === "single") {
     const colors = multiple
       ? rows.map((row, index) => row.other ? OTHER_COLOR : mix(symbology.color, index % 2 ? "#000000" : "#ffffff", Math.min(.6, Math.floor((index + 1) / 2) * .16)))
       : rows.map((row) => row.other ? OTHER_COLOR : symbology.color);
-    return { colors, source: "map", note: "Colours match the layer's map symbol." };
+    return { colors, source: "map", note: t("charting:colour.symbol", { defaultValue: "Colours match the layer's map symbol." }) };
   }
   return { colors: fromPalette(), source: "theme", note: null };
 }
@@ -587,12 +593,12 @@ export function chartOption(result, { palette = THEME_PALETTE, rows = displayCha
       ...common,
       tooltip: { ...common.tooltip, trigger: "item" },
       legend: chart.style?.legend === false ? undefined : { type: "scroll", orient: "vertical", right: 4, top: "middle", itemWidth: 10, itemHeight: 10, icon: futuristic ? "rect" : "circle", textStyle: { color: muted, fontFamily: font, fontSize: 10, width: 120, overflow: "truncate" }, pageTextStyle: { color: muted } },
-      title: { text: compact(total), subtext: chart.measure?.aggregation === "count" ? "records" : chart.measure?.field || "", left: "34%", top: "center", textAlign: "center", textStyle: { color: futuristic ? "#e6f6ff" : ink, fontFamily: font, fontSize: 18, fontWeight: 700, textShadowBlur: futuristic ? 12 : 0, textShadowColor: "rgba(34,211,238,.8)" }, subtextStyle: { color: muted, fontFamily: font, fontSize: 10 } },
-      series: [{ type: "pie", center: ["35%", "50%"], radius: ["52%", "76%"], padAngle: futuristic ? 2 : 1, itemStyle: { borderRadius: futuristic ? 2 : 4, borderColor: futuristic ? "transparent" : surface, borderWidth: futuristic ? 0 : 2 }, label: { show: false }, emphasis: { scale: true, scaleSize: 6, itemStyle: emphasis.itemStyle }, data: rows.map((row, index) => ({ name: row.label, value: rowScalar(row), itemStyle: { color: marks[index], ...(futuristic ? { shadowBlur: 16, shadowColor: chartColorAlpha(marks[index], .6) } : {}) } })) }],
+      title: { text: compact(total), subtext: chart.measure?.aggregation === "count" ? t("charting:records", { defaultValue: "records" }) : chart.measure?.field || "", left: "34%", top: "center", textAlign: "center", textStyle: { color: futuristic ? "#e6f6ff" : ink, fontFamily: font, fontSize: 18, fontWeight: 700, textShadowBlur: futuristic ? 12 : 0, textShadowColor: "rgba(34,211,238,.8)" }, subtextStyle: { color: muted, fontFamily: font, fontSize: 10 } },
+      series: [{ type: "pie", center: ["35%", "50%"], radius: ["52%", "76%"], padAngle: futuristic ? 2 : 1, itemStyle: { borderRadius: futuristic ? 2 : 4, borderColor: futuristic ? "transparent" : surface, borderWidth: futuristic ? 0 : 2 }, label: { show: false }, emphasis: { scale: true, scaleSize: 6, itemStyle: emphasis.itemStyle }, data: rows.map((row, index) => ({ name: chartLabel(row.label), value: rowScalar(row), itemStyle: { color: marks[index], ...(futuristic ? { shadowBlur: 16, shadowColor: chartColorAlpha(marks[index], .6) } : {}) } })) }],
     };
   }
-  if (chart.type === "boxplot") return { ...common, grid: { left: 12, right: 18, top: 22, bottom: 12, containLabel: true }, xAxis: { ...categoryAxis, type: "category", data: rows.map((row) => row.count ? `${row.label} · ${row.count.toLocaleString()}` : row.label), axisLabel: { ...categoryAxis.axisLabel, interval: 0, rotate: rows.length > 7 ? 35 : 0, width: 110, overflow: "truncate" } }, yAxis: valueAxis, tooltip: { ...common.tooltip, formatter: (items) => boxTooltip(rows[(Array.isArray(items) ? items[0] : items)?.dataIndex]) }, series: [{ type: "boxplot", boxWidth: [8, 46], emphasis, data: rows.map((row, index) => ({ value: row.whiskers ? [row.whiskers.low, row.value[1], row.value[2], row.value[3], row.whiskers.high] : row.value, itemStyle: { color: chartColorAlpha(marks[index], futuristic ? .28 : .38), borderColor: marks[index], borderWidth: 1.75, ...(futuristic ? { shadowBlur: 12, shadowColor: chartColorAlpha(marks[index], .5) } : {}) } })) }] };
-  const categories = rows.map((row) => chart.type === "histogram" ? `${row.min.toLocaleString(undefined, { maximumFractionDigits: 2 })}–${row.max.toLocaleString(undefined, { maximumFractionDigits: 2 })}` : row.label);
+  if (chart.type === "boxplot") return { ...common, grid: { left: 12, right: 18, top: 22, bottom: 12, containLabel: true }, xAxis: { ...categoryAxis, type: "category", data: rows.map((row) => row.count ? `${chartLabel(row.label)} · ${row.count.toLocaleString()}` : chartLabel(row.label)), axisLabel: { ...categoryAxis.axisLabel, interval: 0, rotate: rows.length > 7 ? 35 : 0, width: 110, overflow: "truncate" } }, yAxis: valueAxis, tooltip: { ...common.tooltip, formatter: (items) => boxTooltip(rows[(Array.isArray(items) ? items[0] : items)?.dataIndex]) }, series: [{ type: "boxplot", boxWidth: [8, 46], emphasis, data: rows.map((row, index) => ({ value: row.whiskers ? [row.whiskers.low, row.value[1], row.value[2], row.value[3], row.whiskers.high] : row.value, itemStyle: { color: chartColorAlpha(marks[index], futuristic ? .28 : .38), borderColor: marks[index], borderWidth: 1.75, ...(futuristic ? { shadowBlur: 12, shadowColor: chartColorAlpha(marks[index], .5) } : {}) } })) }] };
+  const categories = rows.map((row) => chart.type === "histogram" ? `${row.min.toLocaleString(undefined, { maximumFractionDigits: 2 })}–${row.max.toLocaleString(undefined, { maximumFractionDigits: 2 })}` : chartLabel(row.label));
   const barData = (horizontal) => rows.map((row, index) => ({ value: row.value, itemStyle: { ...fill(marks[index], horizontal), ...(row.other ? { opacity: .7 } : {}) } }));
   if (chart.type === "bar") {
     return {
@@ -624,13 +630,13 @@ export function chartOption(result, { palette = THEME_PALETTE, rows = displayCha
 function boxTooltip(row) {
   if (!row) return "";
   const [low, q1, median, q3, high] = row.value.map(compact);
-  const lines = [["Median", median], ["Middle half", `${q1}–${q3}`], ["Lowest to highest", `${low}–${high}`], ...(row.count ? [["Values", row.count.toLocaleString()]] : []), ...(row.whiskers?.outside ? [["Beyond the whiskers", row.whiskers.outside.toLocaleString()]] : [])];
-  return `<strong>${escape(row.label)}</strong>${lines.map(([name, value]) => `<div style="display:flex;justify-content:space-between;gap:18px"><span>${name}</span><b>${escape(value)}</b></div>`).join("")}`;
+  const lines = [[t("charting:box.median", { defaultValue: "Median" }), median], [t("charting:box.middle", { defaultValue: "Middle half" }), `${q1}–${q3}`], [t("charting:box.range", { defaultValue: "Lowest to highest" }), `${low}–${high}`], ...(row.count ? [[t("charting:box.values", { defaultValue: "Values" }), row.count.toLocaleString()]] : []), ...(row.whiskers?.outside ? [[t("charting:box.beyond", { defaultValue: "Beyond the whiskers" }), row.whiskers.outside.toLocaleString()]] : [])];
+  return `<strong>${escape(chartLabel(row.label))}</strong>${lines.map(([name, value]) => `<div style="display:flex;justify-content:space-between;gap:18px"><span>${escape(name)}</span><b>${escape(value)}</b></div>`).join("")}`;
 }
 
 /** ECharts from a pinned CDN build, loaded once. */
 export function loadECharts() {
-  return loadUmdLibrary({ url: ECHARTS_URL, name: "echarts", ready: (value) => Boolean(value?.init), failure: "Chart renderer could not load." });
+  return loadUmdLibrary({ url: ECHARTS_URL, name: "echarts", ready: (value) => Boolean(value?.init), failure: t("charting:library", { defaultValue: "Chart renderer could not load." }) });
 }
 
 function renderThreeDimensionalFallback(chart, rows) {
@@ -640,20 +646,20 @@ function renderThreeDimensionalFallback(chart, rows) {
     const values = rows.slice(0, 80); const x = values.map((row) => Number(row.x) || 0); const y = values.map((row) => Number(row.y) || 0); const z = values.map((row) => Number(row.size) || 0);
     const range = (list) => [Math.min(...list), Math.max(...list)]; const [minX, maxX] = range(x); const [minY, maxY] = range(y); const [minZ, maxZ] = range(z);
     const scale = (value, min, max, size) => max === min ? size / 2 : (value - min) / (max - min) * size;
-    return `<div class="chart-3d" aria-label="${escape(chart.title)} three-dimensional scatterplot"><svg viewBox="0 0 520 300" role="img"><path class="chart-3d__axis" d="M68 244 270 282 464 178M68 244 68 54M68 244 198 174"/>${values.map((row, index) => { const px = 68 + scale(Number(row.x) || 0, minX, maxX, 200); const py = 244 - scale(Number(row.y) || 0, minY, maxY, 154) - scale(Number(row.size) || 0, minZ, maxZ, 68); return `<g class="chart-3d__point" data-chart-row="${index}" role="button" tabindex="0" aria-label="${escape(`${row.x}, ${row.y}, ${row.size}`)}"><circle cx="${px}" cy="${py}" r="6" /></g>`; }).join("")}</svg><p>Fixed perspective · X, Y, and Z use the selected numeric fields.</p></div>`;
+    return `<div class="chart-3d" aria-label="${escape(t("charting:scatter3dLabel", { defaultValue: "{{title}} three-dimensional scatterplot", title: chart.title }))}"><svg viewBox="0 0 520 300" role="img"><path class="chart-3d__axis" d="M68 244 270 282 464 178M68 244 68 54M68 244 198 174"/>${values.map((row, index) => { const px = 68 + scale(Number(row.x) || 0, minX, maxX, 200); const py = 244 - scale(Number(row.y) || 0, minY, maxY, 154) - scale(Number(row.size) || 0, minZ, maxZ, 68); return `<g class="chart-3d__point" data-chart-row="${index}" role="button" tabindex="0" aria-label="${escape(`${row.x}, ${row.y}, ${row.size}`)}"><circle cx="${px}" cy="${py}" r="6" /></g>`; }).join("")}</svg><p data-i18n="charting:scatter3dNote">Fixed perspective · X, Y, and Z use the selected numeric fields.</p></div>`;
   }
   const values = rows; const spacing = 390 / Math.max(values.length, 1);
-  return `<div class="chart-3d" aria-label="${escape(chart.title)} three-dimensional bar chart"><svg viewBox="0 0 520 300" role="img"><path class="chart-3d__axis" d="M48 252 458 252M48 252 48 46M48 252 140 202"/>${values.map((row, index) => { const height = Math.max(5, scalar(row) / max * 174); const width = Math.max(14, Math.min(28, spacing - 8)); const left = 66 + index * spacing; const top = 252 - height; const depth = Math.min(12, width * .5); return `<g class="chart-3d__column" data-chart-row="${index}" role="button" tabindex="0" aria-label="${escape(`${row.label}: ${row.value}`)}"><path class="chart-3d__bar-side" d="M${left + width} ${top} l${depth} -${depth} v${height} l-${depth} ${depth}z"/><path class="chart-3d__bar-top" d="M${left} ${top} l${depth} -${depth} h${width} l-${depth} ${depth}z"/><rect class="chart-3d__bar" x="${left}" y="${top}" width="${width}" height="${height}" rx="1"/></g>`; }).join("")}</svg><p>Fixed analytical perspective · geographic 3D remains available through Spatial Charts.</p></div>`;
+  return `<div class="chart-3d" aria-label="${escape(t("charting:bar3dLabel", { defaultValue: "{{title}} three-dimensional bar chart", title: chart.title }))}"><svg viewBox="0 0 520 300" role="img"><path class="chart-3d__axis" d="M48 252 458 252M48 252 48 46M48 252 140 202"/>${values.map((row, index) => { const height = Math.max(5, scalar(row) / max * 174); const width = Math.max(14, Math.min(28, spacing - 8)); const left = 66 + index * spacing; const top = 252 - height; const depth = Math.min(12, width * .5); return `<g class="chart-3d__column" data-chart-row="${index}" role="button" tabindex="0" aria-label="${escape(`${chartLabel(row.label)}: ${row.value}`)}"><path class="chart-3d__bar-side" d="M${left + width} ${top} l${depth} -${depth} v${height} l-${depth} ${depth}z"/><path class="chart-3d__bar-top" d="M${left} ${top} l${depth} -${depth} h${width} l-${depth} ${depth}z"/><rect class="chart-3d__bar" x="${left}" y="${top}" width="${width}" height="${height}" rx="1"/></g>`; }).join("")}</svg><p data-i18n="charting:bar3dNote">Fixed analytical perspective · geographic 3D remains available through Spatial Charts.</p></div>`;
 }
 
 export function renderChartFallback(result, { rows = displayChartRows(result), colors = null } = {}) {
   const { chart } = result;
-  if (!rows.length) return `<div class="chart-builder__empty"><strong>No chartable values</strong><p>Change the fields or adjust the current layer filter.</p></div>`;
-  if (chart.type === "kpi") return `<div class="chart-kpi"><span>${escape(chart.measure.aggregation)}</span><strong>${Number(rows[0].value).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></div>`;
+  if (!rows.length) return `<div class="chart-builder__empty"><strong data-i18n="charting:noValues">No chartable values</strong><p data-i18n="charting:noValuesNote">Change the fields or adjust the current layer filter.</p></div>`;
+  if (chart.type === "kpi") return `<div class="chart-kpi"><span>${escape(listed("charting", { count: "Count", sum: "Sum", avg: "Average", min: "Min", max: "Max" }[chart.measure.aggregation]))}</span><strong>${Number(rows[0].value).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></div>`;
   if (["bar3d", "scatter3d"].includes(chart.type)) return renderThreeDimensionalFallback(chart, rows);
   const scalar = (row) => Array.isArray(row.value) ? row.value[2] : Number(row.value ?? row.y) || 0;
   const max = Math.max(...rows.map(scalar), 1);
-  const rowLabel = (row) => row.label || (row.min != null ? `${Number(row.min).toLocaleString(undefined, { maximumFractionDigits: 2 })}–${Number(row.max).toLocaleString(undefined, { maximumFractionDigits: 2 })}` : row.x);
+  const rowLabel = (row) => chartLabel(row.label) || (row.min != null ? `${Number(row.min).toLocaleString(undefined, { maximumFractionDigits: 2 })}–${Number(row.max).toLocaleString(undefined, { maximumFractionDigits: 2 })}` : row.x);
   if (chart.type === "bar") return `<div class="chart-fallback chart-fallback--horizontal" aria-label="${escape(chart.title)}">${rows.map((row, index) => `<button type="button" data-chart-row="${index}" title="${escape(rowLabel(row))}: ${Number(row.value ?? row.y).toLocaleString()}"><span>${escape(rowLabel(row))}</span><i style="width:${Math.max(2, scalar(row) / max * 100)}%${colors?.[index] ? `;background:${escape(colors[index])}` : ""}"></i><b>${Number(row.value ?? row.y).toLocaleString(undefined, { maximumFractionDigits: 2 })}</b></button>`).join("")}</div>`;
   return `<div class="chart-fallback" aria-label="${escape(chart.title)}">${rows.map((row, index) => `<button type="button" data-chart-row="${index}" title="${escape(rowLabel(row) || `${row.x}, ${row.y}`)}: ${Array.isArray(row.value) ? row.value[2].toLocaleString() : Number(row.value ?? row.y).toLocaleString()}"><i style="height:${Math.max(4, scalar(row) / max * 100)}%${colors?.[index] ? `;background:${escape(colors[index])}` : ""}"></i><span>${escape(rowLabel(row))}</span></button>`).join("")}</div>`;
 }
@@ -691,14 +697,14 @@ export function chartFilterForRow(result, row) {
     const records = result.selection?.(row) || [];
     const values = [...new Set(records.map((record) => record.attributes?.[idField]).filter((value) => value != null))];
     if (!idField || !values.length) return null;
-    return { kind: "records", field: idField, values, label: "selected record", where: `${sqlIdentifier(idField)} IN (${values.map(sqlLiteral).join(", ")})` };
+    return { kind: "records", field: idField, values, label: t("charting:live.record", { defaultValue: "selected record" }), where: `${sqlIdentifier(idField)} IN (${values.map(sqlLiteral).join(", ")})` };
   }
   if (chart.type === "kpi") return null;
   const field = chart.dimension?.field;
   const records = result.selection?.(row) || row.records || [];
   const values = [...new Set(records.map((record) => record.attributes?.[field]).filter((value) => value != null && value !== ""))];
   if (!field || !values.length) return null;
-  return { kind: "category", field, values, label: row.label || String(values[0]), where: `${sqlIdentifier(field)} IN (${values.map(sqlLiteral).join(", ")})` };
+  return { kind: "category", field, values, label: chartLabel(row.label) || String(values[0]), where: `${sqlIdentifier(field)} IN (${values.map(sqlLiteral).join(", ")})` };
 }
 
 export function rowsAsCsv(result) {
