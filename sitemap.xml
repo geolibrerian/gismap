@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://gismap.online/</loc><lastmod>2027-01-02</lastmod></url>
-  <url><loc>https://gismap.online/discover/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://gismap.online/discover/examples/3d-strata/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://gismap.online/discover/engines/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://gismap.online/discover/learn/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://gismap.online/discover/ai/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://gismap.online/discover/ai/publish-with-gismap-si/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://gismap.online/discover/data/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://gismap.online/discover/demos/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://gismap.online/discover/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/discover/examples/3d-strata/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/discover/engines/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/discover/learn/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/discover/ai/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/discover/ai/publish-with-gismap-si/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/discover/data/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/discover/demos/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/discover/embed/</loc><lastmod>2027-01-02</lastmod></url>
-  <url><loc>https://gismap.online/discover/save-share/</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://gismap.online/discover/about/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://gismap.online/discover/about/silas-toms/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://gismap.online/discover/get-involved/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://gismap.online/discover/save-share/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/discover/about/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/discover/about/silas-toms/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/discover/get-involved/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/examples/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/examples/data-connections/local-postgis/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/guides/</loc><lastmod>2027-01-02</lastmod></url>
@@ -76,7 +76,7 @@
   <url><loc>https://gismap.online/guides/course/level-5/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://gismap.online/guides/course/level-6/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/guides/course/level-7/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://gismap.online/es/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://gismap.online/es/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/es/creador-de-mapas-interactivos/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/es/sig-en-linea/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/es/visor-geojson/</loc><lastmod>2027-01-02</lastmod></url>
@@ -89,7 +89,20 @@
   <url><loc>https://gismap.online/es/mapas-interactivos-con-chatgpt/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/es/sig-con-ia/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/es/mapa-narrativo-con-ia/</loc><lastmod>2027-01-02</lastmod></url>
-  <url><loc>https://gismap.online/pt-br/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://gismap.online/es/descubrir/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/es/descubrir/ejemplos/estratos-3d/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/es/descubrir/motores/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/es/descubrir/aprender/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/es/descubrir/ia/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/es/descubrir/ia/publicar-con-gismap-si/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/es/descubrir/datos/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/es/descubrir/demostraciones/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/es/descubrir/insertar/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/es/descubrir/guardar-compartir/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/es/descubrir/acerca-de/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/es/descubrir/acerca-de/silas-toms/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/es/descubrir/participar/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/pt-br/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/pt-br/criador-de-mapas-interativos/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/pt-br/sig-online/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/pt-br/visualizador-geojson/</loc><lastmod>2027-01-02</lastmod></url>
@@ -102,6 +115,19 @@
   <url><loc>https://gismap.online/pt-br/mapas-interativos-com-chatgpt/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/pt-br/sig-com-ia/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/pt-br/mapa-narrativo-com-ia/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/pt-br/descobrir/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/pt-br/descobrir/exemplos/estratos-3d/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/pt-br/descobrir/motores/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/pt-br/descobrir/aprender/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/pt-br/descobrir/ia/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/pt-br/descobrir/ia/publicar-com-gismap-si/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/pt-br/descobrir/dados/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/pt-br/descobrir/demonstracoes/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/pt-br/descobrir/incorporar/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/pt-br/descobrir/salvar-compartilhar/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/pt-br/descobrir/sobre/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/pt-br/descobrir/sobre/silas-toms/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/pt-br/descobrir/participar/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/fr/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/fr/createur-de-cartes-interactives/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/fr/sig-en-ligne/</loc><lastmod>2027-01-02</lastmod></url>
@@ -115,6 +141,19 @@
   <url><loc>https://gismap.online/fr/cartes-interactives-avec-chatgpt/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/fr/sig-avec-ia/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/fr/carte-narrative-avec-ia/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/fr/decouvrir/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/fr/decouvrir/exemples/strates-3d/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/fr/decouvrir/moteurs/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/fr/decouvrir/apprendre/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/fr/decouvrir/ia/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/fr/decouvrir/ia/publier-avec-gismap-si/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/fr/decouvrir/donnees/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/fr/decouvrir/demonstrations/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/fr/decouvrir/integrer/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/fr/decouvrir/enregistrer-partager/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/fr/decouvrir/a-propos/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/fr/decouvrir/a-propos/silas-toms/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://gismap.online/fr/decouvrir/participer/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://gismap.online/examples/ai/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/examples/ai/mcp-earthquakes/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://gismap.online/examples/ai/philadelphia-police-divisions/</loc><lastmod>2026-12-21</lastmod></url>

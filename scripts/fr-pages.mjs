@@ -14,10 +14,11 @@
 export const FR_UI = Object.freeze({
   lang: "fr",
   hubPath: "/fr/",
-  nav: [["/?lang=fr", "Ouvrir la carte"], ["/examples/", "Exemples"], ["/discover/learn/", "Tutoriels"], ["/discover/ai/", "IA"], ["/fr/", "Guides"], ["/discover/", "Découvrir"], ["/discover/about/", "À propos"]],
+  nav: [["/?lang=fr", "Ouvrir la carte"], ["/examples/", "Exemples"], ["/fr/decouvrir/apprendre/", "Tutoriels"], ["/fr/decouvrir/ia/", "IA"], ["/fr/", "Guides"], ["/fr/decouvrir/", "Découvrir"], ["/fr/decouvrir/a-propos/", "À propos"]],
   navLabel: "Navigation principale",
+  languageLabel: "Langue",
   skip: "Aller au contenu",
-  footerLinks: [["/discover/", "Découvrir"], ["/discover/learn/", "Apprendre"], ["https://github.com/geolibrerian/gismap", "GitHub"], ["https://www.youtube.com/@GISMapOnline", "YouTube"]],
+  footerLinks: [["/fr/decouvrir/", "Découvrir"], ["/fr/decouvrir/apprendre/", "Apprendre"], ["https://github.com/geolibrerian/gismap", "GitHub"], ["https://www.youtube.com/@GISMapOnline", "YouTube"]],
   footerLabel: "Site",
   breadcrumbLabel: "Fil d’Ariane",
   home: "Accueil",

@@ -16,6 +16,25 @@ Keep links to the workspace absolute (`/?example=…`) and keep links between
 Discovery categories under `/discover/`. The workspace owns mapping state;
 Discovery must never modify it.
 
+## Languages
+
+The language switch in the header links each page to its versions in Spanish,
+Brazilian Portuguese and French. Those are generated: `scripts/discover-pages.mjs`
+takes the English page here as the template and fills in the text from
+`scripts/discover-locales/<lang>.json`, which maps the exact English to its
+translation. Don't edit the pages under `/es/descubrir/`, `/pt-br/descobrir/` or
+`/fr/decouvrir/`.
+
+After changing an English page, run:
+
+    node scripts/apply-site-chrome.mjs
+    node scripts/build-examples.mjs
+    node --test tests/discover-languages.test.mjs
+
+The test, which CI runs, fails and names each piece of text that needs a new
+translation, until all three languages have one. Meanwhile the translated pages
+show the new English.
+
 ## Reviewing the workspace welcome
 
 Open `/?welcome=1` to deliberately show the compact welcome card even after a
