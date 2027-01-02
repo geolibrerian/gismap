@@ -3,6 +3,7 @@
 // PostGIS tutorial) get them stamped in by scripts/apply-site-chrome.mjs.
 // Links are root paths here; each page's copy is made relative to it.
 import { createHash } from "node:crypto";
+import { DISCOVER_PATHS } from "./discover-pages.mjs";
 import { policyFooterLinks } from "./policy-pages.mjs";
 
 /** The stylesheet link, tagged with a hash of css/content.css so browsers reload it when it changes. */
@@ -28,14 +29,31 @@ export function currentSection(path) {
   return null;
 }
 
-/** The skip link and header. `ui` (translated guides) supplies translated nav, labels and the home link. */
-export function siteHeader(path, ui = null) {
+/**
+ * The language switch: plain links to the page's versions ([[lang, name, path]]),
+ * so it works without JavaScript. Empty for a page in one language.
+ */
+function languageSwitch(versions, ui) {
+  if (!versions.length) return "";
+  const lang = ui ? ui.lang : "en";
+  const label = ui ? ui.languageLabel : "Language";
+  const name = versions.find(([code]) => code === lang)[1];
+  const links = versions.map(([code, text, href]) => `<a href="${href}" hreflang="${code}" lang="${code}"${code === lang ? ' aria-current="page"' : ""}>${esc(text)}</a>`).join("");
+  return `<details class="site-language"><summary aria-label="${label}: ${esc(name)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>${esc(name)}</summary><nav aria-label="${label}">${links}</nav></details>`;
+}
+
+/**
+ * The skip link and header. `ui` (translated pages) supplies translated nav,
+ * labels and the home link; `path` is then still the English page's for Discover.
+ * `versions` adds the language switch.
+ */
+export function siteHeader(path, ui = null, versions = []) {
   const nav = ui ? ui.nav : SITE_NAV;
   const home = ui ? ui.nav[0][0] : "/";
   const section = currentSection(path);
-  const current = ui && section === "/guides/" ? ui.hubPath : section;
+  const current = ui && section === "/guides/" ? ui.hubPath : ui ? DISCOVER_PATHS.find(({ en }) => en === section)?.[ui.lang] ?? section : section;
   const links = nav.map(([href, label]) => `<a href="${href}"${href === current ? ' aria-current="page"' : ""}>${esc(label)}</a>`).join("");
-  return `<a class="skip" href="#content">${ui ? ui.skip : "Skip to content"}</a><header class="site-header"><div class="site-header__inner"><a class="brand" href="${home}"><img src="/assets/gis-map-online-mark-v2.png" alt="" width="34" height="34"><span>GISMap<small>ONLINE</small></span></a><nav class="site-nav" aria-label="${ui ? ui.navLabel : "Main navigation"}">${links}</nav></div></header>`;
+  return `<a class="skip" href="#content">${ui ? ui.skip : "Skip to content"}</a><header class="site-header"><div class="site-header__inner"><a class="brand" href="${home}"><img src="/assets/gis-map-online-mark-v2.png" alt="" width="34" height="34"><span>GISMap<small>ONLINE</small></span></a><nav class="site-nav" aria-label="${ui ? ui.navLabel : "Main navigation"}">${links}</nav>${languageSwitch(versions, ui)}</div></header>`;
 }
 
 export function siteFooter(ui = null) {

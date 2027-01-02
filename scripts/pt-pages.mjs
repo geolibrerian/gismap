@@ -13,10 +13,11 @@
 export const PT_UI = Object.freeze({
   lang: "pt-BR",
   hubPath: "/pt-br/",
-  nav: [["/?lang=pt-BR", "Abrir o mapa"], ["/examples/", "Exemplos"], ["/discover/learn/", "Tutoriais"], ["/discover/ai/", "IA"], ["/pt-br/", "Guias"], ["/discover/", "Descobrir"], ["/discover/about/", "Sobre"]],
+  nav: [["/?lang=pt-BR", "Abrir o mapa"], ["/examples/", "Exemplos"], ["/pt-br/descobrir/aprender/", "Tutoriais"], ["/pt-br/descobrir/ia/", "IA"], ["/pt-br/", "Guias"], ["/pt-br/descobrir/", "Descobrir"], ["/pt-br/descobrir/sobre/", "Sobre"]],
   navLabel: "Navegação principal",
+  languageLabel: "Idioma",
   skip: "Ir para o conteúdo",
-  footerLinks: [["/discover/", "Descobrir"], ["/discover/learn/", "Aprender"], ["https://github.com/geolibrerian/gismap", "GitHub"], ["https://www.youtube.com/@GISMapOnline", "YouTube"]],
+  footerLinks: [["/pt-br/descobrir/", "Descobrir"], ["/pt-br/descobrir/aprender/", "Aprender"], ["https://github.com/geolibrerian/gismap", "GitHub"], ["https://www.youtube.com/@GISMapOnline", "YouTube"]],
   footerLabel: "Site",
   breadcrumbLabel: "Trilha de navegação",
   home: "Início",

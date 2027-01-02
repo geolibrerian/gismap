@@ -15,10 +15,11 @@
 export const ES_UI = Object.freeze({
   lang: "es",
   hubPath: "/es/",
-  nav: [["/?lang=es", "Abrir el mapa"], ["/examples/", "Ejemplos"], ["/discover/learn/", "Tutoriales"], ["/discover/ai/", "IA"], ["/es/", "Guías"], ["/discover/", "Descubrir"], ["/discover/about/", "Acerca de"]],
+  nav: [["/?lang=es", "Abrir el mapa"], ["/examples/", "Ejemplos"], ["/es/descubrir/aprender/", "Tutoriales"], ["/es/descubrir/ia/", "IA"], ["/es/", "Guías"], ["/es/descubrir/", "Descubrir"], ["/es/descubrir/acerca-de/", "Acerca de"]],
   navLabel: "Navegación principal",
+  languageLabel: "Idioma",
   skip: "Saltar al contenido",
-  footerLinks: [["/discover/", "Descubrir"], ["/discover/learn/", "Aprender"], ["https://github.com/geolibrerian/gismap", "GitHub"], ["https://www.youtube.com/@GISMapOnline", "YouTube"]],
+  footerLinks: [["/es/descubrir/", "Descubrir"], ["/es/descubrir/aprender/", "Aprender"], ["https://github.com/geolibrerian/gismap", "GitHub"], ["https://www.youtube.com/@GISMapOnline", "YouTube"]],
   footerLabel: "Sitio",
   breadcrumbLabel: "Ruta de navegación",
   home: "Inicio",

@@ -4,56 +4,56 @@
     "lastmod": "2027-01-02"
   },
   "/discover/": {
-    "hash": "6373720b0ea2afb3",
-    "lastmod": "2026-12-29"
+    "hash": "fffec41875174669",
+    "lastmod": "2027-01-02"
   },
   "/discover/examples/3d-strata/": {
-    "hash": "2543f988fa6c8f10",
-    "lastmod": "2026-12-21"
+    "hash": "52adf047a6165b07",
+    "lastmod": "2027-01-02"
   },
   "/discover/engines/": {
-    "hash": "c031ed3129abe9ae",
-    "lastmod": "2026-12-29"
+    "hash": "8f7da14b0cf5d993",
+    "lastmod": "2027-01-02"
   },
   "/discover/learn/": {
-    "hash": "86530271b605a861",
-    "lastmod": "2026-12-21"
+    "hash": "00317989177fab79",
+    "lastmod": "2027-01-02"
   },
   "/discover/ai/": {
-    "hash": "8f083b07e71f30c0",
-    "lastmod": "2026-12-21"
+    "hash": "0ff78fe990c00fa9",
+    "lastmod": "2027-01-02"
   },
   "/discover/ai/publish-with-gismap-si/": {
-    "hash": "69e261fb4cd0730b",
-    "lastmod": "2026-12-21"
+    "hash": "a9ff2681bd4a7236",
+    "lastmod": "2027-01-02"
   },
   "/discover/data/": {
-    "hash": "935106fcc9bb4790",
-    "lastmod": "2026-12-21"
+    "hash": "55779c5cf85a3d9c",
+    "lastmod": "2027-01-02"
   },
   "/discover/demos/": {
-    "hash": "060f2a55899540e8",
-    "lastmod": "2026-12-21"
+    "hash": "e2d76f9e6b37945f",
+    "lastmod": "2027-01-02"
   },
   "/discover/embed/": {
-    "hash": "cba666d531854136",
+    "hash": "e69bfdf0b6a62043",
     "lastmod": "2027-01-02"
   },
   "/discover/save-share/": {
-    "hash": "f12849674a689b63",
-    "lastmod": "2026-12-28"
+    "hash": "1622cd143251a01c",
+    "lastmod": "2027-01-02"
   },
   "/discover/about/": {
-    "hash": "7e06426a0f39d902",
-    "lastmod": "2026-12-29"
+    "hash": "afb6a85458c0b168",
+    "lastmod": "2027-01-02"
   },
   "/discover/about/silas-toms/": {
-    "hash": "b9ac4fe9981a296f",
-    "lastmod": "2026-12-29"
+    "hash": "bc16ed26e6dcd153",
+    "lastmod": "2027-01-02"
   },
   "/discover/get-involved/": {
-    "hash": "73cdf2eb6a79f5b1",
-    "lastmod": "2026-12-21"
+    "hash": "4cac8aa07c792596",
+    "lastmod": "2027-01-02"
   },
   "/examples/": {
     "hash": "e99b8f0f05654833",
@@ -304,159 +304,315 @@
     "lastmod": "2026-12-21"
   },
   "/es/": {
-    "hash": "dc2cccbe15ad8a32",
-    "lastmod": "2026-12-21"
+    "hash": "3420380d7999a55b",
+    "lastmod": "2027-01-02"
   },
   "/es/creador-de-mapas-interactivos/": {
-    "hash": "944bc6e0199a54bc",
+    "hash": "f00c6de9b622930b",
     "lastmod": "2027-01-02"
   },
   "/es/sig-en-linea/": {
-    "hash": "679098d298ff4fc1",
+    "hash": "3153155dd9d51135",
     "lastmod": "2027-01-02"
   },
   "/es/visor-geojson/": {
-    "hash": "31e45308094bf56d",
+    "hash": "c8aae3ee511d1c25",
     "lastmod": "2027-01-02"
   },
   "/es/visor-featureserver-arcgis/": {
-    "hash": "8ed693e3d6285d7c",
+    "hash": "159f30223cfead47",
     "lastmod": "2027-01-02"
   },
   "/es/visor-servicios-arcgis-rest/": {
-    "hash": "21560638c300eeaf",
+    "hash": "369e4eeef5d23375",
     "lastmod": "2027-01-02"
   },
   "/es/visor-sig-3d/": {
-    "hash": "ee71efc50be421ca",
+    "hash": "3b4dbd56d55352fd",
     "lastmod": "2027-01-02"
   },
   "/es/creador-de-mapas-animados/": {
-    "hash": "c56d089b5c057054",
+    "hash": "644480641b8a72b0",
     "lastmod": "2027-01-02"
   },
   "/es/visor-lidar-en-linea/": {
-    "hash": "9163ad29853bf1f5",
+    "hash": "b0b46f216bf7d1d4",
     "lastmod": "2027-01-02"
   },
   "/es/generador-de-mapas-con-ia/": {
-    "hash": "948063ba8792934c",
+    "hash": "76b051b77aa6f478",
     "lastmod": "2027-01-02"
   },
   "/es/mapas-interactivos-con-chatgpt/": {
-    "hash": "6459a31f831b5271",
+    "hash": "8557a48bb8bccd11",
     "lastmod": "2027-01-02"
   },
   "/es/sig-con-ia/": {
-    "hash": "156d71490cadcfe2",
+    "hash": "21137e895f8ac1b4",
     "lastmod": "2027-01-02"
   },
   "/es/mapa-narrativo-con-ia/": {
-    "hash": "ae5b3113a96b05ed",
+    "hash": "6daacfda45dcd407",
+    "lastmod": "2027-01-02"
+  },
+  "/es/descubrir/": {
+    "hash": "8fda706ec1b63979",
+    "lastmod": "2027-01-02"
+  },
+  "/es/descubrir/ejemplos/estratos-3d/": {
+    "hash": "cd1fb601e01c0349",
+    "lastmod": "2027-01-02"
+  },
+  "/es/descubrir/motores/": {
+    "hash": "3d3feba7b5879954",
+    "lastmod": "2027-01-02"
+  },
+  "/es/descubrir/aprender/": {
+    "hash": "a0b4a44982f79fb1",
+    "lastmod": "2027-01-02"
+  },
+  "/es/descubrir/ia/": {
+    "hash": "c087605fd0b06fae",
+    "lastmod": "2027-01-02"
+  },
+  "/es/descubrir/ia/publicar-con-gismap-si/": {
+    "hash": "8ee45386ae3c59c8",
+    "lastmod": "2027-01-02"
+  },
+  "/es/descubrir/datos/": {
+    "hash": "feb86b05fc3e88a7",
+    "lastmod": "2027-01-02"
+  },
+  "/es/descubrir/demostraciones/": {
+    "hash": "8dbf9633d2a93cf4",
+    "lastmod": "2027-01-02"
+  },
+  "/es/descubrir/insertar/": {
+    "hash": "27b8ac7e43c34fb1",
+    "lastmod": "2027-01-02"
+  },
+  "/es/descubrir/guardar-compartir/": {
+    "hash": "3f8b4f9a36926b73",
+    "lastmod": "2027-01-02"
+  },
+  "/es/descubrir/acerca-de/": {
+    "hash": "006dbd1367aadb8b",
+    "lastmod": "2027-01-02"
+  },
+  "/es/descubrir/acerca-de/silas-toms/": {
+    "hash": "79815d005c4b4a76",
+    "lastmod": "2027-01-02"
+  },
+  "/es/descubrir/participar/": {
+    "hash": "6501fa0bf114858f",
     "lastmod": "2027-01-02"
   },
   "/pt-br/": {
-    "hash": "049d3585ee348715",
-    "lastmod": "2027-01-01"
+    "hash": "4c561081734090da",
+    "lastmod": "2027-01-02"
   },
   "/pt-br/criador-de-mapas-interativos/": {
-    "hash": "dc1527558a8ca1b0",
+    "hash": "17ea95c50374ab08",
     "lastmod": "2027-01-02"
   },
   "/pt-br/sig-online/": {
-    "hash": "59fcc98516d08b28",
+    "hash": "538ce2a65de30e66",
     "lastmod": "2027-01-02"
   },
   "/pt-br/visualizador-geojson/": {
-    "hash": "21fa17bf8f6dccd7",
+    "hash": "24d3321ebf393dd4",
     "lastmod": "2027-01-02"
   },
   "/pt-br/visualizador-featureserver-arcgis/": {
-    "hash": "9f93316134cea683",
+    "hash": "2c1d3480d5e30f69",
     "lastmod": "2027-01-02"
   },
   "/pt-br/visualizador-servicos-arcgis-rest/": {
-    "hash": "fc2f1adf310ff436",
+    "hash": "f16ebf2276261ba1",
     "lastmod": "2027-01-02"
   },
   "/pt-br/visualizador-sig-3d/": {
-    "hash": "2a968f372cf41c69",
+    "hash": "084007383b79de29",
     "lastmod": "2027-01-02"
   },
   "/pt-br/criador-de-mapas-animados/": {
-    "hash": "5956f4fd4df527ac",
+    "hash": "097493c411e4d4c8",
     "lastmod": "2027-01-02"
   },
   "/pt-br/visualizador-lidar-online/": {
-    "hash": "c589d38faf2c7c60",
+    "hash": "545fa8e850417673",
     "lastmod": "2027-01-02"
   },
   "/pt-br/gerador-de-mapas-com-ia/": {
-    "hash": "7ec526ef2d48aade",
+    "hash": "0f1c69c470d06f82",
     "lastmod": "2027-01-02"
   },
   "/pt-br/mapas-interativos-com-chatgpt/": {
-    "hash": "73a939d8252b7bde",
+    "hash": "18edebedd2bce775",
     "lastmod": "2027-01-02"
   },
   "/pt-br/sig-com-ia/": {
-    "hash": "39398af204f7cbdf",
+    "hash": "b91c69b7d70299be",
     "lastmod": "2027-01-02"
   },
   "/pt-br/mapa-narrativo-com-ia/": {
-    "hash": "cf3ac3209a4fbf13",
+    "hash": "7f63bbddb3f00881",
+    "lastmod": "2027-01-02"
+  },
+  "/pt-br/descobrir/": {
+    "hash": "f18c040725e9add6",
+    "lastmod": "2027-01-02"
+  },
+  "/pt-br/descobrir/exemplos/estratos-3d/": {
+    "hash": "90881b41cfc2443b",
+    "lastmod": "2027-01-02"
+  },
+  "/pt-br/descobrir/motores/": {
+    "hash": "58c3b81d0d9c2112",
+    "lastmod": "2027-01-02"
+  },
+  "/pt-br/descobrir/aprender/": {
+    "hash": "7a4b09e3fe47d94d",
+    "lastmod": "2027-01-02"
+  },
+  "/pt-br/descobrir/ia/": {
+    "hash": "f99acfde1843b0ce",
+    "lastmod": "2027-01-02"
+  },
+  "/pt-br/descobrir/ia/publicar-com-gismap-si/": {
+    "hash": "a8c59897773a253c",
+    "lastmod": "2027-01-02"
+  },
+  "/pt-br/descobrir/dados/": {
+    "hash": "c60e1bf9b7d36d2e",
+    "lastmod": "2027-01-02"
+  },
+  "/pt-br/descobrir/demonstracoes/": {
+    "hash": "18abcc9571b973a6",
+    "lastmod": "2027-01-02"
+  },
+  "/pt-br/descobrir/incorporar/": {
+    "hash": "0c87121961b56e51",
+    "lastmod": "2027-01-02"
+  },
+  "/pt-br/descobrir/salvar-compartilhar/": {
+    "hash": "a1344fa58e8c255b",
+    "lastmod": "2027-01-02"
+  },
+  "/pt-br/descobrir/sobre/": {
+    "hash": "40677f0b87805eff",
+    "lastmod": "2027-01-02"
+  },
+  "/pt-br/descobrir/sobre/silas-toms/": {
+    "hash": "a53f28a276a7d86f",
+    "lastmod": "2027-01-02"
+  },
+  "/pt-br/descobrir/participar/": {
+    "hash": "90b18b2c2aa84507",
     "lastmod": "2027-01-02"
   },
   "/fr/": {
-    "hash": "d2172ab8a03e2a28",
+    "hash": "acbde026ffbaf441",
     "lastmod": "2027-01-02"
   },
   "/fr/createur-de-cartes-interactives/": {
-    "hash": "4012de3eff73c866",
+    "hash": "9660a6e786ff5964",
     "lastmod": "2027-01-02"
   },
   "/fr/sig-en-ligne/": {
-    "hash": "7190ea2f233877a1",
+    "hash": "8fdb08274988a548",
     "lastmod": "2027-01-02"
   },
   "/fr/visionneuse-geojson/": {
-    "hash": "bd24627036824d50",
+    "hash": "9fb7619d0fc5f7d9",
     "lastmod": "2027-01-02"
   },
   "/fr/visionneuse-featureserver-arcgis/": {
-    "hash": "68381fa16fbc79c7",
+    "hash": "ecd8d432557a7183",
     "lastmod": "2027-01-02"
   },
   "/fr/visionneuse-services-arcgis-rest/": {
-    "hash": "19f08b6f7179d4d0",
+    "hash": "6d70d596b5789835",
     "lastmod": "2027-01-02"
   },
   "/fr/visionneuse-sig-3d/": {
-    "hash": "c5fdf3ead8f1a026",
+    "hash": "b67dc4ddf6c7b304",
     "lastmod": "2027-01-02"
   },
   "/fr/createur-de-cartes-animees/": {
-    "hash": "fc887ed491ebe34a",
+    "hash": "ee15aca9eba45310",
     "lastmod": "2027-01-02"
   },
   "/fr/visionneuse-lidar-en-ligne/": {
-    "hash": "6dfdcb37cee9dd7d",
+    "hash": "955daf6071d95743",
     "lastmod": "2027-01-02"
   },
   "/fr/generateur-de-cartes-avec-ia/": {
-    "hash": "e477151ad2bd3555",
+    "hash": "5405f9a07a7afc24",
     "lastmod": "2027-01-02"
   },
   "/fr/cartes-interactives-avec-chatgpt/": {
-    "hash": "49d2225276f411d0",
+    "hash": "e33b39f125ca8918",
     "lastmod": "2027-01-02"
   },
   "/fr/sig-avec-ia/": {
-    "hash": "e480d85fcc702efd",
+    "hash": "56012f529abdb40e",
     "lastmod": "2027-01-02"
   },
   "/fr/carte-narrative-avec-ia/": {
-    "hash": "83894184d54bc1ac",
+    "hash": "66805e8854b105a0",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/decouvrir/": {
+    "hash": "128c99e5e2c8da13",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/decouvrir/exemples/strates-3d/": {
+    "hash": "b12f357571e2ac72",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/decouvrir/moteurs/": {
+    "hash": "5ab6a1e25485bc22",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/decouvrir/apprendre/": {
+    "hash": "fa6de0c78268fbf5",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/decouvrir/ia/": {
+    "hash": "aa87c9b4e9135416",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/decouvrir/ia/publier-avec-gismap-si/": {
+    "hash": "05e23e0bc30e4836",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/decouvrir/donnees/": {
+    "hash": "68d439e2bc65d81b",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/decouvrir/demonstrations/": {
+    "hash": "9fcf8f841b93bb1d",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/decouvrir/integrer/": {
+    "hash": "4660a7352cbcf912",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/decouvrir/enregistrer-partager/": {
+    "hash": "0f0257dd96ce813e",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/decouvrir/a-propos/": {
+    "hash": "27704350e0291b17",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/decouvrir/a-propos/silas-toms/": {
+    "hash": "7d3cdfb411b20676",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/decouvrir/participer/": {
+    "hash": "a9caafefdaf7f572",
     "lastmod": "2027-01-02"
   },
   "/examples/ai/": {

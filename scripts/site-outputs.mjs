@@ -20,6 +20,7 @@ import { PROMPT_EXAMPLES, mcpLine, promptExamplePath } from "./ai-prompt-example
 import { POLICY_PAGES, policyBody } from "./policy-pages.mjs";
 import { securityTxt } from "./trust-page.mjs";
 import { PHILOSOPHY_PAGE } from "./philosophy-page.mjs";
+import { DISCOVER_PATHS, discoverVersions, translateDiscoverPage } from "./discover-pages.mjs";
 import { YOUTUBE, siteFooter, siteHeader, stylesheetLink } from "./site-chrome.mjs";
 import { ENGINE_EXAMPLES, SHOWCASE_MAPS } from "./showcase-examples.mjs";
 
@@ -487,6 +488,25 @@ function translatedHub({ ui, pages }) {
   return shell({ title: ui.hubTitle, description: ui.hubDescription, path: ui.hubPath, ui, body });
 }
 
+/** Every Discover page in every other language, as [file, html]. */
+async function translatedDiscoverPages(readText) {
+  const pages = [];
+  for (const language of GUIDE_LANGUAGES) {
+    const { ui } = language;
+    const catalog = JSON.parse(await readText(`scripts/discover-locales/${ui.lang}.json`));
+    const localize = (path) => DISCOVER_PATHS.find(({ en }) => en === path)?.[ui.lang] ?? translatedPage(language, path.slice(1, -1))?.path ?? null;
+    for (const paths of DISCOVER_PATHS) {
+      const html = await readText(`${paths.en.slice(1)}index.html`);
+      pages.push([`${paths[ui.lang].slice(1)}index.html`, translateDiscoverPage({
+        path: paths.en, html, lang: ui.lang, catalog, localize,
+        appHref: (href) => localizedAppHref(href, ui.lang),
+        header: siteHeader(paths.en, ui, discoverVersions(paths.en)), footer: siteFooter(ui),
+      })]);
+    }
+  }
+  return pages;
+}
+
 function guidesIndex() {
   const body = `<main><section class="hero"><div class="wrap"><div class="eyebrow">GIS viewer guides</div><h1>Open spatial data without desktop GIS.</h1><p class="lede">Learn how to open ArcGIS REST services, FeatureServers, MapServers, GeoJSON, and 3D geographic data directly in a modern browser.</p>${languageLinks(GUIDE_LANGUAGES.map(({ ui }) => [ui, ui.hubPath, ui.hub]))}<div class="actions"><a class="button" href="/">Open GISMap Online</a><a class="button button--secondary" href="/examples/">Try public datasets</a><a class="button button--secondary" href="${YOUTUBE}">Watch on YouTube</a></div><nav class="jump-links" aria-label="Guide topics">${GUIDE_TOPICS.map((topic) => `<a href="#${topic.id}">${esc(topic.title)}</a>`).join("")}</nav></div></section><section><div class="wrap">${guideTopicsHtml(2)}</div></section></main>`;
   return shell({ title: "GIS viewer guides", description: "Practical guides for viewing ArcGIS REST services, FeatureServers, MapServers, GeoJSON, and 3D GIS data in a browser.", path: "/guides/", breadcrumbs: [{ name: "Guides", path: "/guides/" }], body });
@@ -547,6 +567,7 @@ export async function buildSiteOutputs({ readText: readRepositoryText }) {
     outputs.set(`${language.ui.hubPath.slice(1)}index.html`, translatedHub(language));
     for (const page of language.pages) outputs.set(`${page.path.slice(1)}index.html`, translatedGuidePage(language, page));
   }
+  for (const [file, html] of await translatedDiscoverPages(readText)) outputs.set(file, html);
   const capabilities = JSON.parse(await readText("api/capabilities.json"));
   const agentHtml = renderGuideHtml(agentGuide({ errorCodes: capabilities.errorCodes }));
   for (const guide of GUIDES) outputs.set(`${guidePath(guide).slice(1)}index.html`, guidePage(guide, guide.slug === "ai-agents" ? agentHtml : guide.html));
@@ -569,8 +590,7 @@ export async function buildSiteOutputs({ readText: readRepositoryText }) {
     markdown: `${aiExamplesMarkdown(aiLinks)}\n\n${workflowExamplesMarkdown(workflowLinks)}`,
   };
   for (const [path, contents] of Object.entries(await buildAgentOutputs({ readText, examples }))) outputs.set(path, contents);
-  const discoverPaths = ["/discover/", "/discover/examples/3d-strata/", "/discover/engines/", "/discover/learn/", "/discover/ai/", "/discover/ai/publish-with-gismap-si/", "/discover/data/", "/discover/demos/", "/discover/embed/", "/discover/save-share/", "/discover/about/", "/discover/about/silas-toms/", "/discover/get-involved/"];
-  const urls = ["/", ...discoverPaths, "/examples/", "/examples/data-connections/local-postgis/", "/guides/", ...PROMPT_EXAMPLES.map(promptExamplePath), ...POPULAR_SERVICES.filter((item) => item.featured).map((item) => `/examples/${item.slug}/`), ...GUIDES.map(guidePath), ...GUIDE_LANGUAGES.flatMap(({ ui, pages }) => [ui.hubPath, ...pages.map((page) => page.path)]), "/examples/ai/", ...AI_EXAMPLES.map(aiExamplePath), "/examples/ai/california-fire-refinement/", ...WORKFLOW_EXAMPLES.map(workflowExamplePath), "/agent-recipes/", ...recipes.map(agentRecipePath), "/skills/", "/api/explorer/", "/field/", ...POLICY_PAGES.map((page) => page.path), PHILOSOPHY_PAGE.path, SI_BETA_PAGE.path, "/llms.txt", "/llms-full.txt", "/api/catalog.json"];
+  const urls = ["/", ...DISCOVER_PATHS.map(({ en }) => en), "/examples/", "/examples/data-connections/local-postgis/", "/guides/", ...PROMPT_EXAMPLES.map(promptExamplePath), ...POPULAR_SERVICES.filter((item) => item.featured).map((item) => `/examples/${item.slug}/`), ...GUIDES.map(guidePath), ...GUIDE_LANGUAGES.flatMap(({ ui, pages }) => [ui.hubPath, ...pages.map((page) => page.path), ...DISCOVER_PATHS.map((paths) => paths[ui.lang])]), "/examples/ai/", ...AI_EXAMPLES.map(aiExamplePath), "/examples/ai/california-fire-refinement/", ...WORKFLOW_EXAMPLES.map(workflowExamplePath), "/agent-recipes/", ...recipes.map(agentRecipePath), "/skills/", "/api/explorer/", "/field/", ...POLICY_PAGES.map((page) => page.path), PHILOSOPHY_PAGE.path, SI_BETA_PAGE.path, "/llms.txt", "/llms-full.txt", "/api/catalog.json"];
   const dates = await sitemapDates(urls, outputs, readText);
   outputs.set("scripts/sitemap-lastmod.json", `${JSON.stringify(dates, null, 2)}\n`);
   outputs.set("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((path) => `  <url><loc>https://gismap.online${path}</loc><lastmod>${dates[path].lastmod}</lastmod></url>`).join("\n")}\n</urlset>\n`);
