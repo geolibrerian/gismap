@@ -8,7 +8,7 @@ const css = await readFile(new URL("../css/app.css", import.meta.url), "utf8");
 
 assert.match(
   html,
-  /<button class="icon-button" value="cancel" formnovalidate aria-label="Close">/,
+  /<button class="icon-button" value="cancel" formnovalidate aria-label="Close"[^>]*>/,
   "The shared dialog close control must bypass validation.",
 );
 assert.doesNotMatch(

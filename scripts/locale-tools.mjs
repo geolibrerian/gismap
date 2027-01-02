@@ -180,11 +180,11 @@ export function extractTaggedStrings(text, namespaces = namespacesOf(SOURCE_LOCA
       add(spec, tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1]);
     }
   }
-  for (const [, spec, english] of text.matchAll(/\bt\(\s*["']([\w-]+:[\w.-]+)["']\s*,\s*\{\s*defaultValue:\s*"((?:[^"\\]|\\.)*)"/g)) add(spec, english);
+  for (const [, spec, english] of text.matchAll(/\b(?:t|setLabel)\(\s*["']([\w-]+:[\w.-]+)["']\s*,\s*\{\s*defaultValue:\s*"((?:[^"\\]|\\.)*)"/g)) add(spec, english);
   for (const [, spec, english] of text.matchAll(/['"]([\w-]+:[\w.-]+)['"]\s*,\s*'((?:[^'\\]|\\.)*)'\s*\]/g)) add(spec, english);
   for (const [, english, spec] of text.matchAll(/setAttribute\('aria-label', '([^']+)'\);?\s*\w+\.dataset\.i18nAriaLabel = '([^']+)'/g)) add(spec, english);
   for (const [, spec] of text.matchAll(/["']([\w-]+:[\w.-]+)["']/g)) if (known(spec)) mentions.add(spec);
   for (const [, spec] of text.matchAll(/data-i18n(?:-[\w-]+)?="([^"$]+)"/g)) if (known(spec)) specs.add(spec);
-  for (const [, spec] of text.matchAll(/\bt\(\s*["']([^"']+)["']/g)) if (known(spec)) specs.add(spec);
+  for (const [, spec] of text.matchAll(/\b(?:t|setLabel)\(\s*["']([^"']+)["']/g)) if (known(spec)) specs.add(spec);
   return { pairs, specs, mentions };
 }

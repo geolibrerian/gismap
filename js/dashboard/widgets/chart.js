@@ -2,7 +2,7 @@
 // every bar is a keyboard-reachable button, and each chart carries a data
 // table for screen readers (spec §15). Clicking a bar filters every widget on
 // the same data, the map included.
-import { createLoader, escapeHtml, formatNumber } from "./common.js?v=0.123.1-language-news";
+import { createLoader, escapeHtml, formatNumber } from "./common.js?v=0.124.0-main-screen";
 
 export function mount(initial) {
   const load = createLoader();

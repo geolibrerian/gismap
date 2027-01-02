@@ -818,6 +818,7 @@ body.mobile-workflow-open .field-task-banner { left:auto; right:calc(min(440px,1
 .layer-card__head { display: grid; grid-template-columns: 25px minmax(0, 1fr) auto; gap: 7px; align-items: start; }
 .layer-card__head strong { display: block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
 .layer-card__head small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; text-transform: capitalize; }
+.layer-card__head small span { text-transform: none; }
 .layer-scale-note { margin-top: 8px; padding: 6px 8px; border-left: 3px solid var(--amber); border-radius: 4px; color: var(--ink); background: color-mix(in srgb, var(--amber) 12%, var(--surface)); font-size: 10px; line-height: 1.35; }
 .layer-scale-note[hidden] { display: none; }
 .layer-toggle { position: relative; display: block; width: 20px; height: 20px; }

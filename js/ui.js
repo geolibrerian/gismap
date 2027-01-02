@@ -1,9 +1,11 @@
 import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.114.0-analysis-units";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { MAX_PANEL_TRANSPARENCY, createPanelGlass, normalizePanelTransparency } from "./panel-glass.js?v=0.119.0-still-map";
-import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.123.1-language-news";
+import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.124.0-main-screen";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
-import { renderNotesHub } from "./notes-hub.js?v=0.55.0-fieldwork1";
+import { DOCKABLE_PANELS, panelName, panelToggleText } from "./panel-names.js?v=0.124.0-main-screen";
+import { optionName } from "./map-option-names.js?v=0.124.0-main-screen";
+import { renderNotesHub } from "./notes-hub.js?v=0.124.0-main-screen";
 import { bindPhoneMenu, closePhoneMenuFolds, foldPhoneMenu } from "./phone-menu.js?v=0.116.0-autosave";
 import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
 import { openDataMapNotesPanel } from "./data-map-notes-panel.js?v=0.73.0-si-notes";
@@ -14,7 +16,7 @@ import { refreshNoteRelationships } from "./note-relationships-ui.js?v=0.1.0";
 import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
 import { POPULAR_SERVICES } from "./catalog.js?v=0.122.0-movement";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
-import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.123.1-language-news";
+import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.124.0-main-screen";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
@@ -24,12 +26,12 @@ import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assi
 import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.122.0-movement";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.121.0-skin-name";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.123.1-language-news";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.123.1-language-news";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.124.0-main-screen";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.124.0-main-screen";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.123.1-language-news";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.124.0-main-screen";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
-import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.120.0-tour-guide";
+import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.124.0-main-screen";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.110.0-skins";
 import { formatAttributeValue } from "./attribute-format.js?v=0.18.2";
@@ -49,15 +51,15 @@ import { withLegendPictures } from "./legend-pictures.js?v=0.122.0-movement";
 import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.121.0-skin-name";
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
-import { layerScaleNote } from "./layer-scale-note.js?v=0.1.0";
+import { layerScaleNote } from "./layer-scale-note.js?v=0.124.0-main-screen";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides, addIncludedText } from "./briefing-slides.js?v=0.123.1-language-news";
-import { briefingLabel } from "./briefing-text.js?v=0.123.1-language-news";
-import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.123.1-language-news";
-import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.123.1-language-news";
-import { createFilterBuilder } from "./filter-builder.js?v=0.123.1-language-news";
-import { conditionsToWhere } from "./filter-sql.js?v=0.123.1-language-news";
-import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.123.1-language-news";
+import { BriefingSlides, addIncludedText } from "./briefing-slides.js?v=0.124.0-main-screen";
+import { briefingLabel } from "./briefing-text.js?v=0.124.0-main-screen";
+import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.124.0-main-screen";
+import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.124.0-main-screen";
+import { createFilterBuilder } from "./filter-builder.js?v=0.124.0-main-screen";
+import { conditionsToWhere } from "./filter-sql.js?v=0.124.0-main-screen";
+import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.124.0-main-screen";
 import { briefingFileStem } from "./briefing-pdf.js?v=0.110.0-skins";
 import { MARKER_GROUPS, MARKER_SYMBOLS, RAMPS, markerSymbolName, rampColors, compileRenderer } from "./renderer-spec.js?v=0.122.0-movement";
 import { bindPointCloudControls, pointCloudControlsMarkup } from "./pointcloud-controls.js?v=0.108.0-captures";
@@ -68,15 +70,15 @@ import { listedOrder, spatialChartColor, spatialChartGroupColor, spreadColors } 
 import { saveEngine } from "./engine-preference.js?v=0.52.1";
 import { BASEMAPS } from "./basemap-catalog.js?v=0.121.0-skin-name";
 import { initializeStudioTabs } from "./studio-tabs.js?v=0.55.0-fieldwork1";
-import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.123.1-language-news";
+import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.124.0-main-screen";
 import { extrusionRoute, fitPointColumns, readPointColumns } from "./point-columns.js?v=0.103.2-point-columns";
 import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=0.121.0-skin-name";
 import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.110.1-world";
-import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.123.1-language-news";
+import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.124.0-main-screen";
 import { CinematicModeController } from "./cinematic/mode.js?v=0.122.0-movement";
 import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.122.0-movement";
 import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.122.0-movement";
-import { WORLD, bindEnginePickers, engineOptionsMarkup, syncEnginePickers, worldAddress } from "./engine-picker.js?v=0.112.0-world-look";
+import { WORLD, bindEnginePickers, engineOptionsMarkup, syncEnginePickers, worldAddress } from "./engine-picker.js?v=0.124.0-main-screen";
 import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.122.0-movement";
 import { PROVENANCE_STATUSES } from "./cinematic/clock.js?v=0.1.0";
 import { recommendAnimations } from "./cinematic/recommend.js?v=0.122.0-movement";
@@ -98,18 +100,19 @@ import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummar
 import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.117.0-glass";
 import { normalizeLabeling } from "./layer-labels.js?v=0.117.0-glass";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
-import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.123.1-language-news";
+import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.124.0-main-screen";
 import { defaultRun } from "./text-boxes.js?v=0.117.0-glass";
-import { availableLocales, formatLocale, interfaceLanguage, saveLocale, setInterfaceLanguage, t } from "./i18n/index.js?v=0.123.1-language-news";
+import { availableLocales, formatLocale, interfaceLanguage, saveLocale, setInterfaceLanguage, setLabel, t } from "./i18n/index.js?v=0.124.0-main-screen";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 /** Local file formats whose stored name is not how they are written. */
 const FILE_FORMAT_LABELS = { geopackage: "GeoPackage", flatgeobuf: "FlatGeobuf", topojson: "TopoJSON", gpx: "GPX", gml: "GML", dxf: "DXF" };
+// A tour nobody has named is saved as "Guided places"; it is shown in the reader's language.
+const tourName = (title) => title === "Guided places" ? t("shell:tour.guided", { defaultValue: "Guided places" }) : title || "";
 const DISPLAY_SETTINGS_KEY = "gismap-online:display:v1";
 const DEFAULT_BRAND = Object.freeze({ name: BRAND.name, logo: `./${BRAND.logo}` });
 // With more saved projects than this, Delete projects can select several at once.
 const BULK_DELETE_THRESHOLD = 10;
-const DOCKABLE_PANELS = { places: "Places", bookmarks: "Bookmarks", draw: "Draw", intelligence: "Intelligence", layers: "Layers", observations: "Notes & Tasks" };
 const RECENT_PLACES_KEY = "gismap-online:recent-places:v1";
 const RECENT_PLACES_LIMIT = 6;
 // Zoom to location on the Intelligence card: close enough to read streets.
@@ -562,11 +565,11 @@ export class UIController {
     const header = document.createElement("header");
     header.className = "mobile-menu-drawer__header";
     const title = document.createElement("strong");
-    title.textContent = "Main menu";
+    setLabel("shell:panel.mainMenu", { defaultValue: "Main menu" }, title);
     const close = document.createElement("button");
     close.id = "mobile-menu-close";
     close.type = "button";
-    close.setAttribute("aria-label", "Close main menu");
+    setLabel("shell:panel.closeMainMenu", { defaultValue: "Close main menu" }, close, "aria-label");
     close.textContent = "×";
     header.append(title, close);
     const mobileMenu = desktopMenu.cloneNode(true);
@@ -1072,8 +1075,8 @@ export class UIController {
     const toggle = document.querySelector("#map-navigation-toggle");
     if (!toggle) return;
     toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", `${open ? "Hide" : "Show"} map tools`);
-    toggle.title = `${open ? "Hide" : "Show"} map tools`;
+    if (open) setLabel("shell:nav.hide", { defaultValue: "Hide map tools" }, toggle, "aria-label", "title");
+    else setLabel("shell:nav.show", { defaultValue: "Show map tools" }, toggle, "aria-label", "title");
     toggle.textContent = open ? "⌄" : "⌃";
   }
 
@@ -1088,7 +1091,7 @@ export class UIController {
       mapWorkspace.addEventListener(type, (event) => event.preventDefault(), { passive: false });
     });
     this.events.subscribe("map:ready", ({ zoom }) => {
-      document.querySelector("#map-status").textContent = `Ready · zoom ${zoom.toFixed(1)}`;
+      setLabel("shell:status.ready", { defaultValue: "Ready · zoom {{zoom}}", zoom: zoom.toFixed(1) }, document.querySelector("#map-status"));
     });
     this.events.subscribe("map:click", (click) => {
       const { mapPoint } = click;
@@ -1182,7 +1185,9 @@ export class UIController {
       }
     });
     this.events.subscribe("view:pointer-move", ({ longitude, latitude, zoom }) => {
-      document.querySelector("#map-status").textContent =
+      const status = document.querySelector("#map-status");
+      status.removeAttribute("data-i18n");
+      status.textContent =
         `${longitude.toFixed(5)}, ${latitude.toFixed(5)} · zoom ${zoom.toFixed(1)}`;
     });
     ["layer:added", "layer:removed", "layer:changed", "layer:placement", "layers:reset"].forEach((topic) =>
@@ -1259,10 +1264,18 @@ export class UIController {
     this.events.subscribe("autosave:changed", ({ state, savedAt }) => this.#showSaveState(state, savedAt));
     // Tagged text follows the language by itself; this is for text built from counts, names and dates.
     globalThis.addEventListener("gismap:interface-language", () => {
+      this.#applyBrandSettings();
+      this.#nameDockablePanels();
+      this.#syncUtilityPanel();
+      if (this.mapController.isReady()) {
+        this.#syncMapMenu();
+        this.#renderLayers();
+      }
       const { current } = this.projectManager;
       if (!current) return;
+      this.#renderNotesHub();
       this.#showProject(current);
-      if (this.presentationState?.template === "briefing") {
+      if (["briefing", "atlas"].includes(this.presentationState?.template)) {
         this.#renderPresentationDashboard(current.presentation || {});
         this.#syncUtilityPanel();
       }
@@ -1547,22 +1560,22 @@ export class UIController {
     if (preferredTab) document.body.classList.remove("table-front");
     const tabs = [
       ...(this.briefingInspectorOpen ? [{ id: "briefing", label: t("briefing:slideWorkspace", { defaultValue: "Slide workspace" }) }] : []),
-      ...(this.utilityWorkspaceOpen || this.chartWorkspaceOpen ? [{ id: "workspace", label: "Workspace" }] : []),
-      ...(this.mapNotesModeActive ? [{ id: "notes", label: "Field Notes" }] : []),
-      ...(this.dataMapNotesOpen ? [{ id: "data-notes", label: "Map Notes" }] : []),
+      ...(this.utilityWorkspaceOpen || this.chartWorkspaceOpen ? [{ id: "workspace", label: t("shell:tools.workspace", { defaultValue: "Workspace" }) }] : []),
+      ...(this.mapNotesModeActive ? [{ id: "notes", label: t("shell:notes.field", { defaultValue: "Field Notes" }) }] : []),
+      ...(this.dataMapNotesOpen ? [{ id: "data-notes", label: t("shell:notes.map", { defaultValue: "Map Notes" }) }] : []),
       ...this.#utilityWidgetTabs(),
-      ...(this.utilityTasksOpen ? [{ id: "tasks", label: "Field tasks" }] : []),
+      ...(this.utilityTasksOpen ? [{ id: "tasks", label: t("menu:modes.fieldTasks", { defaultValue: "Field tasks" }) }] : []),
       ...(this.utilityDialogOpen ? [{ id: "dialog", label: document.querySelector("#dialog-title")?.textContent || "Dialog" }] : []),
-      ...(this.utilityQueryOpen ? [{ id: "query", label: "Query data" }] : []),
-      ...[...this.utilityPanelsOpen].map((id) => ({ id, label: DOCKABLE_PANELS[id] })),
-      ...(this.utilityDrawOpen ? [{ id: "draw", label: "Draw" }] : []),
-      ...(this.utilityStyleLayerUid ? [{ id: "style", label: `Style: ${this.mapController.getLayer(this.utilityStyleLayerUid)?.title || "Layer"}` }] : []),
-      ...(this.utilitySourceLayerUid ? [{ id: "source", label: `Source: ${this.mapController.getLayer(this.utilitySourceLayerUid)?.title || "Layer"}` }] : []),
-      ...(this.utilityIntelligenceOpen ? [{ id: "intelligence", label: "Intelligence" }] : []),
-      ...(this.utilityAssistantOpen ? [{ id: "assistant", label: "Map assistant" }] : []),
-      ...(this.utilityAnalysisAssistantOpen ? [{ id: "analysis-assistant", label: "Analysis assistant" }] : []),
-      ...(this.utilityChartsAssistantOpen ? [{ id: "charts-assistant", label: "Charts assistant" }] : []),
-      ...(this.utilityPresentationOpen ? [{ id: "presentation", label: this.projectManager.current.presentation?.template === "briefing" ? "Context briefing" : this.projectManager.current.presentation?.template === "explorer" ? "Dataset explorer" : this.projectManager.current.presentation?.title || "Guided places" }] : []),
+      ...(this.utilityQueryOpen ? [{ id: "query", label: t("shell:tools.query", { defaultValue: "Query data" }) }] : []),
+      ...[...this.utilityPanelsOpen].map((id) => ({ id, label: panelName(id) })),
+      ...(this.utilityDrawOpen ? [{ id: "draw", label: panelName("draw") }] : []),
+      ...(this.utilityStyleLayerUid ? [{ id: "style", label: t("shell:tools.style", { defaultValue: "Style: {{name}}", name: this.mapController.getLayer(this.utilityStyleLayerUid)?.title || t("shell:tools.layer", { defaultValue: "Layer" }) }) }] : []),
+      ...(this.utilitySourceLayerUid ? [{ id: "source", label: t("shell:tools.source", { defaultValue: "Source: {{name}}", name: this.mapController.getLayer(this.utilitySourceLayerUid)?.title || t("shell:tools.layer", { defaultValue: "Layer" }) }) }] : []),
+      ...(this.utilityIntelligenceOpen ? [{ id: "intelligence", label: panelName("intelligence") }] : []),
+      ...(this.utilityAssistantOpen ? [{ id: "assistant", label: t("menu:tools.mapAssistant", { defaultValue: "Map assistant" }) }] : []),
+      ...(this.utilityAnalysisAssistantOpen ? [{ id: "analysis-assistant", label: t("menu:tools.analysisAssistant", { defaultValue: "Analysis assistant" }) }] : []),
+      ...(this.utilityChartsAssistantOpen ? [{ id: "charts-assistant", label: t("menu:tools.chartsAssistant", { defaultValue: "Charts assistant" }) }] : []),
+      ...(this.utilityPresentationOpen ? [{ id: "presentation", label: this.projectManager.current.presentation?.template === "briefing" ? t("shell:tools.contextBriefing", { defaultValue: "Context briefing" }) : this.projectManager.current.presentation?.template === "explorer" ? t("shell:tools.datasetExplorer", { defaultValue: "Dataset explorer" }) : this.projectManager.current.presentation?.title || t("shell:tour.guided", { defaultValue: "Guided places" }) }] : []),
     ];
     const validTabs = new Set(tabs.map((tab) => tab.id));
     this.activeUtilityTab = validTabs.has(preferredTab)
@@ -1577,11 +1590,12 @@ export class UIController {
     if (open && this.mobileMedia.matches) this.#setSidebarCollapsed(true);
     const tabList = document.querySelector("#utility-tabs");
     tabList.hidden = tabs.length < 2;
-    tabList.innerHTML = tabs.map((tab) => `<span class="utility-tab"><button type="button" data-utility-tab="${tab.id}" aria-selected="${tab.id === this.activeUtilityTab}">${escapeHtml(tab.label)}</button><button type="button" class="utility-tab__close" data-close-utility-tab="${tab.id}" aria-label="Close ${escapeHtml(tab.label)}" title="Close ${escapeHtml(tab.label)}">×</button></span>`).join("");
+    const closeTab = (tab) => t("shell:window.closeNamed", { defaultValue: "Close {{name}}", name: tab.label });
+    tabList.innerHTML = tabs.map((tab) => `<span class="utility-tab"><button type="button" data-utility-tab="${tab.id}" aria-selected="${tab.id === this.activeUtilityTab}">${escapeHtml(tab.label)}</button><button type="button" class="utility-tab__close" data-close-utility-tab="${tab.id}" aria-label="${escapeHtml(closeTab(tab))}" title="${escapeHtml(closeTab(tab))}">×</button></span>`).join("");
     tabList.querySelectorAll("[data-utility-tab]").forEach((button) => button.addEventListener("click", () => this.#syncUtilityPanel(button.dataset.utilityTab)));
     tabList.querySelectorAll("[data-close-utility-tab]").forEach((button) => button.addEventListener("click", () => this.#closeUtilityTab(button.dataset.closeUtilityTab)));
     document.querySelectorAll("[data-utility-pane]").forEach((pane) => { pane.hidden = pane.dataset.utilityPane !== this.activeUtilityTab; });
-    document.querySelector("#utility-title").textContent = tabs.find((tab) => tab.id === this.activeUtilityTab)?.label || "Map tools";
+    document.querySelector("#utility-title").textContent = tabs.find((tab) => tab.id === this.activeUtilityTab)?.label || t("shell:tools.title", { defaultValue: "Map tools" });
     const utilityModalButton = document.querySelector("#utility-open-modal");
     if (utilityModalButton) utilityModalButton.hidden = ["presentation", "tasks", "notes", "data-notes"].includes(this.activeUtilityTab);
     document.body.classList.toggle("utility-panel-open", open);
@@ -1883,7 +1897,7 @@ export class UIController {
    */
   #initDockablePanels() {
     const panes = document.querySelector("#utility-panel .utility-panes");
-    for (const [id, label] of Object.entries(DOCKABLE_PANELS)) {
+    for (const id of Object.keys(DOCKABLE_PANELS)) {
       const shell = document.querySelector(`#${id}-panel`);
       const summary = shell?.querySelector(":scope > summary");
       if (!summary) continue;
@@ -1903,8 +1917,6 @@ export class UIController {
       button.type = "button";
       button.className = "panel-dock";
       button.dataset.panelDock = id;
-      button.setAttribute("aria-label", `Open ${label} in the right panel`);
-      button.title = `Open ${label} in the right panel`;
       button.innerHTML = dockIcon("dock");
       // A button inside <summary> would also fold the panel; it only docks.
       button.addEventListener("click", (event) => {
@@ -1915,13 +1927,26 @@ export class UIController {
       summary.append(button);
       const close = document.createElement("button");
       close.type = "button"; close.className = "panel-close"; close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-      close.setAttribute("aria-label", `Close ${label} panel`); close.title = `Close ${label} panel`;
       close.addEventListener("click", (event) => {
         event.preventDefault(); event.stopPropagation();
         if (document.body.classList.contains("fieldwork-desktop")) this.fieldworkWorkspace.togglePanel(shell.id);
         else this.#setOptionalPanelVisibility(shell.id, false);
       });
       summary.append(close);
+    }
+    this.#nameDockablePanels();
+  }
+
+  /** Names the buttons in each panel's header after the panel, in the interface language. */
+  #nameDockablePanels() {
+    for (const id of Object.keys(DOCKABLE_PANELS)) {
+      const summary = document.querySelector(`#${id}-panel > summary`);
+      const dock = t("shell:panel.dock", { defaultValue: "Open {{panel}} in the right panel", panel: panelName(id) });
+      const close = t("shell:panel.close", { defaultValue: "Close {{panel}} panel", panel: panelName(id) });
+      for (const [button, name] of [[summary?.querySelector(".panel-dock"), dock], [summary?.querySelector(".panel-close"), close]]) {
+        button?.setAttribute("aria-label", name);
+        if (button) button.title = name;
+      }
     }
   }
 
@@ -2097,7 +2122,8 @@ export class UIController {
     sidebarOpen.setAttribute("aria-expanded", String(!collapsed));
     const handle = document.querySelector("#mobile-drawer-handle");
     handle?.setAttribute("aria-expanded", String(!collapsed));
-    handle?.setAttribute("aria-label", `${collapsed ? "Expand" : "Collapse"} tool drawer`);
+    if (handle && collapsed) setLabel("shell:panel.expandDrawer", { defaultValue: "Expand tool drawer" }, handle, "aria-label");
+    else if (handle) setLabel("shell:panel.collapseDrawer", { defaultValue: "Collapse tool drawer" }, handle, "aria-label");
     requestAnimationFrame(() => this.mapController.resize());
   }
 
@@ -2217,7 +2243,7 @@ export class UIController {
           break;
         }
         case "tools-stac-search": {
-          const { openStacSearch } = await import("./stac-search-panel.js?v=0.116.0-autosave");
+          const { openStacSearch } = await import("./stac-search-panel.js?v=0.124.0-main-screen");
           openStacSearch(this);
           break;
         }
@@ -2607,11 +2633,11 @@ export class UIController {
     document.querySelectorAll("[data-brand-name]").forEach((element) => { element.textContent = brand.name; });
     document.querySelectorAll("[data-brand-logo]").forEach((image) => {
       image.src = brand.logo;
-      image.alt = `${brand.name} logo`;
+      image.alt = t("shell:brand.logo", { defaultValue: "{{brand}} logo", brand: brand.name });
     });
-    document.querySelectorAll("[data-brand-atlas-name]").forEach((element) => { element.textContent = `${brand.name} Guided Places`; });
-    document.querySelectorAll("[data-brand-tools-label]").forEach((element) => { element.setAttribute("aria-label", `${brand.name} tools`); });
-    document.title = `${brand.name}: Geospatial Application`;
+    document.querySelectorAll("[data-brand-atlas-name]").forEach((element) => { element.textContent = t("shell:brand.places", { defaultValue: "{{brand}} Guided Places", brand: brand.name }); });
+    document.querySelectorAll("[data-brand-tools-label]").forEach((element) => { element.setAttribute("aria-label", t("shell:brand.tools", { defaultValue: "{{brand}} tools", brand: brand.name })); });
+    document.title = t("shell:brand.page", { defaultValue: "{{brand}}: Geospatial Application", brand: brand.name });
   }
 
   #applicationSettingsDialog() {
@@ -4151,7 +4177,7 @@ export class UIController {
     const layers = this.mapController.getLayers();
     const added = usable.slice(0, Math.max(0, 50 - chapters.length)).map((place, index) => ({
       id: crypto.randomUUID?.() || `chapter-${Date.now()}-${index}`,
-      title: String(place.title || `Chapter ${chapters.length + index + 1}`).slice(0, 120),
+      title: String(place.title || t("shell:tour.chapter", { defaultValue: "Chapter {{number}}", number: chapters.length + index + 1 })).slice(0, 120),
       body: String(place.body || "").slice(0, 600),
       mediaUrl: "",
       reverseAddress: place.address || "",
@@ -4294,7 +4320,7 @@ export class UIController {
     const { selected, options } = this.mapController.getBasemapOptions();
     const wanted = id == null ? selected : options.some((entry) => entry.id === id) ? id : BASEMAPS.find((entry) => entry.id === id)?.[this.mapController.getEngineId()] || selected;
     const groups = [...new Set(options.map((entry) => entry.group))];
-    return groups.map((group) => `<optgroup label="${escapeHtml(group)}"${group === "Interface Skin" ? ' data-i18n-label="menu:map.skinGroup"' : ""}>${options.filter((entry) => entry.group === group).map((entry) => `<option value="${escapeHtml(entry.id)}"${entry.id === "skin" ? ' data-i18n="menu:map.matchSkin"' : ""}${entry.id === wanted ? " selected" : ""}>${escapeHtml(entry.label)}</option>`).join("")}</optgroup>`).join("");
+    return groups.map((group) => `<optgroup label="${escapeHtml(optionName(group))}"${group === "Interface Skin" ? ' data-i18n-label="menu:map.skinGroup"' : ""}>${options.filter((entry) => entry.group === group).map((entry) => `<option value="${escapeHtml(entry.id)}"${entry.id === "skin" ? ' data-i18n="menu:map.matchSkin"' : ""}${entry.id === wanted ? " selected" : ""}>${escapeHtml(optionName(entry.label))}</option>`).join("")}</optgroup>`).join("");
   }
 
   /** The Map menu's underground view controls, as the map has it. */
@@ -4310,7 +4336,7 @@ export class UIController {
 
   #groundOptionsMarkup() {
     const { selected, options } = this.mapController.getGroundOptions();
-    return options.map((option) => `<option value="${escapeHtml(option.id)}"${option.id === selected ? " selected" : ""}>${escapeHtml(option.label)}</option>`).join("");
+    return options.map((option) => `<option value="${escapeHtml(option.id)}"${option.id === selected ? " selected" : ""}>${escapeHtml(optionName(option.label))}</option>`).join("");
   }
 
   /**
@@ -4333,8 +4359,8 @@ export class UIController {
       const available = capabilities.includes(element.dataset.requiresCapability);
       if (element.matches("button")) {
         element.disabled = !available;
-        if (available) element.removeAttribute("title");
-        else element.title = "Needs the ArcGIS engine (Map → Map engine).";
+        if (available) { element.removeAttribute("data-i18n-title"); element.removeAttribute("title"); }
+        else setLabel("shell:engine.needsArcgis", { defaultValue: "Needs the ArcGIS engine (Map → Map engine)." }, element, "title");
       } else {
         element.hidden = !available;
       }
@@ -4466,7 +4492,7 @@ export class UIController {
     this.#setOptionalPanelVisibility("intelligence-panel", settings.intelligencePanelVisible !== false, false);
     this.#setOptionalPanelVisibility("layers-panel", settings.layersPanelVisible !== false, false);
     this.#setOptionalPanelVisibility("observations-panel", settings.observationsPanelVisible === true, false);
-    document.querySelectorAll("[data-panel-top-nav]").forEach((button) => { button.textContent = settings.navigationLayout === "top" ? "Use side navigation" : "Use top navigation"; button.setAttribute("aria-pressed", String(settings.navigationLayout === "top")); });
+    document.querySelectorAll("[data-panel-top-nav]").forEach((button) => { if (settings.navigationLayout === "top") setLabel("shell:panel.sideNav", { defaultValue: "Use side navigation" }, button); else setLabel("shell:panel.topNav", { defaultValue: "Use top navigation" }, button); button.setAttribute("aria-pressed", String(settings.navigationLayout === "top")); });
     if (settings.navigationLayout === "top") {
       document.querySelectorAll(".sidebar__scroll > .panel").forEach((panel) => { panel.open = false; });
     }
@@ -4499,15 +4525,16 @@ export class UIController {
     }
     if (visible && !this.mobileMedia.matches) panel.open = true;
     document.querySelectorAll(`[data-sidebar-panel-toggle="${panelId}"]`).forEach((button) => {
-      const label = DOCKABLE_PANELS[panelId.replace(/-panel$/, "")] || panelId;
-      button.textContent = `${visible ? "Hide" : "Add"} ${label} panel`;
+      button.textContent = panelToggleText(panelId, visible);
       button.setAttribute("aria-pressed", String(visible));
     });
     if (!save) return;
     const setting = `${panelId.replace(/-panel$/, "")}PanelVisible`;
     const settings = { ...this.#readDisplaySettings(), [setting]: visible };
     localStorage.setItem(DISPLAY_SETTINGS_KEY, JSON.stringify(settings));
-    this.toast(`${visible ? "Added" : "Removed"} ${DOCKABLE_PANELS[panelId.replace(/-panel$/, "")] || ""} panel.`);
+    this.toast(visible
+      ? t("shell:panel.added", { defaultValue: "Added {{panel}} panel.", panel: panelName(panelId) })
+      : t("shell:panel.removed", { defaultValue: "Removed {{panel}} panel.", panel: panelName(panelId) }));
   }
 
   // Each language is named in itself ("Español"), so anyone can find their own.
@@ -4650,10 +4677,14 @@ export class UIController {
     document.body.style.removeProperty("--insights-overlay-width");
     const button = document.querySelector("#insights-expand");
     if (!button) return;
-    const label = expanded ? "Shrink Map Insight to a side panel" : "Expand Map Insight to full screen";
     button.setAttribute("aria-pressed", String(expanded));
-    button.setAttribute("aria-label", label);
-    button.title = expanded ? "Side panel" : "Full screen";
+    if (expanded) {
+      setLabel("shell:insight.shrink", { defaultValue: "Shrink Map Insight to a side panel" }, button, "aria-label");
+      setLabel("shell:insight.side", { defaultValue: "Side panel" }, button, "title");
+    } else {
+      setLabel("shell:insight.expand", { defaultValue: "Expand Map Insight to full screen" }, button, "aria-label");
+      setLabel("shell:insight.full", { defaultValue: "Full screen" }, button, "title");
+    }
   }
 
   #setInsightsOpen(open) {
@@ -4980,7 +5011,7 @@ export class UIController {
           });
           if (!layer) return;
           this.dialog.close();
-          this.toast(`${layer.title} added.`);
+          this.toast(t("shell:layer.added", { defaultValue: "{{name}} added.", name: layer.title }));
           await this.mapController.goToLayerOnInitialLoad(layer).catch(() => {});
           await onLayerAdded?.(layer);
         } catch (error) {
@@ -5097,7 +5128,7 @@ export class UIController {
   async #addFromCatalog(service) {
     const layer = await this.#addCatalogService(service);
     if (!layer) return null;
-    this.toast(`${service.title} added.`);
+    this.toast(t("shell:layer.added", { defaultValue: "{{name}} added.", name: service.title }));
     this.activateExampleGuide(service);
     return layer;
   }
@@ -5121,7 +5152,7 @@ export class UIController {
 
   /** Data › Add data from a link: detect the link's type, then use the loader GISMap has for it. */
   async #openLinkLoader(prefill = "") {
-    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.116.0-autosave");
+    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.124.0-main-screen");
     const fillAndRun = (url) => {
       const field = this.dialog.querySelector("[data-connection-url]");
       if (!field) return;
@@ -5183,7 +5214,7 @@ export class UIController {
         fillAndRun(url.replace(/\/collections(\/.*)?$/i, ""));
       },
       openStac: async (url) => {
-        const { openStacSearch } = await import("./stac-search-panel.js?v=0.116.0-autosave");
+        const { openStacSearch } = await import("./stac-search-panel.js?v=0.124.0-main-screen");
         openStacSearch(this, url);
       },
       openPmtiles: async (url) => {
@@ -5307,7 +5338,7 @@ export class UIController {
         const layerInfo = layers.find((item) => item.url === button.dataset.featureServiceLayer);
         try {
           const layer = await addLayer(layerInfo, button);
-          this.toast(`${layer.title} added.`);
+          this.toast(t("shell:layer.added", { defaultValue: "{{name}} added.", name: layer.title }));
         } catch (error) {
           this.error(error.message);
         }
@@ -5333,7 +5364,7 @@ export class UIController {
       addAllButton.textContent = failures.length ? "Retry failed layers" : "All layers added";
       addAllButton.disabled = failures.length === 0;
       if (added[0]) await this.mapController.goToLayerOnInitialLoad(added[0]).catch(() => {});
-      if (added.length) this.toast(`${added.length} layer${added.length === 1 ? "" : "s"} added.`);
+      if (added.length) this.toast(t("shell:layer.addedCount", { defaultValue_one: "{{count}} layer added.", defaultValue: "{{count}} layers added.", count: added.length }));
       if (failures.length) this.error(`Could not add: ${failures.join(", ")}.`);
     });
   }
@@ -5437,7 +5468,7 @@ export class UIController {
                 serviceType: button.dataset.serviceType,
               });
               button.textContent = "Added";
-              this.toast(`${layer.title} added.`);
+              this.toast(t("shell:layer.added", { defaultValue: "{{name}} added.", name: layer.title }));
               await this.mapController.goToLayerOnInitialLoad(layer).catch(() => {});
             } catch (error) {
               button.disabled = false;
@@ -6854,7 +6885,8 @@ export class UIController {
     // Manual tours do not start on their own, but viewers can still play them.
     play.hidden = chapters.length < 2;
     play.textContent = this.presentationState.atlasPlaying ? "❚❚" : "▶";
-    play.setAttribute("aria-label", this.presentationState.atlasPlaying ? "Pause tour" : "Play tour");
+    if (this.presentationState.atlasPlaying) setLabel("shell:tour.pauseTour", { defaultValue: "Pause tour" }, play, "aria-label");
+    else setLabel("shell:tour.playTour", { defaultValue: "Play tour" }, play, "aria-label");
     settings.hidden = this.sharedTourOnly;
     const contextButton = controls.querySelector("[data-mobile-briefing-context]");
     contextButton.disabled = !this.presentationState.selected;
@@ -6931,8 +6963,9 @@ export class UIController {
     button.className = "presentation-dock-button";
     button.dataset.presentationDock = "";
     const mobileSettings = this.mobileMedia.matches && this.utilityPresentationOpen;
-    button.setAttribute("aria-label", mobileSettings ? "Close presentation settings" : this.utilityPresentationOpen ? "Return to left panel" : "Open in right panel");
-    button.title = button.getAttribute("aria-label");
+    if (mobileSettings) setLabel("shell:tour.closeSettings", { defaultValue: "Close presentation settings" }, button, "aria-label", "title");
+    else if (this.utilityPresentationOpen) setLabel("shell:tour.undock", { defaultValue: "Return to left panel" }, button, "aria-label", "title");
+    else setLabel("shell:tour.dock", { defaultValue: "Open in right panel" }, button, "aria-label", "title");
     if (mobileSettings) button.textContent = "×";
     else button.innerHTML = dockIcon(this.utilityPresentationOpen ? "undock" : "dock");
     button.addEventListener("click", () => mobileSettings ? this.#closeUtilityTab("presentation") : this.#togglePresentationDock());
@@ -6953,22 +6986,22 @@ export class UIController {
     const presenting = Boolean(this.presentationState.atlasPresent);
     const showLinger = presentation.playbackMode !== "manual";
     const current = this.presentationState.atlasChapterIndex;
-    const menu = actionMenuMarkup("Tour options", `<button type="button" data-atlas-settings>Tour settings</button><button type="button" data-atlas-share data-bar-label="Share" ${chapters.length ? "" : "hidden"}>Share &amp; export</button><a href="./guides/tours/" target="_blank" rel="noopener">Tour tutorial</a>`);
+    const menu = actionMenuMarkup(t("shell:tour.options", { defaultValue: "Tour options" }), `<button type="button" data-atlas-settings data-i18n="shell:tour.settings">Tour settings</button><button type="button" data-i18n="shell:tour.share" data-atlas-share data-bar-label="Share" ${chapters.length ? "" : "hidden"}>Share &amp; export</button><a href="./guides/tours/" target="_blank" rel="noopener" data-i18n="shell:tour.tutorial">Tour tutorial</a>`);
     const title = presenting
-      ? `<h2>${escapeHtml(presentation.title || "Guided places")}</h2>`
-      : `<input data-atlas-title aria-label="Tour name" type="text" maxlength="80" value="${escapeHtml(presentation.title || "")}" placeholder="Name this tour" autocomplete="off">`;
-    const modeButton = `<button type="button" class="button--primary" data-atlas-mode data-bar-label="${presenting ? "Edit" : "Present"}">${presenting ? "Edit tour" : "Present"}</button>`;
-    const addButton = `<button type="button" class="${chapters.length ? "button--secondary" : "button--primary"}" data-atlas-capture>Add chapter</button>`;
+      ? `<h2>${escapeHtml(tourName(presentation.title) || t("shell:tour.guided", { defaultValue: "Guided places" }))}</h2>`
+      : `<input data-atlas-title aria-label="Tour name" data-i18n-aria-label="shell:tour.name" data-i18n-placeholder="shell:tour.nameHint" type="text" maxlength="80" value="${escapeHtml(tourName(presentation.title))}" placeholder="Name this tour" autocomplete="off">`;
+    const modeButton = `<button type="button" class="button--primary" data-atlas-mode data-bar-label="${presenting ? "Edit" : "Present"}">${escapeHtml(presenting ? t("shell:tour.edit", { defaultValue: "Edit tour" }) : t("shell:tour.present", { defaultValue: "Present" }))}</button>`;
+    const addButton = `<button type="button" class="${chapters.length ? "button--secondary" : "button--primary"}" data-atlas-capture data-i18n="shell:tour.add">Add chapter</button>`;
     const actions = presenting ? modeButton : chapters.length ? `${modeButton}${addButton}` : addButton;
     // Open on an empty tour, where there is room for it; after that, as the author left it.
     const guide = presenting ? "" : tourGuideMarkup({ open: this.tourGuideOpen ?? (!chapters.length && !this.mobileMedia.matches), request: this.tourGuideRequest });
     const row = (chapter, index) => {
-      const name = chapter.title || `Chapter ${index + 1}`;
-      const detail = [chapter.reverseAddress || chapter.body || "Saved map view", showLinger && chapter.lingerSeconds ? `${chapter.lingerSeconds}s` : ""].filter(Boolean).join(" · ");
-      const more = actionMenuMarkup(`More for ${name}`, `<button type="button" data-atlas-move="-1" data-index="${index}" ${index ? "" : "disabled"}>Move up</button><button type="button" data-atlas-move="1" data-index="${index}" ${index < chapters.length - 1 ? "" : "disabled"}>Move down</button><button type="button" data-atlas-delete="${index}">Delete chapter</button>`);
-      return `<article class="atlas-chapter"><button type="button" data-atlas-go="${index}"${current === index ? ' aria-current="step"' : ""}><span>${index + 1}</span><strong>${escapeHtml(name)}</strong><small title="${escapeHtml(detail)}">${escapeHtml(detail)}</small></button>${presenting ? "" : `<div><button type="button" data-atlas-rename="${index}" aria-label="Edit ${escapeHtml(name)}">Edit</button>${more}</div>`}</article>`;
+      const name = chapter.title || t("shell:tour.chapter", { defaultValue: "Chapter {{number}}", number: index + 1 });
+      const detail = [chapter.reverseAddress || chapter.body || t("shell:tour.savedView", { defaultValue: "Saved map view" }), showLinger && chapter.lingerSeconds ? `${chapter.lingerSeconds}s` : ""].filter(Boolean).join(" · ");
+      const more = actionMenuMarkup(t("shell:layer.more", { defaultValue: "More for {{name}}", name }), `<button type="button" data-atlas-move="-1" data-i18n="shell:tour.moveUp" data-index="${index}" ${index ? "" : "disabled"}>Move up</button><button type="button" data-atlas-move="1" data-i18n="shell:tour.moveDown" data-index="${index}" ${index < chapters.length - 1 ? "" : "disabled"}>Move down</button><button type="button" data-atlas-delete="${index}" data-i18n="shell:tour.delete">Delete chapter</button>`);
+      return `<article class="atlas-chapter"><button type="button" data-atlas-go="${index}"${current === index ? ' aria-current="step"' : ""}><span>${index + 1}</span><strong>${escapeHtml(name)}</strong><small title="${escapeHtml(detail)}">${escapeHtml(detail)}</small></button>${presenting ? "" : `<div><button type="button" data-atlas-rename="${index}" data-i18n="shell:tour.editShort" aria-label="${escapeHtml(t("shell:tour.editNamed", { defaultValue: "Edit {{name}}", name }))}">Edit</button>${more}</div>`}</article>`;
     };
-    root.innerHTML = `<section class="mode-dashboard mode-dashboard--atlas"><header><span class="eyebrow">Tour</span></header><div class="atlas-title-control">${title}${menu}</div>${chapters.length ? "" : '<p class="atlas-empty">Frame the first stop.</p>'}<div class="atlas-actions">${actions}</div>${chapters.length ? `<div class="mode-records">${chapters.map(row).join("")}</div>` : ""}${guide}</section>`;
+    root.innerHTML = `<section class="mode-dashboard mode-dashboard--atlas"><header><span class="eyebrow" data-i18n="shell:tour.title">Tour</span></header><div class="atlas-title-control">${title}${menu}</div>${chapters.length ? "" : '<p class="atlas-empty" data-i18n="shell:tour.empty">Frame the first stop.</p>'}<div class="atlas-actions">${actions}</div>${chapters.length ? `<div class="mode-records">${chapters.map(row).join("")}</div>` : ""}${guide}</section>`;
     this.#addPresentationDockControl(root);
     bindActionMenus(root);
     bindTourGuide(root, {
@@ -6976,8 +7009,8 @@ export class UIController {
       onRequest: (text) => { this.tourGuideRequest = text; },
       onAssistant: (request) => this.openAssistant(request),
       onCopy: async (prompt) => {
-        try { await navigator.clipboard.writeText(prompt); this.toast("AI prompt copied. Paste it into your AI chat."); }
-        catch { this.error("The prompt could not be copied. Open “Read the AI prompt” and copy it from there."); }
+        try { await navigator.clipboard.writeText(prompt); this.toast(t("shell:guide.copied", { defaultValue: "AI prompt copied. Paste it into your AI chat." })); }
+        catch { this.error(t("shell:guide.copyFailed", { defaultValue: "The prompt could not be copied. Open “Read the AI prompt” and copy it from there." })); }
       },
     });
     root.querySelector("[data-atlas-mode]")?.addEventListener("click", async () => {
@@ -7778,7 +7811,7 @@ export class UIController {
     const address = await this.mapController.reverseGeocode({ longitude, latitude });
     const next = [...chapters, {
       id: crypto.randomUUID?.() || `chapter-${Date.now()}`,
-      title: `Chapter ${chapters.length + 1}`,
+      title: t("shell:tour.chapter", { defaultValue: "Chapter {{number}}", number: chapters.length + 1 }),
       body: "",
       mediaUrl: "",
       reverseAddress: address?.address || "",
@@ -7870,18 +7903,18 @@ export class UIController {
     }
     const addressOutput = this.dialog.querySelector("#atlas-reverse-address");
     if (!addressOutput) return;
-    addressOutput.textContent = addressLabel || "Finding the place at the center of this view…";
+    addressOutput.textContent = addressLabel || t("shell:chapter.findingPlace", { defaultValue: "Finding the place at the center of this view…" });
     const [longitude, latitude] = editingState.center || this.mapController.getViewState().center || [];
     const address = addressLabel ? { address: addressLabel } : await this.mapController.reverseGeocode({ longitude, latitude });
     if (!this.dialog.open || !this.dialog.querySelector("#atlas-reverse-address")) return;
     const locationDetails = address?.address || "";
-    addressOutput.textContent = locationDetails || "No street address was found for this view.";
+    addressOutput.textContent = locationDetails || t("shell:chapter.noAddress", { defaultValue: "No street address was found for this view." });
     addressOutput.dataset.address = locationDetails;
     if (useAddressAsTitle && locationDetails) {
       const titleInput = this.dialog.querySelector("#atlas-editor-title");
       const currentTitle = titleInput?.value.trim() || "";
       const previousLocationTitle = titleInput?.dataset.locationTitle || "";
-      if (titleInput && (!currentTitle || /^Chapter\s+\d+$/i.test(currentTitle) || currentTitle === previousLocationTitle)) {
+      if (titleInput && (!currentTitle || /^(Chapter|Capítulo)\s+\d+$/i.test(currentTitle) || currentTitle === previousLocationTitle)) {
         titleInput.value = locationDetails;
         titleInput.dataset.locationTitle = locationDetails;
       }
@@ -7898,21 +7931,21 @@ export class UIController {
     const layerChoices = this.mapController.getLayers().map((layer) => {
       const key = this.#atlasLayerKey(layer);
       const checked = visibility.has(key) ? visibility.get(key) : chapter.visibleLayerIds ? chapter.visibleLayerIds.includes(layer.uid) : layer.visible;
-      return `<label class="atlas-layer-choice"><input type="checkbox" data-atlas-layer-key="${escapeHtml(key)}"${checked ? " checked" : ""} /><span>${escapeHtml(layer.title || "Untitled layer")}</span></label>`;
-    }).join("") || `<p class="form-note">This project has no operational layers. The basemap and camera will still be saved.</p>`;
+      return `<label class="atlas-layer-choice"><input type="checkbox" data-atlas-layer-key="${escapeHtml(key)}"${checked ? " checked" : ""} /><span>${escapeHtml(layer.title || t("shell:chapter.untitledLayer", { defaultValue: "Untitled layer" }))}</span></label>`;
+    }).join("") || `<p class="form-note" data-i18n="shell:chapter.noLayers">This project has no operational layers. The basemap and camera will still be saved.</p>`;
     this.openDialog({
-      eyebrow: "Tour",
-      title: "Edit chapter",
+      eyebrow: t("shell:tour.title", { defaultValue: "Tour" }),
+      title: t("shell:chapter.editTitle", { defaultValue: "Edit chapter" }),
       presentationSheet: true,
-      content: `<section class="atlas-geocoder"><label class="field"><span>Zoom to a place or address</span><div class="atlas-geocoder__search"><input id="atlas-place-query" type="search" placeholder="Address, place, or longitude, latitude" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="atlas-place-results" aria-expanded="false" /><button id="atlas-place-search" type="button">Find</button></div></label><div id="atlas-place-results" class="atlas-place-results" role="listbox" aria-label="Place suggestions" hidden></div><div class="atlas-reverse-place"><span>Center of view</span><output id="atlas-reverse-address" data-address="${escapeHtml(chapter.reverseAddress || "")}">${escapeHtml(chapter.reverseAddress || "Finding address…")}</output><button id="atlas-use-current-view" type="button">Use current map view</button></div></section><label class="field"><span>Title</span><input id="atlas-editor-title" value="${escapeHtml(chapter.title || "")}" /></label><details class="atlas-chapter-advanced"${this.mobileMedia.matches ? "" : " open"}><summary>More chapter options</summary><div class="atlas-chapter-advanced__content"><label class="field"><span>Description <small>Shown in the lower-right card during the tour</small></span><textarea id="atlas-chapter-body" rows="4">${escapeHtml(chapter.body || "")}</textarea></label><label class="field"><span>Image URL <small>Optional public http(s) image</small></span><input id="atlas-chapter-media" type="url" inputmode="url" placeholder="https://example.com/photo.jpg" value="${escapeHtml(chapter.mediaUrl || "")}" /></label><fieldset class="atlas-camera-fields"><legend>Exact camera</legend><label>Longitude<input id="atlas-camera-longitude" type="number" step="0.000001" value="${escapeHtml(geographicPosition.longitude ?? "")}" /></label><label>Latitude<input id="atlas-camera-latitude" type="number" step="0.000001" value="${escapeHtml(geographicPosition.latitude ?? "")}" /></label><label>Altitude (m)<input id="atlas-camera-altitude" type="number" step="0.1" value="${escapeHtml(geographicPosition.altitude ?? "")}" /></label><label>Heading / angle<input id="atlas-camera-heading" type="number" min="0" max="360" step="0.1" value="${escapeHtml(this.atlasEditingViewState.camera?.heading ?? this.atlasEditingViewState.heading ?? 0)}" /></label><label>Tilt<input id="atlas-camera-tilt" type="number" min="0" max="179" step="0.1" value="${escapeHtml(this.atlasEditingViewState.camera?.tilt ?? this.atlasEditingViewState.tilt ?? 0)}" /></label></fieldset><div class="field-grid"><label class="field"><span>Basemap</span><select id="atlas-chapter-basemap">${basemapOptions}</select></label><label class="field"><span>Linger (seconds) <small>Auto playback only</small></span><input id="atlas-chapter-linger" type="number" min="1" max="120" step="1" value="${Number(chapter.lingerSeconds) || 4}" /></label><label class="field"><span>Camera transition</span><select id="atlas-chapter-transition"><option value="smooth"${chapter.transitionMode !== "instant" ? " selected" : ""}>Smooth camera move</option><option value="instant"${chapter.transitionMode === "instant" ? " selected" : ""}>Cut instantly</option></select></label></div><fieldset class="atlas-layer-fields"><legend>Layers in this chapter</legend>${layerChoices}</fieldset></div></details>`,
-      actions: [{ label: "Save chapter", primary: true, handler: () => {
+      content: `<section class="atlas-geocoder"><label class="field"><span data-i18n="shell:chapter.zoomTo">Zoom to a place or address</span><div class="atlas-geocoder__search"><input id="atlas-place-query" type="search" placeholder="Address, place, or longitude, latitude" data-i18n-placeholder="shell:chapter.placeHint" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="atlas-place-results" aria-expanded="false" /><button id="atlas-place-search" type="button" data-i18n="shell:chapter.find">Find</button></div></label><div id="atlas-place-results" class="atlas-place-results" role="listbox" aria-label="Place suggestions" data-i18n-aria-label="workspace:places.suggestions" hidden></div><div class="atlas-reverse-place"><span data-i18n="shell:chapter.center">Center of view</span><output id="atlas-reverse-address" data-address="${escapeHtml(chapter.reverseAddress || "")}">${escapeHtml(chapter.reverseAddress || t("shell:chapter.finding", { defaultValue: "Finding address…" }))}</output><button id="atlas-use-current-view" type="button" data-i18n="shell:chapter.useView">Use current map view</button></div></section><label class="field"><span data-i18n="shell:chapter.title">Title</span><input id="atlas-editor-title" value="${escapeHtml(chapter.title || "")}" /></label><details class="atlas-chapter-advanced"${this.mobileMedia.matches ? "" : " open"}><summary data-i18n="shell:chapter.more">More chapter options</summary><div class="atlas-chapter-advanced__content"><label class="field"><span><span data-i18n="shell:chapter.description">Description</span> <small data-i18n="shell:chapter.descriptionHelp">Shown in the lower-right card during the tour</small></span><textarea id="atlas-chapter-body" rows="4">${escapeHtml(chapter.body || "")}</textarea></label><label class="field"><span><span data-i18n="shell:chapter.image">Image URL</span> <small data-i18n="shell:chapter.imageHelp">Optional public http(s) image</small></span><input id="atlas-chapter-media" type="url" inputmode="url" placeholder="https://example.com/photo.jpg" value="${escapeHtml(chapter.mediaUrl || "")}" /></label><fieldset class="atlas-camera-fields"><legend data-i18n="shell:chapter.camera">Exact camera</legend><label><span data-i18n="shell:chapter.longitude">Longitude</span><input id="atlas-camera-longitude" type="number" step="0.000001" value="${escapeHtml(geographicPosition.longitude ?? "")}" /></label><label><span data-i18n="shell:chapter.latitude">Latitude</span><input id="atlas-camera-latitude" type="number" step="0.000001" value="${escapeHtml(geographicPosition.latitude ?? "")}" /></label><label><span data-i18n="shell:chapter.altitude">Altitude (m)</span><input id="atlas-camera-altitude" type="number" step="0.1" value="${escapeHtml(geographicPosition.altitude ?? "")}" /></label><label><span data-i18n="shell:chapter.heading">Heading / angle</span><input id="atlas-camera-heading" type="number" min="0" max="360" step="0.1" value="${escapeHtml(this.atlasEditingViewState.camera?.heading ?? this.atlasEditingViewState.heading ?? 0)}" /></label><label><span data-i18n="shell:chapter.tilt">Tilt</span><input id="atlas-camera-tilt" type="number" min="0" max="179" step="0.1" value="${escapeHtml(this.atlasEditingViewState.camera?.tilt ?? this.atlasEditingViewState.tilt ?? 0)}" /></label></fieldset><div class="field-grid"><label class="field"><span data-i18n="workspace:layers.basemap">Basemap</span><select id="atlas-chapter-basemap">${basemapOptions}</select></label><label class="field"><span><span data-i18n="shell:chapter.linger">Linger (seconds)</span> <small data-i18n="shell:chapter.lingerHelp">Auto playback only</small></span><input id="atlas-chapter-linger" type="number" min="1" max="120" step="1" value="${Number(chapter.lingerSeconds) || 4}" /></label><label class="field"><span data-i18n="shell:chapter.transition">Camera transition</span><select id="atlas-chapter-transition"><option data-i18n="shell:chapter.smooth" value="smooth"${chapter.transitionMode !== "instant" ? " selected" : ""}>Smooth camera move</option><option data-i18n="shell:chapter.cut" value="instant"${chapter.transitionMode === "instant" ? " selected" : ""}>Cut instantly</option></select></label></div><fieldset class="atlas-layer-fields"><legend data-i18n="shell:chapter.layers">Layers in this chapter</legend>${layerChoices}</fieldset></div></details>`,
+      actions: [{ label: t("shell:chapter.save", { defaultValue: "Save chapter" }), primary: true, handler: () => {
         const mediaUrl = this.dialog.querySelector("#atlas-chapter-media").value.trim();
-        if (mediaUrl && !/^https?:\/\//i.test(mediaUrl)) return this.error("Use a full http or https image URL.");
+        if (mediaUrl && !/^https?:\/\//i.test(mediaUrl)) return this.error(t("shell:chapter.imageError", { defaultValue: "Use a full http or https image URL." }));
         const lingerSeconds = Math.min(120, Math.max(1, Number(this.dialog.querySelector("#atlas-chapter-linger").value) || 4));
         const layerVisibility = [...this.dialog.querySelectorAll("[data-atlas-layer-key]")].map((input) => ({ key: input.dataset.atlasLayerKey, visible: input.checked }));
         const next = chapters.map((item, itemIndex) => itemIndex === index ? {
           ...item,
-          title: this.dialog.querySelector("#atlas-editor-title").value.trim() || `Chapter ${index + 1}`,
+          title: this.dialog.querySelector("#atlas-editor-title").value.trim() || t("shell:tour.chapter", { defaultValue: "Chapter {{number}}", number: index + 1 }),
           body: this.dialog.querySelector("#atlas-chapter-body").value.trim(),
           mediaUrl,
           reverseAddress: this.dialog.querySelector("#atlas-reverse-address").dataset.address || "",
@@ -7950,13 +7983,13 @@ export class UIController {
       const requestId = ++searchRequestId;
       resultsElement.hidden = false;
       queryInput.setAttribute("aria-expanded", "true");
-      if (fromSubmit) resultsElement.innerHTML = `<div class="loading-row"><span></span> Searching…</div>`;
+      if (fromSubmit) resultsElement.innerHTML = `<div class="loading-row"><span></span> ${escapeHtml(t("shell:chapter.searching", { defaultValue: "Searching…" }))}</div>`;
       try {
         const results = await this.mapController.search(query);
         if (requestId !== searchRequestId || queryInput.value.trim() !== query) return;
         searchResults = results;
         searchSelection = fromSubmit && results.length === 1 ? 0 : -1;
-        resultsElement.innerHTML = results.length ? results.map((result, resultIndex) => `<button type="button" role="option" data-atlas-place-result="${resultIndex}" aria-selected="${resultIndex === searchSelection}">${escapeHtml(result.label)}</button>`).join("") : `<p>No matching places found.</p>`;
+        resultsElement.innerHTML = results.length ? results.map((result, resultIndex) => `<button type="button" role="option" data-atlas-place-result="${resultIndex}" aria-selected="${resultIndex === searchSelection}">${escapeHtml(result.label)}</button>`).join("") : `<p data-i18n="shell:chapter.noPlaces">No matching places found.</p>`;
         resultsElement.querySelectorAll("[data-atlas-place-result]").forEach((button) => button.addEventListener("click", () => void selectResult(Number(button.dataset.atlasPlaceResult))));
         if (fromSubmit && results.length === 1) await selectResult(0);
       } catch (error) {
@@ -8022,8 +8055,8 @@ export class UIController {
     const overlay = document.querySelector("#atlas-chapter-overlay");
     if (!overlay || !chapter || index < 0) return;
     this.presentationState.atlasChapterIndex = index;
-    document.querySelector("#atlas-chapter-position").textContent = `Chapter ${index + 1} of ${chapters.length}`;
-    document.querySelector("#atlas-chapter-title").textContent = chapter.title || `Chapter ${index + 1}`;
+    document.querySelector("#atlas-chapter-position").textContent = t("shell:tour.chapterOf", { defaultValue: "Chapter {{number}} of {{total}}", number: index + 1, total: chapters.length });
+    document.querySelector("#atlas-chapter-title").textContent = chapter.title || t("shell:tour.chapter", { defaultValue: "Chapter {{number}}", number: index + 1 });
     const mapsLink = document.querySelector("#atlas-chapter-google-maps");
     const mapsUrl = googleMapsLinkForChapter(chapter);
     mapsLink.hidden = !mapsUrl;
@@ -8036,7 +8069,7 @@ export class UIController {
     const hasImage = /^https?:\/\//i.test(chapter.mediaUrl || "");
     image.hidden = !hasImage;
     image.src = hasImage ? chapter.mediaUrl : "";
-    image.alt = hasImage ? `${chapter.title || `Chapter ${index + 1}`} illustration` : "";
+    image.alt = hasImage ? t("shell:tour.illustration", { defaultValue: "{{name}} illustration", name: chapter.title || t("shell:tour.chapter", { defaultValue: "Chapter {{number}}", number: index + 1 }) }) : "";
     image.onerror = () => { image.hidden = true; };
     message.hidden = !chapter.body;
     description.hidden = !chapter.body && !hasImage;
@@ -8047,7 +8080,8 @@ export class UIController {
     if (exit) exit.hidden = this.sharedTourOnly;
     // Manual tours do not start on their own, but viewers can still play them.
     play.hidden = chapters.length < 2;
-    play.setAttribute("aria-label", this.presentationState.atlasPlaying ? "Stop tour" : "Play tour");
+    if (this.presentationState.atlasPlaying) setLabel("shell:tour.stopTour", { defaultValue: "Stop tour" }, play, "aria-label");
+    else setLabel("shell:tour.playTour", { defaultValue: "Play tour" }, play, "aria-label");
     play.innerHTML = this.presentationState.atlasPlaying ? "■ <span>Stop</span>" : "▶ <span>Play</span>";
     overlay.hidden = false;
   }
@@ -8081,7 +8115,7 @@ export class UIController {
     this.presentationState.atlasPlaying = false;
     this.#renderPresentationDashboard(this.projectManager.current.presentation || {});
     const play = document.querySelector("#atlas-chapter-play");
-    if (play) { play.setAttribute("aria-label", "Play tour"); play.innerHTML = "▶ <span>Play</span>"; }
+    if (play) { setLabel("shell:tour.playTour", { defaultValue: "Play tour" }, play, "aria-label"); play.innerHTML = '▶ <span data-i18n="shell:tour.play">Play</span>'; }
   }
 
   #exitAtlasTour() {
@@ -8115,7 +8149,7 @@ export class UIController {
     const startIndex = Number.isInteger(this.presentationState.atlasChapterIndex) ? this.presentationState.atlasChapterIndex : 0;
     this.#playAtlasStory(chapters, startIndex);
     const play = document.querySelector("#atlas-chapter-play");
-    if (play) { play.setAttribute("aria-label", "Stop tour"); play.innerHTML = "■ <span>Stop</span>"; }
+    if (play) { setLabel("shell:tour.stopTour", { defaultValue: "Stop tour" }, play, "aria-label"); play.innerHTML = '■ <span data-i18n="shell:tour.stop">Stop</span>'; }
   }
 
   #atlasSettingsDialog() {
@@ -9040,7 +9074,7 @@ export class UIController {
   /** Dashboard Studio (js/dashboard/) loads only when it is first opened. */
   async #openDashboardStudio(intent = "start", shared = null) {
     try {
-      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.123.1-language-news");
+      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.124.0-main-screen");
       await openDashboardStudio({ mapController: this.mapController, projectManager: this.projectManager, events: this.events, intent, shared, share: (parts) => this.#shareDashboard(parts), addData: (action) => {
         // A dialog docked beside the map would open behind the studio.
         if (this.dialog.open) this.dialog.close();
@@ -9218,7 +9252,7 @@ export class UIController {
     if (this.utilityPresentationOpen) this.#syncUtilityPanel("presentation");
     this.#setSidebarCollapsed(false);
     this.events.publish("mobile:workflow-route", { route: "tours" });
-    this.toast(returningToTour ? "Guided tour opened." : "Guided tours ready. Add a chapter to begin.");
+    this.toast(returningToTour ? t("shell:tour.opened", { defaultValue: "Guided tour opened." }) : t("shell:tour.ready", { defaultValue: "Guided tours ready. Add a chapter to begin." }));
   }
 
   /** Field notes from the phone's More screen (and any caller outside the menus). */
@@ -9792,7 +9826,7 @@ export class UIController {
         }
         if (layer.type === "splat") { this.toast(`${layer.title} added in the middle of the map. Open Style to place, turn and size it.`); await this.#goToCapture(layer); continue; }
         if (layer.type === "pointcloud" || layer.type === "model") { this.toast(`${layer.title} added in 3D. Tilt the map to see it.`); await this.mapController.goToLayer(layer).catch(() => {}); continue; }
-        this.toast(result?.truncated ? `Showing the first ${result.limit} features; SQL can query the full source.` : `${layer.title} added.`);
+        this.toast(result?.truncated ? `Showing the first ${result.limit} features; SQL can query the full source.` : t("shell:layer.added", { defaultValue: "{{name}} added.", name: layer.title }));
         await this.mapController.goToLayerOnInitialLoad(layer).catch(() => {});
       } catch (error) {
         this.error(`${file.name}: ${error.message}`);
@@ -10079,20 +10113,20 @@ export class UIController {
     layerCount.hidden = !layers.length;
     const container = document.querySelector("#layers-list");
     const exampleGuide = this.activeExampleGuide;
-    const guide = exampleGuide ? `<section class="example-guide" aria-label="Example tutorial"><div><span class="eyebrow">Example loaded</span><strong>${escapeHtml(exampleGuide.title || "Explore this map")}</strong><p>${escapeHtml(exampleGuide.summary || "See how the data, map symbols, and controls fit together.")}</p></div><button type="button" data-example-guide>Start tutorial</button><button type="button" class="example-guide__close" data-example-guide-close aria-label="Close the tutorial card" title="Close">×</button></section>` : "";
+    const guide = exampleGuide ? `<section class="example-guide" aria-label="Example tutorial" data-i18n-aria-label="shell:example.label"><div><span class="eyebrow" data-i18n="shell:example.loaded">Example loaded</span><strong>${escapeHtml(exampleGuide.title || t("shell:example.explore", { defaultValue: "Explore this map" }))}</strong><p>${escapeHtml(exampleGuide.summary || t("shell:example.summary", { defaultValue: "See how the data, map symbols, and controls fit together." }))}</p></div><button type="button" data-example-guide data-i18n="shell:example.start">Start tutorial</button><button type="button" class="example-guide__close" data-example-guide-close aria-label="Close the tutorial card" title="Close" data-i18n-aria-label="shell:example.close" data-i18n-title="shell:window.close">×</button></section>` : "";
     container.innerHTML = layers.length
       ? `${guide}${layers.map((layer) => {
         const config = this.mapController.getLayerConfig(layer);
         const scaleMessage = this.#layerScaleMessage(layer);
         // How current the source is, from the service's own edit dates.
         const edited = this.mapController.layerMetadata?.(layer)?.dataLastEditDate;
-        const dataDate = edited ? new Date(edited).toLocaleDateString(undefined, { year: "numeric", month: "short" }) : "";
-        const more = actionMenuMarkup(`More for ${layer.title || "this layer"}`, `${layer.queryable && this.mapController.getCapabilities().includes("deck-3d") ? '<button data-layer-action="view3d" title="Show this layer as 3D columns, hexagons, squares or arcs">3D view</button>' : ""}<button data-layer-action="filter" title="Show only matching features on the map">Filter map</button>${layer.queryable || config.sourceType === "geoparquet" ? '<button data-layer-action="query-duckdb" title="Query, join or run spatial analysis on a copy of this layer">Query data</button>' : ''}${layer.queryable ? '<button data-layer-action="chart" title="Chart this layer in a panel linked to the map">Chart</button>' : ""}${layer.queryable ? '<button data-layer-action="flow" title="Make a flow graphic from this layer’s origin and destination fields">Flow graphic</button>' : ""}${layer.queryable && /point/i.test(layer.geometryType || "") ? '<button data-layer-action="hexbin" title="Summarise these points in hexagons: counts, density or a field\'s statistics">Hexagon map</button>' : ""}${layer.queryable && /polygon/i.test(layer.geometryType || "") && numericLayerFields(layer).length ? '<button data-layer-action="random-points" title="Place random points inside each polygon from a numeric field, such as one per 100 people">Random points</button>' : ""}${layer.queryable ? '<button data-layer-action="labels" title="Label features from their fields, a template or fixed text">Labels</button>' : ""}${layer.queryable ? '<button data-layer-action="working-filter" title="Save the features the filter shows as a new layer">Save filtered layer</button>' : ""}<button data-layer-action="source" title="Inspect this data source and open its publisher page">Source</button><button data-layer-action="refresh">Refresh</button><button data-layer-action="advanced-style" title="3D, animation, below ground, filter and saved styles">Advanced style</button><hr /><button data-layer-action="remove">Remove layer</button>`, { className: "layer-card__more" });
+        const dataDate = edited ? new Date(edited).toLocaleDateString(formatLocale(), { year: "numeric", month: "short" }) : "";
+        const more = actionMenuMarkup(t("shell:layer.more", { defaultValue: "More for {{name}}", name: layer.title || t("shell:layer.this", { defaultValue: "this layer" }) }), `${layer.queryable && this.mapController.getCapabilities().includes("deck-3d") ? '<button data-layer-action="view3d" title="Show this layer as 3D columns, hexagons, squares or arcs" data-i18n-title="shell:layer.view3dHelp" data-i18n="shell:layer.view3d">3D view</button>' : ""}<button data-layer-action="filter" title="Show only matching features on the map" data-i18n-title="shell:layer.filterHelp" data-i18n="shell:layer.filter">Filter map</button>${layer.queryable || config.sourceType === "geoparquet" ? '<button data-layer-action="query-duckdb" title="Query, join or run spatial analysis on a copy of this layer" data-i18n-title="shell:layer.queryHelp" data-i18n="shell:tools.query">Query data</button>' : ''}${layer.queryable ? '<button data-layer-action="chart" title="Chart this layer in a panel linked to the map" data-i18n-title="shell:layer.chartHelp" data-i18n="shell:layer.chart">Chart</button>' : ""}${layer.queryable ? '<button data-layer-action="flow" title="Make a flow graphic from this layer’s origin and destination fields" data-i18n-title="shell:layer.flowHelp" data-i18n="shell:layer.flow">Flow graphic</button>' : ""}${layer.queryable && /point/i.test(layer.geometryType || "") ? '<button data-layer-action="hexbin" title="Summarise these points in hexagons: counts, density or a field’s statistics" data-i18n-title="shell:layer.hexagonHelp" data-i18n="shell:layer.hexagon">Hexagon map</button>' : ""}${layer.queryable && /polygon/i.test(layer.geometryType || "") && numericLayerFields(layer).length ? '<button data-layer-action="random-points" title="Place random points inside each polygon from a numeric field, such as one per 100 people" data-i18n-title="shell:layer.randomHelp" data-i18n="shell:layer.random">Random points</button>' : ""}${layer.queryable ? '<button data-layer-action="labels" title="Label features from their fields, a template or fixed text" data-i18n-title="shell:layer.labelsHelp" data-i18n="shell:layer.labels">Labels</button>' : ""}${layer.queryable ? '<button data-layer-action="working-filter" title="Save the features the filter shows as a new layer" data-i18n-title="shell:layer.saveFilteredHelp" data-i18n="shell:layer.saveFiltered">Save filtered layer</button>' : ""}<button data-layer-action="source" title="Inspect this data source and open its publisher page" data-i18n-title="shell:layer.sourceHelp" data-i18n="shell:layer.source">Source</button><button data-layer-action="refresh" data-i18n="shell:layer.refresh">Refresh</button><button data-layer-action="advanced-style" title="3D, animation, below ground, filter and saved styles" data-i18n-title="shell:layer.advancedHelp" data-i18n="shell:layer.advanced">Advanced style</button><hr /><button data-layer-action="remove" data-i18n="shell:layer.remove">Remove layer</button>`, { className: "layer-card__more" });
         return `<article class="layer-card" data-layer-uid="${escapeHtml(layer.uid)}">
-          <div class="layer-card__head"><label class="layer-toggle"><input type="checkbox" data-layer-visible ${layer.visible ? "checked" : ""} /><span></span></label><div><button type="button" class="layer-card__title" data-layer-action="style" title="Style ${escapeHtml(layer.title)}">${escapeHtml(layer.title)}</button><small>${escapeHtml(config.sourceType === "geoparquet" ? "GeoParquet" : FILE_FORMAT_LABELS[config.sourceType] || (config.sourceType === "splat" ? "Photographic capture" : config.sourceType))}${config.workingDataset ? ` · Temporary · ${config.workingDataset.complete === false ? "Incomplete" : "Complete"}` : ""}${config.definitionExpression ? " · Filtered" : ""}${config.refreshInterval ? ` · ${config.refreshInterval}m refresh` : ""}${dataDate ? ` · <span title="When the publisher last edited the data">Data ${escapeHtml(dataDate)}</span>` : ""}</small>${config.sourceType === "splat" && layer.scene3dInfo ? `<small class="layer-card__placement">${escapeHtml(describePlacement(layer.scene3dInfo.match))}</small>` : ""}</div>${more}</div>
-          <div class="layer-scale-note" data-layer-scale-note ${scaleMessage ? "" : "hidden"}><span data-scale-text>${escapeHtml(scaleMessage || "")}</span><button type="button" data-layer-action="ignore-scale" title="Draw this layer at every zoom level">Show anyway</button></div>
-          <label class="opacity-row"><span>Opacity</span><input data-layer-opacity type="range" min="0" max="1" step="0.05" value="${layer.opacity}" /><output>${Math.round(layer.opacity * 100)}%</output></label>
-          <div class="layer-card__actions layer-card__primary"><button data-layer-action="zoom">Zoom</button>${this.mapController.getQueryableLayer(layer.uid)?.queryable ? '<button data-layer-action="table">Table</button>' : ""}<button data-layer-action="style">Style</button>${config.workingDataset ? '<button data-layer-action="working-save">Save GeoJSON</button>' : ""}</div>
+          <div class="layer-card__head"><label class="layer-toggle"><input type="checkbox" data-layer-visible ${layer.visible ? "checked" : ""} /><span></span></label><div><button type="button" class="layer-card__title" data-layer-action="style" title="${escapeHtml(t("shell:layer.styleNamed", { defaultValue: "Style {{name}}", name: layer.title }))}">${escapeHtml(layer.title)}</button><small>${escapeHtml(config.sourceType === "geoparquet" ? "GeoParquet" : FILE_FORMAT_LABELS[config.sourceType] || (config.sourceType === "splat" ? t("shell:layer.capture", { defaultValue: "Photographic capture" }) : config.sourceType === "feature" ? t("shell:layer.feature", { defaultValue: "Feature" }) : config.sourceType))}${config.workingDataset ? ` · ${t("shell:layer.temporary", { defaultValue: "Temporary" })} · ${config.workingDataset.complete === false ? t("shell:layer.incomplete", { defaultValue: "Incomplete" }) : t("shell:layer.complete", { defaultValue: "Complete" })}` : ""}${config.definitionExpression ? ` · ${t("shell:layer.filtered", { defaultValue: "Filtered" })}` : ""}${config.refreshInterval ? ` · ${t("shell:layer.refreshEvery", { defaultValue: "{{minutes}}m refresh", minutes: config.refreshInterval })}` : ""}${dataDate ? ` · <span title="When the publisher last edited the data" data-i18n-title="shell:layer.dataDateHelp">${escapeHtml(t("shell:layer.dataDate", { defaultValue: "Data {{date}}", date: dataDate }))}</span>` : ""}</small>${config.sourceType === "splat" && layer.scene3dInfo ? `<small class="layer-card__placement">${escapeHtml(describePlacement(layer.scene3dInfo.match))}</small>` : ""}</div>${more}</div>
+          <div class="layer-scale-note" data-layer-scale-note ${scaleMessage ? "" : "hidden"}><span data-scale-text>${escapeHtml(scaleMessage || "")}</span><button type="button" data-layer-action="ignore-scale" title="Draw this layer at every zoom level" data-i18n-title="shell:layer.showAnywayHelp" data-i18n="shell:layer.showAnyway">Show anyway</button></div>
+          <label class="opacity-row"><span data-i18n="shell:layer.opacity">Opacity</span><input data-layer-opacity type="range" min="0" max="1" step="0.05" value="${layer.opacity}" /><output>${Math.round(layer.opacity * 100)}%</output></label>
+          <div class="layer-card__actions layer-card__primary"><button data-layer-action="zoom" data-i18n="shell:layer.zoom">Zoom</button>${this.mapController.getQueryableLayer(layer.uid)?.queryable ? '<button data-layer-action="table" data-i18n="shell:layer.table">Table</button>' : ""}<button data-layer-action="style" data-i18n="shell:layer.style">Style</button>${config.workingDataset ? '<button data-layer-action="working-save" data-i18n="shell:layer.saveGeojson">Save GeoJSON</button>' : ""}</div>
         </article>`;
       }).join("")}`
       : '<div class="empty-state empty-state--layers"><p data-i18n="workspace:layers.empty">No layers yet. Add data to start.</p><div class="empty-state__actions"><button type="button" class="button--primary" data-empty-action="data-link" data-i18n="workspace:layers.addData">Add data</button><button type="button" class="button--secondary" data-empty-action="data-popular" data-i18n="workspace:layers.tryExample">Try an example</button></div></div>';
@@ -10136,7 +10170,7 @@ export class UIController {
           // Saved with the project and carried in share links.
           this.mapController.ignoreScaleRange(uid, true);
           this.#updateLayerScaleIndicators();
-          this.toast(`${layer?.title || "The layer"} now draws at every zoom level.`);
+          this.toast(t("shell:layer.nowAlways", { defaultValue: "{{name}} now draws at every zoom level.", name: layer?.title || t("shell:tools.layer", { defaultValue: "Layer" }) }));
           break;
         case "zoom": {
           const zoomed = layer ? await this.mapController.goToLayer(layer) : false;
@@ -11070,8 +11104,10 @@ export class UIController {
     const overlay = document.querySelector("#insights-overlay");
     overlay.setAttribute("aria-busy", "false");
     if (results.length) {
-      document.querySelector("#insights-title").textContent =
-        results.length === 1 ? results[0].layerTitle : `${results.length} features`;
+      const insightsTitle = document.querySelector("#insights-title");
+      insightsTitle.removeAttribute("data-i18n");
+      insightsTitle.textContent =
+        results.length === 1 ? results[0].layerTitle : t("shell:insight.features", { defaultValue: "{{count}} features", count: results.length });
       const orbitalGlobe = document.querySelector("#app")?.dataset.applicationLayout === "globe" && !this.mobileMedia.matches;
       if (orbitalGlobe) {
         const intelligence = document.querySelector("#intelligence-content");
@@ -11686,7 +11722,7 @@ export class UIController {
     this.dialog.classList.remove("app-dialog--docked", "app-dialog--presentation-sheet", "app-dialog--floating");
     if (remainsDocked) this.dialog.classList.add("app-dialog--docked");
     this.dialog.classList.toggle("app-dialog--presentation-sheet", presentationSheet);
-    document.querySelector("#dialog-dock").setAttribute("aria-label", "Move dialog to the right panel");
+    setLabel("shell:window.dock", { defaultValue: "Move dialog to the right panel" }, document.querySelector("#dialog-dock"), "aria-label");
     document.querySelector("#dialog-dock").innerHTML = dockIcon("dock");
     document.querySelector("#dialog-eyebrow").textContent = eyebrow;
     document.querySelector("#dialog-title").textContent = title;

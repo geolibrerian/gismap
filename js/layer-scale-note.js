@@ -1,7 +1,9 @@
 // The Layers panel's note on a layer the map is not drawing at this zoom,
 // because its publisher limits the scales it draws at.
 
-const formatScale = (value) => `1:${Math.round(value).toLocaleString()}`;
+import { formatLocale, t } from "./i18n/index.js?v=0.124.0-main-screen";
+
+const formatScale = (value) => `1:${Math.round(value).toLocaleString(formatLocale())}`;
 
 /**
  * The note's text, or "" when the layer draws. `state` is the controller's
@@ -11,7 +13,7 @@ const formatScale = (value) => `1:${Math.round(value).toLocaleString()}`;
 export function layerScaleNote(state, scale) {
   if (!state || state.visibleAtCurrentScale) return "";
   const { minScale, maxScale } = state;
-  if (minScale && scale > minScale) return `Hidden at this zoom (publisher limit ${formatScale(minScale)}). Zoom in or show anyway.`;
-  if (maxScale && scale < maxScale) return `Hidden at this zoom (publisher limit ${formatScale(maxScale)}). Zoom out or show anyway.`;
+  if (minScale && scale > minScale) return t("shell:layer.hiddenZoomIn", { defaultValue: "Hidden at this zoom (publisher limit {{scale}}). Zoom in or show anyway.", scale: formatScale(minScale) });
+  if (maxScale && scale < maxScale) return t("shell:layer.hiddenZoomOut", { defaultValue: "Hidden at this zoom (publisher limit {{scale}}). Zoom out or show anyway.", scale: formatScale(maxScale) });
   return "";
 }

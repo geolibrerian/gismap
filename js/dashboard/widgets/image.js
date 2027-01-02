@@ -1,5 +1,5 @@
 import { safeUrl } from "../widgets.js?v=0.4.0-styles";
-import { escapeHtml } from "./common.js?v=0.123.1-language-news";
+import { escapeHtml } from "./common.js?v=0.124.0-main-screen";
 
 export function mount() {
   return {

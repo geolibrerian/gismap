@@ -43,7 +43,7 @@ test("mobile tours own the active nav state instead of highlighting Map", async 
 test("mobile chapter editing hides advanced fields in a fold by default", async () => {
   const ui = await readFile(new URL("../js/ui.js", import.meta.url), "utf8");
   assert.match(ui, /class="atlas-chapter-advanced"\$\{this\.mobileMedia\.matches \? "" : " open"\}/);
-  assert.match(ui, /<summary>More chapter options<\/summary>/);
+  assert.match(ui, /<summary[^>]*>More chapter options<\/summary>/);
 });
 
 test("mobile menu nests public workflows below the standard tools", async () => {
@@ -85,7 +85,7 @@ test("Field Mode reserves its offline identity and QR scanner for actual offline
   assert.match(fieldJs, /previewGeoPayload/);
   assert.match(fieldJs, /encodeGeoPayload/);
   assert.match(fieldCss, /\.field-app\.is-offline \.field-header__brand-online::after/);
-  assert.match(worker, /gismap-field-v13/);
+  assert.match(worker, /gismap-field-v14/);
   assert.match(worker, /geopayload\.js/);
   assert.match(worker, /field-site-pack\.js/);
   assert.match(worker, /caches\.delete/);
@@ -183,7 +183,7 @@ test("on desktop the Tasks screen is a right-panel tab, so docked dialogs tab be
   const ui = await readFile(new URL("../js/ui.js", import.meta.url), "utf8");
   const router = await readFile(new URL("../js/mobile-workflow-router.js", import.meta.url), "utf8");
   assert.match(html, /id="utility-tasks-content"[^>]*data-utility-pane="tasks"/);
-  assert.match(ui, /this\.utilityTasksOpen \? \[\{ id: "tasks", label: "Field tasks" \}\]/);
+  assert.match(ui, /this\.utilityTasksOpen \? \[\{ id: "tasks", label: t\("menu:modes\.fieldTasks", \{ defaultValue: "Field tasks" \}\) \}\]/);
   assert.match(ui, /dockWorkflowPanel\(open\)/);
   assert.match(router, /if \(!compact\) this\.dockWorkflow\?\.\(true\);/);
   assert.match(router, /"workflow:panel-closed"/);

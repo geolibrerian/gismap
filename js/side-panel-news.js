@@ -13,15 +13,15 @@ import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
 import { INTERFACE_SKINS, normalizeSkin } from "./skin-catalog.js?v=0.110.0-skins";
 import { appUrl } from "./app-root.js";
 import { BRAND, brandName } from "./brand.js";
-import { formatLocale } from "./i18n/index.js?v=0.123.1-language-news";
-import { STORY_ART } from "./side-panel-news-art.js?v=0.123.1-language-news";
+import { formatLocale } from "./i18n/index.js?v=0.124.0-main-screen";
+import { STORY_ART } from "./side-panel-news-art.js?v=0.124.0-main-screen";
 
 /** Large cards, one at a time. `go` is what the button does: { example }, { action } or { href }. */
 export const STORIES = Object.freeze([
   {
     id: "languages", art: "languages", kicker: "Languages", until: "2027-01-31",
     title: "The map now speaks Portuguese",
-    text: "Use the app in Brazilian Portuguese, with 12 guides to match. Spanish now covers saved maps and Briefing tools too. A few messages stay in English.",
+    text: "Use the app in Brazilian Portuguese, with 12 guides to match. Spanish now covers saved maps and Briefing tools too. Some tool windows are still in English.",
     label: "Choose a language", go: { action: "tools-display" },
   },
   {

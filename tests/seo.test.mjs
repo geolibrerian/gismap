@@ -40,7 +40,7 @@ assert.match(html, /data-mobile-workflow="briefing"[^>]*aria-label="Briefing"/);
 assert.match(html, /aria-label="Mobile workflows"/);
 assert.match(ui, /mobileDrawerContent\.inert/);
 assert.match(html, /data-widget="legend">Legend/);
-assert.match(ui, /const DOCKABLE_PANELS = \{ places: "Places", bookmarks: "Bookmarks", draw: "Draw", intelligence: "Intelligence", layers: "Layers", observations: "Notes & Tasks" \}/);
+assert.match(await readFile(new URL("../js/panel-names.js", import.meta.url), "utf8"), /DOCKABLE_PANELS = Object\.freeze\(\{ places: "Places", bookmarks: "Bookmarks", draw: "Draw", intelligence: "Intelligence", layers: "Layers", observations: "Notes & Tasks" \}\)/);
 assert.match(ui, /button\.innerHTML = dockIcon\("dock"\)/);
 assert.match(html, /data-utility-pane="style"/);
 assert.match(ui, /#openDrawUtility/);

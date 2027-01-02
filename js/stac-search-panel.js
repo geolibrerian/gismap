@@ -1,6 +1,7 @@
 // Tools › Search STAC catalogs, and Add data from a link › a STAC API: search a
 // server's scenes by area, date and cloud cover, then add their footprints as a
 // GeoJSON layer that loads the search itself. Catalog text is untrusted: it only ever reaches the page as text.
+import { t } from "./i18n/index.js?v=0.124.0-main-screen";
 import { PLAIN_SCENE_LIMIT, SCENE_LIMITS, STAC_SERVERS, bboxFromExtent, listStacCollections, openStacApi, parseStacLink, searchStac, validateBbox } from "./stac-client.js?v=0.116.0-autosave";
 
 const LISTED_SCENES = 100;
@@ -180,7 +181,7 @@ export function openStacSearch(ui, link = "", { fetchImpl = globalThis.fetch } =
       await Promise.resolve(ui.mapController.applyRendererSpec(layer.uid, FOOTPRINT_STYLE)).catch(() => {});
       ui.mapController.setVisibility(layer.uid, true);
       if (alive()) ui.dialog.close();
-      ui.toast(`${title} added.`);
+      ui.toast(t("shell:layer.added", { defaultValue: "{{name}} added.", name: title }));
       await ui.mapController.goToLayerOnInitialLoad(layer).catch(() => {});
     } catch (error) {
       if (alive()) status(error.message || "The footprints could not be added.", true);
