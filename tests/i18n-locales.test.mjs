@@ -104,7 +104,7 @@ test("the validator catches dropped placeholders, changed protected terms and gl
 test("the language for a visit comes from ?lang=, then the saved choice, then English", () => {
   const store = new Map();
   const storage = { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value), removeItem: (key) => store.delete(key) };
-  const available = ["en", "es", "pt-BR"];
+  const available = ["en", "es", "fr", "pt-BR"];
   assert.equal(chooseLocale({ search: "", storage, available }), "en");
   saveLocale(storage, "pt-BR");
   assert.equal(store.get(INTERFACE_LANGUAGE_KEY), "pt-BR");
@@ -116,6 +116,7 @@ test("the language for a visit comes from ?lang=, then the saved choice, then En
   assert.equal(chooseLocale({ search: "", storage: { getItem() { throw new Error("blocked"); } }, available }), "en");
   assert.equal(browserLocale(["es-MX", "en"], available), "es");
   assert.equal(browserLocale(["pt-br"], available), "pt-BR");
+  assert.equal(browserLocale(["fr-CA", "en"], available), "fr");
   assert.equal(browserLocale(["sw"], available), null);
   assert.deepEqual(availableLocales().slice(0, 1), ["en"]);
 });
@@ -188,6 +189,7 @@ test("saved maps and Briefing text built in code follow the language", async () 
   for (const [locale, added, numbers, minimum, between] of [
     ["es", "se añadió Roads", "Cifras clave", "Mínimo", /entre 1 y 5/],
     ["pt-BR", "adição de Roads", "Números-chave", "Mínimo", /entre 1 e 5/],
+    ["fr", "ajout de Roads", "Chiffres clés", "Minimum", /entre 1 et 5/],
   ]) {
     const { report } = await shared.setInterfaceLanguage(locale, { root: null, fetchImpl: fileFetch() });
     assert.deepEqual(report, [], locale);

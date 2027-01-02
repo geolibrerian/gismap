@@ -20,7 +20,7 @@ test("hand-written pages carry the current shared header, footer and stylesheet"
 
 test("every site page has the same header, logo, favicon, stylesheet and policy footer", async () => {
   const outputs = await buildSiteOutputs({ readText: read });
-  const english = [...outputs.keys()].filter((file) => file.endsWith(".html") && !/^(?:es|pt-br)\//.test(file));
+  const english = [...outputs.keys()].filter((file) => file.endsWith(".html") && !/^(?:es|pt-br|fr)\//.test(file));
   const pages = [...english.map((file) => [file, outputs.get(file)]), ...await Promise.all(HAND_WRITTEN_PAGES.map(async (file) => [file, await read(file)]))];
   const nav = (html) => header(html).match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0].replace(/ aria-current="page"/g, "");
   const stylesheet = stylesheetLink(await read("css/content.css"));

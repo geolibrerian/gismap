@@ -1,6 +1,6 @@
 // Basemap and ground names in the interface language. The lists themselves, in
 // basemap-catalog.js and each engine, stay in English: projects, links and the API use them.
-import { t } from "./i18n/index.js?v=0.124.0-main-screen";
+import { t } from "./i18n/index.js?v=0.126.0-french";
 
 const NAMES = [
   ['shell:option.terrain', '3D terrain'],

@@ -2,8 +2,8 @@
 // can be inspected, cleared and saved; they become SQL only here, with field
 // names checked and every value written as a literal.
 
-import { conditionComplete, conditionLabel } from "../briefing-conditions.js?v=0.124.0-main-screen";
-import { conditionsToWhere } from "../filter-sql.js?v=0.124.0-main-screen";
+import { conditionComplete, conditionLabel } from "../briefing-conditions.js?v=0.126.0-french";
+import { conditionsToWhere } from "../filter-sql.js?v=0.126.0-french";
 import { fieldKind } from "../presentation-query.js?v=0.30.0";
 
 const FIELD_NAME = /^[A-Za-z_][\w.]*$/;

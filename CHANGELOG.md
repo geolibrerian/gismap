@@ -6,6 +6,9 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **French.** Choose **Français** under **Modes → Layout & display… → Language**, or add `?lang=fr` to a link. It covers everything Spanish and Portuguese do, with the same 12 guides at `/fr/`. The translation is a machine draft; no native speaker has reviewed it yet.
+- **The AI connection window follows the language.** **Tools → Connect to AI**, its help, and the results of **Test connection** are now in Spanish, Portuguese and French.
+- Fixed: the Ollama help in that window named a **Test Ollama** button. The button is called **Test connection**.
 - **Choose what an embedded app offers.** A page that frames the whole of GISMap Online can now set this in the address. Nothing is saved in the browser.
   - `?news=0` removes “What’s new” from the side panel, along with its setting.
   - `?modes=briefing,tours` offers only those modes, in the menus, the side rail, the phone bar and **Share & export**. The names are `briefing`, `tours`, `cinematic`, `notes`, `field` and `classic`; `?modes=none` leaves only the map.
@@ -24,7 +27,7 @@ All notable changes to GIS Map Online are documented here. This project follows
   - The Notes & Tasks and Tour panels, with the guide to making a tour and the chapter editor.
   - Layer cards and their “More” menus, the basemap, terrain and map engine lists, the map controls, and the attribute table.
   - Still in English: the content of most tool windows, such as the Print Editor, Charts, Spatial Analysis, Style and Dashboard Studio, and the prompt you copy for an AI chat.
-- **News about the new language.** “What’s new” in the empty side panel has a story and a release note on Brazilian Portuguese. Both open **Display settings**, where you choose the language.
+- **News about the new languages.** “What’s new” in the empty side panel has a story and a release note on French and Brazilian Portuguese. Both open **Display settings**, where you choose the language.
 - Fixed: Notes & Tasks said “1 items” in English when there was one.
 - **Fixed: a blank page while a new version was being published.** A page opened in that minute could get old and new files that do not fit together. It now reloads itself once, and if that is not enough it says what happened and offers a **Reload** button. The address, with any shared map in it, stays the same.
 - **3D hexagons and squares can show any number field.** In **Style → Advanced → 3D data view**, **Height shows** now lists the layer's number fields next to **Number of features**. Pick one, then choose its **Sum**, **Average** or **Highest** value in each cell. Before, the fields appeared only after picking “Sum of a field”.

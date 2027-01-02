@@ -2,8 +2,8 @@
   "stories": {
     "languages": {
       "kicker": "Idiomas",
-      "title": "El mapa ahora habla portugués",
-      "text": "Usa la aplicación en portugués de Brasil, con 12 guías en ese idioma. El español ya incluye los mapas guardados y los informes. Algunas ventanas de herramientas siguen en inglés.",
+      "title": "El mapa ahora habla francés",
+      "text": "Usa la aplicación en francés o en portugués de Brasil, con 12 guías en cada idioma. Algunas ventanas de herramientas siguen en inglés.",
       "label": "Elegir un idioma"
     },
     "autosave": {
@@ -57,8 +57,8 @@
   },
   "updates": {
     "languages": {
-      "title": "Portugués de Brasil",
-      "text": "En la aplicación y en 12 guías. El español también abarca más."
+      "title": "Francés y portugués de Brasil",
+      "text": "En la aplicación, con 12 guías en cada idioma."
     },
     "autosave": {
       "title": "Guardado automático",

@@ -1,6 +1,6 @@
 // Counts are snapshots of the loaded selection, not the entire source.
 import { atlasGeometry, atlasIntersects } from "./briefing-grid-geometry.js?v=0.1.0";
-import { MAX_SLIDES, addSlide, createSlide, normalizeBriefing } from './briefing-document.js?v=0.124.0-main-screen';
+import { MAX_SLIDES, addSlide, createSlide, normalizeBriefing } from './briefing-document.js?v=0.126.0-french';
 
 /** A map extent ({xmin, ymin, xmax, ymax, spatialReference}) as [west, south, east, north] degrees; Web Mercator is converted. */
 export function extentToBounds(extent) {

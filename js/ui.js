@@ -1,11 +1,11 @@
 import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.114.0-analysis-units";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { MAX_PANEL_TRANSPARENCY, createPanelGlass, normalizePanelTransparency } from "./panel-glass.js?v=0.119.0-still-map";
-import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.125.0-embed-options";
+import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.126.0-french";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
-import { DOCKABLE_PANELS, panelName, panelToggleText } from "./panel-names.js?v=0.124.0-main-screen";
-import { optionName } from "./map-option-names.js?v=0.124.0-main-screen";
-import { renderNotesHub } from "./notes-hub.js?v=0.124.0-main-screen";
+import { DOCKABLE_PANELS, panelName, panelToggleText } from "./panel-names.js?v=0.126.0-french";
+import { optionName } from "./map-option-names.js?v=0.126.0-french";
+import { renderNotesHub } from "./notes-hub.js?v=0.126.0-french";
 import { bindPhoneMenu, closePhoneMenuFolds, foldPhoneMenu } from "./phone-menu.js?v=0.116.0-autosave";
 import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
 import { openDataMapNotesPanel } from "./data-map-notes-panel.js?v=0.73.0-si-notes";
@@ -16,8 +16,8 @@ import { refreshNoteRelationships } from "./note-relationships-ui.js?v=0.1.0";
 import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
 import { POPULAR_SERVICES } from "./catalog.js?v=0.122.0-movement";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
-import { modeOffered } from "./embed-options.js?v=0.125.0-embed-options";
-import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.125.0-embed-options";
+import { modeOffered } from "./embed-options.js?v=0.126.0-french";
+import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.126.0-french";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
@@ -27,12 +27,12 @@ import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assi
 import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.122.0-movement";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.121.0-skin-name";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.124.0-main-screen";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.124.0-main-screen";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.126.0-french";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.126.0-french";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.125.0-embed-options";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.126.0-french";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
-import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.124.0-main-screen";
+import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.126.0-french";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.110.0-skins";
 import { formatAttributeValue } from "./attribute-format.js?v=0.18.2";
@@ -52,15 +52,15 @@ import { withLegendPictures } from "./legend-pictures.js?v=0.122.0-movement";
 import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.121.0-skin-name";
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
-import { layerScaleNote } from "./layer-scale-note.js?v=0.124.0-main-screen";
+import { layerScaleNote } from "./layer-scale-note.js?v=0.126.0-french";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides, addIncludedText } from "./briefing-slides.js?v=0.125.0-embed-options";
-import { briefingLabel } from "./briefing-text.js?v=0.124.0-main-screen";
-import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.124.0-main-screen";
-import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.124.0-main-screen";
-import { createFilterBuilder } from "./filter-builder.js?v=0.124.0-main-screen";
-import { conditionsToWhere } from "./filter-sql.js?v=0.124.0-main-screen";
-import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.124.0-main-screen";
+import { BriefingSlides, addIncludedText } from "./briefing-slides.js?v=0.126.0-french";
+import { briefingLabel } from "./briefing-text.js?v=0.126.0-french";
+import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.126.0-french";
+import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.126.0-french";
+import { createFilterBuilder } from "./filter-builder.js?v=0.126.0-french";
+import { conditionsToWhere } from "./filter-sql.js?v=0.126.0-french";
+import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.126.0-french";
 import { briefingFileStem } from "./briefing-pdf.js?v=0.110.0-skins";
 import { MARKER_GROUPS, MARKER_SYMBOLS, RAMPS, markerSymbolName, rampColors, compileRenderer } from "./renderer-spec.js?v=0.122.0-movement";
 import { bindPointCloudControls, pointCloudControlsMarkup } from "./pointcloud-controls.js?v=0.108.0-captures";
@@ -71,15 +71,15 @@ import { listedOrder, spatialChartColor, spatialChartGroupColor, spreadColors } 
 import { saveEngine } from "./engine-preference.js?v=0.52.1";
 import { BASEMAPS } from "./basemap-catalog.js?v=0.121.0-skin-name";
 import { initializeStudioTabs } from "./studio-tabs.js?v=0.55.0-fieldwork1";
-import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.124.0-main-screen";
+import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.126.0-french";
 import { extrusionRoute, fitPointColumns, readPointColumns } from "./point-columns.js?v=0.103.2-point-columns";
 import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=0.121.0-skin-name";
 import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.110.1-world";
-import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.124.0-main-screen";
+import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.126.0-french";
 import { CinematicModeController } from "./cinematic/mode.js?v=0.122.0-movement";
 import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.122.0-movement";
 import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.122.0-movement";
-import { WORLD, bindEnginePickers, engineOptionsMarkup, syncEnginePickers, worldAddress } from "./engine-picker.js?v=0.124.0-main-screen";
+import { WORLD, bindEnginePickers, engineOptionsMarkup, syncEnginePickers, worldAddress } from "./engine-picker.js?v=0.126.0-french";
 import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.122.0-movement";
 import { PROVENANCE_STATUSES } from "./cinematic/clock.js?v=0.1.0";
 import { recommendAnimations } from "./cinematic/recommend.js?v=0.122.0-movement";
@@ -101,15 +101,17 @@ import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummar
 import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.117.0-glass";
 import { normalizeLabeling } from "./layer-labels.js?v=0.117.0-glass";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
-import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.124.0-main-screen";
+import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.126.0-french";
 import { defaultRun } from "./text-boxes.js?v=0.117.0-glass";
-import { availableLocales, formatLocale, interfaceLanguage, saveLocale, setInterfaceLanguage, setLabel, t } from "./i18n/index.js?v=0.124.0-main-screen";
+import { availableLocales, formatLocale, interfaceLanguage, saveLocale, setInterfaceLanguage, setLabel, t } from "./i18n/index.js?v=0.126.0-french";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 /** Local file formats whose stored name is not how they are written. */
 const FILE_FORMAT_LABELS = { geopackage: "GeoPackage", flatgeobuf: "FlatGeobuf", topojson: "TopoJSON", gpx: "GPX", gml: "GML", dxf: "DXF" };
 // A tour nobody has named is saved as "Guided places"; it is shown in the reader's language.
 const tourName = (title) => title === "Guided places" ? t("shell:tour.guided", { defaultValue: "Guided places" }) : title || "";
+// Escapes translated text, then shows **bold** as a control's name and `code` as code.
+const richText = (text) => escapeHtml(text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");
 const DISPLAY_SETTINGS_KEY = "gismap-online:display:v1";
 const DEFAULT_BRAND = Object.freeze({ name: BRAND.name, logo: `./${BRAND.logo}` });
 // With more saved projects than this, Delete projects can select several at once.
@@ -2245,7 +2247,7 @@ export class UIController {
           break;
         }
         case "tools-stac-search": {
-          const { openStacSearch } = await import("./stac-search-panel.js?v=0.124.0-main-screen");
+          const { openStacSearch } = await import("./stac-search-panel.js?v=0.126.0-french");
           openStacSearch(this);
           break;
         }
@@ -5157,7 +5159,7 @@ export class UIController {
 
   /** Data › Add data from a link: detect the link's type, then use the loader GISMap has for it. */
   async #openLinkLoader(prefill = "") {
-    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.124.0-main-screen");
+    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.126.0-french");
     const fillAndRun = (url) => {
       const field = this.dialog.querySelector("[data-connection-url]");
       if (!field) return;
@@ -5219,7 +5221,7 @@ export class UIController {
         fillAndRun(url.replace(/\/collections(\/.*)?$/i, ""));
       },
       openStac: async (url) => {
-        const { openStacSearch } = await import("./stac-search-panel.js?v=0.124.0-main-screen");
+        const { openStacSearch } = await import("./stac-search-panel.js?v=0.126.0-french");
         openStacSearch(this, url);
       },
       openPmtiles: async (url) => {
@@ -5740,7 +5742,7 @@ export class UIController {
     const testConnection = async () => {
       const pending = readForm();
       const isOllama = pending.provider === "ollama";
-      setConnectionStatus("testing", isOllama ? "Checking Ollama and installed models…" : "Checking provider credentials and model access…");
+      setConnectionStatus("testing", isOllama ? t("ai:checkingOllama", { defaultValue: "Checking Ollama and installed models…" }) : t("ai:checkingProvider", { defaultValue: "Checking provider credentials and model access…" }));
       try {
         const result = await this.aiController.testConnection(pending);
         if (isOllama) {
@@ -5749,10 +5751,10 @@ export class UIController {
             .join("");
           setConnectionStatus(
             "success",
-            `Connected. ${result.models.length} installed model${result.models.length === 1 ? "" : "s"} found.`,
+            t("ai:foundModels", { defaultValue_one: "Connected. {{count}} installed model found.", defaultValue: "Connected. {{count}} installed models found.", count: result.models.length }),
           );
         } else {
-          setConnectionStatus("success", `Connected. ${result.model || pending.model} is available to this API key.`);
+          setConnectionStatus("success", t("ai:modelAvailable", { defaultValue: "Connected. {{model}} is available to this API key.", model: result.model || pending.model }));
         }
         return result;
       } catch (error) {
@@ -5762,53 +5764,53 @@ export class UIController {
     };
     const actions = [];
     if (config.provider) {
-      actions.push({ label: "Disable AI", handler: () => {
+      actions.push({ label: t("ai:disable", { defaultValue: "Disable AI" }), handler: () => {
         this.aiController.disable();
         this.dialog.close();
-        this.toast("AI intelligence disabled.");
+        this.toast(t("ai:disabled", { defaultValue: "AI intelligence disabled." }));
       }});
     }
-    actions.push({ label: "Test connection", handler: async () => {
+    actions.push({ label: t("ai:test", { defaultValue: "Test connection" }), handler: async () => {
       try {
         await testConnection();
       } catch (error) {
         this.error(error.message);
       }
     }});
-    actions.push({ label: "Use for this tab", primary: true, handler: async () => {
+    actions.push({ label: t("ai:use", { defaultValue: "Use for this tab" }), primary: true, handler: async () => {
       const button = this.dialog.querySelector(".button--primary");
       button.disabled = true;
-      button.textContent = "Checking…";
+      button.textContent = t("ai:checking", { defaultValue: "Checking…" });
       try {
         const pending = readForm();
         if (pending.provider === "ollama") await testConnection();
         this.aiController.configure(pending);
         this.dialog.close();
-        this.toast("AI enabled for this tab.");
+        this.toast(t("ai:enabled", { defaultValue: "AI enabled for this tab." }));
       } catch (error) {
         this.error(error.message);
       } finally {
         button.disabled = false;
-        button.textContent = "Use for this tab";
+        button.textContent = t("ai:use", { defaultValue: "Use for this tab" });
       }
     }});
     this.openDialog({
-      eyebrow: "AI adapter",
-      title: "Configure intelligence provider",
-      content: `<label class="field"><span>Provider</span><select id="ai-provider"><option value="ollama" ${provider === "ollama" ? "selected" : ""}>Ollama (local)</option><option value="openai" ${provider === "openai" ? "selected" : ""}>OpenAI</option><option value="anthropic" ${provider === "anthropic" ? "selected" : ""}>Anthropic Claude</option><option value="bedrock" ${provider === "bedrock" ? "selected" : ""}>Amazon Bedrock</option><option value="openai-compatible" ${provider === "openai-compatible" ? "selected" : ""}>OpenAI-compatible endpoint</option></select></label>
-        <label class="field"><span>Endpoint</span><input id="ai-endpoint" type="url" value="${escapeHtml(config.endpoint || defaults[provider][0])}" /></label>
-        <label class="field"><span>Model</span><input id="ai-model" list="ollama-models" value="${escapeHtml(config.model || defaults[provider][1])}" /><datalist id="ollama-models"></datalist><small id="ai-model-hint">Use the complete Ollama tag, including a suffix such as <code>:27b</code>.</small></label>
-        <label class="field"><span>API token <small>online providers only</small></span><input id="ai-token" type="password" autocomplete="off" /></label>
+      eyebrow: t("ai:eyebrow", { defaultValue: "AI adapter" }),
+      title: t("ai:title", { defaultValue: "Configure intelligence provider" }),
+      content: `<label class="field"><span data-i18n="ai:provider">Provider</span><select id="ai-provider"><option value="ollama" ${provider === "ollama" ? "selected" : ""} data-i18n="ai:local">Ollama (local)</option><option value="openai" ${provider === "openai" ? "selected" : ""}>OpenAI</option><option value="anthropic" ${provider === "anthropic" ? "selected" : ""}>Anthropic Claude</option><option value="bedrock" ${provider === "bedrock" ? "selected" : ""}>Amazon Bedrock</option><option value="openai-compatible" ${provider === "openai-compatible" ? "selected" : ""} data-i18n="ai:compatible">OpenAI-compatible endpoint</option></select></label>
+        <label class="field"><span data-i18n="ai:endpoint">Endpoint</span><input id="ai-endpoint" type="url" value="${escapeHtml(config.endpoint || defaults[provider][0])}" /></label>
+        <label class="field"><span data-i18n="ai:model">Model</span><input id="ai-model" list="ollama-models" value="${escapeHtml(config.model || defaults[provider][1])}" /><datalist id="ollama-models"></datalist><small id="ai-model-hint"></small></label>
+        <label class="field"><span><span data-i18n="ai:token">API token</span> <small data-i18n="ai:tokenHint">online providers only</small></span><input id="ai-token" type="password" autocomplete="off" /></label>
         <section id="ollama-setup" class="ollama-setup" ${provider === "ollama" ? "" : "hidden"}>
-          <strong>One-time Ollama browser access on macOS</strong>
-          <p>Ollama must allow this exact site origin. Run this in Terminal:</p>
+          <strong data-i18n="ai:ollama.title">One-time Ollama browser access on macOS</strong>
+          <p data-i18n="ai:ollama.run">Ollama must allow this exact site origin. Run this in Terminal:</p>
           <code>launchctl setenv OLLAMA_ORIGINS &quot;${escapeHtml(appOrigin)}&quot;</code>
-          <p>Then fully quit Ollama from its menu-bar icon, reopen it, and choose <b>Test Ollama</b>.</p>
-          <small>Keeping the permission scoped to ${escapeHtml(appOrigin)} is safer than using <code>*</code>. Ollama's local API has no authentication.</small>
+          <p>${richText(t("ai:ollama.restart", { defaultValue: "Then fully quit Ollama from its menu-bar icon, reopen it, and choose **Test connection**." }))}</p>
+          <small>${richText(t("ai:ollama.scope", { defaultValue: "Keeping the permission scoped to {{site}} is safer than using `*`. Ollama’s local API has no authentication.", site: appOrigin }))}</small>
         </section>
         <div id="ai-connection-status" class="connection-status" hidden></div>
-        <p class="form-note">Provider, endpoint, and model may be remembered locally. API tokens remain only in page memory and are never saved or exported; re-enter them after a reload. Direct browser keys are appropriate only for personal testing. Use a controlled proxy for a public paid service.</p>
-        <p class="form-note"><a href="${appUrl("ai-connection-guide/")}" target="_blank" rel="noopener">Read the AI connection guide ↗</a></p>`,
+        <p class="form-note" data-i18n="ai:privacy">Provider, endpoint, and model may be remembered locally. API tokens remain only in page memory and are never saved or exported; re-enter them after a reload. Direct browser keys are appropriate only for personal testing. Use a controlled proxy for a public paid service.</p>
+        <p class="form-note"><a href="${appUrl("ai-connection-guide/")}" target="_blank" rel="noopener" data-i18n="ai:guide">Read the AI connection guide ↗</a></p>`,
       actions,
     });
     const providerInput = this.dialog.querySelector("#ai-provider");
@@ -5819,13 +5821,13 @@ export class UIController {
         this.dialog.querySelector("#ai-model").value = model;
       }
       this.dialog.querySelector("#ollama-setup").hidden = providerInput.value !== "ollama";
-      this.dialog.querySelector("#ai-model-hint").innerHTML = providerInput.value === "ollama"
-        ? 'Use the complete Ollama tag, including a suffix such as <code>:27b</code>.'
+      this.dialog.querySelector("#ai-model-hint").innerHTML = richText(providerInput.value === "ollama"
+        ? t("ai:hint.ollama", { defaultValue: "Use the complete Ollama tag, including a suffix such as `:27b`." })
         : providerInput.value === "openai"
-          ? "Enter an OpenAI API model identifier available to this API key. OpenAI uses the Responses API."
+          ? t("ai:hint.openai", { defaultValue: "Enter an OpenAI API model identifier available to this API key. OpenAI uses the Responses API." })
           : providerInput.value === "bedrock"
-            ? "Enter a Bedrock model ID or inference profile ID (such as <code>us.</code> or <code>global.</code> prefixed) enabled in this region. Put your region in the endpoint and paste a Bedrock API key as the token."
-            : "Enter the model identifier accepted by this provider.";
+            ? t("ai:hint.bedrock", { defaultValue: "Enter a Bedrock model ID or inference profile ID (such as `us.` or `global.` prefixed) enabled in this region. Put your region in the endpoint and paste a Bedrock API key as the token." })
+            : t("ai:hint.other", { defaultValue: "Enter the model identifier accepted by this provider." }));
       this.dialog.querySelector("#ai-connection-status").hidden = true;
     };
     providerInput.addEventListener("change", syncProviderForm);
@@ -7919,7 +7921,7 @@ export class UIController {
       const titleInput = this.dialog.querySelector("#atlas-editor-title");
       const currentTitle = titleInput?.value.trim() || "";
       const previousLocationTitle = titleInput?.dataset.locationTitle || "";
-      if (titleInput && (!currentTitle || /^(Chapter|Capítulo)\s+\d+$/i.test(currentTitle) || currentTitle === previousLocationTitle)) {
+      if (titleInput && (!currentTitle || /^(Chapter|Capítulo|Chapitre)\s+\d+$/i.test(currentTitle) || currentTitle === previousLocationTitle)) {
         titleInput.value = locationDetails;
         titleInput.dataset.locationTitle = locationDetails;
       }
@@ -9079,7 +9081,7 @@ export class UIController {
   /** Dashboard Studio (js/dashboard/) loads only when it is first opened. */
   async #openDashboardStudio(intent = "start", shared = null) {
     try {
-      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.124.0-main-screen");
+      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.126.0-french");
       await openDashboardStudio({ mapController: this.mapController, projectManager: this.projectManager, events: this.events, intent, shared, share: (parts) => this.#shareDashboard(parts), addData: (action) => {
         // A dialog docked beside the map would open behind the studio.
         if (this.dialog.open) this.dialog.close();

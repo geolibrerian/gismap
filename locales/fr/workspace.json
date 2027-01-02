@@ -1,0 +1,114 @@
+{
+  "bookmarks": {
+    "title": "Signets",
+    "savedViews": "Vues enregistrées",
+    "manage": "Gérer les signets",
+    "add": "+ Vue actuelle",
+    "empty": "Aucun lieu enregistré pour le moment.",
+    "edit": "Modifier le signet",
+    "remove": "Supprimer le signet"
+  },
+  "draw": {
+    "title": "Dessin",
+    "subtitle": "Couche graphique",
+    "point": "Point",
+    "line": "Ligne",
+    "polygon": "Polygone",
+    "rectangle": "Rectangle",
+    "textBox": "Zone de texte",
+    "advancedStyle": "Style avancé",
+    "export": "Exporter",
+    "clear": "Effacer",
+    "help": "Pour une ligne ou un polygone, cliquez pour ajouter des sommets et double-cliquez pour terminer. Faites glisser pour dessiner un rectangle. Zone de texte : cliquez sur la carte pour placer une étiquette, puis réglez le style de son texte, de son halo et de son rectangle."
+  },
+  "header": {
+    "share": "Partager"
+  },
+  "intel": {
+    "title": "Renseignements",
+    "subtitle": "Cliquez sur la carte",
+    "start": "Cliquez sur la carte pour examiner un lieu ou une entité.",
+    "empty": "Cliquez sur un lieu pour voir son adresse, ses coordonnées et le contexte disponible.",
+    "location": "Lieu",
+    "zoom": "Zoomer sur le lieu",
+    "zoomTitle": "Zoomer de près sur ce lieu",
+    "addNote": "Ajouter une note",
+    "downloadReport": "Télécharger le rapport du lieu",
+    "downloadThisReport": "Télécharger ce rapport",
+    "writeReport": "Rédiger un rapport avec l’IA",
+    "writingReport": "Rédaction du rapport…"
+  },
+  "layers": {
+    "addData": "Ajouter des données",
+    "basemap": "Fond de carte",
+    "empty": "Aucune couche pour le moment. Ajoutez des données pour commencer.",
+    "tryExample": "Essayer un exemple"
+  },
+  "layout": {
+    "help": "Épinglez des panneaux pour les garder visibles quand vous changez d’espace de travail.",
+    "previous": "Espace de travail précédent",
+    "reset": "Réinitialiser l’espace de travail",
+    "title": "Disposition de l’espace de travail"
+  },
+  "news": {
+    "add": "Ajouter",
+    "allData": "Tout parcourir",
+    "allSkins": "Tous les habillages",
+    "data": "Données à explorer",
+    "examples": "Exemples",
+    "hidden": "Les nouveautés sont masquées. Réactivez-les dans Réglages d’affichage.",
+    "hide": "Masquer les nouveautés",
+    "next": "Article suivant",
+    "previous": "Article précédent",
+    "skins": "Essayer un nouveau style",
+    "title": "Nouveautés",
+    "tutorials": "Tutoriels",
+    "updates": "Vient de sortir"
+  },
+  "notes": {
+    "title": "Notes et tâches",
+    "count_one": "{{count}} élément",
+    "count_other": "{{count}} éléments"
+  },
+  "places": {
+    "title": "Lieux",
+    "subtitle": "Rechercher",
+    "suggestions": "Suggestions de lieux",
+    "recent": "Lieux récents",
+    "clear": "Effacer"
+  },
+  "project": {
+    "details": "Détails et exportation du projet",
+    "local": "Local",
+    "saved": "Enregistré",
+    "changed": "Modifications non enregistrées",
+    "kept": "Enregistré localement",
+    "changedTitle": "La version enregistrée de ce projet est différente. Les deux se trouvent dans Projet → Sélectionner un projet jusqu’à ce que vous enregistriez.",
+    "keptTitle": "Conservé dans ce navigateur comme session récente, dans Projet → Sélectionner un projet. Enregistrez le projet pour le garder définitivement.",
+    "untitled": "Projet sans titre"
+  },
+  "rail": {
+    "ai": "Demander à GISMap Online",
+    "briefs": "Briefings",
+    "cinematic": "Mode cinématique",
+    "draw": "Dessin",
+    "explore": "Explorer",
+    "label": "Espaces de travail",
+    "layers": "Couches",
+    "notes": "Notes et tâches",
+    "print": "Éditeur d’impression",
+    "settings": "Réglages",
+    "tours": "Visites",
+    "welcome": "Ouvrir le panneau de bienvenue",
+    "welcomeShort": "Bienvenue · à rouvrir à tout moment"
+  },
+  "search": {
+    "label": "Rechercher un lieu",
+    "placeholder": "Ville, adresse ou coordonnées",
+    "submit": "Rechercher"
+  },
+  "tabs": {
+    "collapse": "Réduire l’espace de travail",
+    "resize": "Redimensionner l’espace de travail"
+  }
+}

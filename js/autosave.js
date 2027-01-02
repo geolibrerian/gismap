@@ -6,7 +6,7 @@
 // name, size and date, a link to it where the browser gives one (Chromium), and a copy when it
 // is not too large. Analysis results and converted spreadsheets have no file at all, only a copy.
 import { AutosaveStore, newestFirst } from "./autosave-store.js?v=0.116.0-autosave";
-import { t } from "./i18n/index.js?v=0.124.0-main-screen";
+import { t } from "./i18n/index.js?v=0.126.0-french";
 
 const SETTING = "gismap-online:autosave";
 const TAB_NOTE = "gismap-online:autosave-tab";

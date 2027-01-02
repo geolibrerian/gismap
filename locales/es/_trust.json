@@ -3944,11 +3944,11 @@
     },
     "stories.languages.title": {
       "status": "checked",
-      "src": "7d927dc3c9ab"
+      "src": "101bc9ecaba1"
     },
     "stories.languages.text": {
       "status": "checked",
-      "src": "d9409b54080b"
+      "src": "ab425a3f46bf"
     },
     "stories.languages.label": {
       "status": "checked",
@@ -3956,11 +3956,11 @@
     },
     "updates.languages.title": {
       "status": "checked",
-      "src": "dcc4a2f2c47e"
+      "src": "1265201597b8"
     },
     "updates.languages.text": {
       "status": "checked",
-      "src": "cb06caca02ae"
+      "src": "29964f631205"
     }
   },
   "saved": {
@@ -5557,6 +5557,164 @@
     "example.explore": {
       "status": "checked",
       "src": "45e208c5f169"
+    }
+  },
+  "ai": {
+    "eyebrow": {
+      "status": "checked",
+      "src": "4131702fe1c3"
+    },
+    "title": {
+      "status": "checked",
+      "src": "1f5498c96a9e"
+    },
+    "provider": {
+      "status": "checked",
+      "src": "472590ae974d"
+    },
+    "local": {
+      "status": "checked",
+      "src": "f7ac8b10cd89"
+    },
+    "compatible": {
+      "status": "checked",
+      "src": "be400a6edf75"
+    },
+    "endpoint": {
+      "status": "checked",
+      "src": "3df9726c68ba"
+    },
+    "model": {
+      "status": "checked",
+      "src": "5e2c614c23f0"
+    },
+    "token": {
+      "status": "checked",
+      "src": "63a6d0f61144"
+    },
+    "tokenHint": {
+      "status": "checked",
+      "src": "7a5e810f59f1"
+    },
+    "hint.ollama": {
+      "status": "checked",
+      "src": "139eefb940d5"
+    },
+    "hint.openai": {
+      "status": "checked",
+      "src": "6bf64b64c57c"
+    },
+    "hint.bedrock": {
+      "status": "checked",
+      "src": "49d4c1c1b707"
+    },
+    "hint.other": {
+      "status": "checked",
+      "src": "3f59ae995a1a"
+    },
+    "ollama.title": {
+      "status": "checked",
+      "src": "4cf79eedcee8"
+    },
+    "ollama.run": {
+      "status": "checked",
+      "src": "df02d3b7799f"
+    },
+    "ollama.restart": {
+      "status": "checked",
+      "src": "9d2ceee01a35"
+    },
+    "ollama.scope": {
+      "status": "checked",
+      "src": "0538923eb5b4"
+    },
+    "privacy": {
+      "status": "checked",
+      "src": "117f19e55386"
+    },
+    "guide": {
+      "status": "checked",
+      "src": "5af71d2abd1f"
+    },
+    "disable": {
+      "status": "checked",
+      "src": "f218463c7e50"
+    },
+    "test": {
+      "status": "checked",
+      "src": "5bcf311b19d8"
+    },
+    "use": {
+      "status": "checked",
+      "src": "d61de22b90fa"
+    },
+    "checking": {
+      "status": "checked",
+      "src": "ec963ffc911b"
+    },
+    "checkingOllama": {
+      "status": "checked",
+      "src": "63f10bc01d0e"
+    },
+    "checkingProvider": {
+      "status": "checked",
+      "src": "fca58df75036"
+    },
+    "foundModels_one": {
+      "status": "checked",
+      "src": "cf0b7ec7137f"
+    },
+    "foundModels_other": {
+      "status": "checked",
+      "src": "09c24a160492"
+    },
+    "modelAvailable": {
+      "status": "checked",
+      "src": "726cd56cda1e"
+    },
+    "enabled": {
+      "status": "checked",
+      "src": "1cf6f87f93d0"
+    },
+    "disabled": {
+      "status": "checked",
+      "src": "10e445db4b8f"
+    },
+    "error.endpoint": {
+      "status": "checked",
+      "src": "2f069128c418"
+    },
+    "error.model": {
+      "status": "checked",
+      "src": "6cb85a4f309b"
+    },
+    "error.token": {
+      "status": "checked",
+      "src": "72b3d0ea4688"
+    },
+    "error.openaiToken": {
+      "status": "checked",
+      "src": "9160e2a54f8f"
+    },
+    "error.noTest": {
+      "status": "checked",
+      "src": "ae7d6cfb1f98"
+    },
+    "error.list": {
+      "status": "checked",
+      "src": "c762a7d79497"
+    },
+    "error.exactTag": {
+      "status": "checked",
+      "src": "c8a9e19993fc"
+    },
+    "error.notInstalled": {
+      "status": "checked",
+      "src": "949c082301b9"
+    },
+    "error.noModels": {
+      "status": "checked",
+      "src": "3a0c7d3fe275"
     }
   }
 }

@@ -24,7 +24,7 @@ export function currentSection(path) {
   if (/^\/(?:discover\/ai|agent-recipes|skills)\//.test(path)) return "/discover/ai/";
   if (/^\/discover\/about\//.test(path)) return "/discover/about/";
   if (/^\/discover\//.test(path)) return "/discover/";
-  if (/^\/(?:guides|es|pt-br)\//.test(path)) return "/guides/";
+  if (/^\/(?:guides|es|pt-br|fr)\//.test(path)) return "/guides/";
   return null;
 }
 

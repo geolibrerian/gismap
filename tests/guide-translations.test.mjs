@@ -11,8 +11,8 @@ const TRANSLATED_FIELDS = ["title", "description", "eyebrow", "question", "answe
 const shapeOf = (value) => (Array.isArray(value) ? value.map(shapeOf) : typeof value);
 const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-test("the guides are translated into Spanish and Brazilian Portuguese, page for page", () => {
-  assert.deepEqual(GUIDE_LANGUAGES.map(({ ui }) => ui.lang), ["es", "pt-BR"]);
+test("the guides are translated into Spanish, Brazilian Portuguese and French, page for page", () => {
+  assert.deepEqual(GUIDE_LANGUAGES.map(({ ui }) => ui.lang), ["es", "pt-BR", "fr"]);
   const [spanish, ...others] = GUIDE_LANGUAGES;
   for (const { ui, pages } of others) {
     assert.deepEqual(Object.keys(ui).sort(), Object.keys(spanish.ui).sort(), `${ui.lang} has every shared text`);
@@ -76,19 +76,19 @@ for (const { ui, pages } of GUIDE_LANGUAGES) {
   });
 }
 
-test("Portuguese guides name the menus and buttons the application shows", async () => {
-  const pack = async (name) => JSON.parse(await readFile(new URL(`../locales/pt-BR/${name}.json`, import.meta.url), "utf8"));
+for (const [lang, then, choose, panel] of [["pt-BR", "e depois", "e escolha", "painel"], ["fr", "puis", "et choisissez", "panneau"]]) test(`${lang} guides name the menus and buttons the application shows`, async () => {
+  const pack = async (name) => JSON.parse(await readFile(new URL(`../locales/${lang}/${name}.json`, import.meta.url), "utf8"));
   const [common, menu, settings, workspace] = await Promise.all(["common", "menu", "settings", "workspace"].map(pack));
-  const { ui, pages } = GUIDE_LANGUAGES.find((language) => language.ui.lang === "pt-BR");
+  const { ui, pages } = GUIDE_LANGUAGES.find((language) => language.ui.lang === lang);
   const page = (slug) => textOf(pages.find((entry) => entry.slug === slug)).join(" ");
-  assert.ok(ui.appLanguage.includes(`${common.nav.modes} → ${menu.modes.layoutDisplay} e escolha ${settings.display.language}`));
+  assert.ok(ui.appLanguage.includes(`${common.nav.modes} → ${menu.modes.layoutDisplay} ${choose} ${settings.display.language}`));
   assert.ok(page("geojson-viewer").includes(`${common.nav.data} → ${menu.data.addGeoUrl}`));
   assert.ok(page("geojson-viewer").includes(menu.data.addLocalFile));
   assert.ok(page("arcgis-feature-service-viewer").includes(`${common.nav.data} → ${menu.data.addArcgisRestService}`));
   assert.ok(page("arcgis-feature-service-viewer").includes(menu.data.shareExport.replace("…", "")));
-  assert.ok(page("animated-map-maker").includes(`${common.nav.modes} e depois ${menu.modes.cinematicMode}`));
+  assert.ok(page("animated-map-maker").includes(`${common.nav.modes} ${then} ${menu.modes.cinematicMode}`));
   assert.ok(page("interactive-map-maker").includes(settings.display.mapEngine));
-  assert.ok(page("interactive-map-maker").includes(`painel ${workspace.draw.title}`));
+  assert.ok(page("interactive-map-maker").includes(`${panel} ${workspace.draw.title}`));
 });
 
 test("Links into the application open it in the page's language", () => {

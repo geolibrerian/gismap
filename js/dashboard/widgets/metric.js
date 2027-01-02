@@ -1,4 +1,4 @@
-import { createLoader, escapeHtml, formatNumber } from "./common.js?v=0.124.0-main-screen";
+import { createLoader, escapeHtml, formatNumber } from "./common.js?v=0.126.0-french";
 
 const LABEL = { count: "Count", sum: "Sum", avg: "Average", min: "Minimum", max: "Maximum" };
 

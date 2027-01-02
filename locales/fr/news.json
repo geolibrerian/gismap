@@ -1,0 +1,92 @@
+{
+  "stories": {
+    "languages": {
+      "kicker": "Langues",
+      "title": "La carte parle maintenant français",
+      "text": "Utilisez l’application en français ou en portugais du Brésil, avec 12 guides dans chaque langue. Certaines fenêtres d’outils sont encore en anglais.",
+      "label": "Choisir une langue"
+    },
+    "autosave": {
+      "kicker": "Enregistrement",
+      "title": "Votre travail s’enregistre tout seul",
+      "text": "Onglet fermé par erreur ? Votre dernière carte vous attend à votre retour, avec les autres cartes récentes. Tout reste dans ce navigateur.",
+      "label": "Voir le travail conservé"
+    },
+    "glass-panels": {
+      "kicker": "Nouveau style",
+      "title": "Des panneaux en verre dépoli",
+      "text": "La carte remplit toute la fenêtre derrière eux et ne bouge pas quand ils s’ouvrent ou se ferment. Réglez leur transparence, ou rendez-les opaques.",
+      "label": "Régler le verre"
+    },
+    "new-skins": {
+      "kicker": "Nouveaux habillages",
+      "title": "Un style pour chaque carte",
+      "text": "37 nouveaux habillages, inspirés de lieux comme les fjords et les dunes, et de sujets comme les arbres et les séismes. La liste en suggère qui conviennent à votre carte.",
+      "label": "Choisir un habillage"
+    },
+    "christmas-trees": {
+      "kicker": "Carte de saison",
+      "title": "Les arbres d’Oakland illuminés",
+      "text": "Les 68 297 arbres de l’inventaire public de la ville, décorés pour Noël autour du lac Merritt.",
+      "label": "Ouvrir la carte"
+    },
+    "moving-markers": {
+      "kicker": "Symboles de carte",
+      "title": "Des marqueurs qui bougent",
+      "text": "Camions de pompiers, hélicoptères, tracteurs et plus encore. Ajoutez une couche de points, puis choisissez-en un dans Style.",
+      "label": "Ajouter des données"
+    },
+    "stand-up-data": {
+      "kicker": "3D",
+      "title": "Mettez vos données debout",
+      "text": "Voyez la population du comté de Ventura en hexagones 3D, puis essayez les colonnes, les carrés et les arcs sur vos propres couches.",
+      "label": "Ouvrir l’exemple"
+    },
+    "connect-ai": {
+      "kicker": "Fonctionne avec l’IA",
+      "title": "Demandez une carte à votre IA",
+      "text": "Connectez votre assistant à GISMap Online, décrivez la carte que vous voulez et recevez un lien qui l’ouvre.",
+      "label": "Connecter votre IA"
+    },
+    "course": {
+      "kicker": "Cours gratuit",
+      "title": "De zéro au tableau de bord",
+      "text": "Vous débutez avec les cartes ? Sept niveaux vous mènent de votre première couche à un tableau de bord à partager.",
+      "label": "Commencer le cours"
+    }
+  },
+  "updates": {
+    "languages": {
+      "title": "Français et portugais du Brésil",
+      "text": "Dans l’application, et 12 guides dans chaque langue."
+    },
+    "autosave": {
+      "title": "Enregistrement automatique",
+      "text": "L’heure du dernier enregistrement est en bas de ce panneau."
+    },
+    "glass-panels": {
+      "title": "Panneaux en verre",
+      "text": "Voyez la carte derrière eux, ou rendez-les opaques."
+    },
+    "new-skins": {
+      "title": "37 nouveaux habillages",
+      "text": "Pour sept continents et douze sujets de cartes."
+    },
+    "field-map": {
+      "title": "Le mode Terrain a une carte",
+      "text": "Voyez vos notes et vos tâches là où elles se trouvent."
+    },
+    "memory": {
+      "title": "Voyez ce qui occupe la mémoire",
+      "text": "Libérez de l’espace sans perdre de couche."
+    },
+    "geopdf": {
+      "title": "Des cartes PDF qui savent où elles sont",
+      "text": "Ouvrez-les à leur place dans QGIS, ArcGIS ou Avenza."
+    },
+    "dashboard-looks": {
+      "title": "Six styles de tableau de bord",
+      "text": "De l’écran radar au carnet de terrain."
+    }
+  }
+}

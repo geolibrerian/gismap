@@ -1,4 +1,4 @@
-import { createLoader, escapeHtml } from "./common.js?v=0.124.0-main-screen";
+import { createLoader, escapeHtml } from "./common.js?v=0.126.0-french";
 
 export function mount(initial) {
   const load = createLoader();

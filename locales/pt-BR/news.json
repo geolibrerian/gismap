@@ -2,8 +2,8 @@
   "stories": {
     "languages": {
       "kicker": "Idiomas",
-      "title": "O mapa agora fala português",
-      "text": "Use o aplicativo em português do Brasil, com 12 guias no mesmo idioma. O espanhol agora inclui mapas salvos e briefings. Algumas janelas de ferramentas continuam em inglês.",
+      "title": "O mapa agora fala francês",
+      "text": "Use o aplicativo em francês ou em português do Brasil, com 12 guias em cada idioma. Algumas janelas de ferramentas continuam em inglês.",
       "label": "Escolher um idioma"
     },
     "autosave": {
@@ -57,8 +57,8 @@
   },
   "updates": {
     "languages": {
-      "title": "Português do Brasil",
-      "text": "No aplicativo e em 12 guias. O espanhol também cobre mais."
+      "title": "Francês e português do Brasil",
+      "text": "No aplicativo, com 12 guias em cada idioma."
     },
     "autosave": {
       "title": "Salvamento automático",

@@ -1,7 +1,7 @@
 // The Layers panel's note on a layer the map is not drawing at this zoom,
 // because its publisher limits the scales it draws at.
 
-import { formatLocale, t } from "./i18n/index.js?v=0.124.0-main-screen";
+import { formatLocale, t } from "./i18n/index.js?v=0.126.0-french";
 
 const formatScale = (value) => `1:${Math.round(value).toLocaleString(formatLocale())}`;
 
