@@ -26,15 +26,15 @@ import { applyBasemapTheme, withBuildings3d } from "./basemap-theme.js?v=0.52.0"
 import { compileWhere } from "./where.js?v=0.40.0-timeline";
 import { arcgisMetadata } from "../../source-inspector.js?v=0.121.0-skin-name";
 import { OpenGeocoder } from "./geocoder.js?v=0.47.0";
-import { setLabel } from "../../i18n/index.js?v=0.130.0-tool-windows";
-import { MARKER_SYMBOLS, chooseStyleField, compileRenderer, markerSymbolName, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.130.0-tool-windows";
-import { rendererToPaint, rendererValue } from "./arcgis-renderer.js?v=0.130.0-tool-windows";
-import { legendForLayer } from "./legend.js?v=0.130.0-tool-windows";
+import { setLabel } from "../../i18n/index.js?v=0.131.0-discover-language";
+import { MARKER_SYMBOLS, chooseStyleField, compileRenderer, markerSymbolName, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.131.0-discover-language";
+import { rendererToPaint, rendererValue } from "./arcgis-renderer.js?v=0.131.0-discover-language";
+import { legendForLayer } from "./legend.js?v=0.131.0-discover-language";
 import { markerFrames, movingMarkerImage } from "./moving-marker.js?v=0.103.4-markers";
 import { inspectExternalTiles } from "./external-tiles.js?v=0.121.0-skin-name";
 import { hostCredit, joinCredits, legendSwatch, plainAttribution } from "../map-credits.js?v=0.103.5-marker-keys";
 import { effectData } from "../../cinematic/effect-data.js?v=0.2.0";
-import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_TYPES, NATIVE_EFFECTS, effectColor, effectSettings, effectFields, effectName, interiorShown, sizeLabel, effectRanges, resolveQuality, suggestEffect } from "../../cinematic/cinematic-effects.js?v=0.130.0-tool-windows";
+import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_TYPES, NATIVE_EFFECTS, effectColor, effectSettings, effectFields, effectName, interiorShown, sizeLabel, effectRanges, resolveQuality, suggestEffect } from "../../cinematic/cinematic-effects.js?v=0.131.0-discover-language";
 
 // A layer effect draws over at most this many features; more would cost frame rate for no visible gain.
 const LAYER_EFFECT_MAX_FEATURES = 20000;
@@ -53,20 +53,20 @@ import { MAX_FEATURES, describeArcGIS, featureServiceLayers, fetchFeatures, fetc
 import { OBJECT_ID_FIELD, boundsIntersect, boundsOf, expandBounds, geometryTypeOf, inferFields, normalizeFeatures, regroupPolygon, representativePoint } from "./geojson.js?v=0.116.0-autosave";
 import { loadMaplibre } from "./maplibre-loader.js?v=0.102.2-umd-loader";
 import { HILLSHADE_LAYER_ID, HILLSHADE_SOURCE_ID, MAPLIBRE_GROUNDS, TERRAIN_SOURCE_ID, isTerrainTileFailure, hillshadeLayer, maplibreGround, terrainSource } from "./terrain.js?v=0.43.0";
-import { SPATIAL_CHART_DIM, normalizeSpatialChart, spatialChartAxis, spatialChartLayerSpecs, spatialChartLegend } from "../../spatial-chart.js?v=0.130.0-tool-windows";
+import { SPATIAL_CHART_DIM, normalizeSpatialChart, spatialChartAxis, spatialChartLayerSpecs, spatialChartLegend } from "../../spatial-chart.js?v=0.131.0-discover-language";
 import { terracedSurface } from "../../terraced-surface.js?v=0.72.0-terraces";
-import { loadTurf } from "../../spatial-analysis.js?v=0.130.0-tool-windows";
+import { loadTurf } from "../../spatial-analysis.js?v=0.131.0-discover-language";
 import { describePlacement, placePoint } from "../../capture-align.js?v=0.108.0-captures";
 import { PointMarks, groundPoint } from "./point-marks.js?v=0.108.0-captures";
 import { workingMetadata } from "../../data/working-metadata.js?v=0.105.0-select";
 import { SCENE3D_TYPES, isSplatPly, normalizeScene3d, scene3dTypeFor } from "../../scene3d.js?v=0.108.0-captures";
 import { THREE_LAYER_ID, ThreeHost, loadThree } from "../three/three-host.js?v=0.108.0-captures";
 import { DeckHost, loadDeck } from "../deck/deck-host.js?v=0.122.0-movement";
-import { VIEW3D_TYPES, buildView3d, normalizeView3d, poseView3d, view3dProblem } from "../../view3d.js?v=0.130.0-tool-windows";
-import { playLength, playPosition } from "../../view3d-play.js?v=0.130.0-tool-windows";
+import { VIEW3D_TYPES, buildView3d, normalizeView3d, poseView3d, view3dProblem } from "../../view3d.js?v=0.131.0-discover-language";
+import { playLength, playPosition } from "../../view3d-play.js?v=0.131.0-discover-language";
 import { createAnimationClock } from "../../animation-clock.js?v=0.1.0";
-import { PlayCard } from "./play-card.js?v=0.130.0-tool-windows";
-import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, parseColor, rendererColorResolver, subsurfaceSummary } from "../../subsurface.js?v=0.130.0-tool-windows";
+import { PlayCard } from "./play-card.js?v=0.131.0-discover-language";
+import { UNDERGROUND_DEFAULTS, normalizeSubsurface, normalizeUnderground, parseColor, rendererColorResolver, subsurfaceSummary } from "../../subsurface.js?v=0.131.0-discover-language";
 import { DEFAULT_LIMITS } from "../../data/memory-profile.js?v=0.104.0-memory";
 import { estimateFeaturesBytes } from "../../data/memory-budget.js?v=0.105.0-select";
 import { readJson, megabytes } from "../../data/bounded-read.js?v=0.105.0-select";
@@ -611,7 +611,7 @@ export class MaplibreEngine {
     // A track switched from a native effect (Rise, Reveal, Strata) leaves no layers behind.
     this.#removeNativeEffect(id);
     this.three ??= new ThreeHost({ map: this.map, THREE, notify: (message) => this.events.publish("app:error", { message }) });
-    const [{ buildCinematicEffect }, { effectColor }] = await Promise.all([import("../../cinematic/effects-three.js?v=0.130.0-tool-windows"), import("../../cinematic/cinematic-effects.js?v=0.130.0-tool-windows")]);
+    const [{ buildCinematicEffect }, { effectColor }] = await Promise.all([import("../../cinematic/effects-three.js?v=0.131.0-discover-language"), import("../../cinematic/cinematic-effects.js?v=0.131.0-discover-language")]);
     if (!this.#cinematicEffectIsCurrent(id, revision)) return false;
     // Decoration is simplified to half a screen pixel at the current zoom; the map draws the exact outline.
     const simplify = Number.isFinite(effect.simplify) ? effect.simplify : 0.5 * 360 / (512 * 2 ** (this.map?.getZoom?.() ?? 0));
@@ -713,7 +713,7 @@ export class MaplibreEngine {
    */
   async #drawNativeEffect(id, name, effect, revision) {
     const [{ effectColor, nativeEffectData, valueField, riseAmount, revealAmount }, { effectSeconds, effectClockRunning }, { trackTime, normalizeTiming }] = await Promise.all([
-      import("../../cinematic/cinematic-effects.js?v=0.130.0-tool-windows"), import("../../cinematic/effects-three.js?v=0.130.0-tool-windows"), import("../../cinematic/clock.js?v=0.1.0"),
+      import("../../cinematic/cinematic-effects.js?v=0.131.0-discover-language"), import("../../cinematic/effects-three.js?v=0.131.0-discover-language"), import("../../cinematic/clock.js?v=0.1.0"),
     ]);
     if (!this.#cinematicEffectIsCurrent(id, revision)) return false;
     this.#effectClockRunning = effectClockRunning;
@@ -775,7 +775,7 @@ export class MaplibreEngine {
    */
   async #drawGrowEffect(id, effect, revision) {
     const [{ effectColor, nativeEffectData, valueField, growAmount, growHeight }, { effectSeconds, effectClockRunning }, { trackTime, normalizeTiming }] = await Promise.all([
-      import("../../cinematic/cinematic-effects.js?v=0.130.0-tool-windows"), import("../../cinematic/effects-three.js?v=0.130.0-tool-windows"), import("../../cinematic/clock.js?v=0.1.0"),
+      import("../../cinematic/cinematic-effects.js?v=0.131.0-discover-language"), import("../../cinematic/effects-three.js?v=0.131.0-discover-language"), import("../../cinematic/clock.js?v=0.1.0"),
     ]);
     if (!this.#cinematicEffectIsCurrent(id, revision) || !this.map) return false;
     this.#effectClockRunning = effectClockRunning;
@@ -832,7 +832,7 @@ export class MaplibreEngine {
    */
   async #drawStrataEffect(id, effect, revision) {
     const [{ effectColor, strataData, strataLanding }, { effectSeconds, effectClockRunning }] = await Promise.all([
-      import("../../cinematic/cinematic-effects.js?v=0.130.0-tool-windows"), import("../../cinematic/effects-three.js?v=0.130.0-tool-windows"),
+      import("../../cinematic/cinematic-effects.js?v=0.131.0-discover-language"), import("../../cinematic/effects-three.js?v=0.131.0-discover-language"),
     ]);
     if (!this.#cinematicEffectIsCurrent(id, revision) || !this.map) return false;
     this.#effectClockRunning = effectClockRunning;
@@ -920,7 +920,7 @@ export class MaplibreEngine {
    * and far cheaper than shader ribbons for thousands of outlines.
    */
   async #drawSettledEdges(id, name, effect, revision) {
-    const { effectColor, effectParts } = await import("../../cinematic/cinematic-effects.js?v=0.130.0-tool-windows");
+    const { effectColor, effectParts } = await import("../../cinematic/cinematic-effects.js?v=0.131.0-discover-language");
     if (!this.#cinematicEffectIsCurrent(id, revision)) return false;
     this.three?.remove(id);
     const simplify = Number.isFinite(effect.simplify) ? effect.simplify : 0.5 * 360 / (512 * 2 ** (this.map?.getZoom?.() ?? 0));
@@ -2834,7 +2834,7 @@ export class MaplibreEngine {
     const THREE = await loadThree();
     if (record.subsurfaceRevision !== revision || !this.#records.has(record.uid) || !record.subsurface) return;
     this.three ??= new ThreeHost({ map: this.map, THREE, notify: (message) => this.events.publish("app:error", { message }) });
-    const { buildSubsurfaceItem } = await import("../three/subsurface.js?v=0.130.0-tool-windows");
+    const { buildSubsurfaceItem } = await import("../three/subsurface.js?v=0.131.0-discover-language");
     if (record.subsurfaceRevision !== revision || !record.subsurface) return;
     const renderer = record.renderer ?? record.serviceRenderer;
     const color = record.subsurface.color ? parseColor(record.subsurface.color) : null;

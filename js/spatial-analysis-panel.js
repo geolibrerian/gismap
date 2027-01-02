@@ -1,10 +1,10 @@
 // Tools > Spatial Analysis: choose layers or drawings, draw on the map, add the result as a layer.
-import { saveWorkingFile } from "./data/working-panel.js?v=0.130.0-tool-windows";
-import { captureSource } from "./data/source-provider.js?v=0.130.0-tool-windows";
-import { DISTANCE_UNITS, distanceLimits, fromKilometers, startingDistance, toKilometers } from "./distance-units.js?v=0.130.0-tool-windows";
-import { formatLocale, t } from "./i18n/index.js?v=0.130.0-tool-windows";
-import { listed } from "./listed-text.js?v=0.130.0-tool-windows";
-import { SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.130.0-tool-windows";
+import { saveWorkingFile } from "./data/working-panel.js?v=0.131.0-discover-language";
+import { captureSource } from "./data/source-provider.js?v=0.131.0-discover-language";
+import { DISTANCE_UNITS, distanceLimits, fromKilometers, startingDistance, toKilometers } from "./distance-units.js?v=0.131.0-discover-language";
+import { formatLocale, t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { listed } from "./listed-text.js?v=0.131.0-discover-language";
+import { SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.131.0-discover-language";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 const geometryNote = (input) => (input === "polygon" ? t("spatial:geometry.polygon", { defaultValue: "polygons" }) : input === "point" ? t("spatial:geometry.point", { defaultValue: "points" }) : t("spatial:geometry.any", { defaultValue: "any geometry" }));

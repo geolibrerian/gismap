@@ -1,58 +1,58 @@
 {
   "/": {
-    "hash": "17efffbd86d958f2",
+    "hash": "8d699bb5370d5f58",
     "lastmod": "2027-01-02"
   },
   "/discover/": {
-    "hash": "fffec41875174669",
+    "hash": "2bc5611034730ca3",
     "lastmod": "2027-01-02"
   },
   "/discover/examples/3d-strata/": {
-    "hash": "52adf047a6165b07",
+    "hash": "78ec99d733e04887",
     "lastmod": "2027-01-02"
   },
   "/discover/engines/": {
-    "hash": "8f7da14b0cf5d993",
+    "hash": "f69e2e35057d80c1",
     "lastmod": "2027-01-02"
   },
   "/discover/learn/": {
-    "hash": "00317989177fab79",
+    "hash": "ffdcc7f7a2714a4a",
     "lastmod": "2027-01-02"
   },
   "/discover/ai/": {
-    "hash": "0ff78fe990c00fa9",
+    "hash": "60c8f8ee23c8f080",
     "lastmod": "2027-01-02"
   },
   "/discover/ai/publish-with-gismap-si/": {
-    "hash": "a9ff2681bd4a7236",
+    "hash": "6f03d179469d7bc0",
     "lastmod": "2027-01-02"
   },
   "/discover/data/": {
-    "hash": "55779c5cf85a3d9c",
+    "hash": "8201678506d05269",
     "lastmod": "2027-01-02"
   },
   "/discover/demos/": {
-    "hash": "e2d76f9e6b37945f",
+    "hash": "580f70824e934551",
     "lastmod": "2027-01-02"
   },
   "/discover/embed/": {
-    "hash": "e69bfdf0b6a62043",
+    "hash": "deb033ff20ec1d3a",
     "lastmod": "2027-01-02"
   },
   "/discover/save-share/": {
-    "hash": "1622cd143251a01c",
+    "hash": "6c27893069eb5caa",
     "lastmod": "2027-01-02"
   },
   "/discover/about/": {
-    "hash": "afb6a85458c0b168",
+    "hash": "1bbf34bf1685a206",
     "lastmod": "2027-01-02"
   },
   "/discover/about/silas-toms/": {
-    "hash": "bc16ed26e6dcd153",
+    "hash": "31c7b12fd965ddbd",
     "lastmod": "2027-01-02"
   },
   "/discover/get-involved/": {
-    "hash": "4cac8aa07c792596",
+    "hash": "0afa4bad145af4e9",
     "lastmod": "2027-01-02"
   },
   "/examples/": {
@@ -220,7 +220,7 @@
     "lastmod": "2026-12-21"
   },
   "/guides/languages/": {
-    "hash": "51cf914ef9db195f",
+    "hash": "e1c6d26b630f8b4d",
     "lastmod": "2027-01-02"
   },
   "/guides/ai-agents/": {
@@ -356,55 +356,55 @@
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/": {
-    "hash": "8fda706ec1b63979",
+    "hash": "ab51d55357537816",
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/ejemplos/estratos-3d/": {
-    "hash": "cd1fb601e01c0349",
+    "hash": "596b2c74ef1743d4",
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/motores/": {
-    "hash": "3d3feba7b5879954",
+    "hash": "95f376dbdbf99078",
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/aprender/": {
-    "hash": "a0b4a44982f79fb1",
+    "hash": "5ebb9ff716206599",
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/ia/": {
-    "hash": "c087605fd0b06fae",
+    "hash": "83169e9aa62f1047",
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/ia/publicar-con-gismap-si/": {
-    "hash": "8ee45386ae3c59c8",
+    "hash": "2c96d1ea3025596c",
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/datos/": {
-    "hash": "feb86b05fc3e88a7",
+    "hash": "36380d31c184e0c0",
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/demostraciones/": {
-    "hash": "8dbf9633d2a93cf4",
+    "hash": "1b262c8367e9feb1",
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/insertar/": {
-    "hash": "27b8ac7e43c34fb1",
+    "hash": "f88b823f3d1c4d73",
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/guardar-compartir/": {
-    "hash": "3f8b4f9a36926b73",
+    "hash": "d61087b02b7fa230",
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/acerca-de/": {
-    "hash": "006dbd1367aadb8b",
+    "hash": "eeefc9fcf2018d74",
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/acerca-de/silas-toms/": {
-    "hash": "79815d005c4b4a76",
+    "hash": "319da26e17e41d43",
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/participar/": {
-    "hash": "6501fa0bf114858f",
+    "hash": "d856df061f3a0a4a",
     "lastmod": "2027-01-02"
   },
   "/pt-br/": {
@@ -460,55 +460,55 @@
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/": {
-    "hash": "f18c040725e9add6",
+    "hash": "3c70f3ab2bde135f",
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/exemplos/estratos-3d/": {
-    "hash": "90881b41cfc2443b",
+    "hash": "a1a166de430e0fe9",
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/motores/": {
-    "hash": "58c3b81d0d9c2112",
+    "hash": "35fb8719915c2ee1",
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/aprender/": {
-    "hash": "7a4b09e3fe47d94d",
+    "hash": "d2228b2bdf12a78e",
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/ia/": {
-    "hash": "f99acfde1843b0ce",
+    "hash": "94a39d49ba4dfeea",
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/ia/publicar-com-gismap-si/": {
-    "hash": "a8c59897773a253c",
+    "hash": "4df40243036c3c9a",
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/dados/": {
-    "hash": "c60e1bf9b7d36d2e",
+    "hash": "d74a409036d6c129",
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/demonstracoes/": {
-    "hash": "18abcc9571b973a6",
+    "hash": "b8d27c4cd68a37c2",
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/incorporar/": {
-    "hash": "0c87121961b56e51",
+    "hash": "131993b398d7ec10",
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/salvar-compartilhar/": {
-    "hash": "a1344fa58e8c255b",
+    "hash": "0da50667a2e61dfc",
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/sobre/": {
-    "hash": "40677f0b87805eff",
+    "hash": "1d345c3bb57049e3",
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/sobre/silas-toms/": {
-    "hash": "a53f28a276a7d86f",
+    "hash": "5d48a6596b844884",
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/participar/": {
-    "hash": "90b18b2c2aa84507",
+    "hash": "931c2369b2b552d2",
     "lastmod": "2027-01-02"
   },
   "/fr/": {
@@ -564,55 +564,55 @@
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/": {
-    "hash": "128c99e5e2c8da13",
+    "hash": "8913e6fadc9d462c",
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/exemples/strates-3d/": {
-    "hash": "b12f357571e2ac72",
+    "hash": "9c2c31ee269761a2",
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/moteurs/": {
-    "hash": "5ab6a1e25485bc22",
+    "hash": "c17edd7a960c2451",
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/apprendre/": {
-    "hash": "fa6de0c78268fbf5",
+    "hash": "86a41c93bb743a88",
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/ia/": {
-    "hash": "aa87c9b4e9135416",
+    "hash": "5a4291e42ae3e000",
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/ia/publier-avec-gismap-si/": {
-    "hash": "05e23e0bc30e4836",
+    "hash": "258ce1cbaba2902a",
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/donnees/": {
-    "hash": "68d439e2bc65d81b",
+    "hash": "dea8ca65e494df38",
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/demonstrations/": {
-    "hash": "9fcf8f841b93bb1d",
+    "hash": "1bb421d871e67dd7",
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/integrer/": {
-    "hash": "4660a7352cbcf912",
+    "hash": "bb54ca6f6b0f3cfb",
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/enregistrer-partager/": {
-    "hash": "0f0257dd96ce813e",
+    "hash": "3ff71c3c55da58de",
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/a-propos/": {
-    "hash": "27704350e0291b17",
+    "hash": "5ffdbc610c1a5c47",
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/a-propos/silas-toms/": {
-    "hash": "7d3cdfb411b20676",
+    "hash": "0d2e726a1640ca4e",
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/participer/": {
-    "hash": "a9caafefdaf7f572",
+    "hash": "31cc0ee17bd0e2b4",
     "lastmod": "2027-01-02"
   },
   "/examples/ai/": {

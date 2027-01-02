@@ -19,7 +19,7 @@
 // style with its breaks, so saved projects and shared links look the same for
 // everyone. suggestRenderers lists the styles that suit a field, ranked.
 
-import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { t } from "./i18n/index.js?v=0.131.0-discover-language";
 
 export const RENDERER_TYPES = Object.freeze(["service", "simple", "choropleth", "graduated-symbols", "categories", "heatmap", "arcgis", "auto"]);
 export const BREAK_METHODS = Object.freeze(["natural-breaks", "quantile", "equal-interval", "auto"]);

@@ -2,7 +2,7 @@
 // intentionally has no MapLibre, ArcGIS, or ECharts imports: adapters project
 // its anchor/display plans into their native overlay APIs.
 
-import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { t } from "./i18n/index.js?v=0.131.0-discover-language";
 
 export const MAP_CHART_MARKS = Object.freeze(["bar", "sparkline", "donut"]);
 export const MAP_CHART_ANCHORS = Object.freeze(["point", "line-midpoint", "polygon-interior", "polygon-centroid", "feature"]);
@@ -165,7 +165,7 @@ export class MapChartOverlayController {
     const token = ++this.token;
     const charts = (this.projectManager?.current?.charts || []).filter((chart) => chart?.presentation?.targets?.includes("map") || chart?.presentation?.target === "map");
     if (!charts.length) { this.items = []; this.render(); return; }
-    const { queryChart } = await import("./charting-tools.js?v=0.130.0-tool-windows");
+    const { queryChart } = await import("./charting-tools.js?v=0.131.0-discover-language");
     const next = [];
     for (const chart of charts) {
       const layer = this.mapController?.getLayer?.(chart.source?.layerId || chart.data?.layerId);

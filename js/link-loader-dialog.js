@@ -3,8 +3,8 @@
 // it looks like and why, and the add button hands it to the loader GISMap
 // already has for that type. "Open as" overrides the guess.
 
-import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
-import { LINK_TYPES, detectLink, linkTypeOptions } from "./data-link-detect.js?v=0.130.0-tool-windows";
+import { t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { LINK_TYPES, detectLink, linkTypeOptions } from "./data-link-detect.js?v=0.131.0-discover-language";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 

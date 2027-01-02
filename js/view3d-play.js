@@ -4,7 +4,7 @@
 // Every step is a value from the data and is held for a moment; between two
 // steps the shapes glide, and those in-between heights are estimates.
 
-import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { t } from "./i18n/index.js?v=0.131.0-discover-language";
 
 export const PLAY_REPEATS = Object.freeze({ bounce: "Back and forth", loop: "Start again", once: "Play once" });
 export const PLAY_SECONDS = Object.freeze({ min: 0.5, max: 30, usual: 2 });

@@ -8,9 +8,9 @@
 
 import { describeArcgisLayer, describeFields, isArcgisLayerUrl, summarizeArcgisField } from "./layer-insight.js?v=0.50.1";
 import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.110.0-skins";
-import { AUTHORED_SECTIONS, LOCATION_REPORT_SECTIONS, readAuthoredSections } from "./location-report.js?v=0.130.0-tool-windows";
-import { MAP_REPORT_LIMITS, normalizeMapReport } from "./map-report.js?v=0.130.0-tool-windows";
-import { DISPLAY_SETTINGS, guideOutline, searchGuide, validateDisplaySetting } from "./app-guide.js?v=0.130.0-tool-windows";
+import { AUTHORED_SECTIONS, LOCATION_REPORT_SECTIONS, readAuthoredSections } from "./location-report.js?v=0.131.0-discover-language";
+import { MAP_REPORT_LIMITS, normalizeMapReport } from "./map-report.js?v=0.131.0-discover-language";
+import { DISPLAY_SETTINGS, guideOutline, searchGuide, validateDisplaySetting } from "./app-guide.js?v=0.131.0-discover-language";
 
 const MAX_RESULT = 6000;
 const STEP_LIMIT = 10;

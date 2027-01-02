@@ -2,7 +2,7 @@
 // bedrock units under the map. The item is drawn in x-ray (ThreeHost clears the
 // depth buffer first), so terrain and buildings do not hide what is under them.
 import { localFrame } from "../../geo-frame.js?v=0.108.0-captures";
-import { buildSubsurfaceGeometry, featuresBounds } from "../../subsurface.js?v=0.130.0-tool-windows";
+import { buildSubsurfaceGeometry, featuresBounds } from "../../subsurface.js?v=0.131.0-discover-language";
 
 /**
  * { item, info } for ThreeHost, or null when nothing can be drawn. `elevationAt(lon, lat)`

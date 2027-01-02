@@ -1,14 +1,14 @@
 import { releaseLayerAnalysis } from "./analysis-dataset.js?v=0.54.0-analysis1";
-import { formatLocale, t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { formatLocale, t } from "./i18n/index.js?v=0.131.0-discover-language";
 import { ApplicationState } from "./application-state.js?v=0.18.2";
 import { PanelRegistry, ToolRegistry } from "./application-registry.js?v=0.27.1";
-import { LayoutManager } from "./layout-manager.js?v=0.130.0-tool-windows";
+import { LayoutManager } from "./layout-manager.js?v=0.131.0-discover-language";
 import { normalizeApplicationConfig, presetApplication } from "./application-config.js?v=0.68.0-charts1";
 import { DuckDBBrowserClient } from "./duckdb-client.js?v=0.104.0-memory";
 import { normalizeDataCatalog, planNaturalLanguageQuery, validateReadOnlySQL } from "./data-catalog.js?v=0.18.2";
 import { PanelManager } from "./panel-manager.js?v=0.18.2";
 import { applyInterfaceSkin } from "./skin-catalog.js?v=0.110.0-skins";
-import { CHART_DEFAULT_TOP, chartCategories, chartColors, chartFilterForRow, chartLabel, chartOption, chartSummary, createChartSpec, displayChartRows, loadECharts, queryChart, renderChartFallback, resolveChartTheme } from "./charting-tools.js?v=0.130.0-tool-windows";
+import { CHART_DEFAULT_TOP, chartCategories, chartColors, chartFilterForRow, chartLabel, chartOption, chartSummary, createChartSpec, displayChartRows, loadECharts, queryChart, renderChartFallback, resolveChartTheme } from "./charting-tools.js?v=0.131.0-discover-language";
 
 const STATIC_PANELS = {
   places: "places-panel",

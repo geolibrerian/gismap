@@ -2,9 +2,9 @@
 // Rules only (no AI): geometry, field names/types and the layer's title. A
 // Timeline is offered only when a real date field exists; without one the
 // suggestions are Ambient loops or a Scenario sweep, never an invented date.
-import { t } from "../i18n/index.js?v=0.130.0-tool-windows";
-import { listed } from "../listed-text.js?v=0.130.0-tool-windows";
-import { CINEMATIC_EFFECTS, effectFields, suggestEffect, valueField } from "./cinematic-effects.js?v=0.130.0-tool-windows";
+import { t } from "../i18n/index.js?v=0.131.0-discover-language";
+import { listed } from "../listed-text.js?v=0.131.0-discover-language";
+import { CINEMATIC_EFFECTS, effectFields, suggestEffect, valueField } from "./cinematic-effects.js?v=0.131.0-discover-language";
 import { numericFieldCandidates, temporalFieldCandidates } from "./temporal-adapter.js?v=0.4.0-sequence";
 
 const geometryOf = (layer) => (/point/i.test(layer?.geometryType || "") ? "point" : /line/i.test(layer?.geometryType || "") ? "line" : /polygon/i.test(layer?.geometryType || "") ? "polygon" : "");

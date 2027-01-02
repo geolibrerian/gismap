@@ -3,7 +3,7 @@
 // studio from a file, a link or an agent passes validateDashboard first.
 import { stripUrlCredentials } from "../project-privacy.js?v=0.62.7-save-all";
 import { STORY_TYPES, normalizeStops } from "./story.js?v=0.4.0-styles";
-import { normalizeFilter, normalizeWidgetFilter } from "./filters.js?v=0.130.0-tool-windows";
+import { normalizeFilter, normalizeWidgetFilter } from "./filters.js?v=0.131.0-discover-language";
 import { mobileLayout, normalizeCell } from "./layout.js?v=0.4.0-styles";
 import { safeUrl } from "./widgets.js?v=0.4.0-styles";
 import { normalizeStyle } from "./theme.js?v=0.4.0-styles";

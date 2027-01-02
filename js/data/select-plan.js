@@ -1,7 +1,7 @@
 // Decides how Select by location runs, and the area it asks a service for. Pure
 // functions: no map SDK, no requests.
 
-import { t } from "../i18n/index.js?v=0.130.0-tool-windows";
+import { t } from "../i18n/index.js?v=0.131.0-discover-language";
 
 const WEB_MERCATOR = new Set([3857, 102100, 102113, 900913]);
 /** Geographic systems, where a longitude/latitude box keeps straight edges. Others are treated as projected. */

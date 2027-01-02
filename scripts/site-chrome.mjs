@@ -29,6 +29,10 @@ export function currentSection(path) {
   return null;
 }
 
+// ?lang=es on any version of a page opens its Spanish version, by following the
+// switch's own link. An unknown language, or no JavaScript, leaves the page as it is.
+const OPEN_IN_LANGUAGE = `<script>(function(){var query=new URLSearchParams(location.search),lang=(query.get("lang")||"").toLowerCase();if(!lang)return;query.delete("lang");document.querySelectorAll(".site-language nav a").forEach(function(link){if(link.hreflang.toLowerCase()===lang&&!link.hasAttribute("aria-current"))location.replace(link.href+(String(query)?"?"+query:"")+location.hash)})})()</script>`;
+
 /**
  * The language switch: plain links to the page's versions ([[lang, name, path]]),
  * so it works without JavaScript. Empty for a page in one language.
@@ -39,7 +43,7 @@ function languageSwitch(versions, ui) {
   const label = ui ? ui.languageLabel : "Language";
   const name = versions.find(([code]) => code === lang)[1];
   const links = versions.map(([code, text, href]) => `<a href="${href}" hreflang="${code}" lang="${code}"${code === lang ? ' aria-current="page"' : ""}>${esc(text)}</a>`).join("");
-  return `<details class="site-language"><summary aria-label="${label}: ${esc(name)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>${esc(name)}</summary><nav aria-label="${label}">${links}</nav></details>`;
+  return `<details class="site-language"><summary aria-label="${label}: ${esc(name)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>${esc(name)}</summary><nav aria-label="${label}">${links}</nav></details>${OPEN_IN_LANGUAGE}`;
 }
 
 /**

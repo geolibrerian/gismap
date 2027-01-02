@@ -1,5 +1,5 @@
-import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
-import { fromProviderResponse, toProviderRequest } from "./map-assistant.js?v=0.130.0-tool-windows";
+import { t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { fromProviderResponse, toProviderRequest } from "./map-assistant.js?v=0.131.0-discover-language";
 
 const CONFIG_KEY = "gismap-online:ai-config:v2";
 const LEGACY_CONFIG_KEY = "gismap-online:ai-config:v1";

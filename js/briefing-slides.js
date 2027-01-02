@@ -1,5 +1,5 @@
-import { previewGridAtlas, generateGridAtlas, extentToBounds } from "./briefing-grid-atlas.js?v=0.130.0-tool-windows";
-import { createTimelineSourceCache } from "./briefing-timeline-source.js?v=0.130.0-tool-windows";
+import { previewGridAtlas, generateGridAtlas, extentToBounds } from "./briefing-grid-atlas.js?v=0.131.0-discover-language";
+import { createTimelineSourceCache } from "./briefing-timeline-source.js?v=0.131.0-discover-language";
 // The Slides tab of the Briefing panel: build an ordered set of slides from the
 // briefing's features and data, and preview them over the live map. The slides
 // themselves are plain data (briefing-document.js); this file only draws and edits.
@@ -28,22 +28,22 @@ import {
   isRoutineField,
   DISTANCE_UNITS,
   SPATIAL_RELATIONSHIPS,
-} from "./briefing-document.js?v=0.130.0-tool-windows";
+} from "./briefing-document.js?v=0.131.0-discover-language";
 import { compileWhere } from "./engines/maplibre/where.js?v=0.40.0-timeline";
-import { generateTimeline, previewTimeline, isYearField } from "./briefing-timeline.js?v=0.130.0-tool-windows";
-import { isDateField, previewDateTimeline } from "./briefing-timeline-dates.js?v=0.130.0-tool-windows";
-import { generateFilterSeries, seriesWhere } from "./briefing-data-series.js?v=0.130.0-tool-windows";
-import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.130.0-tool-windows";
-import { previewFilterSeries, formatSeriesTitle } from "./briefing-series-preview.js?v=0.130.0-tool-windows";
-import { briefingLayerRef } from "./briefing-api.js?v=0.130.0-tool-windows";
+import { generateTimeline, previewTimeline, isYearField } from "./briefing-timeline.js?v=0.131.0-discover-language";
+import { isDateField, previewDateTimeline } from "./briefing-timeline-dates.js?v=0.131.0-discover-language";
+import { generateFilterSeries, seriesWhere } from "./briefing-data-series.js?v=0.131.0-discover-language";
+import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.131.0-discover-language";
+import { previewFilterSeries, formatSeriesTitle } from "./briefing-series-preview.js?v=0.131.0-discover-language";
+import { briefingLayerRef } from "./briefing-api.js?v=0.131.0-discover-language";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
-import { BriefingPlayer, slideHasMap } from "./briefing-player.js?v=0.130.0-tool-windows";
+import { BriefingPlayer, slideHasMap } from "./briefing-player.js?v=0.131.0-discover-language";
 import { expandTimelinePdfSlides } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { briefingFileStem, briefingPdf, markdownToText } from "./briefing-pdf.js?v=0.110.0-skins";
 import { featureId } from "./presentation-query.js?v=0.30.0";
 import { startWorkspaceWalkthrough } from "./workspace-walkthrough.js?v=0.110.1-world";
-import { FILTER_LABELS, STAT_LABELS, briefingLabel, issueText, slideTemplateText, slideTypeText } from "./briefing-text.js?v=0.130.0-tool-windows";
-import { formatLocale, t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { FILTER_LABELS, STAT_LABELS, briefingLabel, issueText, slideTemplateText, slideTypeText } from "./briefing-text.js?v=0.131.0-discover-language";
+import { formatLocale, t } from "./i18n/index.js?v=0.131.0-discover-language";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const templateLabel = (id) => slideTemplateText(SLIDE_TEMPLATES.find((template) => template.id === id))?.label || t("briefing:slideWord", { defaultValue: "Slide" });

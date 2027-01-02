@@ -1,5 +1,5 @@
-import { effectSettings, effectName } from "./cinematic-effects.js?v=0.130.0-tool-windows";
-import { exportCinematicSpec, importCinematicSpec } from "./state.js?v=0.130.0-tool-windows";
+import { effectSettings, effectName } from "./cinematic-effects.js?v=0.131.0-discover-language";
+import { exportCinematicSpec, importCinematicSpec } from "./state.js?v=0.131.0-discover-language";
 import { PROVENANCE_STATUSES, normalizeTiming } from "./clock.js?v=0.1.0";
 import { normalizeSequence } from "./temporal-adapter.js?v=0.4.0-sequence";
 
