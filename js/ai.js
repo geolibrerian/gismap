@@ -1,5 +1,5 @@
-import { t } from "./i18n/index.js?v=0.129.0-data-services";
-import { fromProviderResponse, toProviderRequest } from "./map-assistant.js?v=0.121.0-skin-name";
+import { t } from "./i18n/index.js?v=0.130.0-assistant-reports";
+import { fromProviderResponse, toProviderRequest } from "./map-assistant.js?v=0.130.0-assistant-reports";
 
 const CONFIG_KEY = "gismap-online:ai-config:v2";
 const LEGACY_CONFIG_KEY = "gismap-online:ai-config:v1";

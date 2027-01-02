@@ -1,5 +1,5 @@
 // Markup and form reading for a layer's Labels editor.
-import { t } from "./i18n/index.js?v=0.129.0-data-services";
+import { t } from "./i18n/index.js?v=0.130.0-assistant-reports";
 import { TEXT_BOX_FONTS } from "./text-boxes.js?v=0.117.0-glass";
 import { normalizeLabeling } from "./layer-labels.js?v=0.117.0-glass";
 

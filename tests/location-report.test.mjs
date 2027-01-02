@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { AUTHORED_SECTIONS, LOCATION_REPORT_SECTIONS, automaticLimitations, featuresAtPlace, buildLocationReportPdf, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "../js/location-report.js";
+import { AUTHORED_SECTIONS, LOCATION_REPORT_SECTIONS, automaticLimitations, featuresAtPlace, buildLocationReportPdf, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown, plainText, readAuthoredSections } from "../js/location-report.js";
 import { validateMapSpec } from "../js/map-spec.js";
 import { pdfSafeText } from "../js/pdf-document.js";
 import { readFileSync } from "node:fs";
@@ -110,6 +110,7 @@ test("app caveats, file names and safe PDF text", () => {
     "No map feature was found at this place; the report rests on the location alone.",
     "Codes: some values are codes (such as -1 = Not disclosed), not measurements.",
   ]);
+  assert.deepEqual(automaticLimitations({ analysed: true }), ["No map feature was found at this place itself."]);
   assert.match(automaticLimitations({ features: [{}], partialLink: true })[0], /does not carry layers made in the browser/);
   assert.equal(locationReportFileName({ address: "East Hueneme Road, Ventura County" }), "location-intelligence-report-east-hueneme-road-ventura-county.pdf");
   assert.equal(pdfSafeText("Café ⚠️ 5 × 2 → ±1…"), "Cafe  5 x 2 -> +/-1...");
@@ -132,4 +133,32 @@ test("the Examples card opens the recipe's report example, and the guides point 
   assert.equal(validateMapSpec(VENTURA_REPORT).issues.length, 0);
   assert.match(page("../guides/ai-agents/index.html"), /Write a location report/);
   assert.match(page("../llms.txt"), /location-report/);
+});
+
+test("field names keep their underscores, and tables become labelled lines", () => {
+  assert.equal(plainText("density_km2 is high, represents_sum is 7,260; _really_ **bold**, *soft* and __strong__"), "density_km2 is high, represents_sum is 7,260; really bold, soft and strong");
+  assert.equal(plainText("Ranking:\n\n| Country | Stations | Avg µg/m³ |\n|---|---:|:---:|\n| Nepal | 69 | 89.8 |\n| **Pakistan** | 220 | 160.5 |\n\nAfter."), "Ranking:\n\nNepal: Stations 69, Avg µg/m³ 89.8\nPakistan: Stations 220, Avg µg/m³ 160.5\n\nAfter.");
+  assert.equal(plainText("a | b is not a table"), "a | b is not a table");
+});
+
+test("an assistant's sections are read from an object, a JSON string or Markdown", () => {
+  const sections = {
+    summary: "**High** PM2.5.",
+    inferences: [{ statement: "`Dust` matters.", basis: ["OpenAQ"], confidence: "low" }, "Few stations (Basis: OpenAQ; Confidence: high)"],
+    limitations: "- Two stations only\n- Latest readings",
+    nextSteps: ["Add **wind** data"],
+    weather: "x",
+  };
+  const expected = {
+    summary: "High PM2.5.",
+    inferences: [{ statement: "Dust matters.", basis: ["OpenAQ"], confidence: "low" }, { statement: "Few stations", basis: ["OpenAQ"], confidence: "high" }],
+    limitations: ["Two stations only", "Latest readings"],
+    nextSteps: ["Add wind data"],
+    weather: "x",
+  };
+  assert.deepEqual(readAuthoredSections(sections), expected);
+  assert.deepEqual(readAuthoredSections(JSON.stringify(sections)), expected);
+  assert.deepEqual(normalizeLocationReport({ sections: readAuthoredSections(sections) }).issues.map((item) => item.path), ["sections.weather"], "an unknown section is reported to the model");
+  assert.deepEqual(readAuthoredSections("## Summary\nHigh.\n## Limitations\n- Few stations"), { summary: "High.", limitations: ["Few stations"] });
+  for (const nothing of [undefined, null, [], 3]) assert.deepEqual(readAuthoredSections(nothing), {});
 });

@@ -6,8 +6,8 @@
 // (js/charting-tools.js), so they save with the project and can be edited by hand.
 // Pure apart from the tool handlers, which reach the app through `host`.
 
-import { formatLocale, t } from "./i18n/index.js?v=0.129.0-data-services";
-import { createAssistantTools, findLayer, textToolInstructions } from "./map-assistant.js?v=0.121.0-skin-name";
+import { formatLocale, t } from "./i18n/index.js?v=0.130.0-assistant-reports";
+import { createAssistantTools, findLayer, textToolInstructions } from "./map-assistant.js?v=0.130.0-assistant-reports";
 import { AGGREGATIONS, CHART_PALETTES, CHART_PANEL_PLACEMENTS, CHART_SORTS, CHART_THEMES, CHART_TYPES, chartFields, chartSummary, displayChartRows, recommendCharts } from "./charting-tools.js?v=0.122.0-movement";
 import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.110.0-skins";
 
@@ -302,7 +302,7 @@ export const CHARTS_ASSISTANT_PROFILE = Object.freeze({
   get empty() { return t("assistant:charts.empty", { defaultValue: "Describe a chart in plain words. The assistant reads your layer's fields, builds a linked chart beside the map, and tells you what it shows. Ask for changes the same way." }); },
   get placeholder() { return t("assistant:charts.placeholder", { defaultValue: "Describe a chart, or a change to one…" }); },
   starters: STARTERS,
-  note: (provider) => t("assistant:charts.note", { defaultValue: "Your messages, the map's layers and chart figures computed from your data go to {{provider}}.", provider }),
+  note: (provider) => t("assistant:charts.note", { defaultValue: "Your messages, the map's layers, the place you clicked and chart figures computed from your data go to {{provider}}.", provider }),
   actions: "chart steps",
   tools: () => CHART_ASSISTANT_TOOLS,
   // `state` here is { map, charts } (see the UI's Charts assistant).

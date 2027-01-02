@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { normalizeLocationReport } from "../js/location-report.js";
 import { ASSISTANT_TOOLS, buildAssistantInstructions, createAssistantTools, fromProviderResponse, parseTextToolCalls, runAssistantTurn, summarizeMapState, toProviderRequest } from "../js/map-assistant.js";
 
 const CORN = "https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Corn/FeatureServer/0";
@@ -209,4 +210,38 @@ test("the app offers the assistant in the Tools menu and the right panel", async
   const ui = await readFile(new URL("../js/ui.js", import.meta.url), "utf8");
   assert.match(ui, /case "tools-assistant":\s*this\.openAssistant\(\);/);
   assert.match(ui, /this\.applicationRuntime\.mountAssistant = \(host\) => this\.assistant\.mount\(host\);/);
+});
+
+test("the PDF report tool hands the assistant's sections and the place to the app", async () => {
+  const asked = [];
+  const tools = createAssistantTools({
+    api: {},
+    createLocationReport: async ({ at, title, sections }) => {
+      asked.push({ at, title, sections });
+      const { report, issues } = normalizeLocationReport({ title, sections });
+      return { file: { name: "location-intelligence-report-kabul.pdf" }, place: { longitude: 69.149, latitude: 34.546, address: "Kabul", geographies: [] }, report, issues, links: {} };
+    },
+  });
+  const result = await tools.create_location_report({ title: "PM2.5 by country", sections: { summary: "**Afghanistan** is highest.", observations: "Nepal: 89.8" } });
+  assert.deepEqual(asked[0], { at: null, title: "PM2.5 by country", sections: { summary: "Afghanistan is highest.", observations: "Nepal: 89.8" } }, "without coordinates the app uses the clicked place");
+  assert.deepEqual(result, { downloaded: "location-intelligence-report-kabul.pdf", place: { address: "Kabul", longitude: 69.149, latitude: 34.546 }, sections: ["summary", "observations"] });
+  await tools.create_location_report({ title: "t", longitude: "69.1", latitude: 0, sections: { summary: "x" } });
+  assert.deepEqual(asked[1].at, [69.1, 0]);
+  assert.deepEqual((await tools.create_location_report({ title: "t", sections: { summary: "x", sources: "mine" } })).issues.map((item) => item.path), ["sections.sources"]);
+  await tools.create_location_report({ title: "t", summary: "Flat.", limitations: ["Few stations"] });
+  assert.deepEqual(asked.at(-1).sections, { summary: "Flat.", limitations: ["Few stations"] }, "sections given beside the title are read too");
+  const made = asked.length;
+  for (const empty of [{}, { sections: {} }, { sections: { observations: "Only data" } }]) await assert.rejects(() => tools.create_location_report({ title: "t", ...empty }), (error) => /no summary/.test(error.message) && /sections/.test(error.hint));
+  assert.equal(asked.length, made, "an empty report is not downloaded");
+  for (const half of [{ longitude: 69 }, { latitude: 34 }, { longitude: "here", latitude: 34 }]) await assert.rejects(() => tools.create_location_report({ title: "t", sections: {}, ...half }), (error) => /both/.test(error.message) && /clicked/.test(error.hint));
+  await assert.rejects(() => createAssistantTools({ api: {} }).create_location_report({ title: "t", sections: {} }), /not available/);
+  assert.match(buildAssistantInstructions(), /Never answer that you cannot make a PDF/);
+});
+
+test("the map state says which place the user clicked, or that there is none", () => {
+  const api = { describe: () => ({ state: { layers: [] } }) };
+  const kabul = { address: "Kabul", longitude: 69.149323, latitude: 34.545944 };
+  assert.deepEqual(createAssistantTools({ api, clickedPlace: () => kabul }).get_map_state().clickedPlace, kabul);
+  assert.equal(createAssistantTools({ api, clickedPlace: () => null }).get_map_state().clickedPlace, null);
+  assert.equal("clickedPlace" in summarizeMapState(api), false, "not claimed when the app does not say");
 });

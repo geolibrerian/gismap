@@ -13,7 +13,7 @@
     "ask2": "Mostre os incêndios florestais atuais nos EUA e prepare um briefing curto sobre eles.",
     "ask3": "Adicione a camada Major League Baseball Stadiums (https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/Major_League_Baseball_Stadiums/FeatureServer/0) e crie um tour guiado pelos cinco estádios de maior capacidade, com a vista inclinada em 3D e uma legenda curta em cada um a partir dos dados da camada.",
     "ask4": "Prepare uma tarefa de campo para verificar três feições da camada principal do mapa, com uma lista de verificação curta.",
-    "note": "Suas mensagens, as camadas do mapa e os resultados das ações são enviados para {{provider}}."
+    "note": "Suas mensagens, as camadas do mapa, o local em que você clicou e os resultados das ações são enviados para {{provider}}."
   },
   "yourEndpoint": "seu endpoint de IA",
   "connect": "Conectar um modelo de IA",
@@ -44,6 +44,7 @@
     "madeTour": "Tour criado (lugares: {{places}})",
     "draftedTask": "Tarefa de campo preparada: “{{name}}”",
     "shareLink": "Link de compartilhamento criado",
+    "madeReport": "Relatório em PDF baixado: “{{name}}”",
     "siSearched": "Busca no GISMap SI: “{{query}}” ({{found}} encontrados)",
     "siContext": "Contexto do GISMap SI lido (conjuntos de dados: {{found}})",
     "siPublish": "Painel de publicação aberto",
@@ -80,7 +81,7 @@
     "ask2": "Com SQL, classifique as 10 primeiras feições da camada principal pelo campo numérico mais importante e mostre-as em uma tabela.",
     "ask3": "Agrupe a camada de pontos principal em hexágonos H3 e diga onde estão as áreas mais densas.",
     "ask4": "Conte quantas feições da camada de pontos há dentro de cada polígono da camada de polígonos e adicione o resultado ao mapa.",
-    "note": "Suas mensagens, as camadas do mapa e os resultados da análise (incluindo linhas de amostra dos seus dados) são enviados para {{provider}}. A análise em si é executada neste navegador."
+    "note": "Suas mensagens, as camadas do mapa, o local em que você clicou e os resultados da análise (incluindo linhas de amostra dos seus dados) são enviados para {{provider}}. A análise em si é executada neste navegador."
   },
   "charts": {
     "name": "Assistente de gráficos",
@@ -96,6 +97,6 @@
     "ask2": "Faça um gráfico de barras com as 10 principais categorias da camada principal pelo campo numérico mais importante.",
     "ask3": "Mostre em um histograma a distribuição do campo numérico mais importante da camada principal.",
     "ask4": "Crie um painel instantâneo para a camada principal do mapa.",
-    "note": "Suas mensagens, as camadas do mapa e os números dos gráficos calculados com os seus dados são enviados para {{provider}}."
+    "note": "Suas mensagens, as camadas do mapa, o local em que você clicou e os números dos gráficos calculados com os seus dados são enviados para {{provider}}."
   }
 }

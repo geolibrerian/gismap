@@ -21,7 +21,7 @@ import { AGGREGATIONS, CHART_TYPES, normalizeChartStyle } from "./charting-tools
 export const MAP_SPEC_VERSION = 1;
 export const MAP_SPEC_SCHEMA = "https://gismap.online/schemas/map-v1.schema.json";
 import { SPATIAL_OPERATION_IDS, SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.114.0-analysis-units";
-import { normalizeLocationReport } from "./location-report.js?v=0.110.0-skins";
+import { normalizeLocationReport } from "./location-report.js?v=0.130.0-assistant-reports";
 
 export { MAP_SPEC_JSON_LIMIT };
 

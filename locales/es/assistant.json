@@ -13,7 +13,7 @@
     "ask2": "Muestra los incendios forestales actuales en EE. UU. y prepara un briefing breve sobre ellos.",
     "ask3": "Añade la capa Major League Baseball Stadiums (https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/Major_League_Baseball_Stadiums/FeatureServer/0) y crea un recorrido guiado por sus cinco estadios de mayor capacidad, con la vista inclinada en 3D y un texto breve en cada uno a partir de los datos de la capa.",
     "ask4": "Prepara una tarea de campo para revisar tres entidades de la capa principal del mapa, con una lista de comprobación breve.",
-    "note": "Tus mensajes, las capas del mapa y los resultados de las acciones se envían a {{provider}}."
+    "note": "Tus mensajes, las capas del mapa, el lugar en el que hiciste clic y los resultados de las acciones se envían a {{provider}}."
   },
   "yourEndpoint": "tu punto de conexión de IA",
   "connect": "Conectar un modelo de IA",
@@ -44,6 +44,7 @@
     "madeTour": "Recorrido creado (lugares: {{places}})",
     "draftedTask": "Tarea de campo preparada: “{{name}}”",
     "shareLink": "Enlace para compartir creado",
+    "madeReport": "Informe PDF descargado: “{{name}}”",
     "siSearched": "Búsqueda en GISMap SI: “{{query}}” ({{found}} encontrados)",
     "siContext": "Contexto de GISMap SI leído (conjuntos de datos: {{found}})",
     "siPublish": "Panel de publicación abierto",
@@ -80,7 +81,7 @@
     "ask2": "Con SQL, ordena las 10 primeras entidades de la capa principal por su campo numérico más importante y muéstralas en una tabla.",
     "ask3": "Agrupa la capa de puntos principal en hexágonos H3 y dime dónde están las zonas más densas.",
     "ask4": "Cuenta cuántas entidades de la capa de puntos hay dentro de cada polígono de la capa de polígonos y añade el resultado al mapa.",
-    "note": "Tus mensajes, las capas del mapa y los resultados del análisis (incluidas filas de muestra de tus datos) se envían a {{provider}}. El análisis se ejecuta en este navegador."
+    "note": "Tus mensajes, las capas del mapa, el lugar en el que hiciste clic y los resultados del análisis (incluidas filas de muestra de tus datos) se envían a {{provider}}. El análisis se ejecuta en este navegador."
   },
   "charts": {
     "name": "Asistente de gráficos",
@@ -96,6 +97,6 @@
     "ask2": "Haz un gráfico de barras con las 10 categorías principales de la capa principal según su campo numérico más importante.",
     "ask3": "Muestra en un histograma la distribución del campo numérico más importante de la capa principal.",
     "ask4": "Crea un panel instantáneo para la capa principal del mapa.",
-    "note": "Tus mensajes, las capas del mapa y las cifras de los gráficos calculadas con tus datos se envían a {{provider}}."
+    "note": "Tus mensajes, las capas del mapa, el lugar en el que hiciste clic y las cifras de los gráficos calculadas con tus datos se envían a {{provider}}."
   }
 }
