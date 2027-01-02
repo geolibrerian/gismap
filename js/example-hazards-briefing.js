@@ -1,4 +1,4 @@
-import { createSlide, normalizeBriefing } from './briefing-document.js?v=0.123.0-portuguese';
+import { createSlide, normalizeBriefing } from './briefing-document.js?v=0.123.1-language-news';
 
 // This example intentionally uses one stable, publisher-hosted FeatureServer.
 // Its definition query keeps a global historical archive legible and makes the

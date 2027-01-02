@@ -1,5 +1,11 @@
 {
   "stories": {
+    "languages": {
+      "kicker": "Languages",
+      "title": "The map now speaks Portuguese",
+      "text": "Use the app in Brazilian Portuguese, with 12 guides to match. Spanish now covers saved maps and Briefing tools too. A few messages stay in English.",
+      "label": "Choose a language"
+    },
     "autosave": {
       "kicker": "Saving",
       "title": "Your work now saves itself",
@@ -50,6 +56,10 @@
     }
   },
   "updates": {
+    "languages": {
+      "title": "Brazilian Portuguese",
+      "text": "In the app and 12 guides. Spanish covers more, too."
+    },
     "autosave": {
       "title": "Automatic saving",
       "text": "The time of the last save is at the bottom of this panel."

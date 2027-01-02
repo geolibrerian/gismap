@@ -15,6 +15,7 @@ All notable changes to GIS Map Online are documented here. This project follows
   - The dashboard items in the Tools menu, “Untitled project” and the “Match Interface Skin” basemap are translated too.
   - Still in English: error messages, PDF contents and the step-by-step Briefing tutorial.
   - The translations are machine drafts that passed the automated checks; no native speaker has reviewed them yet.
+- **News about the new language.** “What’s new” in the empty side panel has a story and a release note on Brazilian Portuguese. Both open **Display settings**, where you choose the language.
 - Fixed: Notes & Tasks said “1 items” in English when there was one.
 - **Fixed: a blank page while a new version was being published.** A page opened in that minute could get old and new files that do not fit together. It now reloads itself once, and if that is not enough it says what happened and offers a **Reload** button. The address, with any shared map in it, stays the same.
 - **3D hexagons and squares can show any number field.** In **Style → Advanced → 3D data view**, **Height shows** now lists the layer's number fields next to **Number of features**. Pick one, then choose its **Sum**, **Average** or **Highest** value in each cell. Before, the fields appeared only after picking “Sum of a field”.

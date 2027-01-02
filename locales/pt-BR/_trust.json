@@ -3397,6 +3397,30 @@
     "updates.dashboard-looks.text": {
       "status": "checked",
       "src": "1c8d4bc3d128"
+    },
+    "stories.languages.kicker": {
+      "status": "checked",
+      "src": "318655cea4bd"
+    },
+    "stories.languages.title": {
+      "status": "checked",
+      "src": "7d927dc3c9ab"
+    },
+    "stories.languages.text": {
+      "status": "checked",
+      "src": "b90790188cfb"
+    },
+    "stories.languages.label": {
+      "status": "checked",
+      "src": "f8416d793a64"
+    },
+    "updates.languages.title": {
+      "status": "checked",
+      "src": "dcc4a2f2c47e"
+    },
+    "updates.languages.text": {
+      "status": "checked",
+      "src": "cb06caca02ae"
     }
   },
   "saved": {

@@ -6,6 +6,7 @@ import { STORY_ART } from "../js/side-panel-news-art.js";
 import { POPULAR_SERVICES } from "../js/catalog.js";
 import { EXAMPLE_PROJECTS } from "../js/example-projects.js";
 import { INTERFACE_SKINS } from "../js/skin-catalog.js";
+import { availableLocales } from "../js/i18n/index.js";
 import { MARKER_SYMBOLS } from "../js/renderer-spec.js";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -47,9 +48,17 @@ test("the news on saving and glass panels opens what it describes", () => {
   }
 });
 
+test("the news on languages opens the tab with the language menu, and greets in each language", () => {
+  for (const list of [STORIES, UPDATES]) assert.equal(list.find(({ id }) => id === "languages").go.action, "tools-display");
+  assert.match(ui, /case "tools-display":\s+this\.#displaySettingsDialog\(\)/);
+  assert.match(ui, /#displaySettingsDialog\(tab = "general"\)/);
+  assert.match(ui, /data-studio-pane="general">(?:(?!<\/section>)[\s\S])*id="interface-language"/);
+  assert.equal(STORY_ART.languages().match(/class="bubble-text"/g).length, availableLocales().length);
+});
+
 test("a dated story leads while it lasts, then drops out", () => {
   const during = newsFor(new Date(2027, 0, 6, 23, 59)).stories;
-  assert.deepEqual(during.slice(0, 4).map(({ id }) => id), ["autosave", "glass-panels", "new-skins", "christmas-trees"]);
+  assert.deepEqual(during.slice(0, 5).map(({ id }) => id), ["languages", "autosave", "glass-panels", "new-skins", "christmas-trees"]);
   assert.equal(during.length, STORIES.length);
   assert.ok(!newsFor(new Date(2027, 0, 7)).stories.some(({ id }) => id === "christmas-trees"));
 });

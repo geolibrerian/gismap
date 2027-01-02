@@ -13,11 +13,17 @@ import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
 import { INTERFACE_SKINS, normalizeSkin } from "./skin-catalog.js?v=0.110.0-skins";
 import { appUrl } from "./app-root.js";
 import { BRAND, brandName } from "./brand.js";
-import { formatLocale } from "./i18n/index.js?v=0.123.0-portuguese";
-import { STORY_ART } from "./side-panel-news-art.js?v=0.123.0-portuguese";
+import { formatLocale } from "./i18n/index.js?v=0.123.1-language-news";
+import { STORY_ART } from "./side-panel-news-art.js?v=0.123.1-language-news";
 
 /** Large cards, one at a time. `go` is what the button does: { example }, { action } or { href }. */
 export const STORIES = Object.freeze([
+  {
+    id: "languages", art: "languages", kicker: "Languages", until: "2027-01-31",
+    title: "The map now speaks Portuguese",
+    text: "Use the app in Brazilian Portuguese, with 12 guides to match. Spanish now covers saved maps and Briefing tools too. A few messages stay in English.",
+    label: "Choose a language", go: { action: "tools-display" },
+  },
   {
     id: "autosave", art: "saving", kicker: "Saving", until: "2027-01-31",
     title: "Your work now saves itself",
@@ -79,6 +85,7 @@ export const DATA_PICKS = Object.freeze([
 
 /** Release news, newest first. `date` is the day the change was released. */
 export const UPDATES = Object.freeze([
+  { date: "2027-01-01", id: "languages", title: "Brazilian Portuguese", text: "In the app and 12 guides. Spanish covers more, too.", go: { action: "tools-display" } },
   { date: "2026-12-28", id: "autosave", title: "Automatic saving", text: "The time of the last save is at the bottom of this panel.", go: { action: "project-select" } },
   { date: "2026-12-28", id: "glass-panels", title: "Glass panels", text: "See the map behind them, or make them solid.", go: { action: "display-panels" } },
   { date: "2026-12-27", id: "new-skins", title: "37 new skins", text: "For seven continents and twelve map subjects.", go: { action: "map-presentation" } },
