@@ -6827,6 +6827,82 @@
     "server.imageService": {
       "status": "checked",
       "src": "1eb10ea124ac"
+    },
+    "service.none": {
+      "status": "checked",
+      "src": "adf7100c4d02"
+    },
+    "catalog.directoryIntro": {
+      "status": "checked",
+      "src": "5dc401dcdc02"
+    },
+    "catalog.endpoint": {
+      "status": "checked",
+      "src": "e46a41b627ca"
+    },
+    "catalog.curate": {
+      "status": "checked",
+      "src": "75695c9d9676"
+    },
+    "directory.live": {
+      "status": "checked",
+      "src": "00d732ffd2e9"
+    },
+    "directory.invalid": {
+      "status": "checked",
+      "src": "a2c5b0dddc2d"
+    },
+    "directory.protocol": {
+      "status": "checked",
+      "src": "788b5ef2e152"
+    },
+    "directory.topLevel": {
+      "status": "checked",
+      "src": "01589e6fc70c"
+    },
+    "directory.status": {
+      "status": "checked",
+      "src": "61cfde21ffcd"
+    },
+    "directory.unreadable": {
+      "status": "checked",
+      "src": "b9f3e27a59e1"
+    },
+    "directory.issues_one": {
+      "status": "checked",
+      "src": "2d9ad3e7632e"
+    },
+    "directory.issues_other": {
+      "status": "checked",
+      "src": "27e23c397c36"
+    },
+    "tableLink.unreadable": {
+      "status": "checked",
+      "src": "d58893b8396d"
+    },
+    "tableLink.status": {
+      "status": "checked",
+      "src": "96b4d6606591"
+    },
+    "tableLink.sheet": {
+      "status": "checked",
+      "src": "ef3b463b3154"
+    },
+    "tableLink.webPage": {
+      "status": "checked",
+      "src": "398c7e2dc25f"
+    },
+    "tableLink.noCoordinates": {
+      "status": "checked",
+      "src": "8f42b64943da"
+    },
+    "tableLink.flows": {
+      "status": "checked",
+      "src": "97612ccc1bab"
+    },
+    "tableLink.openFlows": {
+      "status": "checked",
+      "src": "2447213c7604"
     }
   },
   "labels": {
@@ -8189,6 +8265,256 @@
     "export.cancelled": {
       "status": "checked",
       "src": "7dda2d7af9e8"
+    }
+  },
+  "datasets": {
+    "service.esri-usa-wildfires.title": {
+      "status": "checked",
+      "src": "05acb8a7a58d"
+    },
+    "service.esri-usa-wildfires.description": {
+      "status": "checked",
+      "src": "f113ffcb4179"
+    },
+    "service.esri-usa-wildfires.layers1": {
+      "status": "checked",
+      "src": "bac15297229d"
+    },
+    "service.esri-usa-wildfires.layers2": {
+      "status": "checked",
+      "src": "cfb02c7cc4b3"
+    },
+    "service.esri-usa-wildfires.charts1": {
+      "status": "checked",
+      "src": "441b506f9ec4"
+    },
+    "service.esri-modis-hotspots-recent.title": {
+      "status": "checked",
+      "src": "0ec5527ecb84"
+    },
+    "service.esri-modis-hotspots-recent.description": {
+      "status": "checked",
+      "src": "0c5ac4649c14"
+    },
+    "service.esri-active-hurricanes.title": {
+      "status": "checked",
+      "src": "d0afacab278a"
+    },
+    "service.esri-active-hurricanes.description": {
+      "status": "checked",
+      "src": "c72d98c94cf9"
+    },
+    "service.esri-recent-hurricanes.title": {
+      "status": "checked",
+      "src": "3144e8ccc0ef"
+    },
+    "service.esri-recent-hurricanes.description": {
+      "status": "checked",
+      "src": "394bf15ecd2a"
+    },
+    "service.esri-air-quality-pm25.title": {
+      "status": "checked",
+      "src": "56d83d04a731"
+    },
+    "service.esri-air-quality-pm25.description": {
+      "status": "checked",
+      "src": "63c5252525f7"
+    },
+    "service.esri-air-quality-pm25.layers1": {
+      "status": "checked",
+      "src": "68b1e79de4d2"
+    },
+    "service.esri-air-quality-pm25.charts1": {
+      "status": "checked",
+      "src": "6fbddd656822"
+    },
+    "service.calfire-historic-fire-perimeters.title": {
+      "status": "checked",
+      "src": "90c66ad5f984"
+    },
+    "service.calfire-historic-fire-perimeters.description": {
+      "status": "checked",
+      "src": "41758a94846e"
+    },
+    "service.usfs-nidrm-insect-disease-risk.title": {
+      "status": "checked",
+      "src": "c8b389179410"
+    },
+    "service.usfs-nidrm-insect-disease-risk.description": {
+      "status": "checked",
+      "src": "e2cba1fafe63"
+    },
+    "service.usfs-nidrm-insect-disease-risk.layers1": {
+      "status": "checked",
+      "src": "391871666ab1"
+    },
+    "service.esri-usgs-seismic-activity.title": {
+      "status": "checked",
+      "src": "f754141aa457"
+    },
+    "service.esri-usgs-seismic-activity.description": {
+      "status": "checked",
+      "src": "76e35eadf721"
+    },
+    "service.usgs-recent-earthquakes-map.title": {
+      "status": "checked",
+      "src": "7f4623bb8700"
+    },
+    "service.usgs-recent-earthquakes-map.description": {
+      "status": "checked",
+      "src": "8a11d222a0c6"
+    },
+    "service.esri-ndfd-wind-gusts.title": {
+      "status": "checked",
+      "src": "d6c1541b7102"
+    },
+    "service.esri-ndfd-wind-gusts.description": {
+      "status": "checked",
+      "src": "d5ad90310831"
+    },
+    "service.esri-ndfd-precipitation.title": {
+      "status": "checked",
+      "src": "20bca0126a9a"
+    },
+    "service.esri-ndfd-precipitation.description": {
+      "status": "checked",
+      "src": "a6fb99875a52"
+    },
+    "service.esri-ndfd-daily-temperature.title": {
+      "status": "checked",
+      "src": "245bd11ca323"
+    },
+    "service.esri-ndfd-daily-temperature.description": {
+      "status": "checked",
+      "src": "6b6f6e7ada1a"
+    },
+    "service.esri-historical-quakes.title": {
+      "status": "checked",
+      "src": "58ac373ba382"
+    },
+    "service.esri-historical-quakes.description": {
+      "status": "checked",
+      "src": "539f5ab7c0d0"
+    },
+    "service.usgs-earthquakes-month.title": {
+      "status": "checked",
+      "src": "8f97a03ab9be"
+    },
+    "service.usgs-earthquakes-month.description": {
+      "status": "checked",
+      "src": "6a10748d894e"
+    },
+    "service.usgs-earthquakes-month.charts1": {
+      "status": "checked",
+      "src": "d031cd798ba0"
+    },
+    "service.esri-world-countries.title": {
+      "status": "checked",
+      "src": "2c90370a0659"
+    },
+    "service.esri-world-countries.description": {
+      "status": "checked",
+      "src": "370c5bafa025"
+    },
+    "kind.briefing": {
+      "status": "checked",
+      "src": "532fdae24a3d"
+    },
+    "kind.seasonal": {
+      "status": "checked",
+      "src": "7237db5b67a1"
+    },
+    "kind.guided-tour": {
+      "status": "checked",
+      "src": "06938153048d"
+    },
+    "kind.map-with-charts": {
+      "status": "checked",
+      "src": "5ea697efe611"
+    },
+    "kind.animated-map": {
+      "status": "checked",
+      "src": "f48e48bcf2bc"
+    },
+    "kind.3d-map": {
+      "status": "checked",
+      "src": "8634db677049"
+    },
+    "kind.spatial-analysis": {
+      "status": "checked",
+      "src": "433540c360f1"
+    },
+    "project.historical-quakes-briefing.title": {
+      "status": "checked",
+      "src": "58ac373ba382"
+    },
+    "project.historical-quakes-briefing.description": {
+      "status": "checked",
+      "src": "8349778a2d55"
+    },
+    "project.oakland-christmas-trees.title": {
+      "status": "checked",
+      "src": "3d78019a4241"
+    },
+    "project.oakland-christmas-trees.description": {
+      "status": "checked",
+      "src": "9294c328063e"
+    },
+    "project.ballparks-by-state.title": {
+      "status": "checked",
+      "src": "b9a479bd8e89"
+    },
+    "project.ballparks-by-state.description": {
+      "status": "checked",
+      "src": "e6e225430b59"
+    },
+    "project.classic-ballparks-tour.title": {
+      "status": "checked",
+      "src": "b5993f1244a6"
+    },
+    "project.classic-ballparks-tour.description": {
+      "status": "checked",
+      "src": "428b85d463d3"
+    },
+    "project.wildfires-by-state-charts.title": {
+      "status": "checked",
+      "src": "1e4f80a371ed"
+    },
+    "project.wildfires-by-state-charts.description": {
+      "status": "checked",
+      "src": "02be29fb5ea6"
+    },
+    "project.california-animated-fires-1960s.title": {
+      "status": "checked",
+      "src": "69ab7075c3ef"
+    },
+    "project.california-animated-fires-1960s.description": {
+      "status": "checked",
+      "src": "486271fc5969"
+    },
+    "project.california-fires-by-decade.title": {
+      "status": "checked",
+      "src": "2de31732f7b7"
+    },
+    "project.california-fires-by-decade.description": {
+      "status": "checked",
+      "src": "13cae5cd6f19"
+    },
+    "project.arizona-rock-by-age.title": {
+      "status": "checked",
+      "src": "5c46aeb2e400"
+    },
+    "project.arizona-rock-by-age.description": {
+      "status": "checked",
+      "src": "8aed6ad34ba2"
+    },
+    "project.ventura-population-hexagons.title": {
+      "status": "checked",
+      "src": "8b94230caa55"
+    },
+    "project.ventura-population-hexagons.description": {
+      "status": "checked",
+      "src": "7390e168ba46"
     }
   }
 }

@@ -6,7 +6,7 @@
 import { icon } from "../icons.js?v=0.4.0-styles";
 import { renderMarkdown } from "../../markdown.js?v=0.18.2";
 import { aggregateMetric } from "../aggregate.js?v=0.4.0-styles";
-import { escapeHtml, formatNumber } from "./common.js?v=0.128.0-windows";
+import { escapeHtml, formatNumber } from "./common.js?v=0.129.0-data-services";
 
 const LABELS = {
   bookmarks: { one: "Bookmark", empty: "No bookmarks yet. Move the map to a place, then save the view." },

@@ -1,11 +1,11 @@
 import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.114.0-analysis-units";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { MAX_PANEL_TRANSPARENCY, createPanelGlass, normalizePanelTransparency } from "./panel-glass.js?v=0.119.0-still-map";
-import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.128.0-windows";
+import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.129.0-data-services";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
-import { DOCKABLE_PANELS, panelName, panelToggleText } from "./panel-names.js?v=0.128.0-windows";
-import { optionName } from "./map-option-names.js?v=0.128.0-windows";
-import { renderNotesHub } from "./notes-hub.js?v=0.128.0-windows";
+import { DOCKABLE_PANELS, panelName, panelToggleText } from "./panel-names.js?v=0.129.0-data-services";
+import { optionName } from "./map-option-names.js?v=0.129.0-data-services";
+import { renderNotesHub } from "./notes-hub.js?v=0.129.0-data-services";
 import { bindPhoneMenu, closePhoneMenuFolds, foldPhoneMenu } from "./phone-menu.js?v=0.116.0-autosave";
 import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
 import { openDataMapNotesPanel } from "./data-map-notes-panel.js?v=0.73.0-si-notes";
@@ -15,24 +15,25 @@ import { openMapNotesPanel } from "./map-notes-panel.js?v=0.121.0-skin-name";
 import { refreshNoteRelationships } from "./note-relationships-ui.js?v=0.1.0";
 import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
 import { POPULAR_SERVICES } from "./catalog.js?v=0.122.0-movement";
+import { exampleText, serviceText } from "./catalog-text.js?v=0.129.0-data-services";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
-import { modeOffered } from "./embed-options.js?v=0.128.0-windows";
-import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.128.0-windows";
+import { modeOffered } from "./embed-options.js?v=0.129.0-data-services";
+import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.129.0-data-services";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
-import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.128.0-windows";
+import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.129.0-data-services";
 import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.121.0-skin-name";
-import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.128.0-windows";
-import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.128.0-windows";
-import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.129.0-data-services";
+import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.129.0-data-services";
+import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.129.0-data-services";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.121.0-skin-name";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.128.0-windows";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.128.0-windows";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.129.0-data-services";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.129.0-data-services";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.128.0-windows";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.129.0-data-services";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
-import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.128.0-windows";
+import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.129.0-data-services";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.110.0-skins";
 import { formatAttributeValue } from "./attribute-format.js?v=0.18.2";
@@ -52,15 +53,15 @@ import { withLegendPictures } from "./legend-pictures.js?v=0.122.0-movement";
 import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.121.0-skin-name";
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
-import { layerScaleNote } from "./layer-scale-note.js?v=0.128.0-windows";
+import { layerScaleNote } from "./layer-scale-note.js?v=0.129.0-data-services";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides, addIncludedText } from "./briefing-slides.js?v=0.128.0-windows";
-import { briefingLabel } from "./briefing-text.js?v=0.128.0-windows";
-import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.128.0-windows";
-import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.128.0-windows";
-import { createFilterBuilder } from "./filter-builder.js?v=0.128.0-windows";
-import { conditionsToWhere } from "./filter-sql.js?v=0.128.0-windows";
-import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.128.0-windows";
+import { BriefingSlides, addIncludedText } from "./briefing-slides.js?v=0.129.0-data-services";
+import { briefingLabel } from "./briefing-text.js?v=0.129.0-data-services";
+import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.129.0-data-services";
+import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.129.0-data-services";
+import { createFilterBuilder } from "./filter-builder.js?v=0.129.0-data-services";
+import { conditionsToWhere } from "./filter-sql.js?v=0.129.0-data-services";
+import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.129.0-data-services";
 import { briefingFileStem } from "./briefing-pdf.js?v=0.110.0-skins";
 import { MARKER_GROUPS, MARKER_SYMBOLS, RAMPS, markerSymbolName, rampColors, compileRenderer } from "./renderer-spec.js?v=0.122.0-movement";
 import { bindPointCloudControls, pointCloudControlsMarkup } from "./pointcloud-controls.js?v=0.108.0-captures";
@@ -71,15 +72,15 @@ import { listedOrder, spatialChartColor, spatialChartGroupColor, spreadColors } 
 import { saveEngine } from "./engine-preference.js?v=0.52.1";
 import { BASEMAPS } from "./basemap-catalog.js?v=0.121.0-skin-name";
 import { initializeStudioTabs } from "./studio-tabs.js?v=0.55.0-fieldwork1";
-import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.128.0-windows";
+import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.129.0-data-services";
 import { extrusionRoute, fitPointColumns, readPointColumns } from "./point-columns.js?v=0.103.2-point-columns";
 import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=0.121.0-skin-name";
 import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.110.1-world";
-import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.128.0-windows";
+import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.129.0-data-services";
 import { CinematicModeController } from "./cinematic/mode.js?v=0.122.0-movement";
 import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.122.0-movement";
 import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.122.0-movement";
-import { WORLD, bindEnginePickers, engineOptionsMarkup, syncEnginePickers, worldAddress } from "./engine-picker.js?v=0.128.0-windows";
+import { WORLD, bindEnginePickers, engineOptionsMarkup, syncEnginePickers, worldAddress } from "./engine-picker.js?v=0.129.0-data-services";
 import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.122.0-movement";
 import { PROVENANCE_STATUSES } from "./cinematic/clock.js?v=0.1.0";
 import { recommendAnimations } from "./cinematic/recommend.js?v=0.122.0-movement";
@@ -98,12 +99,12 @@ import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, expo
 import { CHART_PANEL_PLACEMENTS, CHART_TYPES, PRESENTATION_TARGETS, chartFields, chartOption, createChartSpec, displayChartRows, loadECharts, queryChart, recommendCharts, renderChartFallback, rowsAsCsv } from "./charting-tools.js?v=0.122.0-movement";
 import { MapChartOverlayController } from "./map-chart-tools.js?v=0.122.0-movement";
 import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummary } from "./text-box-editor.js?v=0.117.0-glass";
-import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.128.0-windows";
+import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.129.0-data-services";
 import { normalizeLabeling } from "./layer-labels.js?v=0.117.0-glass";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
-import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.128.0-windows";
+import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.129.0-data-services";
 import { defaultRun } from "./text-boxes.js?v=0.117.0-glass";
-import { availableLocales, formatLocale, interfaceLanguage, saveLocale, setInterfaceLanguage, setLabel, t } from "./i18n/index.js?v=0.128.0-windows";
+import { availableLocales, formatLocale, interfaceLanguage, saveLocale, setInterfaceLanguage, setLabel, t } from "./i18n/index.js?v=0.129.0-data-services";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 /** Local file formats whose stored name is not how they are written. */
@@ -2249,7 +2250,7 @@ export class UIController {
           break;
         }
         case "tools-stac-search": {
-          const { openStacSearch } = await import("./stac-search-panel.js?v=0.128.0-windows");
+          const { openStacSearch } = await import("./stac-search-panel.js?v=0.129.0-data-services");
           openStacSearch(this);
           break;
         }
@@ -5056,7 +5057,7 @@ export class UIController {
 
   /** Opens an example at its own address, so it is a new project and never saves over the one that is open. */
   #openExampleProject(example) {
-    if (this.#mapHasContent() && !confirm(t("data:catalog.replace", { defaultValue: "Open “{{name}}”? It replaces the map you have open. Save your project first to keep any changes.", name: example.title }))) return;
+    if (this.#mapHasContent() && !confirm(t("data:catalog.replace", { defaultValue: "Open “{{name}}”? It replaces the map you have open. Save your project first to keep any changes.", name: exampleText(example).title }))) return;
     this.dialog.close();
     const target = new URL(appUrl(example.link));
     const language = new URLSearchParams(location.search).get("lang");
@@ -5072,7 +5073,7 @@ export class UIController {
       content: `${onLayerAdded ? "" : `<section class="catalog-section" aria-labelledby="catalog-projects-title">
         <h3 id="catalog-projects-title" data-i18n="data:catalog.projects">Example projects</h3>
         <p class="form-note" data-i18n="data:catalog.projectsHelp">Finished maps, briefings and tours. Each opens as a new project you can explore, change and save as your own.</p>
-        <div class="catalog-list">${EXAMPLE_PROJECTS.map((example) => `
+        <div class="catalog-list">${EXAMPLE_PROJECTS.map(exampleText).map((example) => `
           <article class="catalog-card">
             <div><span class="eyebrow">${escapeHtml(example.kind)}</span><h3>${escapeHtml(example.title)}</h3><p>${escapeHtml(example.description)}</p></div>
             <button type="button" data-example-project="${escapeHtml(example.id)}" aria-label="${escapeHtml(t("data:catalog.openNamed", { defaultValue: "Open {{name}}", name: example.title }))}" data-i18n="data:catalog.open">Open</button>
@@ -5082,10 +5083,10 @@ export class UIController {
       <h3 class="catalog-heading" data-i18n="data:catalog.services">Popular data services</h3>`}<section class="server-directory-card" aria-labelledby="server-directory-title">
         <div>
           <h3 id="server-directory-title" data-i18n="data:catalog.directory">GIS Server Directory</h3>
-          <p>Search the original directory of public government ArcGIS servers, then paste a selected top-level endpoint below.</p>
+          <p data-i18n="data:catalog.directoryIntro">Search the original directory of public government ArcGIS servers, then paste a selected top-level endpoint below.</p>
         </div>
         <div id="server-directory-form" class="server-directory-form">
-          <label class="field" for="server-directory-url"><span>ArcGIS server endpoint</span></label>
+          <label class="field" for="server-directory-url"><span data-i18n="data:catalog.endpoint">ArcGIS server endpoint</span></label>
           <div class="server-directory-input">
             <input id="server-directory-url" type="url" spellcheck="false" placeholder="https://server.example/arcgis/rest/services" />
             <button id="server-directory-browse" type="button" data-i18n="data:action.services">Browse services</button>
@@ -5093,11 +5094,11 @@ export class UIController {
           <p class="form-note">${richText(t("data:catalog.directoryHelp", { defaultValue: "Use a top-level address ending in `/rest/services`. GISMap Online reads its folders and services live; the directory itself is not copied or indexed." }))}</p>
         </div>
       </section>
-      <div class="catalog-list">${POPULAR_SERVICES.map((service) => `
+      <div class="catalog-list">${POPULAR_SERVICES.map(serviceText).map((service) => `
         <article class="catalog-card">
           <div><span class="eyebrow">${escapeHtml(service.provider)}</span><h3>${escapeHtml(service.title)}</h3><p>${escapeHtml(service.description)}</p></div>
           <button type="button" data-catalog-id="${escapeHtml(service.id)}" data-i18n="data:addShort">Add</button>
-        </article>`).join("")}</div><p class="catalog-directory-link"><a href="https://mappingsupport.com/p/surf_gis/list-federal-state-county-city-GIS-servers.pdf" target="_blank" rel="noopener noreferrer" data-i18n="data:catalog.more">Find more public data services here ↗</a></p><p class="form-note">Edit <code>js/catalog.js</code> to curate this list.</p>`,
+        </article>`).join("")}</div><p class="catalog-directory-link"><a href="https://mappingsupport.com/p/surf_gis/list-federal-state-county-city-GIS-servers.pdf" target="_blank" rel="noopener noreferrer" data-i18n="data:catalog.more">Find more public data services here ↗</a></p><p class="form-note">${richText(t("data:catalog.curate", { defaultValue: "Edit `js/catalog.js` to curate this list." }))}</p>`,
     });
     this.dialog.querySelectorAll("[data-example-project]").forEach((button) =>
       button.addEventListener("click", () => this.#openExampleProject(EXAMPLE_PROJECTS.find((item) => item.id === button.dataset.exampleProject))),
@@ -5110,7 +5111,7 @@ export class UIController {
           id: "external-directory",
           title: t("data:directory.named", { defaultValue: "{{host}} services", host: hostname }),
           rootUrl,
-          version: "Live ArcGIS server directory",
+          version: t("data:directory.live", { defaultValue: "Live ArcGIS server directory" }),
         });
       } catch (error) {
         this.error(error.message);
@@ -5135,8 +5136,9 @@ export class UIController {
     );
   }
 
-  /** Adds a catalog dataset, says so, and offers its tutorial. */
-  async #addFromCatalog(service) {
+  /** Adds a catalog dataset under the name its card shows, says so, and offers its tutorial. */
+  async #addFromCatalog(item) {
+    const service = serviceText(item);
     const layer = await this.#addCatalogService(service);
     if (!layer) return null;
     this.toast(t("shell:layer.added", { defaultValue: "{{name}} added.", name: service.title }));
@@ -5146,13 +5148,13 @@ export class UIController {
 
   /**
    * A catalog example with its own filter, 3D chart, basemap or view loads the
-   * same way as its ?example= link, so both open the same map.
+   * same way as its ?example= link, so both open the same map, here with translated names.
    */
   async #addCatalogService(service) {
     const slug = service.slug || service.id;
     if (!this.mapSpec || !slug || !["where", "spatialChart", "basemap", "camera", "charts"].some((key) => service[key])) return this.#addServiceOrBrowse(service);
     const before = new Set(this.mapController.getLayers().map((layer) => layer.uid));
-    const shared = parseShareParameters(`?example=${encodeURIComponent(slug)}`, POPULAR_SERVICES);
+    const shared = parseShareParameters(`?example=${encodeURIComponent(slug)}`, [service]);
     // An example's skin suits its own map; one added to a map that is already begun leaves the look alone.
     if (before.size) delete shared.skin;
     // On a phone the legend covers the map.
@@ -5163,7 +5165,7 @@ export class UIController {
 
   /** Data › Add data from a link: detect the link's type, then use the loader GISMap has for it. */
   async #openLinkLoader(prefill = "") {
-    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.128.0-windows");
+    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.129.0-data-services");
     const fillAndRun = (url) => {
       const field = this.dialog.querySelector("[data-connection-url]");
       if (!field) return;
@@ -5193,10 +5195,10 @@ export class UIController {
       addCsv: async (url, name) => {
         const csvUrl = googleSheetCsvUrl(url) || url;
         const response = await fetch(csvUrl, { credentials: "omit" }).catch(() => null);
-        if (!response) return { message: "The link could not be read. Its server may not allow other sites to read it (CORS); download the file and use Add local file instead." };
-        if (!response.ok) return { message: `The link answered ${response.status}.${[401, 403].includes(response.status) ? " For a Google Sheet, set sharing to Anyone with the link can view." : ""}` };
+        if (!response) return { message: t("data:tableLink.unreadable", { defaultValue: "The link could not be read. Its server may not allow other sites to read it (CORS); download the file and use Add local file instead." }) };
+        if (!response.ok) return { message: `${t("data:tableLink.status", { defaultValue: "The link answered {{status}}.", status: response.status })}${[401, 403].includes(response.status) ? ` ${t("data:tableLink.sheet", { defaultValue: "For a Google Sheet, set sharing to Anyone with the link can view." })}` : ""}` };
         const text = await response.text();
-        if (/^\s*<(!doctype|html)/i.test(text)) return { message: "The link returned a web page, not a table. For a Google Sheet, set sharing to Anyone with the link can view." };
+        if (/^\s*<(!doctype|html)/i.test(text)) return { message: `${t("data:tableLink.webPage", { defaultValue: "The link returned a web page, not a table." })} ${t("data:tableLink.sheet", { defaultValue: "For a Google Sheet, set sharing to Anyone with the link can view." })}` };
         const file = new File([text], `${String(name || "table").replace(/[\\/:*?"<>|]+/g, " ").trim() || "table"}.csv`, { type: "text/csv" });
         const { headers } = await readSpreadsheet(file);
         if (!detectCoordinateColumns(headers)) {
@@ -5205,10 +5207,10 @@ export class UIController {
           const table = { ...tableFromText(text, { id: `table:url:${csvUrl}`, name: String(name || "Linked table"), credit: (() => { try { const parsed = new URL(url); return `${parsed.hostname}${parsed.pathname}`; } catch { return url; } })(), kind: "url" }) };
           const suggested = suggestFlowBindings(table.fields);
           const looksLikeFlows = (suggested.origin.idField && suggested.destination.idField) || (suggested.origin.lonField && suggested.destination.lonField);
-          if (!looksLikeFlows) return { message: "This table has no latitude and longitude columns, so it can't be mapped as points." };
+          if (!looksLikeFlows) return { message: t("data:tableLink.noCoordinates", { defaultValue: "This table has no latitude and longitude columns, so it can't be mapped as points." }) };
           return {
-            message: `This looks like a table of flows (${suggested.origin.idField || suggested.origin.lonField} → ${suggested.destination.idField || suggested.destination.lonField}), not points.`,
-            action: { label: "Open in Flow Map", run: async () => { addUserTable(table); this.dialog.close(); await this.#openInfographics({ source: table.id }); } },
+            message: t("data:tableLink.flows", { defaultValue: "This looks like a table of flows ({{from}} → {{to}}), not points.", from: suggested.origin.idField || suggested.origin.lonField, to: suggested.destination.idField || suggested.destination.lonField }),
+            action: { label: t("data:tableLink.openFlows", { defaultValue: "Open in Flow Map" }), run: async () => { addUserTable(table); this.dialog.close(); await this.#openInfographics({ source: table.id }); } },
           };
         }
         await this.#addFiles({ target: { files: [file], value: "" } });
@@ -5216,7 +5218,7 @@ export class UIController {
       },
       browseArcGisDirectory: async (url) => {
         const rootUrl = normalizeArcGisDirectoryUrl(url);
-        await this.#enterpriseCatalogDialog({ id: "external-directory", title: `${new URL(rootUrl).hostname} services`, rootUrl, version: "Live ArcGIS server directory" });
+        await this.#enterpriseCatalogDialog({ id: "external-directory", title: t("data:directory.named", { defaultValue: "{{host}} services", host: new URL(rootUrl).hostname }), rootUrl, version: t("data:directory.live", { defaultValue: "Live ArcGIS server directory" }) });
       },
       openOgcApi: async (url) => {
         const { openPostgisPanel } = await import("./data-connections-panel.js?v=0.95.4-menus");
@@ -5225,7 +5227,7 @@ export class UIController {
         fillAndRun(url.replace(/\/collections(\/.*)?$/i, ""));
       },
       openStac: async (url) => {
-        const { openStacSearch } = await import("./stac-search-panel.js?v=0.128.0-windows");
+        const { openStacSearch } = await import("./stac-search-panel.js?v=0.129.0-data-services");
         openStacSearch(this, url);
       },
       openPmtiles: async (url) => {
@@ -5240,7 +5242,7 @@ export class UIController {
     const url = config.url?.trim().replace(/\/+$/, "");
     if (/\/FeatureServer$/i.test(url || "")) {
       const layers = await this.mapController.discoverFeatureServiceLayers(url);
-      if (!layers.length) throw new Error("This FeatureServer does not advertise any feature layers.");
+      if (!layers.length) throw new Error(t("data:service.none", { defaultValue: "This FeatureServer does not advertise any feature layers." }));
       if (layers.length === 1) return this.mapController.addService({ ...config, url: layers[0].url, title: config.title || layers[0].name });
       this.#featureServiceLayersDialog(config, layers);
       return null;
@@ -5406,7 +5408,7 @@ export class UIController {
     // The link's title= heads the picker; servers with different titles share a plain heading.
     const titles = [...new Set(directories.map((item) => item.title).filter(Boolean))];
     const title = titles.length === 1 ? titles[0] : servers.length === 1 ? t("data:directory.named", { defaultValue: "{{host}} services", host: new URL(directories[0].rootUrl).hostname }) : t("data:directory.plain", { defaultValue: "ArcGIS services" });
-    const notice = issues.length ? `<div class="warning-box"><strong>${issues.length === 1 ? "A layer in this link" : `${issues.length} layers in this link`} could not be shown</strong>${issues.map(specIssueMarkup).join("")}</div>` : "";
+    const notice = issues.length ? `<div class="warning-box"><strong>${escapeHtml(t("data:directory.issues", { defaultValue_one: "{{count}} layer in this link could not be shown", defaultValue: "{{count}} layers in this link could not be shown", count: issues.length }))}</strong>${issues.map(specIssueMarkup).join("")}</div>` : "";
     await this.#serviceDirectoryDialog({ eyebrow: t("data:type.directory", { defaultValue: "ArcGIS services directory" }), title, servers, notice });
   }
 
@@ -9088,7 +9090,7 @@ export class UIController {
   /** Dashboard Studio (js/dashboard/) loads only when it is first opened. */
   async #openDashboardStudio(intent = "start", shared = null) {
     try {
-      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.128.0-windows");
+      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.129.0-data-services");
       await openDashboardStudio({ mapController: this.mapController, projectManager: this.projectManager, events: this.events, intent, shared, share: (parts) => this.#shareDashboard(parts), addData: (action) => {
         // A dialog docked beside the map would open behind the studio.
         if (this.dialog.open) this.dialog.close();

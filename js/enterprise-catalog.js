@@ -1,3 +1,5 @@
+import { t } from "./i18n/index.js?v=0.129.0-data-services";
+
 export const ENTERPRISE_CATALOGS = [
   {
     id: "santa-clara",
@@ -12,16 +14,16 @@ export function normalizeArcGisDirectoryUrl(value) {
   try {
     url = new URL(String(value ?? "").trim());
   } catch {
-    throw new Error("Enter a valid ArcGIS server directory URL.");
+    throw new Error(t("data:directory.invalid", { defaultValue: "Enter a valid ArcGIS server directory URL." }));
   }
   if (!/^https?:$/.test(url.protocol)) {
-    throw new Error("The server directory must use HTTP or HTTPS.");
+    throw new Error(t("data:directory.protocol", { defaultValue: "The server directory must use HTTP or HTTPS." }));
   }
   url.pathname = url.pathname.replace(/\/+$/, "");
   url.search = "";
   url.hash = "";
   if (!/\/rest\/services$/i.test(url.pathname)) {
-    throw new Error("Use the top-level ArcGIS endpoint ending in /rest/services.");
+    throw new Error(t("data:directory.topLevel", { defaultValue: "Use the top-level ArcGIS endpoint ending in /rest/services." }));
   }
   return url.toString().replace(/\/$/, "");
 }
@@ -76,9 +78,9 @@ export class EnterpriseCatalog {
     const folderPath = folder.replace(/^\/+|\/+$/g, "");
     const url = `${this.definition.rootUrl}${folderPath ? `/${folderPath}` : ""}`;
     const response = await fetch(`${url}?f=json`);
-    if (!response.ok) throw new Error(`Service directory returned ${response.status}.`);
+    if (!response.ok) throw new Error(t("data:directory.status", { defaultValue: "Service directory returned {{status}}.", status: response.status }));
     const payload = await response.json();
-    if (payload.error) throw new Error(payload.error.message || "Could not read the service directory.");
+    if (payload.error) throw new Error(payload.error.message || t("data:directory.unreadable", { defaultValue: "Could not read the service directory." }));
     return {
       folder: folderPath,
       folders: payload.folders ?? [],

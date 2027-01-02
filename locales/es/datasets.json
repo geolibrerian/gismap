@@ -1,0 +1,118 @@
+{
+  "service": {
+    "esri-usa-wildfires": {
+      "title": "Incendios forestales en EE. UU.",
+      "description": "Incendios forestales actuales y perímetros diarios del fuego en Estados Unidos.",
+      "layers1": "Incidentes actuales",
+      "layers2": "Perímetros actuales",
+      "charts1": "Mayores incidentes · acres notificados"
+    },
+    "esri-modis-hotspots-recent": {
+      "title": "Focos de calor recientes de MODIS",
+      "description": "Anomalías térmicas recientes detectadas por los instrumentos satelitales MODIS."
+    },
+    "esri-active-hurricanes": {
+      "title": "Huracanes activos",
+      "description": "Trayectorias, pronósticos y observaciones de los ciclones tropicales actuales."
+    },
+    "esri-recent-hurricanes": {
+      "title": "Huracanes recientes",
+      "description": "Trayectorias y observaciones de ciclones tropicales recientes, publicadas para el análisis de huracanes."
+    },
+    "esri-air-quality-pm25": {
+      "title": "Observaciones de PM2.5",
+      "description": "Explora las concentraciones notificadas de partículas finas y compara su distribución por país.",
+      "layers1": "OpenAQ – PM2.5 (µg/m³)",
+      "charts1": "PM2.5 por país · las 12 medianas más altas, µg/m³"
+    },
+    "calfire-historic-fire-perimeters": {
+      "title": "Perímetros históricos de incendios de California",
+      "description": "Perímetros cartografiados de los incendios forestales de California de 1878 a 2025, del registro histórico de CAL FIRE."
+    },
+    "usfs-nidrm-insect-disease-risk": {
+      "title": "Riesgo de insectos y enfermedades forestales",
+      "description": "Proporción del área basal de los árboles que se prevé que muera por insectos y enfermedades entre 2024 y 2038, según el mapa nacional de riesgo del USDA Forest Service.",
+      "layers1": "Pérdida prevista de área basal (%)"
+    },
+    "esri-usgs-seismic-activity": {
+      "title": "Actividad sísmica del USGS",
+      "description": "Terremotos y actividad sísmica recientes comunicados por el USGS."
+    },
+    "usgs-recent-earthquakes-map": {
+      "title": "Servicio de mapas de terremotos recientes del USGS",
+      "description": "Un MapServer de ArcGIS del USGS que muestra la actividad sísmica reciente."
+    },
+    "esri-ndfd-wind-gusts": {
+      "title": "Ráfagas de viento de la NDFD",
+      "description": "Pronóstico de ráfagas de viento de la National Digital Forecast Database."
+    },
+    "esri-ndfd-precipitation": {
+      "title": "Precipitación de la NDFD",
+      "description": "Pronóstico de precipitación de la National Digital Forecast Database."
+    },
+    "esri-ndfd-daily-temperature": {
+      "title": "Temperatura diaria de la NDFD",
+      "description": "Pronósticos de temperatura diaria de la National Digital Forecast Database."
+    },
+    "esri-historical-quakes": {
+      "title": "Terremotos históricos",
+      "description": "Un archivo estable de terremotos históricos publicado como FeatureServer de ArcGIS, con los símbolos de magnitud definidos por la fuente."
+    },
+    "usgs-earthquakes-month": {
+      "title": "Terremotos: últimos 30 días",
+      "description": "Datos GeoJSON de la actividad sísmica mundial, actualizados continuamente.",
+      "charts1": "Terremotos por magnitud"
+    },
+    "esri-world-countries": {
+      "title": "Países del mundo: límites generalizados",
+      "description": "Límites generalizados de los países, de un servicio de entidades de ArcGIS."
+    }
+  },
+  "kind": {
+    "briefing": "Briefing",
+    "seasonal": "De temporada",
+    "guided-tour": "Recorrido guiado",
+    "map-with-charts": "Mapa con gráficos",
+    "animated-map": "Mapa animado",
+    "3d-map": "Mapa 3D",
+    "spatial-analysis": "Análisis espacial"
+  },
+  "project": {
+    "historical-quakes-briefing": {
+      "title": "Terremotos históricos",
+      "description": "Diapositivas terminadas con vistas de mapa en movimiento y un pulso sísmico, basadas en un archivo estable de terremotos."
+    },
+    "oakland-christmas-trees": {
+      "title": "Los árboles de Oakland, vestidos de Navidad",
+      "description": "Todos los árboles en pie del inventario público de Oakland como árboles de Navidad con luces parpadeantes, empezando sobre el lago Merritt."
+    },
+    "ballparks-by-state": {
+      "title": "Estadios de las Grandes Ligas por estado",
+      "description": "Diapositivas de ocho estados sobre la densidad de población, con cada estadio de béisbol coloreado según su liga."
+    },
+    "classic-ballparks-tour": {
+      "title": "Ocho estadios clásicos de béisbol",
+      "description": "Un recorrido que vuela desde Fenway Park a otros siete estadios, con un texto en cada parada."
+    },
+    "wildfires-by-state-charts": {
+      "title": "Incendios forestales de EE. UU. por estado",
+      "description": "Incidentes actuales coloreados por estado, con gráficos vinculados de incidentes y acres quemados."
+    },
+    "california-animated-fires-1960s": {
+      "title": "Incendios animados de California, años 60",
+      "description": "Perímetros de los años 60 cartografiados por CAL FIRE, con un efecto decorativo de llamas sobre terreno 3D."
+    },
+    "california-fires-by-decade": {
+      "title": "Incendios de California por década",
+      "description": "Todos los incendios de 1.000 acres o más desde 1950, apilados en 3D por década."
+    },
+    "arizona-rock-by-age": {
+      "title": "Las rocas de Arizona por edad",
+      "description": "El mapa geológico del estado apilado por edad, del Proterozoico al Holoceno."
+    },
+    "ventura-population-hexagons": {
+      "title": "Población del condado de Ventura en hexágonos",
+      "description": "Bloques censales convertidos en puntos, sumados en hexágonos y elevados en 3D al abrirse el mapa."
+    }
+  }
+}

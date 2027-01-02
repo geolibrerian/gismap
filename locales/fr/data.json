@@ -130,21 +130,25 @@
     "addingOf": "Ajout de {{index}} sur {{total}}…",
     "retry": "Réessayer les couches en échec",
     "allAdded": "Toutes les couches ajoutées",
-    "failed": "Impossible d’ajouter : {{names}}."
+    "failed": "Impossible d’ajouter : {{names}}.",
+    "none": "Ce FeatureServer ne publie aucune couche d’entités."
   },
   "catalog": {
     "eyebrow": "Catalogue de départ",
     "services": "Services de données populaires",
     "title": "Projets et données d’exemple",
     "projects": "Projets d’exemple",
-    "projectsHelp": "Des cartes, des briefings et des visites terminés. Chacun s’ouvre comme un nouveau projet que vous pouvez explorer, modifier et enregistrer comme le vôtre.",
+    "projectsHelp": "Des cartes, des briefings et des visites terminés. Chacun s’ouvre comme un nouveau projet que vous pouvez explorer, modifier et enregistrer comme le vôtre. Leur contenu est en anglais.",
     "all": "Voir tous les exemples (en anglais) ↗",
     "directory": "Répertoire de serveurs SIG",
     "more": "Plus de services de données publics (en anglais) ↗",
     "replace": "Ouvrir « {{name}} » ? Ce projet remplace la carte ouverte. Enregistrez d’abord votre projet pour conserver vos modifications.",
     "open": "Ouvrir",
     "openNamed": "Ouvrir {{name}}",
-    "directoryHelp": "Utilisez une adresse principale qui se termine par `/rest/services`. GISMap Online lit ses dossiers et services en direct ; le répertoire n’est ni copié ni indexé."
+    "directoryHelp": "Utilisez une adresse principale qui se termine par `/rest/services`. GISMap Online lit ses dossiers et services en direct ; le répertoire n’est ni copié ni indexé.",
+    "directoryIntro": "Parcourez le répertoire d’origine des serveurs ArcGIS publics d’administrations (en anglais), puis collez ci-dessous l’adresse principale choisie.",
+    "endpoint": "Adresse du serveur ArcGIS",
+    "curate": "Modifiez `js/catalog.js` pour adapter cette liste."
   },
   "filter": {
     "eyebrow": "Filtre de la couche",
@@ -207,6 +211,23 @@
     "empty": "Ce dossier est vide.",
     "note": "Les services sont lus en direct depuis `{{address}}`. Leur disponibilité et leur accès dépendent de leur propriétaire.",
     "cors": "Le serveur n’autorise peut-être pas l’accès depuis d’autres sites.",
-    "open": "Ouvrir le serveur ↗"
+    "open": "Ouvrir le serveur ↗",
+    "live": "Répertoire de serveur ArcGIS en direct",
+    "invalid": "Saisissez une URL valide de répertoire de serveur ArcGIS.",
+    "protocol": "Le répertoire du serveur doit utiliser HTTP ou HTTPS.",
+    "topLevel": "Utilisez l’adresse principale ArcGIS qui se termine par /rest/services.",
+    "status": "Le répertoire de services a renvoyé {{status}}.",
+    "unreadable": "Impossible de lire le répertoire de services.",
+    "issues_one": "Impossible d’afficher {{count}} couche de ce lien",
+    "issues_other": "Impossible d’afficher {{count}} couches de ce lien"
+  },
+  "tableLink": {
+    "unreadable": "Impossible de lire le lien. Son serveur n’autorise peut-être pas d’autres sites à le lire (CORS) ; téléchargez le fichier et ouvrez-le depuis cet appareil.",
+    "status": "Le lien a répondu {{status}}.",
+    "sheet": "Dans Google Sheets, autorisez tous les utilisateurs disposant du lien à consulter le document.",
+    "webPage": "Le lien a renvoyé une page web, pas un tableau.",
+    "noCoordinates": "Ce tableau n’a pas de colonnes de latitude et de longitude ; il ne peut donc pas être affiché en points.",
+    "flows": "Ce tableau semble décrire des flux ({{from}} → {{to}}), pas des points.",
+    "openFlows": "Ouvrir dans la carte de flux"
   }
 }

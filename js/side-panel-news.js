@@ -7,15 +7,15 @@
 // To translate an entry, add its words to locales/en/news.json under its id; without
 // that it shows in English. tests/i18n-locales.test.mjs keeps the two the same.
 // Datasets and examples are named by id, so their words stay in js/catalog.js
-// and js/example-projects.js.
+// and js/example-projects.js, and are translated in locales/*/datasets.json.
 import { POPULAR_SERVICES } from "./catalog.js?v=0.122.0-movement";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
 import { INTERFACE_SKINS, normalizeSkin } from "./skin-catalog.js?v=0.110.0-skins";
 import { appUrl } from "./app-root.js";
 import { BRAND, brandName } from "./brand.js";
-import { formatLocale } from "./i18n/index.js?v=0.128.0-windows";
-import { readEmbedOptions } from "./embed-options.js?v=0.128.0-windows";
-import { STORY_ART } from "./side-panel-news-art.js?v=0.128.0-windows";
+import { formatLocale } from "./i18n/index.js?v=0.129.0-data-services";
+import { readEmbedOptions } from "./embed-options.js?v=0.129.0-data-services";
+import { STORY_ART } from "./side-panel-news-art.js?v=0.129.0-data-services";
 
 /** Large cards, one at a time. `go` is what the button does: { example }, { action } or { href }. */
 export const STORIES = Object.freeze([
@@ -163,7 +163,7 @@ export function createSidePanelNews({ host, handlers, open = true, now = new Dat
     </section>
     <section>
       <div class="side-news__head"><h3 data-i18n="workspace:news.data">Data to explore</h3><button type="button" class="side-news__more" data-news-action="data-popular" data-i18n="workspace:news.allData">Browse all</button></div>
-      <ul class="side-news__list">${data.map(({ service, symbol }) => `<li><button type="button" class="side-news__row" data-news-data="${escapeHtml(service.id)}"><img src="${appUrl(`assets/symbols/${symbol}.svg`)}" alt="" width="32" height="32" loading="lazy" /><span><strong>${escapeHtml(service.title)}</strong><small>${escapeHtml(service.provider)}</small></span><span class="side-news__add" data-i18n="workspace:news.add">Add</span></button></li>`).join("")}</ul>
+      <ul class="side-news__list">${data.map(({ service, symbol }) => `<li><button type="button" class="side-news__row" data-news-data="${escapeHtml(service.id)}"><img src="${appUrl(`assets/symbols/${symbol}.svg`)}" alt="" width="32" height="32" loading="lazy" /><span><strong data-i18n="datasets:service.${escapeHtml(service.id)}.title">${escapeHtml(service.title)}</strong><small>${escapeHtml(service.provider)}</small></span><span class="side-news__add" data-i18n="workspace:news.add">Add</span></button></li>`).join("")}</ul>
     </section>
     <section>
       <div class="side-news__head"><h3 data-i18n="workspace:news.updates">Just released</h3></div>
