@@ -1,5 +1,5 @@
 // Compact, project-scoped overview; editing and exports remain in their existing workflows.
-import { t } from "./i18n/index.js?v=0.126.0-french";
+import { t } from "./i18n/index.js?v=0.128.0-windows";
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export function renderNotesHub({ projectName, mapNotes = [], fieldNotes = [], tasks = [], tab = 'map' }) {

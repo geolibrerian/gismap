@@ -9,6 +9,7 @@
 // Later, with GISMap SI, the same assistant will also drive ETL pipelines: those
 // tools join through the `si` seam, offered only while the user is signed in.
 
+import { formatLocale, t } from "./i18n/index.js?v=0.128.0-windows";
 import { createAssistantTools, findLayer, textToolInstructions } from "./map-assistant.js?v=0.121.0-skin-name";
 import { SPATIAL_OPERATIONS as TURF_OPERATIONS } from "./spatial-analysis.js?v=0.114.0-analysis-units";
 import { SPATIAL_OPERATIONS as SQL_OPERATIONS, boundedSql } from "./duckdb-query-workspace.js?v=0.95.4-menus";
@@ -220,40 +221,52 @@ export function createAnalysisTools(host) {
 /** What an Analysis tool call did, in a few words. */
 export function describeAnalysisToolCall(call, result, ok) {
   const args = call.arguments || {};
-  if (!ok) return `${call.name.replaceAll("_", " ")} failed: ${result?.error || "error"}`;
+  if (!ok) return t("assistant:did.failed", { defaultValue: "{{action}} failed: {{error}}", action: call.name.replaceAll("_", " "), error: result?.error || "error" });
+  const layer = () => t("assistant:aLayer", { defaultValue: "a layer" });
   switch (call.name) {
-    case "get_map_state": return "Read the map";
-    case "describe_layer": return `Read ${result?.title || args.layer}'s metadata`;
-    case "summarize_field": return `Summarized ${args.field}`;
-    case "add_layer": return `Added ${result?.title || "a layer"}`;
-    case "run_spatial_analysis": return `Ran ${args.operation}: ${result?.featureCount ?? 0} feature${result?.featureCount === 1 ? "" : "s"}${result?.truncated ? " (incomplete)" : ""}`;
-    case "list_tables": return `Listed SQL tables (${result?.ready?.length ?? 0} ready)`;
-    case "prepare_layer": return `Prepared ${result?.table || "the layer"} for SQL (${Number(result?.rows ?? 0).toLocaleString()} rows${result?.completeness && result.completeness !== "complete" ? `, ${result.completeness}` : ""})`;
-    case "describe_table": return `Read ${args.table}'s columns (${result?.columns?.length ?? 0})`;
-    case "spatial_sql": return `Wrote ${args.operation} SQL`;
-    case "run_sql": return `Ran SQL: ${result?.rowCount ?? 0} row${result?.rowCount === 1 ? "" : "s"}${result?.truncated ? " (truncated)" : ""}${result?.layer ? `, added “${result.layer.title}”` : ""}`;
-    case "open_sql_workspace": return "Opened the SQL in Query Data";
+    case "get_map_state": return t("assistant:did.readMap", { defaultValue: "Read the map" });
+    case "describe_layer": return t("assistant:did.metadata", { defaultValue: "Read the metadata of {{name}}", name: result?.title || args.layer });
+    case "summarize_field": return t("assistant:did.summarized", { defaultValue: "Summarized {{name}}", name: args.field });
+    case "add_layer": return t("assistant:did.added", { defaultValue: "Added {{name}}", name: result?.title || layer() });
+    case "run_spatial_analysis": return result?.truncated
+      ? t("assistant:did.analysisPartial", { defaultValue: "Ran {{name}} (features: {{found}}, incomplete)", name: args.operation, found: result?.featureCount ?? 0 })
+      : t("assistant:did.analysis", { defaultValue: "Ran {{name}} (features: {{found}})", name: args.operation, found: result?.featureCount ?? 0 });
+    case "list_tables": return t("assistant:did.tables", { defaultValue: "Listed SQL tables ({{found}} ready)", found: result?.ready?.length ?? 0 });
+    case "prepare_layer": {
+      const values = { name: result?.table || layer(), rows: Number(result?.rows ?? 0).toLocaleString(formatLocale()), completeness: result?.completeness };
+      return result?.completeness && result.completeness !== "complete"
+        ? t("assistant:did.preparedPartial", { defaultValue: "Prepared {{name}} for SQL (rows: {{rows}}, {{completeness}})", ...values })
+        : t("assistant:did.prepared", { defaultValue: "Prepared {{name}} for SQL (rows: {{rows}})", ...values });
+    }
+    case "describe_table": return t("assistant:did.readFields", { defaultValue: "Read the fields of {{name}}", name: args.table });
+    case "spatial_sql": return t("assistant:did.wroteSql", { defaultValue: "Wrote SQL for {{name}}", name: args.operation });
+    case "run_sql": {
+      const rows = result?.rowCount ?? 0;
+      const ran = result?.truncated ? t("assistant:did.ranSqlPartial", { defaultValue: "Ran SQL (rows: {{rows}}, truncated)", rows }) : t("assistant:did.ranSql", { defaultValue: "Ran SQL (rows: {{rows}})", rows });
+      return result?.layer ? `${ran} · ${t("assistant:did.added", { defaultValue: "Added {{name}}", name: result.layer.title })}` : ran;
+    }
+    case "open_sql_workspace": return t("assistant:did.openedSql", { defaultValue: "Opened the SQL in Query Data" });
     default: return null;
   }
 }
 
 const STARTERS = [
-  { label: "What's on the map, in numbers?", prompt: "Summarize the main layer on the map: how many features, and the range and average of its most important numeric field." },
-  { label: "Rank the top 10 by a value with SQL", prompt: "Using SQL, rank the top 10 features of the main layer by its most important numeric field, and show them in a table." },
-  { label: "Find hotspots with hexagon bins", prompt: "Bin the main point layer into H3 hexagons and tell me where the densest areas are." },
-  { label: "Count points inside polygons", prompt: "Count how many features of the point layer fall inside each polygon of the polygon layer, and add the result to the map." },
+  { get label() { return t("assistant:analysis.start1", { defaultValue: "What's on the map, in numbers?" }); }, get prompt() { return t("assistant:analysis.ask1", { defaultValue: "Summarize the main layer on the map: how many features, and the range and average of its most important numeric field." }); } },
+  { get label() { return t("assistant:analysis.start2", { defaultValue: "Rank the top 10 by a value with SQL" }); }, get prompt() { return t("assistant:analysis.ask2", { defaultValue: "Using SQL, rank the top 10 features of the main layer by its most important numeric field, and show them in a table." }); } },
+  { get label() { return t("assistant:analysis.start3", { defaultValue: "Find hotspots with hexagon bins" }); }, get prompt() { return t("assistant:analysis.ask3", { defaultValue: "Bin the main point layer into H3 hexagons and tell me where the densest areas are." }); } },
+  { get label() { return t("assistant:analysis.start4", { defaultValue: "Count points inside polygons" }); }, get prompt() { return t("assistant:analysis.ask4", { defaultValue: "Count how many features of the point layer fall inside each polygon of the polygon layer, and add the result to the map." }); } },
 ];
 
 /** The panel profile (js/assistant-panel.js) for the Analysis assistant. */
 export const ANALYSIS_ASSISTANT_PROFILE = Object.freeze({
   id: "analysis-assistant",
-  name: "Analysis assistant",
-  heading: "Ask questions of your data",
-  intro: "Ask in plain words and the assistant answers with numbers it computes in your browser: spatial analysis with the Spatial Analyst tools (Turf) and SQL with DuckDB. It uses the AI model you connect: Ollama on your computer, or OpenAI, Anthropic or another provider with your own key.",
-  empty: "Ask a question about the layers on the map. The assistant picks spatial analysis or SQL, runs it in your browser, and explains the result; results can be added to the map.",
-  placeholder: "Ask a question about your data…",
+  get name() { return t("assistant:analysis.name", { defaultValue: "Analysis assistant" }); },
+  get heading() { return t("assistant:analysis.heading", { defaultValue: "Ask questions of your data" }); },
+  get intro() { return t("assistant:analysis.intro", { defaultValue: "Ask in plain words and the assistant answers with numbers it computes in your browser: spatial analysis with the Spatial Analyst tools (Turf) and SQL with DuckDB. It uses the AI model you connect: Ollama on your computer, or OpenAI, Anthropic or another provider with your own key." }); },
+  get empty() { return t("assistant:analysis.empty", { defaultValue: "Ask a question about the layers on the map. The assistant picks spatial analysis or SQL, runs it in your browser, and explains the result; results can be added to the map." }); },
+  get placeholder() { return t("assistant:analysis.placeholder", { defaultValue: "Ask a question about your data…" }); },
   starters: STARTERS,
-  note: (provider) => `Your messages, the map's layers and analysis results (including sample rows from your data) go to ${provider}. The analysis itself runs in this browser.`,
+  note: (provider) => t("assistant:analysis.note", { defaultValue: "Your messages, the map's layers and analysis results (including sample rows from your data) go to {{provider}}. The analysis itself runs in this browser.", provider }),
   actions: "analysis steps",
   tools: () => ANALYSIS_TOOLS,
   instructions: ({ state, textTools }) => buildAnalysisInstructions({ state, textTools }),

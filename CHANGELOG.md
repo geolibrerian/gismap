@@ -8,6 +8,7 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 - **French.** Choose **Français** under **Modes → Layout & display… → Language**, or add `?lang=fr` to a link. It covers everything Spanish and Portuguese do, with the same 12 guides at `/fr/`. The translation is a machine draft; no native speaker has reviewed it yet.
 - **The AI connection window follows the language.** **Tools → Connect to AI**, its help, and the results of **Test connection** are now in Spanish, Portuguese and French.
+- **More windows follow the language.** In Spanish, Portuguese and French: the Map, Analysis and Charts assistants; **Add data from a link** and the other windows for adding services; the starter catalog and ArcGIS folder lists; creating, saving, downloading and deleting projects; **Share & export**, the share window and **Export data**; the layer filter; **Labels**; and **Interface Skin**. An open assistant changes with the language and keeps what you were typing. Example and dataset descriptions, and some other tool windows, are still in English.
 - Fixed: the Ollama help in that window named a **Test Ollama** button. The button is called **Test connection**.
 - **Choose what an embedded app offers.** A page that frames the whole of GISMap Online can now set this in the address. Nothing is saved in the browser.
   - `?news=0` removes “What’s new” from the side panel, along with its setting.

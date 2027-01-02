@@ -1,4 +1,4 @@
-import { t } from "./i18n/index.js?v=0.126.0-french";
+import { t } from "./i18n/index.js?v=0.128.0-windows";
 import { fromProviderResponse, toProviderRequest } from "./map-assistant.js?v=0.121.0-skin-name";
 
 const CONFIG_KEY = "gismap-online:ai-config:v2";
