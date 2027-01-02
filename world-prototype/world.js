@@ -2,8 +2,8 @@
 import { OpenGeocoder } from "../js/engines/maplibre/geocoder.js?v=0.47.0";
 import { classInfo, classTexels, ELEVATION_RAMP, RETURN_COLORS } from "../js/pointcloud-color.js?v=0.108.0-captures";
 import { fromMercator, mercator, mercatorScale } from "../js/geo-frame.js?v=0.108.0-captures";
-import { createMapSpecLink, decodeMapSpec } from "../js/map-spec.js?v=0.124.0-main-screen";
-import { readShareLocation } from "../js/map-share.js?v=0.124.0-main-screen";
+import { createMapSpecLink, decodeMapSpec } from "../js/map-spec.js?v=0.128.0-windows";
+import { readShareLocation } from "../js/map-share.js?v=0.128.0-windows";
 import { Camera, distanceForZoom, flight, zoomForDistance } from "./camera.js";
 import { Crew } from "./crew.js";
 import { drapeOf, fittingScale, footingsOf, geoJsonAddress, nextColor, readData, standing } from "./data.js";

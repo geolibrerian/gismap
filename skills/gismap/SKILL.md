@@ -17,7 +17,7 @@ version: "0.4.3"
 
 Example, U.S. county corn sales: `https://gismap.online/?layer=https%3A%2F%2Fservices.arcgis.com%2FP3ePLMYs2RVChkJx%2FArcGIS%2Frest%2Fservices%2FCorn%2FFeatureServer%2F0&style=auto&field=CORN_SALES_IN_DOLLARS`
 
-Interface language: add `lang=es` to the query (`https://gismap.online/?lang=es#map=json:…`, or `&lang=es` after other parameters) when the user writes in Spanish or asks for it, and `lang=pt-BR` for Portuguese; English is the default. It changes the menus only, not data, layer labels or basemap names. See https://gismap.online/guides/languages/.
+Interface language: add `lang=es` to the query (`https://gismap.online/?lang=es#map=json:…`, or `&lang=es` after other parameters) when the user writes in Spanish or asks for it, `lang=pt-BR` for Portuguese, and `lang=fr` for French; English is the default. It changes the menus only, not data, layer labels or basemap names. See https://gismap.online/guides/languages/.
 
 ## If the GISMap MCP tools are connected
 

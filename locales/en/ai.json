@@ -1,0 +1,47 @@
+{
+  "eyebrow": "AI adapter",
+  "title": "Configure intelligence provider",
+  "provider": "Provider",
+  "local": "Ollama (local)",
+  "compatible": "OpenAI-compatible endpoint",
+  "endpoint": "Endpoint",
+  "model": "Model",
+  "token": "API token",
+  "tokenHint": "online providers only",
+  "hint": {
+    "ollama": "Use the complete Ollama tag, including a suffix such as `:27b`.",
+    "openai": "Enter an OpenAI API model identifier available to this API key. OpenAI uses the Responses API.",
+    "bedrock": "Enter a Bedrock model ID or inference profile ID (such as `us.` or `global.` prefixed) enabled in this region. Put your region in the endpoint and paste a Bedrock API key as the token.",
+    "other": "Enter the model identifier accepted by this provider."
+  },
+  "ollama": {
+    "title": "One-time Ollama browser access on macOS",
+    "run": "Ollama must allow this exact site origin. Run this in Terminal:",
+    "restart": "Then fully quit Ollama from its menu-bar icon, reopen it, and choose **Test connection**.",
+    "scope": "Keeping the permission scoped to {{site}} is safer than using `*`. Ollama’s local API has no authentication."
+  },
+  "privacy": "Provider, endpoint, and model may be remembered locally. API tokens remain only in page memory and are never saved or exported; re-enter them after a reload. Direct browser keys are appropriate only for personal testing. Use a controlled proxy for a public paid service.",
+  "guide": "Read the AI connection guide ↗",
+  "disable": "Disable AI",
+  "test": "Test connection",
+  "use": "Use for this tab",
+  "checking": "Checking…",
+  "checkingOllama": "Checking Ollama and installed models…",
+  "checkingProvider": "Checking provider credentials and model access…",
+  "foundModels_one": "Connected. {{count}} installed model found.",
+  "foundModels_other": "Connected. {{count}} installed models found.",
+  "modelAvailable": "Connected. {{model}} is available to this API key.",
+  "enabled": "AI enabled for this tab.",
+  "disabled": "AI intelligence disabled.",
+  "error": {
+    "endpoint": "An AI endpoint URL is required.",
+    "model": "An AI model is required.",
+    "token": "An API token is required for this online provider.",
+    "openaiToken": "Enter an OpenAI API token to test the connection.",
+    "noTest": "Connection testing is available for Ollama and OpenAI. Other providers are checked when you send an insight request.",
+    "list": "Ollama returned {{status}} while listing models.",
+    "exactTag": "Connected to Ollama, but use the exact model tag “{{model}}”.",
+    "notInstalled": "Connected to Ollama, but “{{model}}” is not installed. Installed models: {{installed}}.",
+    "noModels": "none reported"
+  }
+}

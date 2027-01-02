@@ -85,7 +85,7 @@ test("Field Mode reserves its offline identity and QR scanner for actual offline
   assert.match(fieldJs, /previewGeoPayload/);
   assert.match(fieldJs, /encodeGeoPayload/);
   assert.match(fieldCss, /\.field-app\.is-offline \.field-header__brand-online::after/);
-  assert.match(worker, /gismap-field-v14/);
+  assert.match(worker, /gismap-field-v16/);
   assert.match(worker, /geopayload\.js/);
   assert.match(worker, /field-site-pack\.js/);
   assert.match(worker, /caches\.delete/);

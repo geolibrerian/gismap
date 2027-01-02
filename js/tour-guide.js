@@ -2,7 +2,7 @@
 // prompt that lets any AI assistant write the tour as a link. Pure text and
 // markup, so tests can check the control names and the example link.
 
-import { t } from "./i18n/index.js?v=0.124.0-main-screen";
+import { t } from "./i18n/index.js?v=0.128.0-windows";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 

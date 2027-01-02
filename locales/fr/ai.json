@@ -1,0 +1,47 @@
+{
+  "eyebrow": "Connexion IA",
+  "title": "Configurer le fournisseur d’IA",
+  "provider": "Fournisseur",
+  "local": "Ollama (local)",
+  "compatible": "Point d’accès compatible OpenAI",
+  "endpoint": "Point d’accès",
+  "model": "Modèle",
+  "token": "Jeton d’API",
+  "tokenHint": "fournisseurs en ligne seulement",
+  "hint": {
+    "ollama": "Utilisez le tag Ollama complet, suffixe compris, par exemple `:27b`.",
+    "openai": "Saisissez l’identifiant d’un modèle de l’API OpenAI accessible avec cette clé d’API. OpenAI utilise la Responses API.",
+    "bedrock": "Saisissez un identifiant de modèle ou de profil d’inférence Bedrock (préfixé par `us.` ou `global.`, par exemple) activé dans cette région. Indiquez votre région dans le point d’accès et collez une clé d’API Bedrock comme jeton.",
+    "other": "Saisissez l’identifiant de modèle accepté par ce fournisseur."
+  },
+  "ollama": {
+    "title": "Accès à Ollama depuis le navigateur sous macOS (une seule fois)",
+    "run": "Ollama doit autoriser exactement l’origine de ce site. Exécutez ceci dans le Terminal :",
+    "restart": "Quittez ensuite complètement Ollama depuis son icône dans la barre des menus, rouvrez-le, puis choisissez **Tester la connexion**.",
+    "scope": "Limiter l’autorisation à {{site}} est plus sûr que d’utiliser `*`. L’API locale d’Ollama n’a pas d’authentification."
+  },
+  "privacy": "Le fournisseur, le point d’accès et le modèle peuvent être mémorisés sur cet appareil. Les jetons d’API restent uniquement dans la mémoire de la page et ne sont jamais enregistrés ni exportés ; saisissez-les de nouveau après un rechargement. Utiliser une clé directement dans le navigateur ne convient qu’à des essais personnels. Pour un service public payant, utilisez un proxy que vous contrôlez.",
+  "guide": "Lire le guide de connexion à l’IA (en anglais) ↗",
+  "disable": "Désactiver l’IA",
+  "test": "Tester la connexion",
+  "use": "Utiliser dans cet onglet",
+  "checking": "Vérification…",
+  "checkingOllama": "Vérification d’Ollama et des modèles installés…",
+  "checkingProvider": "Vérification des identifiants du fournisseur et de l’accès au modèle…",
+  "foundModels_one": "Connecté. {{count}} modèle installé trouvé.",
+  "foundModels_other": "Connecté. {{count}} modèles installés trouvés.",
+  "modelAvailable": "Connecté. {{model}} est accessible avec cette clé d’API.",
+  "enabled": "IA activée dans cet onglet.",
+  "disabled": "IA désactivée.",
+  "error": {
+    "endpoint": "L’URL d’un point d’accès d’IA est requise.",
+    "model": "Un modèle d’IA est requis.",
+    "token": "Ce fournisseur en ligne nécessite un jeton d’API.",
+    "openaiToken": "Saisissez un jeton d’API OpenAI pour tester la connexion.",
+    "noTest": "Le test de connexion est disponible pour Ollama et OpenAI. Les autres fournisseurs sont vérifiés lorsque vous envoyez une demande d’analyse.",
+    "list": "Ollama a renvoyé {{status}} en listant les modèles.",
+    "exactTag": "Connecté à Ollama, mais utilisez le tag exact du modèle : « {{model}} ».",
+    "notInstalled": "Connecté à Ollama, mais « {{model}} » n’est pas installé. Modèles installés : {{installed}}.",
+    "noModels": "aucun"
+  }
+}

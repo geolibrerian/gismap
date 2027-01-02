@@ -1,11 +1,11 @@
 import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.114.0-analysis-units";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { MAX_PANEL_TRANSPARENCY, createPanelGlass, normalizePanelTransparency } from "./panel-glass.js?v=0.119.0-still-map";
-import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.125.0-embed-options";
+import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.128.0-windows";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
-import { DOCKABLE_PANELS, panelName, panelToggleText } from "./panel-names.js?v=0.124.0-main-screen";
-import { optionName } from "./map-option-names.js?v=0.124.0-main-screen";
-import { renderNotesHub } from "./notes-hub.js?v=0.124.0-main-screen";
+import { DOCKABLE_PANELS, panelName, panelToggleText } from "./panel-names.js?v=0.128.0-windows";
+import { optionName } from "./map-option-names.js?v=0.128.0-windows";
+import { renderNotesHub } from "./notes-hub.js?v=0.128.0-windows";
 import { bindPhoneMenu, closePhoneMenuFolds, foldPhoneMenu } from "./phone-menu.js?v=0.116.0-autosave";
 import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
 import { openDataMapNotesPanel } from "./data-map-notes-panel.js?v=0.73.0-si-notes";
@@ -16,23 +16,23 @@ import { refreshNoteRelationships } from "./note-relationships-ui.js?v=0.1.0";
 import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
 import { POPULAR_SERVICES } from "./catalog.js?v=0.122.0-movement";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
-import { modeOffered } from "./embed-options.js?v=0.125.0-embed-options";
-import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.125.0-embed-options";
+import { modeOffered } from "./embed-options.js?v=0.128.0-windows";
+import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.128.0-windows";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
-import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.121.0-skin-name";
+import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.128.0-windows";
 import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.121.0-skin-name";
-import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.121.0-skin-name";
-import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.122.0-movement";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.128.0-windows";
+import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.128.0-windows";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.71.0-subsurface";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.121.0-skin-name";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.124.0-main-screen";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.124.0-main-screen";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.128.0-windows";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.128.0-windows";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.125.0-embed-options";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.128.0-windows";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
-import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.124.0-main-screen";
+import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.128.0-windows";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.110.0-skins";
 import { formatAttributeValue } from "./attribute-format.js?v=0.18.2";
@@ -52,15 +52,15 @@ import { withLegendPictures } from "./legend-pictures.js?v=0.122.0-movement";
 import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.121.0-skin-name";
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
-import { layerScaleNote } from "./layer-scale-note.js?v=0.124.0-main-screen";
+import { layerScaleNote } from "./layer-scale-note.js?v=0.128.0-windows";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides, addIncludedText } from "./briefing-slides.js?v=0.125.0-embed-options";
-import { briefingLabel } from "./briefing-text.js?v=0.124.0-main-screen";
-import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.124.0-main-screen";
-import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.124.0-main-screen";
-import { createFilterBuilder } from "./filter-builder.js?v=0.124.0-main-screen";
-import { conditionsToWhere } from "./filter-sql.js?v=0.124.0-main-screen";
-import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.124.0-main-screen";
+import { BriefingSlides, addIncludedText } from "./briefing-slides.js?v=0.128.0-windows";
+import { briefingLabel } from "./briefing-text.js?v=0.128.0-windows";
+import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.128.0-windows";
+import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.128.0-windows";
+import { createFilterBuilder } from "./filter-builder.js?v=0.128.0-windows";
+import { conditionsToWhere } from "./filter-sql.js?v=0.128.0-windows";
+import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.128.0-windows";
 import { briefingFileStem } from "./briefing-pdf.js?v=0.110.0-skins";
 import { MARKER_GROUPS, MARKER_SYMBOLS, RAMPS, markerSymbolName, rampColors, compileRenderer } from "./renderer-spec.js?v=0.122.0-movement";
 import { bindPointCloudControls, pointCloudControlsMarkup } from "./pointcloud-controls.js?v=0.108.0-captures";
@@ -71,15 +71,15 @@ import { listedOrder, spatialChartColor, spatialChartGroupColor, spreadColors } 
 import { saveEngine } from "./engine-preference.js?v=0.52.1";
 import { BASEMAPS } from "./basemap-catalog.js?v=0.121.0-skin-name";
 import { initializeStudioTabs } from "./studio-tabs.js?v=0.55.0-fieldwork1";
-import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.124.0-main-screen";
+import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.128.0-windows";
 import { extrusionRoute, fitPointColumns, readPointColumns } from "./point-columns.js?v=0.103.2-point-columns";
 import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=0.121.0-skin-name";
 import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.110.1-world";
-import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.124.0-main-screen";
+import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.128.0-windows";
 import { CinematicModeController } from "./cinematic/mode.js?v=0.122.0-movement";
 import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.122.0-movement";
 import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.122.0-movement";
-import { WORLD, bindEnginePickers, engineOptionsMarkup, syncEnginePickers, worldAddress } from "./engine-picker.js?v=0.124.0-main-screen";
+import { WORLD, bindEnginePickers, engineOptionsMarkup, syncEnginePickers, worldAddress } from "./engine-picker.js?v=0.128.0-windows";
 import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.122.0-movement";
 import { PROVENANCE_STATUSES } from "./cinematic/clock.js?v=0.1.0";
 import { recommendAnimations } from "./cinematic/recommend.js?v=0.122.0-movement";
@@ -98,18 +98,20 @@ import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, expo
 import { CHART_PANEL_PLACEMENTS, CHART_TYPES, PRESENTATION_TARGETS, chartFields, chartOption, createChartSpec, displayChartRows, loadECharts, queryChart, recommendCharts, renderChartFallback, rowsAsCsv } from "./charting-tools.js?v=0.122.0-movement";
 import { MapChartOverlayController } from "./map-chart-tools.js?v=0.122.0-movement";
 import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummary } from "./text-box-editor.js?v=0.117.0-glass";
-import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.117.0-glass";
+import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.128.0-windows";
 import { normalizeLabeling } from "./layer-labels.js?v=0.117.0-glass";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
-import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.124.0-main-screen";
+import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.128.0-windows";
 import { defaultRun } from "./text-boxes.js?v=0.117.0-glass";
-import { availableLocales, formatLocale, interfaceLanguage, saveLocale, setInterfaceLanguage, setLabel, t } from "./i18n/index.js?v=0.124.0-main-screen";
+import { availableLocales, formatLocale, interfaceLanguage, saveLocale, setInterfaceLanguage, setLabel, t } from "./i18n/index.js?v=0.128.0-windows";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 /** Local file formats whose stored name is not how they are written. */
 const FILE_FORMAT_LABELS = { geopackage: "GeoPackage", flatgeobuf: "FlatGeobuf", topojson: "TopoJSON", gpx: "GPX", gml: "GML", dxf: "DXF" };
 // A tour nobody has named is saved as "Guided places"; it is shown in the reader's language.
 const tourName = (title) => title === "Guided places" ? t("shell:tour.guided", { defaultValue: "Guided places" }) : title || "";
+// Escapes translated text, then shows **bold** as a control's name and `code` as code.
+const richText = (text) => escapeHtml(text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");
 const DISPLAY_SETTINGS_KEY = "gismap-online:display:v1";
 const DEFAULT_BRAND = Object.freeze({ name: BRAND.name, logo: `./${BRAND.logo}` });
 // With more saved projects than this, Delete projects can select several at once.
@@ -173,7 +175,7 @@ const escapeHtml = (value) =>
 
 /** A map-link issue's message and hint, with a link to open a layer's server directly when it failed to load. */
 const specIssueMarkup = (issue) =>
-  `<p>${escapeHtml(issue.message)}</p>${issue.hint ? `<small>${escapeHtml(issue.hint)}</small>` : ""}${/^https?:\/\//i.test(issue.link || "") ? ` <a href="${escapeHtml(issue.link)}" target="_blank" rel="noopener noreferrer">Open the server ↗</a>` : ""}`;
+  `<p>${escapeHtml(issue.message)}</p>${issue.hint ? `<small>${escapeHtml(issue.hint)}</small>` : ""}${/^https?:\/\//i.test(issue.link || "") ? ` <a href="${escapeHtml(issue.link)}" target="_blank" rel="noopener noreferrer" data-i18n="data:directory.open">Open the server ↗</a>` : ""}`;
 
 
 /** A layer's numeric fields, leaving out object IDs. */
@@ -929,7 +931,7 @@ export class UIController {
     const fields = labelableFields(layer);
     const nameField = fields.find((field) => /^(name|title|label)$/i.test(field.name)) || fields.find((field) => /string/i.test(String(field.type || ""))) || fields[0];
     const spec = this.mapController.getLayerLabeling(uid) || normalizeLabeling({ enabled: true, field: nameField?.name || "" });
-    this.openDialog({ eyebrow: layer.title || "Layer", title: "Labels", content: labelEditorMarkup(layer, spec) });
+    this.openDialog({ eyebrow: layer.title || "Layer", title: t("labels:title", { defaultValue: "Labels" }), content: labelEditorMarkup(layer, spec) });
     const root = this.dialog.querySelector(".label-editor");
     let timer = 0;
     const apply = () => {
@@ -1313,7 +1315,7 @@ export class UIController {
       this.#selectPresentationResult(result);
     });
     this.events.subscribe("project:smart-image-unverified", () => this.toast("This image wasn't rendered by GISMap Online; the map may look different when opened."));
-    this.events.subscribe("project:exported", ({ kind }) => this.toast(`${kind === "smart-image" ? "Smart map image (.png)" : kind === "package" ? "Project package (.gisx)" : kind === "atlas" ? "Guided tour (.gisatlas)" : "Project file (.gis)"} downloaded.`));
+    this.events.subscribe("project:exported", ({ kind }) => this.toast(t("projects:downloaded", { defaultValue: "{{name}} downloaded.", name: kind === "smart-image" ? t("projects:download.png", { defaultValue: "Smart map image (.png)" }) : kind === "package" ? t("projects:download.gisx", { defaultValue: "Project package (.gisx)" }) : kind === "atlas" ? t("projects:tourFile", { defaultValue: "Guided tour (.gisatlas)" }) : t("projects:download.gis", { defaultValue: "Project file (.gis)" }) })));
     this.events.subscribe("export:progress", ({ stage, completed, total }) => {
       const progress = this.dialog.querySelector("[data-export-progress]");
       const status = this.dialog.querySelector("[data-export-status]");
@@ -1325,10 +1327,12 @@ export class UIController {
         progress.removeAttribute("value");
       }
       status.textContent = stage === "packaging"
-        ? `Packaging ${completed.toLocaleString()} features…`
-        : `Retrieving ${completed.toLocaleString()}${total > 0 ? ` of ${total.toLocaleString()}` : ""} features…`;
+        ? t("projects:export.packaging", { defaultValue: "Packaging {{total}} features…", total: completed.toLocaleString(formatLocale()) })
+        : total > 0
+          ? t("projects:export.retrievingOf", { defaultValue: "Retrieving {{done}} of {{total}} features…", done: completed.toLocaleString(formatLocale()), total: total.toLocaleString(formatLocale()) })
+          : t("projects:export.retrieving", { defaultValue: "Retrieving {{done}} features…", done: completed.toLocaleString(formatLocale()) });
     });
-    this.events.subscribe("export:cancelled", () => this.toast("Data export cancelled."));
+    this.events.subscribe("export:cancelled", () => this.toast(t("projects:export.cancelled", { defaultValue: "Data export cancelled." })));
     this.events.subscribe("bookmarks:changed", () => this.#renderBookmarks());
     // Data added from an empty Briefing becomes its dataset straight away.
     // The Style panel's layer list follows the map's layers.
@@ -2245,7 +2249,7 @@ export class UIController {
           break;
         }
         case "tools-stac-search": {
-          const { openStacSearch } = await import("./stac-search-panel.js?v=0.124.0-main-screen");
+          const { openStacSearch } = await import("./stac-search-panel.js?v=0.128.0-windows");
           openStacSearch(this);
           break;
         }
@@ -2442,7 +2446,7 @@ export class UIController {
       eyebrow: "Cinematic mode",
       title: "Animate a layer",
       content: `<p class="form-note">Play observed records through time, sweep through a number field, or just bring the layer to life with a looping effect. Playback steps between real records; it never interpolates geometry or reads numbers as dates. <button type="button" class="link-button" data-cinematic-guide>New to this? Follow the step-by-step guide.</button></p><div class="field-grid"><label class="field"><span>Layer</span><select data-cinematic-layer>${options()}</select></label><label class="field"><span>Animate by</span><select data-cinematic-kind><option value="time">A date or time field (timeline)</option><option value="number">A number field (scenario sweep)</option><option value="sequence">A text field, in order (sequence)</option><option value="none">Nothing: everything at once (ambient loop)</option></select></label><label class="field" data-cinematic-needs-field><span data-cinematic-field-label>Timestamp field</span><select data-cinematic-time></select></label><label class="field" data-cinematic-needs-sequence hidden><span>Order</span><select data-cinematic-order><option value="listed">As stacked in the 3D chart</option><option value="alphabetical">A to Z</option></select><small>Each step is one value of the field. Rows whose value is not in the order are left out.</small></label><label class="field" data-cinematic-needs-number hidden><span>Label steps with</span><select data-cinematic-label></select><small>A text field on the same rows names each step, such as an age name for an age in years.</small></label><label class="field" data-cinematic-needs-number hidden><span>Steps</span><select data-cinematic-steps><option value="50">50 (coarse)</option><option value="100">100</option><option value="200" selected>200 (default)</option><option value="500">500 (fine)</option><option value="0">Every distinct value</option></select><small>Equal-count steps through the field's range; each step shows records up to its value.</small></label><label class="field" data-cinematic-needs-field><span>Group snapshots by</span><select data-cinematic-group><option value="">All observations together</option></select></label><label class="field" data-cinematic-needs-field><span>Display through time</span><select data-cinematic-time-mode><option value="instant">Current observed state</option><option value="cumulative">Build up observed records</option></select></label><label class="field"><span>Base playback duration (seconds)</span><input data-cinematic-duration type="number" min="1" max="600" value="120"></label><label class="field"><span>Initial speed</span><select data-cinematic-rate><option value="0.1">Very slow</option><option value="0.25" selected>Slow</option><option value="0.5">Steady</option><option value="1">Fast</option></select></label>${supportsBoundaryGlow ? '<label class="field"><span>Visual effect</span><select data-cinematic-effect></select><small>Decorative animation drawn on observed geometry (MapLibre). It never changes the data.</small></label>' : ""}</div><p class="form-note" data-cinematic-field-note></p>`,
-      actions: [{ label: "Cancel", handler: () => this.dialog.close() }, { label: "Start cinematic mode", primary: true, handler: async () => {
+      actions: [{ label: t("projects:cancel", { defaultValue: "Cancel" }), handler: () => this.dialog.close() }, { label: "Start cinematic mode", primary: true, handler: async () => {
         const layer = this.mapController.getLayer(this.dialog.querySelector("[data-cinematic-layer]").value);
         const choice = this.dialog.querySelector("[data-cinematic-kind]").value;
         // A Sequence steps a text field's values in order: a number playback over their positions.
@@ -2535,21 +2539,21 @@ export class UIController {
     const bulk = projects.length > BULK_DELETE_THRESHOLD;
     const row = (project) => {
       const id = escapeHtml(project.id);
-      const open = project.id === this.projectManager.current.id ? " · Open now" : "";
-      const details = `<span><strong>${escapeHtml(project.name)}</strong><small>${escapeHtml(new Date(project.updatedAt).toLocaleString())} · ${project.layers?.length ?? 0} layers${open}</small></span>`;
+      const open = project.id === this.projectManager.current.id ? ` · ${t("projects:delete.open", { defaultValue: "Open now" })}` : "";
+      const details = `<span><strong>${escapeHtml(project.name)}</strong><small>${escapeHtml(t("projects:delete.row", { defaultValue: "{{date}} · layers: {{layers}}", date: new Date(project.updatedAt).toLocaleString(formatLocale()), layers: project.layers?.length ?? 0 }))}${escapeHtml(open)}</small></span>`;
       return `<div class="project-delete-row">
         ${bulk ? `<label><input type="checkbox" data-delete-select="${id}" ${selected.has(project.id) ? "checked" : ""} />${details}</label>` : details}
-        <button type="button" class="button--danger" data-delete-project="${id}" aria-label="Delete ${escapeHtml(project.name)}">Delete</button>
+        <button type="button" class="button--danger" data-delete-project="${id}" aria-label="${escapeHtml(t("projects:delete.named", { defaultValue: "Delete {{name}}", name: project.name }))}" data-i18n="projects:delete.button">Delete</button>
       </div>`;
     };
     this.openDialog({
-      eyebrow: "Local projects",
-      title: "Delete projects",
+      eyebrow: t("projects:local", { defaultValue: "Local projects" }),
+      title: t("projects:delete.title", { defaultValue: "Delete projects" }),
       content: projects.length
-        ? `<p class="form-note">These projects are saved in this browser only. Downloaded files and shared links are not affected.</p>
-          ${bulk ? '<div class="project-delete-all"><label><input type="checkbox" data-delete-all /> <span>Select all</span></label><button type="button" class="button--danger" data-delete-selected>Delete selected</button></div>' : ""}
+        ? `<p class="form-note" data-i18n="projects:delete.help">These projects are saved in this browser only. Downloaded files and shared links are not affected.</p>
+          ${bulk ? '<div class="project-delete-all"><label><input type="checkbox" data-delete-all /> <span data-i18n="projects:delete.all">Select all</span></label><button type="button" class="button--danger" data-delete-selected data-i18n="projects:delete.selected">Delete selected</button></div>' : ""}
           <div class="project-list">${projects.map(row).join("")}</div>`
-        : '<div class="empty-state">No projects are saved in this browser yet.</div>',
+        : '<div class="empty-state" data-i18n="projects:delete.none">No projects are saved in this browser yet.</div>',
     });
     const confirmDelete = (ids) => this.#confirmDeleteProjects(projects.filter((project) => ids.includes(project.id)), { selected: bulk ? chosen() : new Set() });
     this.dialog.querySelectorAll("[data-delete-project]").forEach((button) => button.addEventListener("click", () => confirmDelete([button.dataset.deleteProject])));
@@ -2564,7 +2568,8 @@ export class UIController {
       all.checked = count === boxes.length;
       all.indeterminate = count > 0 && count < boxes.length;
       deleteSelected.disabled = count === 0;
-      deleteSelected.textContent = count ? `Delete selected (${count})` : "Delete selected";
+      delete deleteSelected.dataset.i18n;
+      deleteSelected.textContent = count ? t("projects:delete.selectedCount", { defaultValue: "Delete selected ({{count}})", count }) : t("projects:delete.selected", { defaultValue: "Delete selected" });
     };
     all.addEventListener("change", () => { boxes.forEach((box) => { box.checked = all.checked; }); sync(); });
     boxes.forEach((box) => box.addEventListener("change", sync));
@@ -2574,20 +2579,19 @@ export class UIController {
   /** Names what will go and asks first; Cancel returns to the list as it was. */
   #confirmDeleteProjects(projects, { selected = new Set() } = {}) {
     if (!projects.length) return;
-    const one = projects.length === 1;
     const openNow = projects.some((project) => project.id === this.projectManager.current.id);
     this.openDialog({
-      eyebrow: "Local projects",
-      title: one ? "Delete this project?" : `Delete ${projects.length} projects?`,
+      eyebrow: t("projects:local", { defaultValue: "Local projects" }),
+      title: t("projects:delete.ask", { defaultValue_one: "Delete this project?", defaultValue: "Delete {{count}} projects?", count: projects.length }),
       content: `<ul class="project-delete-names">${projects.map((project) => `<li>${escapeHtml(project.name)}</li>`).join("")}</ul>
-        <p><strong>This can't be undone.</strong> To keep a copy, cancel, open the project and choose Project → Download project… first.</p>
-        ${openNow ? '<p class="form-note">The project that is open now stays on the map, but it is no longer a saved project.</p>' : ""}`,
+        <p>${richText(t("projects:delete.warning", { defaultValue: "**This can't be undone.** To keep a copy, cancel, open the project and choose Project → Download project… first." }))}</p>
+        ${openNow ? '<p class="form-note" data-i18n="projects:delete.openNow">The project that is open now stays on the map, but it is no longer a saved project.</p>' : ""}`,
       actions: [
-        { label: "Cancel", handler: () => this.#deleteProjectsDialog({ selected }) },
-        { label: one ? "Delete project" : `Delete ${projects.length} projects`, danger: true, handler: () => {
+        { label: t("projects:cancel", { defaultValue: "Cancel" }), handler: () => this.#deleteProjectsDialog({ selected }) },
+        { label: t("projects:delete.confirm", { defaultValue_one: "Delete project", defaultValue: "Delete {{count}} projects", count: projects.length }), danger: true, handler: () => {
           let removed;
-          try { removed = this.projectManager.deleteSaved(projects.map((project) => project.id)); } catch (error) { this.error(`The projects could not be deleted: ${error.message}`); return; }
-          this.toast(removed.length === 1 ? `${removed[0].name} deleted.` : `${removed.length} projects deleted.`);
+          try { removed = this.projectManager.deleteSaved(projects.map((project) => project.id)); } catch (error) { this.error(t("projects:delete.failed", { defaultValue: "The projects could not be deleted: {{error}}", error: error.message })); return; }
+          this.toast(removed.length === 1 ? t("projects:delete.doneOne", { defaultValue: "{{name}} deleted.", name: removed[0].name }) : t("projects:delete.doneMany", { defaultValue: "{{total}} projects deleted.", total: removed.length }));
           if (!this.projectManager.list().length) { this.dialog.close(); return; }
           for (const project of removed) selected.delete(project.id);
           this.#deleteProjectsDialog({ selected });
@@ -2600,10 +2604,10 @@ export class UIController {
 
   #createProjectDialog() {
     this.openDialog({
-      eyebrow: "New blank slate",
-      title: "Create project",
-      content: '<label class="field"><span>Project name</span><input id="new-project-name" value="Untitled project" /></label><p class="form-note">This clears operational layers and drawings from the current map.</p>',
-      actions: [{ label: "Create project", primary: true, handler: async () => {
+      eyebrow: t("projects:create.eyebrow", { defaultValue: "New blank slate" }),
+      title: t("projects:create.title", { defaultValue: "Create project" }),
+      content: '<label class="field"><span data-i18n="projects:name">Project name</span><input id="new-project-name" value="Untitled project" /></label><p class="form-note" data-i18n="projects:create.help">This clears operational layers and drawings from the current map.</p>',
+      actions: [{ label: t("projects:create.title", { defaultValue: "Create project" }), primary: true, handler: async () => {
         const name = this.dialog.querySelector("#new-project-name").value;
         this.dialog.close();
         await this.projectManager.create(name);
@@ -2613,10 +2617,10 @@ export class UIController {
 
   #saveProjectDialog() {
     this.openDialog({
-      eyebrow: "Browser storage",
-      title: "Save project",
-      content: `<label class="field"><span>Project name</span><input id="save-project-name" value="${escapeHtml(this.projectManager.current.name)}" /></label><p class="form-note">The project is saved in this browser, on this device. Local files up to 64 MB are kept with it as copies; for larger ones you may be asked to choose the file again. To move the map to another browser with its files, download a project package.</p>`,
-      actions: [{ label: "Save locally", primary: true, handler: () => {
+      eyebrow: t("projects:save.eyebrow", { defaultValue: "Browser storage" }),
+      title: t("projects:save.title", { defaultValue: "Save project" }),
+      content: `<label class="field"><span data-i18n="projects:name">Project name</span><input id="save-project-name" value="${escapeHtml(this.projectManager.current.name)}" /></label><p class="form-note" data-i18n="projects:save.help">The project is saved in this browser, on this device. Local files up to 64 MB are kept with it as copies; for larger ones you may be asked to choose the file again. To move the map to another browser with its files, download a project package.</p>`,
+      actions: [{ label: t("projects:save.local", { defaultValue: "Save locally" }), primary: true, handler: () => {
         this.projectManager.save(this.dialog.querySelector("#save-project-name").value);
         this.dialog.close();
       }}],
@@ -2677,12 +2681,12 @@ export class UIController {
       return name;
     };
     this.openDialog({
-      eyebrow: "Current project", title: "Project details",
-      content: `<label class="field"><span>Project name</span><input id="project-details-name" maxlength="160" value="${escapeHtml(this.projectManager.current.name)}" /></label><p class="form-note">Save this project in your browser, download it, or share the map as a link and QR code.</p>`,
+      eyebrow: t("projects:details.eyebrow", { defaultValue: "Current project" }), title: t("projects:details.title", { defaultValue: "Project details" }),
+      content: `<label class="field"><span data-i18n="projects:name">Project name</span><input id="project-details-name" maxlength="160" value="${escapeHtml(this.projectManager.current.name)}" /></label><p class="form-note" data-i18n="projects:details.help">Save this project in your browser, download it, or share the map as a link and QR code.</p>`,
       actions: [
-        { label: "Save locally", primary: true, handler: () => { this.projectManager.save(applyName()); this.dialog.close(); } },
-        { label: "Download project", handler: () => { applyName(); this.#projectDownloadDialog(); } },
-        { label: "Share / QR", handler: () => { applyName(); void this.shareMap().catch(error => this.error(error.message)); } },
+        { label: t("projects:save.local", { defaultValue: "Save locally" }), primary: true, handler: () => { this.projectManager.save(applyName()); this.dialog.close(); } },
+        { label: t("projects:download.title", { defaultValue: "Download project" }), handler: () => { applyName(); this.#projectDownloadDialog(); } },
+        { label: t("projects:details.share", { defaultValue: "Share / QR" }), handler: () => { applyName(); void this.shareMap().catch(error => this.error(error.message)); } },
       ],
     });
   }
@@ -2698,27 +2702,27 @@ export class UIController {
     const exportable = this.exportController.listExportableLayers();
     const filtered = layers.filter((config) => hasDataFilter(config.definitionExpression));
     const local = layers.filter((config) => config.local || !config.url);
-    const styled = layer?.renderer && layer.renderer.type !== "simple";
     const queryable = layer && Boolean(this.mapController.getLayer(layer.uid)?.queryable);
-    const card = (action, title, description, { disabled = "", icon }) => `<button type="button" class="share-export__card" data-share-export="${action}"${disabled ? ` disabled title="${escapeHtml(disabled)}"` : ""}><span class="share-export__icon" aria-hidden="true">${icon}</span><strong>${title}</strong><small>${disabled ? escapeHtml(disabled) : description}</small></button>`;
+    const card = (action, title, description, { disabled = "", icon }) => `<button type="button" class="share-export__card" data-share-export="${action}"${disabled ? ` disabled title="${escapeHtml(disabled)}"` : ""}><span class="share-export__icon" aria-hidden="true">${icon}</span><strong>${escapeHtml(title)}</strong><small>${escapeHtml(disabled || description)}</small></button>`;
+    const layerName = layer?.title || t("projects:share.thisLayer", { defaultValue: "this layer" });
     const notices = [
-      filtered.length && `Data filters are on: ${filtered.map((config) => escapeHtml(config.title || "Layer")).join(", ")} ${filtered.length === 1 ? "shows" : "show"} only part of the data. Links, PDFs and briefings keep the filter.`,
-      local.length && `${local.length === 1 ? "One layer comes" : `${local.length} layers come`} from files on this device and cannot travel in a link; save a project package to share ${local.length === 1 ? "it" : "them"}.`,
+      filtered.length && escapeHtml(t("projects:share.filters", { defaultValue: "Data filters are on and show only part of the data: {{names}}. Links, PDFs and briefings keep the filter.", names: filtered.map((config) => config.title || t("projects:share.layer", { defaultValue: "Layer" })).join(", ") })),
+      local.length && escapeHtml(t("projects:share.local", { defaultValue_one: "One layer comes from files on this device and cannot travel in a link; save a project package to share it.", defaultValue: "{{count}} layers come from files on this device and cannot travel in a link; save a project package to share them.", count: local.length })),
     ].filter(Boolean);
     this.openDialog({
-      eyebrow: layer ? escapeHtml(layer.title || "Layer") : "Current map",
-      title: "Share & export",
+      eyebrow: layer ? escapeHtml(layer.title || t("projects:share.layer", { defaultValue: "Layer" })) : t("projects:share.current", { defaultValue: "Current map" }),
+      title: t("projects:share.title", { defaultValue: "Share & export" }),
       content: `<div class="share-export">${notices.map((notice) => `<p class="workflow-share__notice">${notice}</p>`).join("")}
         <div class="share-export__grid">
-          ${card("share", "Share map", "Link and QR code with the layers, styles, filters, view, basemap and skin.", { icon: "⌗", disabled: layers.length > local.length ? "" : "Add a web layer to share a link." })}
-          ${card("pdf", "Map PDF", "Choose a page template (report, poster, field sheet, slide and more) and download it as a PDF.", { icon: "▤" })}
-          ${card("smart-image", "Smart map image", "Any page template as a PNG that anyone can view, and that reopens the whole project when dropped on GISMap Online.", { icon: "◩" })}
-          ${card("briefing-share", "Share as a briefing", `One click: slides from ${layer ? `“${escapeHtml(layer.title || "this layer")}”` : "the layer"}'s ${styled ? "style, " : ""}filter and top features${this.aiController.isConfigured() ? ", described by AI" : ""}, ready to share.`, { icon: "✦", disabled: queryable ? "" : "Choose a feature layer to brief on." })}
-          ${card("briefing", "Create briefing", `Start a briefing on ${layer ? `“${escapeHtml(layer.title || "this layer")}”` : "a layer"}${styled ? " with its style" : ""} and write the slides yourself.`, { icon: "▣", disabled: queryable ? "" : "Choose a feature layer to brief on." })}
-          ${card("tour", "Start a tour here", "Save this view as the first chapter of a guided tour.", { icon: "➤" })}
-          ${card("data", "Export data", "Download features as GeoJSON, KML, KMZ or Shapefile.", { icon: "⤓", disabled: exportable.length ? "" : "Add a queryable vector layer first." })}
+          ${card("share", t("projects:share.map", { defaultValue: "Share map" }), t("projects:share.mapHelp", { defaultValue: "Link and QR code with the layers, styles, filters, view, basemap and skin." }), { icon: "⌗", disabled: layers.length > local.length ? "" : t("projects:share.mapNeeds", { defaultValue: "Add a web layer to share a link." }) })}
+          ${card("pdf", t("projects:mapPdf", { defaultValue: "Map PDF" }), t("projects:share.pdfHelp", { defaultValue: "Choose a page template (report, poster, field sheet, slide and more) and download it as a PDF." }), { icon: "▤" })}
+          ${card("smart-image", t("projects:smartImage", { defaultValue: "Smart map image" }), t("projects:share.imageHelp", { defaultValue: "Any page template as a PNG that anyone can view, and that reopens the whole project when dropped on GISMap Online." }), { icon: "◩" })}
+          ${card("briefing-share", t("projects:share.briefing", { defaultValue: "Share as a briefing" }), this.aiController.isConfigured() ? t("projects:share.briefingHelpAi", { defaultValue: "One click: slides from the style, filter and top features of “{{name}}”, described by AI, ready to share.", name: layerName }) : t("projects:share.briefingHelp", { defaultValue: "One click: slides from the style, filter and top features of “{{name}}”, ready to share.", name: layerName }), { icon: "✦", disabled: queryable ? "" : t("projects:share.briefingNeeds", { defaultValue: "Choose a feature layer to brief on." }) })}
+          ${card("briefing", t("projects:share.create", { defaultValue: "Create briefing" }), t("projects:share.createHelp", { defaultValue: "Start a briefing on “{{name}}” and write the slides yourself.", name: layerName }), { icon: "▣", disabled: queryable ? "" : t("projects:share.briefingNeeds", { defaultValue: "Choose a feature layer to brief on." }) })}
+          ${card("tour", t("projects:share.tour", { defaultValue: "Start a tour here" }), t("projects:share.tourHelp", { defaultValue: "Save this view as the first chapter of a guided tour." }), { icon: "➤" })}
+          ${card("data", t("projects:export.title", { defaultValue: "Export data" }), t("projects:share.dataHelp", { defaultValue: "Download features as GeoJSON, KML, KMZ or Shapefile." }), { icon: "⤓", disabled: exportable.length ? "" : t("projects:share.dataNeeds", { defaultValue: "Add a queryable vector layer first." }) })}
         </div></div>`,
-      actions: [{ label: "Close", handler: () => this.dialog.close() }],
+      actions: [{ label: t("projects:close", { defaultValue: "Close" }), handler: () => this.dialog.close() }],
     });
     this.dialog.querySelectorAll("[data-share-export]").forEach((button) => button.addEventListener("click", async () => {
       const action = button.dataset.shareExport;
@@ -2765,20 +2769,20 @@ export class UIController {
       url: link.url,
       title,
       kind: "map",
-      eyebrow: "Share map",
+      eyebrow: t("projects:share.map", { defaultValue: "Share map" }),
       qr: link.qr,
       notice: [
-        filtered && `Data filters travel with this link: ${filtered === 1 ? "one layer shows" : `${filtered} layers show`} only part of its data.`,
-        local && `${local === 1 ? "One layer" : `${local} layers`} from this device ${local === 1 ? "is" : "are"} left out.`,
+        filtered && t("projects:share.linkFilters", { defaultValue: "Data filters travel with this link: some layers show only part of their data." }),
+        local && t("projects:share.linkLocal", { defaultValue: "Layers from this device are left out: {{total}}.", total: local }),
       ].filter(Boolean).join(" "),
-      message: "Opens this map with the same layers, styles, filters, view, basemap and look.",
-      embed: { kind: "map", title, message: "Paste this iframe into your site to publish the configured map. The embedded map keeps the same public layers, style, filter, camera, basemap, and look." },
+      message: t("projects:share.opens", { defaultValue: "Opens this map with the same layers, styles, filters, view, basemap and look." }),
+      embed: { kind: "map", title, message: t("projects:share.embedHelp", { defaultValue: "Paste this iframe into your site to publish the configured map. The embedded map keeps the same public layers, style, filter, camera, basemap, and look." }) },
       card: { lines: ["Scan to open this map, or long-click the QR code", "to open it in a browser."], footer: "Complete map encoded in this QR" },
       downloads: [
-        { label: "Map PDF", create: () => this.#mapPdfFile(link) },
-        { label: "Smart map image", create: async () => (await this.projectManager.exportSmartImage({ download: false })).file },
+        { label: t("projects:mapPdf", { defaultValue: "Map PDF" }), create: () => this.#mapPdfFile(link) },
+        { label: t("projects:smartImage", { defaultValue: "Smart map image" }), create: async () => (await this.projectManager.exportSmartImage({ download: false })).file },
         // The same map as readable JSON (schemas/map-v1.schema.json), to edit or host and open with ?spec=.
-        ...(this.mapSpec ? [{ label: "Map spec (JSON)", create: () => new File([JSON.stringify({ $schema: "https://gismap.online/schemas/map-v1.schema.json", ...this.mapSpec.fromCurrent({ title }) }, null, 2)], `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "map"}.map.json`, { type: "application/json" }) }] : []),
+        ...(this.mapSpec ? [{ label: t("projects:share.spec", { defaultValue: "Map spec (JSON)" }), create: () => new File([JSON.stringify({ $schema: "https://gismap.online/schemas/map-v1.schema.json", ...this.mapSpec.fromCurrent({ title }) }, null, 2)], `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "map"}.map.json`, { type: "application/json" }) }] : []),
       ],
     });
     this.events.publish("artifact:created", { artifactType: "share-link" });
@@ -3794,10 +3798,10 @@ export class UIController {
     this.openDialog({
       eyebrow: "Chart panel",
       title: "Chart panel settings",
-      content: `<section class="chart-panel-settings"><p class="form-note">Choose where this chart sits in the workspace. Top overlay panels can be dragged and resized directly on the map.</p><div class="field-grid"><label class="field"><span>Placement</span><select data-chart-panel-placement><option value="right"${placement === "right" ? " selected" : ""}>Right side</option><option value="left"${placement === "left" ? " selected" : ""}>Left side</option><option value="bottom"${placement === "bottom" ? " selected" : ""}>Bottom strip</option><option value="floating-top"${placement === "floating-top" ? " selected" : ""}>Top overlay</option></select></label><label class="field"><span>Panel size</span><select data-chart-panel-size><option value="compact"${initialSize === "compact" ? " selected" : ""}>Compact</option><option value="regular"${initialSize === "regular" ? " selected" : ""}>Regular</option><option value="expanded"${initialSize === "expanded" ? " selected" : ""}>Expanded</option></select></label>${style ? `<label class="field"><span>Look</span><select data-chart-panel-theme><option value="auto"${style.theme === "auto" ? " selected" : ""}>Match the skin</option><option value="standard"${style.theme === "standard" ? " selected" : ""}>Standard</option><option value="futuristic"${style.theme === "futuristic" ? " selected" : ""}>Futuristic HUD</option></select></label><label class="field"><span>Colours</span><select data-chart-panel-palette><option value="inherit"${style.palette === "inherit" ? " selected" : ""}>Match the map style</option><option value="theme"${style.palette === "theme" ? " selected" : ""}>Interface skin</option><option value="neon"${style.palette === "neon" ? " selected" : ""}>Neon</option></select></label>` : ""}</div>${style ? `<p class="form-note">“Match the map style” uses the layer's own category colours or colour ramp, so the chart and the map read the same way. Top N, Other and hidden categories are set on the chart itself.</p>` : ""}</section>`,
+      content: `<section class="chart-panel-settings"><p class="form-note">Choose where this chart sits in the workspace. Top overlay panels can be dragged and resized directly on the map.</p><div class="field-grid"><label class="field"><span>Placement</span><select data-chart-panel-placement><option value="right"${placement === "right" ? " selected" : ""}>Right side</option><option value="left"${placement === "left" ? " selected" : ""}>Left side</option><option value="bottom"${placement === "bottom" ? " selected" : ""}>Bottom strip</option><option value="floating-top"${placement === "floating-top" ? " selected" : ""}>Top overlay</option></select></label><label class="field"><span>Panel size</span><select data-chart-panel-size><option value="compact"${initialSize === "compact" ? " selected" : ""}>Compact</option><option value="regular"${initialSize === "regular" ? " selected" : ""}>Regular</option><option value="expanded"${initialSize === "expanded" ? " selected" : ""}>Expanded</option></select></label>${style ? `<label class="field"><span>Look</span><select data-chart-panel-theme><option value="auto"${style.theme === "auto" ? " selected" : ""}>Match the skin</option><option value="standard"${style.theme === "standard" ? " selected" : ""}>Standard</option><option value="futuristic"${style.theme === "futuristic" ? " selected" : ""}>Futuristic HUD</option></select></label><label class="field"><span>Colours</span><select data-chart-panel-palette><option value="inherit"${style.palette === "inherit" ? " selected" : ""}>Match the map style</option><option value="theme"${style.palette === "theme" ? " selected" : ""} data-i18n="projects:skin.legend">Interface skin</option><option value="neon"${style.palette === "neon" ? " selected" : ""}>Neon</option></select></label>` : ""}</div>${style ? `<p class="form-note">“Match the map style” uses the layer's own category colours or colour ramp, so the chart and the map read the same way. Top N, Other and hidden categories are set on the chart itself.</p>` : ""}</section>`,
       actions: [
-        { label: "Cancel", handler: () => this.dialog.close() },
-        { label: "Apply", primary: true, handler: async () => {
+        { label: t("projects:cancel", { defaultValue: "Cancel" }), handler: () => this.dialog.close() },
+        { label: t("projects:skin.apply", { defaultValue: "Apply" }), primary: true, handler: async () => {
           const nextPlacement = this.dialog.querySelector("[data-chart-panel-placement]").value;
           const size = sizeFor(this.dialog.querySelector("[data-chart-panel-size]").value);
           const region = nextPlacement === "floating-top" ? "floating" : nextPlacement;
@@ -3938,7 +3942,7 @@ export class UIController {
           </div>
           <details class="chart-builder__filter"${chartFilterOpen ? " open" : ""}><summary>Filter chart data <span>Optional</span></summary><p class="form-note">Narrow this chart without changing the map. When using Current layer filters, both the layer filter and this chart filter apply.</p><div data-chart-filter-builder></div></details>
           <fieldset class="chart-builder__targets"><legend>Where should this chart appear?</legend><p class="form-note">Choose one or more destinations. “Chart panel” adds this interactive chart to the current site.</p>${PRESENTATION_TARGETS.map((target) => `<label><input type="checkbox" data-chart-target value="${target}"${targets.has(target) ? " checked" : ""}> ${target === "panel" ? "Chart panel on this site" : target === "dashboard" ? "Instant Dashboard" : target === "map" ? "On the map" : "Brief slide"}</label>`).join("")}</fieldset>
-          <details class="chart-builder__advanced"><summary>Advanced settings</summary><div class="chart-builder__controls">
+          <details class="chart-builder__advanced"><summary data-i18n="data:url.advanced">Advanced settings</summary><div class="chart-builder__controls">
             <label class="field"><span>Bubble size</span><select data-chart-size>${choice(roles.numericFields, size, "No size encoding")}</select></label>
             <label class="field"><span>Map measures <small>2–4 fields when available</small></span><select data-chart-map-fields multiple size="3">${roles.numericFields.map((field) => `<option value="${escapeHtml(field.name)}"${mapFields.includes(field.name) ? " selected" : ""}>${escapeHtml(field.alias || field.name)}</option>`).join("")}</select></label>
             <label class="field"><span>Map glyph</span><select data-chart-render-mode><option value="standard"${(presentation.renderMode || "standard") === "standard" ? " selected" : ""}>Standard panel</option><option value="svg"${presentation.renderMode === "svg" ? " selected" : ""}>SVG mini chart</option><option value="html"${presentation.renderMode === "html" ? " selected" : ""}>HTML mini chart</option></select></label>
@@ -3959,7 +3963,7 @@ export class UIController {
             link.download = `${(spec?.title || "chart").replace(/[^a-z0-9]+/gi, "-").replace(/(^-|-$)/g, "").toLowerCase() || "chart"}.csv`;
             link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
           } },
-          { label: "Close", handler: () => this.dialog.close() },
+          { label: t("projects:close", { defaultValue: "Close" }), handler: () => this.dialog.close() },
           { label: primaryActionLabel([...targets]), primary: true, handler: async () => {
             spec = currentSpec();
             if (!result?.rows?.length) return this.error("Configure a chart with data before saving it.");
@@ -4167,7 +4171,7 @@ export class UIController {
           <button type="button" data-chart-data-start="example"><strong>Example dataset</strong><small>Load an offline-ready sample and open the builder.</small></button>
         </div>
       </section>`,
-      actions: [{ label: "Close", primary: true, handler: () => this.dialog.close() }],
+      actions: [{ label: t("projects:close", { defaultValue: "Close" }), primary: true, handler: () => this.dialog.close() }],
     });
     bind();
   }
@@ -4215,21 +4219,21 @@ export class UIController {
 
   #projectDownloadDialog() {
     this.openDialog({
-      eyebrow: "Portable project",
-      title: "Download project",
-      content: `<div class="smart-image-intro"><strong>A map that opens like a project</strong><p>Smart Image creates a polished PNG that works in ordinary image viewers while carrying this GISMap Online project invisibly. Import the original PNG into GISMap Online to restore its layers, styling, camera, bookmarks, workflows, and Briefing slides.</p></div>
+      eyebrow: t("projects:download.eyebrow", { defaultValue: "Portable project" }),
+      title: t("projects:download.title", { defaultValue: "Download project" }),
+      content: `<div class="smart-image-intro"><strong data-i18n="projects:download.lead">A map that opens like a project</strong><p data-i18n="projects:download.leadHelp">Smart Image creates a polished PNG that works in ordinary image viewers while carrying this GISMap Online project invisibly. Import the original PNG into GISMap Online to restore its layers, styling, camera, bookmarks, workflows, and Briefing slides.</p></div>
         <dl class="project-download-formats">
-          <div><dt>Smart map image (.png)</dt><dd>Best for email, AirDrop, chat attachments, and shared drives. Services must remain publicly reachable. Some social networks remove image metadata.</dd></div>
-          <div><dt>Project file (.gis)</dt><dd>The compact editable project configuration without local source files.</dd></div>
-          <div><dt>Project package (.gisx)</dt><dd>The complete portable package for projects that use local files.</dd></div>
+          <div><dt data-i18n="projects:download.png">Smart map image (.png)</dt><dd data-i18n="projects:download.pngHelp">Best for email, AirDrop, chat attachments, and shared drives. Services must remain publicly reachable. Some social networks remove image metadata.</dd></div>
+          <div><dt data-i18n="projects:download.gis">Project file (.gis)</dt><dd data-i18n="projects:download.gisHelp">The compact editable project configuration without local source files.</dd></div>
+          <div><dt data-i18n="projects:download.gisx">Project package (.gisx)</dt><dd data-i18n="projects:download.gisxHelp">The complete portable package for projects that use local files.</dd></div>
         </dl>
-        <p class="form-note">Smart Images contain configuration and public data references, never sign-in tokens. Use the package option when local datasets must travel with the project.</p>`,
+        <p class="form-note" data-i18n="projects:download.note">Smart Images contain configuration and public data references, never sign-in tokens. Use the package option when local datasets must travel with the project.</p>`,
       actions: [
-        { label: "Smart map image", primary: true, handler: async () => {
+        { label: t("projects:smartImage", { defaultValue: "Smart map image" }), primary: true, handler: async () => {
           const button = this.dialog.querySelector(".button--primary");
           const label = button.textContent;
           button.disabled = true;
-          button.textContent = "Rendering map…";
+          button.textContent = t("projects:download.rendering", { defaultValue: "Rendering map…" });
           try {
             await this.projectManager.exportSmartImage();
             this.dialog.close();
@@ -4239,8 +4243,8 @@ export class UIController {
             button.textContent = label;
           }
         } },
-        { label: "Project file (.gis)", handler: () => { this.projectManager.exportJson(); this.dialog.close(); } },
-        { label: "Project package (.gisx)", handler: async () => {
+        { label: t("projects:download.gis", { defaultValue: "Project file (.gis)" }), handler: () => { this.projectManager.exportJson(); this.dialog.close(); } },
+        { label: t("projects:download.gisx", { defaultValue: "Project package (.gisx)" }), handler: async () => {
           try { await this.projectManager.exportPackage(); this.dialog.close(); } catch (error) { this.error(error.message); }
         } },
       ],
@@ -4249,17 +4253,17 @@ export class UIController {
 
   #exportDialog(preselectedUid = null) {
     const layers = this.exportController.listExportableLayers();
-    if (!layers.length) throw new Error("Add a queryable vector layer before exporting data.");
+    if (!layers.length) throw new Error(t("projects:export.needs", { defaultValue: "Add a queryable vector layer before exporting data." }));
     const selectedUid = layers.some((layer) => layer.uid === preselectedUid) ? preselectedUid : layers[0].uid;
     this.openDialog({
-      eyebrow: "Download vector data",
-      title: "Export data",
-      content: `<label class="field"><span>Layer</span><select id="export-layer">${layers.map((layer) => `<option value="${escapeHtml(layer.uid)}" ${layer.uid === selectedUid ? "selected" : ""}>${escapeHtml(layer.title)}</option>`).join("")}</select></label>
-        <label class="field"><span>Features</span><select id="export-scope"></select></label>
-        <label class="field"><span>Format</span><select id="export-format"><option value="geojson">GeoJSON (.geojson)</option><option value="kml">KML (.kml)</option><option value="kmz">Compressed KML (.kmz)</option><option value="shapefile">Shapefile (.zip)</option></select></label>
-        <label class="field"><span>File name</span><input id="export-file-name" value="${escapeHtml(layers.find((layer) => layer.uid === selectedUid)?.title || "layer")}" /></label>
-        <p class="form-note">Geometry is exported as longitude and latitude in EPSG:4326. Shapefiles are delivered as ZIP archives and split into point, line, and polygon datasets when needed. Retrieval is paginated and conversion runs in a background worker.</p>`,
-      actions: [{ label: "Export GeoJSON", primary: true, handler: () => this.#runExport() }],
+      eyebrow: t("projects:export.eyebrow", { defaultValue: "Download vector data" }),
+      title: t("projects:export.title", { defaultValue: "Export data" }),
+      content: `<label class="field"><span data-i18n="projects:share.layer">Layer</span><select id="export-layer">${layers.map((layer) => `<option value="${escapeHtml(layer.uid)}" ${layer.uid === selectedUid ? "selected" : ""}>${escapeHtml(layer.title)}</option>`).join("")}</select></label>
+        <label class="field"><span data-i18n="projects:export.features">Features</span><select id="export-scope"></select></label>
+        <label class="field"><span data-i18n="projects:export.format">Format</span><select id="export-format"><option value="geojson">GeoJSON (.geojson)</option><option value="kml">KML (.kml)</option><option value="kmz" data-i18n="projects:export.kmz">Compressed KML (.kmz)</option><option value="shapefile">Shapefile (.zip)</option></select></label>
+        <label class="field"><span data-i18n="projects:export.fileName">File name</span><input id="export-file-name" value="${escapeHtml(layers.find((layer) => layer.uid === selectedUid)?.title || "layer")}" /></label>
+        <p class="form-note" data-i18n="projects:export.help">Geometry is exported as longitude and latitude in EPSG:4326. Shapefiles are delivered as ZIP archives and split into point, line, and polygon datasets when needed. Retrieval is paginated and conversion runs in a background worker.</p>`,
+      actions: [{ label: t("projects:export.button", { defaultValue: "Export {{format}}", format: "GeoJSON" }), primary: true, handler: () => this.#runExport() }],
     });
     const layerSelect = this.dialog.querySelector("#export-layer");
     const formatSelect = this.dialog.querySelector("#export-format");
@@ -4269,12 +4273,12 @@ export class UIController {
       const drawingSource = layers.find((item) => item.uid === layerSelect.value)?.kind === "drawings";
       const selected = drawingSource ? 0 : this.mapController.selection?.count(this.mapController.getQueryableLayer(layerSelect.value)?.uid) || 0;
       scopeSelect.innerHTML = drawingSource
-        ? '<option value="all">All drawings</option><option value="extent">Drawings in the current map extent</option>'
-        : `<option value="filtered">All features matching the current layer filter</option><option value="selected" ${selected ? "" : "disabled"}>Selected features (${selected.toLocaleString()}, including any the filter hides)</option><option value="extent">Filtered features in the current map extent</option><option value="source">Entire source layer (ignore the current filter)</option>`;
+        ? '<option value="all" data-i18n="projects:export.allDrawings">All drawings</option><option value="extent" data-i18n="projects:export.extentDrawings">Drawings in the current map extent</option>'
+        : `<option value="filtered" data-i18n="projects:export.filtered">All features matching the current layer filter</option><option value="selected" ${selected ? "" : "disabled"}>${escapeHtml(t("projects:export.selected", { defaultValue: "Selected features ({{total}}, including any the filter hides)", total: selected.toLocaleString(formatLocale()) }))}</option><option value="extent" data-i18n="projects:export.extent">Filtered features in the current map extent</option><option value="source" data-i18n="projects:export.source">Entire source layer (ignore the current filter)</option>`;
     };
     const updateFormat = () => {
       const label = formatSelect.selectedOptions[0]?.textContent.replace(/\s*\([^)]*\)\s*$/, "") || "data";
-      exportButton.textContent = `Export ${label}`;
+      exportButton.textContent = t("projects:export.button", { defaultValue: "Export {{format}}", format: label });
     };
     layerSelect.addEventListener("change", () => {
       const layer = layers.find((item) => item.uid === layerSelect.value);
@@ -4293,13 +4297,13 @@ export class UIController {
       format: this.dialog.querySelector("#export-format").value,
       fileName: this.dialog.querySelector("#export-file-name").value,
     };
-    document.querySelector("#dialog-title").textContent = "Preparing download";
-    document.querySelector("#dialog-content").innerHTML = `<div class="export-progress"><progress data-export-progress></progress><strong data-export-status>Preparing feature query…</strong><small>You can continue using the map after starting the download. Cancel stops outstanding service requests and terminates the export worker.</small></div>`;
+    document.querySelector("#dialog-title").textContent = t("projects:export.preparing", { defaultValue: "Preparing download" });
+    document.querySelector("#dialog-content").innerHTML = `<div class="export-progress"><progress data-export-progress></progress><strong data-export-status>${escapeHtml(t("projects:export.querying", { defaultValue: "Preparing feature query…" }))}</strong><small data-i18n="projects:export.wait">You can continue using the map after starting the download. Cancel stops outstanding service requests and terminates the export worker.</small></div>`;
     const footer = document.querySelector("#dialog-actions");
     footer.innerHTML = "";
     const cancel = document.createElement("button");
     cancel.type = "button";
-    cancel.textContent = "Cancel export";
+    cancel.textContent = t("projects:export.cancel", { defaultValue: "Cancel export" });
     cancel.addEventListener("click", () => {
       this.exportController.cancel();
       this.dialog.close();
@@ -4309,10 +4313,10 @@ export class UIController {
       const result = await this.exportController.exportLayer(options);
       if (!result) return;
       this.dialog.close();
-      const formatLabel = { geojson: "GeoJSON", kml: "KML", kmz: "KMZ", shapefile: "a zipped Shapefile" }[options.format];
-      this.toast(`Exported ${result.featureCount.toLocaleString()} features as ${formatLabel}.`);
+      const formatLabel = { geojson: "GeoJSON", kml: "KML", kmz: "KMZ", shapefile: "Shapefile" }[options.format];
+      this.toast(t("projects:export.done", { defaultValue: "Exported as {{format}}. Features: {{total}}.", format: formatLabel, total: result.featureCount.toLocaleString(formatLocale()) }));
     } catch (error) {
-      this.error(`Export failed: ${error.message}`);
+      this.error(t("projects:export.failed", { defaultValue: "Export failed: {{error}}", error: error.message }));
       this.dialog.close();
     }
   }
@@ -4966,7 +4970,7 @@ export class UIController {
     const isWfs = serviceType === "wfs";
     const isGeoJson = serviceType === "geojson";
     const isTiles = serviceType === "vector-tiles";
-    const title = isTiles ? "Add vector tiles (MVT)" : isWms ? "Add WMS service" : isWfs ? "Add WFS service" : isGeoJson ? "Add Geo URL" : "Add ArcGIS REST service";
+    const title = isTiles ? t("data:url.tilesTitle", { defaultValue: "Add vector tiles (MVT)" }) : isWms ? t("data:url.wmsTitle", { defaultValue: "Add WMS service" }) : isWfs ? t("data:url.wfsTitle", { defaultValue: "Add WFS service" }) : isGeoJson ? t("data:url.geoTitle", { defaultValue: "Add Geo URL" }) : t("data:url.arcgisTitle", { defaultValue: "Add ArcGIS REST service" });
     const placeholder = isTiles
       ? "https://tiles.example.com/my_table"
       : isWms
@@ -4976,21 +4980,22 @@ export class UIController {
       : isGeoJson
         ? "https://example.org/data/feed.geojson"
         : "https://server.example/arcgis/rest/services/...";
+    const addLabel = () => (isTiles ? t("data:url.addTiles", { defaultValue: "Add tiles" }) : isGeoJson ? t("data:add", { defaultValue: "Add data" }) : isWfs ? t("data:url.addWfs", { defaultValue: "Add WFS layer" }) : t("data:url.addService", { defaultValue: "Add service" }));
     this.openDialog({
-      eyebrow: isTiles ? "Tiled data" : isGeoJson ? "Open vector data feed" : isWms || isWfs ? "Open geospatial service" : "ArcGIS Enterprise / Online",
+      eyebrow: isTiles ? t("data:url.tilesKind", { defaultValue: "Tiled data" }) : isGeoJson ? t("data:url.geoKind", { defaultValue: "Open vector data feed" }) : isWms || isWfs ? t("data:url.openKind", { defaultValue: "Open geospatial service" }) : "ArcGIS Enterprise / Online",
       title,
-      content: `<label class="field"><span>${isTiles ? "TileJSON endpoint or XYZ tile URL" : isGeoJson ? "GeoJSON or GeoParquet URL" : isWfs ? "WFS endpoint or GetFeature URL" : "Service URL"}</span><input id="service-url" type="url" placeholder="${placeholder}" /></label>
-        <label class="field"><span>Layer title <small>optional</small></span><input id="service-title" /></label>
-        <details class="studio-disclosure"><summary>Advanced settings</summary>
-        ${isWfs ? '<label class="field"><span>Feature type <small>optional when included as TYPENAME in the URL</small></span><input id="wfs-name" placeholder="workspace:layer_name" /></label>' : ""}
-        ${isTiles ? '<label class="field"><span>Source layer <small>optional; comma-separated. Required for XYZ URLs without metadata</small></span><input id="tiles-source-layer" placeholder="All layers in the TileJSON" /></label>' : ""}
-        ${isWms || isWfs || isGeoJson || isTiles ? "" : `<label class="field"><span>Service type</span><select id="service-type"><option value="arcgis-auto">Detect automatically</option><option value="feature">Feature service / layer</option><option value="map-image">Map service</option><option value="imagery">Image service</option></select></label>`}
-        ${isTiles ? "" : '<label class="field"><span>Refresh every <small>minutes; 0 disables</small></span><input id="service-refresh" type="number" min="0" step="0.5" value="0" /></label>'}
-        <p class="form-note">${isTiles ? "Works with any Mapbox Vector Tile server: a TileJSON endpoint such as Martin, tileserver-gl or pg_tileserv, or an XYZ template like https://host/{z}/{x}/{y}.pbf. The server must allow CORS. Requires the MapLibre engine. Tiles are drawn, not downloaded as a dataset, so filtering, styling and tables are not available for them yet." : isGeoJson ? "Use a direct GeoJSON or GeoParquet file URL. The provider must permit CORS; GeoParquet also requires byte-range requests. Large GeoParquet files are shown as a bounded snapshot. Refresh settings apply to GeoJSON feeds, not GeoParquet snapshots." : isWfs ? "Requires WFS 2.0, GeoJSON output advertised by the server, and browser CORS access. Full GetFeature URLs are reduced to the service endpoint and their TYPENAME is detected automatically." : "Layer URLs and FeatureServer /query URLs are supported. Query URLs apply their where and outFields parameters; geometry is projected into the map automatically. The remote server must allow cross-origin browser requests (CORS)."}</p></details><p class="form-note" role="status" id="service-status"></p>`,
-      actions: [{ label: isTiles ? "Add tiles" : isGeoJson ? "Add data" : isWfs ? "Add WFS layer" : "Add service", primary: true, handler: async () => {
+      content: `<label class="field"><span>${escapeHtml(isTiles ? t("data:url.tilesLabel", { defaultValue: "TileJSON endpoint or XYZ tile URL" }) : isGeoJson ? t("data:url.geoLabel", { defaultValue: "GeoJSON or GeoParquet URL" }) : isWfs ? t("data:url.wfsLabel", { defaultValue: "WFS endpoint or GetFeature URL" }) : t("data:url.serviceLabel", { defaultValue: "Service URL" }))}</span><input id="service-url" type="url" placeholder="${placeholder}" /></label>
+        <label class="field"><span><span data-i18n="data:layerTitle">Layer title</span> <small data-i18n="data:optional">optional</small></span><input id="service-title" /></label>
+        <details class="studio-disclosure"><summary data-i18n="data:url.advanced">Advanced settings</summary>
+        ${isWfs ? '<label class="field"><span><span data-i18n="data:featureType">Feature type</span> <small data-i18n="data:url.wfsTypeHint">optional when included as TYPENAME in the URL</small></span><input id="wfs-name" placeholder="workspace:layer_name" /></label>' : ""}
+        ${isTiles ? '<label class="field"><span><span data-i18n="data:sourceLayer">Source layer</span> <small data-i18n="data:url.tilesLayerHint">optional; comma-separated. Required for XYZ URLs without metadata</small></span><input id="tiles-source-layer" placeholder="All layers in the TileJSON" data-i18n-placeholder="data:url.tilesAll" /></label>' : ""}
+        ${isWms || isWfs || isGeoJson || isTiles ? "" : `<label class="field"><span data-i18n="data:url.serviceType">Service type</span><select id="service-type"><option value="arcgis-auto" data-i18n="data:url.detect">Detect automatically</option><option value="feature" data-i18n="data:url.feature">Feature service / layer</option><option value="map-image" data-i18n="data:url.map">Map service</option><option value="imagery" data-i18n="data:url.image">Image service</option></select></label>`}
+        ${isTiles ? "" : '<label class="field"><span><span data-i18n="data:refresh">Refresh every</span> <small data-i18n="data:url.refreshHint">minutes; 0 disables</small></span><input id="service-refresh" type="number" min="0" step="0.5" value="0" /></label>'}
+        <p class="form-note">${escapeHtml(isTiles ? t("data:url.tilesHelp", { defaultValue: "Works with any Mapbox Vector Tile server: a TileJSON endpoint such as Martin, tileserver-gl or pg_tileserv, or an XYZ template like https://host/{z}/{x}/{y}.pbf. The server must allow CORS. Requires the MapLibre engine. Tiles are drawn, not downloaded as a dataset, so filtering, styling and tables are not available for them yet." }) : isGeoJson ? t("data:url.geoHelp", { defaultValue: "Use a direct GeoJSON or GeoParquet file URL. The provider must permit CORS; GeoParquet also requires byte-range requests. Large GeoParquet files are shown as a bounded snapshot. Refresh settings apply to GeoJSON feeds, not GeoParquet snapshots." }) : isWfs ? t("data:url.wfsHelp", { defaultValue: "Requires WFS 2.0, GeoJSON output advertised by the server, and browser CORS access. Full GetFeature URLs are reduced to the service endpoint and their TYPENAME is detected automatically." }) : t("data:url.arcgisHelp", { defaultValue: "Layer URLs and FeatureServer /query URLs are supported. Query URLs apply their where and outFields parameters; geometry is projected into the map automatically. The remote server must allow cross-origin browser requests (CORS)." }))}</p></details><p class="form-note" role="status" id="service-status"></p>`,
+      actions: [{ label: addLabel(), primary: true, handler: async () => {
         const button = this.dialog.querySelector(".button--primary");
         button.disabled = true;
-        button.textContent = "Adding…";
+        button.textContent = t("data:service.adding", { defaultValue: "Adding…" });
         try {
           const sourceUrl = this.dialog.querySelector("#service-url").value;
           const { isParquetName, addGeoParquetLayer } = await import("./geoparquet-layer.js?v=0.54.0-queryui1");
@@ -5002,7 +5007,7 @@ export class UIController {
               return;
             }
             this.dialog.close();
-            this.toast(result.truncated ? `Showing the first ${result.limit} features; SQL can query the full source.` : `${result.layer.title} added from the remote GeoParquet source.`);
+            this.toast(result.truncated ? t("data:url.parquetPart", { defaultValue: "Showing the first {{total}} features; SQL can query the full source.", total: result.limit }) : t("shell:layer.added", { defaultValue: "{{name}} added.", name: result.layer.title }));
             await this.mapController.goToLayerOnInitialLoad(result.layer).catch(() => {});
             return;
           }
@@ -5021,7 +5026,7 @@ export class UIController {
           await onLayerAdded?.(layer);
         } catch (error) {
           button.disabled = false;
-            button.textContent = isTiles ? "Add tiles" : isGeoJson ? "Add data" : isWfs ? "Add WFS layer" : "Add service";
+            button.textContent = addLabel();
           this.dialog.querySelector("#service-status").textContent = error.message;
           this.error(error.message);
         }
@@ -5051,7 +5056,7 @@ export class UIController {
 
   /** Opens an example at its own address, so it is a new project and never saves over the one that is open. */
   #openExampleProject(example) {
-    if (this.#mapHasContent() && !confirm(`Open “${example.title}”? It replaces the map you have open. Save your project first to keep any changes.`)) return;
+    if (this.#mapHasContent() && !confirm(t("data:catalog.replace", { defaultValue: "Open “{{name}}”? It replaces the map you have open. Save your project first to keep any changes.", name: example.title }))) return;
     this.dialog.close();
     const target = new URL(appUrl(example.link));
     const language = new URLSearchParams(location.search).get("lang");
@@ -5062,37 +5067,37 @@ export class UIController {
   /** The starter catalog: finished example projects and public data. A caller that needs a layer (onLayerAdded) gets the data only. */
   #popularDataDialog(onLayerAdded = null) {
     this.openDialog({
-      eyebrow: "Starter catalog",
-      title: onLayerAdded ? "Popular data services" : "Example projects and data",
+      eyebrow: t("data:catalog.eyebrow", { defaultValue: "Starter catalog" }),
+      title: onLayerAdded ? t("data:catalog.services", { defaultValue: "Popular data services" }) : t("data:catalog.title", { defaultValue: "Example projects and data" }),
       content: `${onLayerAdded ? "" : `<section class="catalog-section" aria-labelledby="catalog-projects-title">
-        <h3 id="catalog-projects-title">Example projects</h3>
-        <p class="form-note">Finished maps, briefings and tours. Each opens as a new project you can explore, change and save as your own.</p>
+        <h3 id="catalog-projects-title" data-i18n="data:catalog.projects">Example projects</h3>
+        <p class="form-note" data-i18n="data:catalog.projectsHelp">Finished maps, briefings and tours. Each opens as a new project you can explore, change and save as your own.</p>
         <div class="catalog-list">${EXAMPLE_PROJECTS.map((example) => `
           <article class="catalog-card">
             <div><span class="eyebrow">${escapeHtml(example.kind)}</span><h3>${escapeHtml(example.title)}</h3><p>${escapeHtml(example.description)}</p></div>
-            <button type="button" data-example-project="${escapeHtml(example.id)}" aria-label="Open ${escapeHtml(example.title)}">Open</button>
+            <button type="button" data-example-project="${escapeHtml(example.id)}" aria-label="${escapeHtml(t("data:catalog.openNamed", { defaultValue: "Open {{name}}", name: example.title }))}" data-i18n="data:catalog.open">Open</button>
           </article>`).join("")}</div>
-        <p class="catalog-directory-link"><a href="${escapeHtml(appUrl("examples/"))}" target="_blank" rel="noopener">See all examples ↗</a></p>
+        <p class="catalog-directory-link"><a href="${escapeHtml(appUrl("examples/"))}" target="_blank" rel="noopener" data-i18n="data:catalog.all">See all examples ↗</a></p>
       </section>
-      <h3 class="catalog-heading">Popular data services</h3>`}<section class="server-directory-card" aria-labelledby="server-directory-title">
+      <h3 class="catalog-heading" data-i18n="data:catalog.services">Popular data services</h3>`}<section class="server-directory-card" aria-labelledby="server-directory-title">
         <div>
-          <h3 id="server-directory-title">GIS Server Directory</h3>
+          <h3 id="server-directory-title" data-i18n="data:catalog.directory">GIS Server Directory</h3>
           <p>Search the original directory of public government ArcGIS servers, then paste a selected top-level endpoint below.</p>
         </div>
         <div id="server-directory-form" class="server-directory-form">
           <label class="field" for="server-directory-url"><span>ArcGIS server endpoint</span></label>
           <div class="server-directory-input">
             <input id="server-directory-url" type="url" spellcheck="false" placeholder="https://server.example/arcgis/rest/services" />
-            <button id="server-directory-browse" type="button">Browse services</button>
+            <button id="server-directory-browse" type="button" data-i18n="data:action.services">Browse services</button>
           </div>
-          <p class="form-note">Use a top-level address ending in <code>/rest/services</code>. GISMap Online reads its folders and services live; the directory itself is not copied or indexed.</p>
+          <p class="form-note">${richText(t("data:catalog.directoryHelp", { defaultValue: "Use a top-level address ending in `/rest/services`. GISMap Online reads its folders and services live; the directory itself is not copied or indexed." }))}</p>
         </div>
       </section>
       <div class="catalog-list">${POPULAR_SERVICES.map((service) => `
         <article class="catalog-card">
           <div><span class="eyebrow">${escapeHtml(service.provider)}</span><h3>${escapeHtml(service.title)}</h3><p>${escapeHtml(service.description)}</p></div>
-          <button type="button" data-catalog-id="${escapeHtml(service.id)}">Add</button>
-        </article>`).join("")}</div><p class="catalog-directory-link"><a href="https://mappingsupport.com/p/surf_gis/list-federal-state-county-city-GIS-servers.pdf" target="_blank" rel="noopener noreferrer">Find more public data services here ↗</a></p><p class="form-note">Edit <code>js/catalog.js</code> to curate this list.</p>`,
+          <button type="button" data-catalog-id="${escapeHtml(service.id)}" data-i18n="data:addShort">Add</button>
+        </article>`).join("")}</div><p class="catalog-directory-link"><a href="https://mappingsupport.com/p/surf_gis/list-federal-state-county-city-GIS-servers.pdf" target="_blank" rel="noopener noreferrer" data-i18n="data:catalog.more">Find more public data services here ↗</a></p><p class="form-note">Edit <code>js/catalog.js</code> to curate this list.</p>`,
     });
     this.dialog.querySelectorAll("[data-example-project]").forEach((button) =>
       button.addEventListener("click", () => this.#openExampleProject(EXAMPLE_PROJECTS.find((item) => item.id === button.dataset.exampleProject))),
@@ -5103,7 +5108,7 @@ export class UIController {
         const hostname = new URL(rootUrl).hostname;
         await this.#enterpriseCatalogDialog({
           id: "external-directory",
-          title: `${hostname} services`,
+          title: t("data:directory.named", { defaultValue: "{{host}} services", host: hostname }),
           rootUrl,
           version: "Live ArcGIS server directory",
         });
@@ -5118,7 +5123,8 @@ export class UIController {
         try {
           const layer = await this.#addFromCatalog(service);
           if (layer) {
-            button.textContent = "Added";
+            delete button.dataset.i18n;
+            button.textContent = t("data:service.added", { defaultValue: "Added" });
             await onLayerAdded?.(layer);
           }
         } catch (error) {
@@ -5157,7 +5163,7 @@ export class UIController {
 
   /** Data › Add data from a link: detect the link's type, then use the loader GISMap has for it. */
   async #openLinkLoader(prefill = "") {
-    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.124.0-main-screen");
+    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.128.0-windows");
     const fillAndRun = (url) => {
       const field = this.dialog.querySelector("[data-connection-url]");
       if (!field) return;
@@ -5179,7 +5185,7 @@ export class UIController {
           return;
         }
         this.dialog.close();
-        this.toast(result.truncated ? `Showing the first ${result.limit} features; SQL can query the full source.` : `${result.layer.title} added from the remote GeoParquet source.`);
+        this.toast(result.truncated ? t("data:url.parquetPart", { defaultValue: "Showing the first {{total}} features; SQL can query the full source.", total: result.limit }) : t("shell:layer.added", { defaultValue: "{{name}} added.", name: result.layer.title }));
         await this.mapController.goToLayerOnInitialLoad(result.layer).catch(() => {});
       },
       // CSV and Google Sheets become points when the table has coordinates; the check comes first,
@@ -5219,7 +5225,7 @@ export class UIController {
         fillAndRun(url.replace(/\/collections(\/.*)?$/i, ""));
       },
       openStac: async (url) => {
-        const { openStacSearch } = await import("./stac-search-panel.js?v=0.124.0-main-screen");
+        const { openStacSearch } = await import("./stac-search-panel.js?v=0.128.0-windows");
         openStacSearch(this, url);
       },
       openPmtiles: async (url) => {
@@ -5311,17 +5317,18 @@ export class UIController {
 
   #featureServiceLayersDialog(config, layers) {
     this.openDialog({
-      eyebrow: "ArcGIS feature service",
-      title: config.title?.trim() || "Select layers",
-      content: `<div class="feature-service-actions"><p class="form-note">This service contains multiple layers. Add individual datasets or bring them all into the map at once.</p><button type="button" data-add-all-feature-service>Add all layers</button></div>
+      eyebrow: t("data:service.eyebrow", { defaultValue: "ArcGIS feature service" }),
+      title: config.title?.trim() || t("data:service.select", { defaultValue: "Select layers" }),
+      content: `<div class="feature-service-actions"><p class="form-note" data-i18n="data:service.help">This service contains multiple layers. Add individual datasets or bring them all into the map at once.</p><button type="button" data-add-all-feature-service data-i18n="data:service.all">Add all layers</button></div>
         <div class="enterprise-list">${layers.map((layer) => `<div class="enterprise-row">
-          <span><strong>${escapeHtml(layer.name)}</strong><small>${escapeHtml(layer.geometryType)} · Layer ${layer.id}</small></span>
-          <button type="button" data-feature-service-layer="${escapeHtml(layer.url)}">Add</button>
+          <span><strong>${escapeHtml(layer.name)}</strong><small>${escapeHtml(layer.geometryType)} · ${escapeHtml(t("data:service.layer", { defaultValue: "Layer {{id}}", id: layer.id }))}</small></span>
+          <button type="button" data-feature-service-layer="${escapeHtml(layer.url)}" data-i18n="data:addShort">Add</button>
         </div>`).join("")}</div>`,
     });
     const addLayer = async (layerInfo, button, { zoom = true } = {}) => {
       button.disabled = true;
-      button.textContent = "Adding…";
+      delete button.dataset.i18n;
+      button.textContent = t("data:service.adding", { defaultValue: "Adding…" });
       try {
         const layer = await this.mapController.addService({
           ...config,
@@ -5329,12 +5336,13 @@ export class UIController {
           title: layerInfo.name,
           serviceType: "feature",
         });
-        button.textContent = "Added";
+        button.textContent = t("data:service.added", { defaultValue: "Added" });
+        button.dataset.added = "";
         if (zoom) await this.mapController.goToLayerOnInitialLoad(layer).catch(() => {});
         return layer;
       } catch (error) {
         button.disabled = false;
-        button.textContent = "Add";
+        button.textContent = t("data:addShort", { defaultValue: "Add" });
         throw error;
       }
     };
@@ -5352,13 +5360,14 @@ export class UIController {
     this.dialog.querySelector("[data-add-all-feature-service]")?.addEventListener("click", async (event) => {
       const addAllButton = event.currentTarget;
       addAllButton.disabled = true;
+      delete addAllButton.dataset.i18n;
       const added = [];
       const failures = [];
       for (let index = 0; index < layers.length; index += 1) {
         const layerInfo = layers[index];
         const layerButton = this.dialog.querySelector(`[data-feature-service-layer="${CSS.escape(layerInfo.url)}"]`);
-        if (layerButton?.textContent === "Added") continue;
-        addAllButton.textContent = `Adding ${index + 1} of ${layers.length}…`;
+        if (layerButton && "added" in layerButton.dataset) continue;
+        addAllButton.textContent = t("data:service.addingOf", { defaultValue: "Adding {{index}} of {{total}}…", index: index + 1, total: layers.length });
         try {
           const layer = await addLayer(layerInfo, layerButton, { zoom: false });
           added.push(layer);
@@ -5366,11 +5375,11 @@ export class UIController {
           failures.push(layerInfo.name);
         }
       }
-      addAllButton.textContent = failures.length ? "Retry failed layers" : "All layers added";
+      addAllButton.textContent = failures.length ? t("data:service.retry", { defaultValue: "Retry failed layers" }) : t("data:service.allAdded", { defaultValue: "All layers added" });
       addAllButton.disabled = failures.length === 0;
       if (added[0]) await this.mapController.goToLayerOnInitialLoad(added[0]).catch(() => {});
       if (added.length) this.toast(t("shell:layer.addedCount", { defaultValue_one: "{{count}} layer added.", defaultValue: "{{count}} layers added.", count: added.length }));
-      if (failures.length) this.error(`Could not add: ${failures.join(", ")}.`);
+      if (failures.length) this.error(t("data:service.failed", { defaultValue: "Could not add: {{names}}.", names: failures.join(", ") }));
     });
   }
 
@@ -5396,23 +5405,23 @@ export class UIController {
     }));
     // The link's title= heads the picker; servers with different titles share a plain heading.
     const titles = [...new Set(directories.map((item) => item.title).filter(Boolean))];
-    const title = titles.length === 1 ? titles[0] : servers.length === 1 ? `${new URL(directories[0].rootUrl).hostname} services` : "ArcGIS services";
+    const title = titles.length === 1 ? titles[0] : servers.length === 1 ? t("data:directory.named", { defaultValue: "{{host}} services", host: new URL(directories[0].rootUrl).hostname }) : t("data:directory.plain", { defaultValue: "ArcGIS services" });
     const notice = issues.length ? `<div class="warning-box"><strong>${issues.length === 1 ? "A layer in this link" : `${issues.length} layers in this link`} could not be shown</strong>${issues.map(specIssueMarkup).join("")}</div>` : "";
-    await this.#serviceDirectoryDialog({ eyebrow: "ArcGIS services directory", title, servers, notice });
+    await this.#serviceDirectoryDialog({ eyebrow: t("data:type.directory", { defaultValue: "ArcGIS services directory" }), title, servers, notice });
   }
 
   async #serviceDirectoryDialog({ eyebrow, title, servers, notice = "" }) {
     this.openDialog({
       eyebrow,
       title,
-      content: '<div class="loading-row"><span></span> Reading service directory…</div>',
+      content: `<div class="loading-row"><span></span> ${escapeHtml(t("data:directory.reading", { defaultValue: "Reading service directory…" }))}</div>`,
     });
     const session = this.dialogSession;
     const content = document.querySelector("#dialog-content");
 
     const listServers = () => {
       content.innerHTML = `${notice}<div class="enterprise-list">${servers.map((server, index) => `<button class="enterprise-row" data-directory-server="${index}"><span><strong>${escapeHtml(server.label)}</strong><small>${escapeHtml(server.catalog.definition.rootUrl)}${server.folder ? `/${escapeHtml(server.folder)}` : ""}</small></span><b>→</b></button>`).join("")}</div>
-        <p class="form-note">This link names ${servers.length} ArcGIS server directories. Open one to choose its layers.</p>`;
+        <p class="form-note">${escapeHtml(t("data:directory.servers", { defaultValue: "This link names {{total}} ArcGIS server directories. Open one to choose its layers.", total: servers.length }))}</p>`;
       content.querySelectorAll("[data-directory-server]").forEach((button) => {
         const index = Number(button.dataset.directoryServer);
         button.addEventListener("click", () => render(index, servers[index].folder));
@@ -5422,7 +5431,7 @@ export class UIController {
     const render = async (serverIndex, folder = "") => {
       const { catalog } = servers[serverIndex];
       const { rootUrl } = catalog.definition;
-      content.innerHTML = '<div class="loading-row"><span></span> Reading service directory…</div>';
+      content.innerHTML = `<div class="loading-row"><span></span> ${escapeHtml(t("data:directory.reading", { defaultValue: "Reading service directory…" }))}</div>`;
       try {
         const listing = await catalog.browse(folder);
         if (this.dialogSession !== session) return;
@@ -5431,8 +5440,8 @@ export class UIController {
           : "";
         // At a server's top, Back returns to the list of servers when the link named several.
         const back = listing.folder
-          ? `<button data-enterprise-folder="${escapeHtml(parent)}">← Back</button>`
-          : `<button data-directory-servers ${servers.length > 1 ? "" : "disabled"}>← Back</button>`;
+          ? `<button data-enterprise-folder="${escapeHtml(parent)}" data-i18n="data:directory.back">← Back</button>`
+          : `<button data-directory-servers ${servers.length > 1 ? "" : "disabled"} data-i18n="data:directory.back">← Back</button>`;
         const total = listing.folders.length + listing.services.length;
         // Service names are often one long snake_case word; spaces let them wrap, and the raw name stays in the tooltip.
         const label = (name) => {
@@ -5440,15 +5449,15 @@ export class UIController {
           return `<strong title="${escapeHtml(raw)}">${escapeHtml(raw.replace(/_+/g, " ").trim() || raw)}</strong>`;
         };
         const named = (name) => `data-directory-name="${escapeHtml(name.split("/").pop().toLowerCase())}"`;
-        content.innerHTML = `${notice}<div class="catalog-path">${back}<code>/${escapeHtml(listing.folder)}</code><small>${total} ${total === 1 ? "item" : "items"}</small></div>
-          ${total > 12 ? `<input class="directory-filter" type="search" placeholder="Filter ${total} folders and services…" aria-label="Filter folders and services" />` : ""}
+        content.innerHTML = `${notice}<div class="catalog-path">${back}<code>/${escapeHtml(listing.folder)}</code><small>${escapeHtml(t("data:directory.items", { defaultValue: "Items: {{total}}", total }))}</small></div>
+          ${total > 12 ? `<input class="directory-filter" type="search" placeholder="${escapeHtml(t("data:directory.filter", { defaultValue: "Filter {{total}} folders and services…", total }))}" aria-label="Filter folders and services" data-i18n-aria-label="data:directory.filterLabel" />` : ""}
           <div class="enterprise-list">
-            ${listing.folders.map((name) => `<button class="enterprise-row" ${named(name)} data-enterprise-folder="${escapeHtml(name)}"><span>${label(name)}<small>Folder</small></span><b>→</b></button>`).join("")}
-            ${listing.services.map((service) => `<div class="enterprise-row" ${named(service.name)}><span>${label(service.name)}<small>${escapeHtml(service.type)}</small></span><button data-enterprise-service="${escapeHtml(service.url)}" data-service-type="${escapeHtml(service.serviceType)}">Add</button></div>`).join("")}
+            ${listing.folders.map((name) => `<button class="enterprise-row" ${named(name)} data-enterprise-folder="${escapeHtml(name)}"><span>${label(name)}<small data-i18n="data:directory.folder">Folder</small></span><b>→</b></button>`).join("")}
+            ${listing.services.map((service) => `<div class="enterprise-row" ${named(service.name)}><span>${label(service.name)}<small>${escapeHtml(service.type)}</small></span><button data-enterprise-service="${escapeHtml(service.url)}" data-service-type="${escapeHtml(service.serviceType)}">${escapeHtml(t("data:addShort", { defaultValue: "Add" }))}</button></div>`).join("")}
           </div>
-          <div class="empty-state" data-directory-nomatch hidden>No folders or services match.</div>
-          ${!listing.folders.length && !listing.services.length ? '<div class="empty-state">This folder is empty.</div>' : ""}
-          <p class="form-note">Services are discovered live from <code>${escapeHtml(rootUrl)}</code>. Availability and access are controlled by the service owner.</p>`;
+          <div class="empty-state" data-directory-nomatch hidden data-i18n="data:directory.noMatch">No folders or services match.</div>
+          ${!listing.folders.length && !listing.services.length ? '<div class="empty-state" data-i18n="data:directory.empty">This folder is empty.</div>' : ""}
+          <p class="form-note">${richText(t("data:directory.note", { defaultValue: "Services are discovered live from `{{address}}`. Availability and access are controlled by the service owner.", address: rootUrl }))}</p>`;
         content.querySelector("[data-directory-servers]")?.addEventListener("click", listServers);
         content.querySelector(".directory-filter")?.addEventListener("input", (event) => {
           const words = event.target.value.toLowerCase().replace(/_+/g, " ").split(/\s+/).filter(Boolean);
@@ -5466,25 +5475,25 @@ export class UIController {
         content.querySelectorAll("[data-enterprise-service]").forEach((button) =>
           button.addEventListener("click", async () => {
             button.disabled = true;
-            button.textContent = "Adding…";
+            button.textContent = t("data:service.adding", { defaultValue: "Adding…" });
             try {
               const layer = await this.mapController.addService({
                 url: button.dataset.enterpriseService,
                 serviceType: button.dataset.serviceType,
               });
-              button.textContent = "Added";
+              button.textContent = t("data:service.added", { defaultValue: "Added" });
               this.toast(t("shell:layer.added", { defaultValue: "{{name}} added.", name: layer.title }));
               await this.mapController.goToLayerOnInitialLoad(layer).catch(() => {});
             } catch (error) {
               button.disabled = false;
-              button.textContent = "Add";
+              button.textContent = t("data:addShort", { defaultValue: "Add" });
               this.error(error.message);
             }
           }),
         );
       } catch (error) {
         if (this.dialogSession !== session) return;
-        content.innerHTML = `${notice}<div class="empty-state">${escapeHtml(error.message)}<br />The server may not allow cross-origin browser access. <a href="${escapeHtml(rootUrl)}${folder ? `/${escapeHtml(folder)}` : ""}" target="_blank" rel="noopener noreferrer">Open the server ↗</a></div>`;
+        content.innerHTML = `${notice}<div class="empty-state">${escapeHtml(error.message)}<br /><span data-i18n="data:directory.cors">The server may not allow cross-origin browser access.</span> <a href="${escapeHtml(rootUrl)}${folder ? `/${escapeHtml(folder)}` : ""}" target="_blank" rel="noopener noreferrer" data-i18n="data:directory.open">Open the server ↗</a></div>`;
       }
     };
     if (servers.length === 1) await render(0, servers[0].folder);
@@ -5740,7 +5749,7 @@ export class UIController {
     const testConnection = async () => {
       const pending = readForm();
       const isOllama = pending.provider === "ollama";
-      setConnectionStatus("testing", isOllama ? "Checking Ollama and installed models…" : "Checking provider credentials and model access…");
+      setConnectionStatus("testing", isOllama ? t("ai:checkingOllama", { defaultValue: "Checking Ollama and installed models…" }) : t("ai:checkingProvider", { defaultValue: "Checking provider credentials and model access…" }));
       try {
         const result = await this.aiController.testConnection(pending);
         if (isOllama) {
@@ -5749,10 +5758,10 @@ export class UIController {
             .join("");
           setConnectionStatus(
             "success",
-            `Connected. ${result.models.length} installed model${result.models.length === 1 ? "" : "s"} found.`,
+            t("ai:foundModels", { defaultValue_one: "Connected. {{count}} installed model found.", defaultValue: "Connected. {{count}} installed models found.", count: result.models.length }),
           );
         } else {
-          setConnectionStatus("success", `Connected. ${result.model || pending.model} is available to this API key.`);
+          setConnectionStatus("success", t("ai:modelAvailable", { defaultValue: "Connected. {{model}} is available to this API key.", model: result.model || pending.model }));
         }
         return result;
       } catch (error) {
@@ -5762,53 +5771,53 @@ export class UIController {
     };
     const actions = [];
     if (config.provider) {
-      actions.push({ label: "Disable AI", handler: () => {
+      actions.push({ label: t("ai:disable", { defaultValue: "Disable AI" }), handler: () => {
         this.aiController.disable();
         this.dialog.close();
-        this.toast("AI intelligence disabled.");
+        this.toast(t("ai:disabled", { defaultValue: "AI intelligence disabled." }));
       }});
     }
-    actions.push({ label: "Test connection", handler: async () => {
+    actions.push({ label: t("ai:test", { defaultValue: "Test connection" }), handler: async () => {
       try {
         await testConnection();
       } catch (error) {
         this.error(error.message);
       }
     }});
-    actions.push({ label: "Use for this tab", primary: true, handler: async () => {
+    actions.push({ label: t("ai:use", { defaultValue: "Use for this tab" }), primary: true, handler: async () => {
       const button = this.dialog.querySelector(".button--primary");
       button.disabled = true;
-      button.textContent = "Checking…";
+      button.textContent = t("ai:checking", { defaultValue: "Checking…" });
       try {
         const pending = readForm();
         if (pending.provider === "ollama") await testConnection();
         this.aiController.configure(pending);
         this.dialog.close();
-        this.toast("AI enabled for this tab.");
+        this.toast(t("ai:enabled", { defaultValue: "AI enabled for this tab." }));
       } catch (error) {
         this.error(error.message);
       } finally {
         button.disabled = false;
-        button.textContent = "Use for this tab";
+        button.textContent = t("ai:use", { defaultValue: "Use for this tab" });
       }
     }});
     this.openDialog({
-      eyebrow: "AI adapter",
-      title: "Configure intelligence provider",
-      content: `<label class="field"><span>Provider</span><select id="ai-provider"><option value="ollama" ${provider === "ollama" ? "selected" : ""}>Ollama (local)</option><option value="openai" ${provider === "openai" ? "selected" : ""}>OpenAI</option><option value="anthropic" ${provider === "anthropic" ? "selected" : ""}>Anthropic Claude</option><option value="bedrock" ${provider === "bedrock" ? "selected" : ""}>Amazon Bedrock</option><option value="openai-compatible" ${provider === "openai-compatible" ? "selected" : ""}>OpenAI-compatible endpoint</option></select></label>
-        <label class="field"><span>Endpoint</span><input id="ai-endpoint" type="url" value="${escapeHtml(config.endpoint || defaults[provider][0])}" /></label>
-        <label class="field"><span>Model</span><input id="ai-model" list="ollama-models" value="${escapeHtml(config.model || defaults[provider][1])}" /><datalist id="ollama-models"></datalist><small id="ai-model-hint">Use the complete Ollama tag, including a suffix such as <code>:27b</code>.</small></label>
-        <label class="field"><span>API token <small>online providers only</small></span><input id="ai-token" type="password" autocomplete="off" /></label>
+      eyebrow: t("ai:eyebrow", { defaultValue: "AI adapter" }),
+      title: t("ai:title", { defaultValue: "Configure intelligence provider" }),
+      content: `<label class="field"><span data-i18n="ai:provider">Provider</span><select id="ai-provider"><option value="ollama" ${provider === "ollama" ? "selected" : ""} data-i18n="ai:local">Ollama (local)</option><option value="openai" ${provider === "openai" ? "selected" : ""}>OpenAI</option><option value="anthropic" ${provider === "anthropic" ? "selected" : ""}>Anthropic Claude</option><option value="bedrock" ${provider === "bedrock" ? "selected" : ""}>Amazon Bedrock</option><option value="openai-compatible" ${provider === "openai-compatible" ? "selected" : ""} data-i18n="ai:compatible">OpenAI-compatible endpoint</option></select></label>
+        <label class="field"><span data-i18n="ai:endpoint">Endpoint</span><input id="ai-endpoint" type="url" value="${escapeHtml(config.endpoint || defaults[provider][0])}" /></label>
+        <label class="field"><span data-i18n="ai:model">Model</span><input id="ai-model" list="ollama-models" value="${escapeHtml(config.model || defaults[provider][1])}" /><datalist id="ollama-models"></datalist><small id="ai-model-hint"></small></label>
+        <label class="field"><span><span data-i18n="ai:token">API token</span> <small data-i18n="ai:tokenHint">online providers only</small></span><input id="ai-token" type="password" autocomplete="off" /></label>
         <section id="ollama-setup" class="ollama-setup" ${provider === "ollama" ? "" : "hidden"}>
-          <strong>One-time Ollama browser access on macOS</strong>
-          <p>Ollama must allow this exact site origin. Run this in Terminal:</p>
+          <strong data-i18n="ai:ollama.title">One-time Ollama browser access on macOS</strong>
+          <p data-i18n="ai:ollama.run">Ollama must allow this exact site origin. Run this in Terminal:</p>
           <code>launchctl setenv OLLAMA_ORIGINS &quot;${escapeHtml(appOrigin)}&quot;</code>
-          <p>Then fully quit Ollama from its menu-bar icon, reopen it, and choose <b>Test Ollama</b>.</p>
-          <small>Keeping the permission scoped to ${escapeHtml(appOrigin)} is safer than using <code>*</code>. Ollama's local API has no authentication.</small>
+          <p>${richText(t("ai:ollama.restart", { defaultValue: "Then fully quit Ollama from its menu-bar icon, reopen it, and choose **Test connection**." }))}</p>
+          <small>${richText(t("ai:ollama.scope", { defaultValue: "Keeping the permission scoped to {{site}} is safer than using `*`. Ollama’s local API has no authentication.", site: appOrigin }))}</small>
         </section>
         <div id="ai-connection-status" class="connection-status" hidden></div>
-        <p class="form-note">Provider, endpoint, and model may be remembered locally. API tokens remain only in page memory and are never saved or exported; re-enter them after a reload. Direct browser keys are appropriate only for personal testing. Use a controlled proxy for a public paid service.</p>
-        <p class="form-note"><a href="${appUrl("ai-connection-guide/")}" target="_blank" rel="noopener">Read the AI connection guide ↗</a></p>`,
+        <p class="form-note" data-i18n="ai:privacy">Provider, endpoint, and model may be remembered locally. API tokens remain only in page memory and are never saved or exported; re-enter them after a reload. Direct browser keys are appropriate only for personal testing. Use a controlled proxy for a public paid service.</p>
+        <p class="form-note"><a href="${appUrl("ai-connection-guide/")}" target="_blank" rel="noopener" data-i18n="ai:guide">Read the AI connection guide ↗</a></p>`,
       actions,
     });
     const providerInput = this.dialog.querySelector("#ai-provider");
@@ -5819,13 +5828,13 @@ export class UIController {
         this.dialog.querySelector("#ai-model").value = model;
       }
       this.dialog.querySelector("#ollama-setup").hidden = providerInput.value !== "ollama";
-      this.dialog.querySelector("#ai-model-hint").innerHTML = providerInput.value === "ollama"
-        ? 'Use the complete Ollama tag, including a suffix such as <code>:27b</code>.'
+      this.dialog.querySelector("#ai-model-hint").innerHTML = richText(providerInput.value === "ollama"
+        ? t("ai:hint.ollama", { defaultValue: "Use the complete Ollama tag, including a suffix such as `:27b`." })
         : providerInput.value === "openai"
-          ? "Enter an OpenAI API model identifier available to this API key. OpenAI uses the Responses API."
+          ? t("ai:hint.openai", { defaultValue: "Enter an OpenAI API model identifier available to this API key. OpenAI uses the Responses API." })
           : providerInput.value === "bedrock"
-            ? "Enter a Bedrock model ID or inference profile ID (such as <code>us.</code> or <code>global.</code> prefixed) enabled in this region. Put your region in the endpoint and paste a Bedrock API key as the token."
-            : "Enter the model identifier accepted by this provider.";
+            ? t("ai:hint.bedrock", { defaultValue: "Enter a Bedrock model ID or inference profile ID (such as `us.` or `global.` prefixed) enabled in this region. Put your region in the endpoint and paste a Bedrock API key as the token." })
+            : t("ai:hint.other", { defaultValue: "Enter the model identifier accepted by this provider." }));
       this.dialog.querySelector("#ai-connection-status").hidden = true;
     };
     providerInput.addEventListener("change", syncProviderForm);
@@ -6621,7 +6630,7 @@ export class UIController {
       eyebrow: "Cinematic mode",
       title: "Add data to animate",
       content: `<p class="form-note">Cinematic mode animates a feature layer on your map, so it needs data first: a layer of points, lines or polygons, ideally with a date or number field to play through.</p><div class="cinematic-needs-data"><button type="button" data-cinematic-needs="data-popular"><strong>Popular data services</strong><span>Browse live public layers such as earthquakes, wildfires and storms.</span></button><button type="button" data-cinematic-needs="guide"><strong>Cinematic mode tutorial</strong><span>A step-by-step guide that loads an example layer for you.</span></button><button type="button" data-cinematic-needs="data-arcgis"><strong>Add ArcGIS REST service</strong><span>Connect a FeatureServer or MapServer layer by URL.</span></button><button type="button" data-cinematic-needs="data-geojson"><strong>Add Geo URL</strong><span>Load GeoJSON or another geodata file from a web address.</span></button></div>`,
-      actions: [{ label: "Close", handler: () => this.dialog.close() }],
+      actions: [{ label: t("projects:close", { defaultValue: "Close" }), handler: () => this.dialog.close() }],
     });
     this.dialog.querySelectorAll("[data-cinematic-needs]").forEach((button) => button.addEventListener("click", () => {
       const choice = button.dataset.cinematicNeeds;
@@ -6908,7 +6917,7 @@ export class UIController {
       content: `<p class="form-note">Keep viewing, save this tour and its current project state in this browser, or end the presentation and return to the standard GIS workspace.</p><label class="field"><span>Local project name</span><input id="mobile-tour-project-name" value="${escapeHtml(defaultName)}" /></label>`,
       actions: [
         { label: "Continue tour", handler: () => this.dialog.close() },
-        { label: "Save locally", handler: () => {
+        { label: t("projects:save.local", { defaultValue: "Save locally" }), handler: () => {
           const name = this.dialog.querySelector("#mobile-tour-project-name").value.trim() || defaultName;
           this.projectManager.save(name);
           this.dialog.close();
@@ -7131,7 +7140,7 @@ export class UIController {
     root.querySelector("[data-selection-clear]")?.addEventListener("click", () => { state.selected = null; state.selectedIds.clear(); this.mapController.clearFeatureHighlight(); this.#renderExplorerWorkspace(root, presentation, layer, fields); });
     root.querySelector("[data-filter-selected]")?.addEventListener("click", () => { if (!state.selected) return; state.conditions = [...(state.conditions || []).filter((item) => item.field !== layer.objectIdField), { field: layer.objectIdField, op: "eq", value: String(state.selected.attributes?.[layer.objectIdField] ?? "") }]; state.page = 1; refresh(); });
     root.querySelector("[data-style-chart]")?.addEventListener("click", () => { const roles = { ...state.roles, metric: state.chartField }; const values = state.records.map((record) => Number(record.attributes?.[state.chartField])).filter(Number.isFinite); state.metricMin = values.length ? Math.min(...values) : null; state.metricMax = values.length ? Math.max(...values) : null; this.#applyExplorerMetricRenderer(layer, roles, presentation); this.toast(`Map styled by ${fields.fields.find((field) => field.name === state.chartField)?.alias || state.chartField}.`); });
-    root.querySelector("[data-coverage-open]")?.addEventListener("click", () => this.openDialog({ eyebrow: "Dataset coverage", title: layer.title || "Coverage details", content: `<dl class="coverage-details"><div><dt>Service total</dt><dd>${Number.isFinite(state.totalCount) ? state.totalCount.toLocaleString() : "Not reported"}</dd></div><div><dt>Available locally</dt><dd>${state.records.length.toLocaleString()}</dd></div><div><dt>Completeness</dt><dd>${Number.isFinite(state.totalCount) ? `${Math.min(100, state.records.length / state.totalCount * 100).toFixed(1)}%` : "Unknown"}</dd></div><div><dt>Fetched</dt><dd>${escapeHtml(this.#formatExplorerTime(state.fetchedAt))}</dd></div><div><dt>Source</dt><dd>${escapeHtml(layer.url || "Local/project layer")}</dd></div></dl><p class="form-note">Search, charts, statistics, and the results table operate on records available locally. Refresh requests the source again; load-more support depends on the service.</p>`, actions: [{ label: "Close", handler: () => this.dialog.close() }, { label: "Refresh", primary: true, handler: () => { this.mapController.refreshLayer(layer.uid); this.dialog.close(); this.#loadPresentationRecords(presentation); } }] }));
+    root.querySelector("[data-coverage-open]")?.addEventListener("click", () => this.openDialog({ eyebrow: "Dataset coverage", title: layer.title || "Coverage details", content: `<dl class="coverage-details"><div><dt>Service total</dt><dd>${Number.isFinite(state.totalCount) ? state.totalCount.toLocaleString() : "Not reported"}</dd></div><div><dt>Available locally</dt><dd>${state.records.length.toLocaleString()}</dd></div><div><dt>Completeness</dt><dd>${Number.isFinite(state.totalCount) ? `${Math.min(100, state.records.length / state.totalCount * 100).toFixed(1)}%` : "Unknown"}</dd></div><div><dt>Fetched</dt><dd>${escapeHtml(this.#formatExplorerTime(state.fetchedAt))}</dd></div><div><dt>Source</dt><dd>${escapeHtml(layer.url || "Local/project layer")}</dd></div></dl><p class="form-note">Search, charts, statistics, and the results table operate on records available locally. Refresh requests the source again; load-more support depends on the service.</p>`, actions: [{ label: t("projects:close", { defaultValue: "Close" }), handler: () => this.dialog.close() }, { label: "Refresh", primary: true, handler: () => { this.mapController.refreshLayer(layer.uid); this.dialog.close(); this.#loadPresentationRecords(presentation); } }] }));
     root.querySelector("[data-page-prev]")?.addEventListener("click", () => { state.page -= 1; this.#renderExplorerWorkspace(root, presentation, layer, fields); });
     root.querySelector("[data-page-next]")?.addEventListener("click", () => { state.page += 1; this.#renderExplorerWorkspace(root, presentation, layer, fields); });
     root.querySelectorAll("[data-mode-record-id]").forEach((button) => button.addEventListener("click", async (event) => { const record = state.visibleRecords.find((item) => featureId(item, layer.objectIdField) === button.dataset.modeRecordId); if (!record) return; const id = featureId(record, layer.objectIdField); if (event.metaKey || event.ctrlKey || event.shiftKey) { state.selectedIds.has(id) ? state.selectedIds.delete(id) : state.selectedIds.add(id); state.selected = record; this.mapController.highlightFeature(record); this.#renderExplorerWorkspace(root, presentation, layer, fields); } else { this.#selectPresentationResult(record); if (record.geometry) await this.mapController.setView({ geometry: record.geometry }, { padding: { left: 36, right: 360, bottom: 140 } }); } }));
@@ -7919,7 +7928,7 @@ export class UIController {
       const titleInput = this.dialog.querySelector("#atlas-editor-title");
       const currentTitle = titleInput?.value.trim() || "";
       const previousLocationTitle = titleInput?.dataset.locationTitle || "";
-      if (titleInput && (!currentTitle || /^(Chapter|Capítulo)\s+\d+$/i.test(currentTitle) || currentTitle === previousLocationTitle)) {
+      if (titleInput && (!currentTitle || /^(Chapter|Capítulo|Chapitre)\s+\d+$/i.test(currentTitle) || currentTitle === previousLocationTitle)) {
         titleInput.value = locationDetails;
         titleInput.dataset.locationTitle = locationDetails;
       }
@@ -8166,7 +8175,7 @@ export class UIController {
       title: "Tour settings",
       content: `<div class="atlas-settings"><label class="field"><span>Look &amp; feel</span><select data-atlas-settings-skin>${skinOptionsMarkup(presentation.skin)}</select></label><label class="field"><span>Playback</span><select data-atlas-settings-playback><option value="auto"${playbackMode === "auto" ? " selected" : ""}>Auto · advance after each linger time</option><option value="manual"${playbackMode === "manual" ? " selected" : ""}>Manual · use Back and Next</option></select></label><fieldset class="atlas-settings__defaults"><legend>Defaults for new chapters</legend><label class="field"><span>Between chapters</span><select data-atlas-settings-transition><option value="smooth"${defaults.transitionMode === "smooth" ? " selected" : ""}>Pan and zoom</option><option value="instant"${defaults.transitionMode === "instant" ? " selected" : ""}>Cut (jump straight there)</option></select></label><div class="field-grid"><label class="field"><span>Linger (seconds)</span><input data-atlas-settings-linger type="number" min="1" max="120" step="1" value="${defaults.lingerSeconds}" /></label><label class="field"><span>Heading</span><input data-atlas-settings-heading type="number" min="-360" max="360" step="0.1" value="${defaults.heading}" /></label><label class="field"><span>Camera tilt</span><input data-atlas-settings-tilt type="number" min="0" max="179" step="0.1" value="${defaults.tilt}" /></label></div></fieldset><p class="form-note">These values start each new chapter. Edit a chapter to override its transition, linger, or camera angle; saved chapters are never overwritten.</p></div>`,
       actions: [
-        { label: "Cancel", handler: () => this.dialog.close() },
+        { label: t("projects:cancel", { defaultValue: "Cancel" }), handler: () => this.dialog.close() },
         { label: "Save settings", primary: true, handler: () => {
           this.#stopAtlasStory();
           const updated = this.projectManager.setPresentation({
@@ -8203,9 +8212,9 @@ export class UIController {
     const iframe = createEmbedIframe(embedUrl, { title: `${title} guided map tour`, kind: "tour" });
     const selectedUrl = () => this.dialog.querySelector("[data-tour-share-url]")?.value || regularUrl;
     this.tourShareImageFile = null;
-    this.openDialog({ eyebrow: "Guided places", title: "Share & export", content: `<p class="form-note">Share a camera-only link or download the complete tour file. Links omit descriptions, images, layers, and credentials; the .gisatlas file preserves the complete authored tour.</p><fieldset class="tour-share-options"><legend>Viewer access</legend><label><input type="radio" name="tour-share-mode" value="regular" checked><span><strong>Tour with GIS tools</strong><small>Viewers can exit the tour and continue in the standard map workspace.</small></span></label><label><input type="radio" name="tour-share-mode" value="tour-only"><span><strong>Tour only</strong><small>Hide authoring menus, map tools, and the Exit tour control.</small></span></label></fieldset><label class="field"><span>Link</span><textarea readonly rows="4" data-tour-share-url>${escapeHtml(regularUrl)}</textarea></label><details class="tour-embed"><summary>Embed this tour on a website</summary><p class="form-note">Paste this iframe into your page. It opens the same camera-only tour without the GIS authoring interface.</p><textarea readonly rows="6" data-tour-embed-code>${escapeHtml(iframe)}</textarea><button type="button" data-tour-copy-embed>Copy embed HTML</button></details><div class="tour-share-card"><canvas data-tour-share-card width="760" height="960" role="img" aria-label="Branded QR card for this guided places tour"></canvas><p class="tour-share-card__status" data-tour-share-status>Building complete-link QR card…</p></div>`, actions: [
+    this.openDialog({ eyebrow: "Guided places", title: t("projects:share.title", { defaultValue: "Share & export" }), content: `<p class="form-note">Share a camera-only link or download the complete tour file. Links omit descriptions, images, layers, and credentials; the .gisatlas file preserves the complete authored tour.</p><fieldset class="tour-share-options"><legend>Viewer access</legend><label><input type="radio" name="tour-share-mode" value="regular" checked><span><strong>Tour with GIS tools</strong><small>Viewers can exit the tour and continue in the standard map workspace.</small></span></label><label><input type="radio" name="tour-share-mode" value="tour-only"><span><strong>Tour only</strong><small>Hide authoring menus, map tools, and the Exit tour control.</small></span></label></fieldset><label class="field"><span>Link</span><textarea readonly rows="4" data-tour-share-url>${escapeHtml(regularUrl)}</textarea></label><details class="tour-embed"><summary>Embed this tour on a website</summary><p class="form-note">Paste this iframe into your page. It opens the same camera-only tour without the GIS authoring interface.</p><textarea readonly rows="6" data-tour-embed-code>${escapeHtml(iframe)}</textarea><button type="button" data-tour-copy-embed data-i18n="projects:share.copyEmbed">Copy embed HTML</button></details><div class="tour-share-card"><canvas data-tour-share-card width="760" height="960" role="img" aria-label="Branded QR card for this guided places tour"></canvas><p class="tour-share-card__status" data-tour-share-status>Building complete-link QR card…</p></div>`, actions: [
       { label: "Download .gisatlas", handler: () => this.projectManager.exportAtlas() },
-      { label: "Download image", handler: () => {
+      { label: t("projects:share.image", { defaultValue: "Download image" }), handler: () => {
         if (!this.tourShareImageFile) return this.error("The tour image is still being prepared.");
         const link = document.createElement("a");
         link.href = URL.createObjectURL(this.tourShareImageFile);
@@ -8221,7 +8230,7 @@ export class UIController {
         if (navigator.share) await navigator.share(share);
         else { await navigator.clipboard.writeText(url); this.toast("Tour link copied."); }
       } },
-      { label: "Copy link", primary: true, handler: async () => { await navigator.clipboard.writeText(selectedUrl()); this.toast("Tour link copied."); } },
+      { label: t("projects:share.copy", { defaultValue: "Copy link" }), primary: true, handler: async () => { await navigator.clipboard.writeText(selectedUrl()); this.toast("Tour link copied."); } },
     ] });
     this.dialog.querySelectorAll('[name="tour-share-mode"]').forEach((input) => input.addEventListener("change", () => {
       const url = input.value === "tour-only" ? tourOnlyUrl : regularUrl;
@@ -8231,7 +8240,7 @@ export class UIController {
     }));
     this.dialog.querySelector("[data-tour-copy-embed]")?.addEventListener("click", async () => {
       await navigator.clipboard.writeText(iframe);
-      this.toast("Embed HTML copied.");
+      this.toast(t("projects:share.embedCopied", { defaultValue: "Embed HTML copied." }));
     });
     void this.#renderTourShareCard(regularUrl, title);
   }
@@ -8438,7 +8447,7 @@ export class UIController {
         <fieldset class="briefing-field clip-captions"><legend>Captions</legend><div data-clip-captions></div><button type="button" data-clip-caption-add>Add caption</button></fieldset>
         <div class="field-grid">${field("Poster frame (seconds)", `<input data-clip-poster type="number" min="0" step="0.5" value="${((clip?.posterMs || 0) / 1000).toFixed(1).replace(/\.0$/, "")}">`)}</div>
         <p class="form-note" data-clip-error role="alert"></p>`,
-      actions: [{ label: "Cancel", handler: () => this.dialog.close() }, { label: clip ? "Save changes" : "Save Clip", primary: true, handler: () => save() }],
+      actions: [{ label: t("projects:cancel", { defaultValue: "Cancel" }), handler: () => this.dialog.close() }, { label: clip ? "Save changes" : "Save Clip", primary: true, handler: () => save() }],
     });
     const root = this.dialog;
     const q = (selector) => root.querySelector(selector);
@@ -8572,7 +8581,7 @@ export class UIController {
       content: `<p class="form-note">Renders “${escapeHtml(clip.title)}” frame by frame: ${seconds.toFixed(0)} seconds, with the title, captions and map attribution drawn into the video.</p>
         <div class="field-grid">${field("Resolution", `<select data-export-size><option value="1280x720">720p · 1280 × 720</option><option value="1920x1080">1080p · 1920 × 1080</option></select>`)}${field("Frame rate", `<select data-export-fps>${CLIP_FRAME_RATES.map((fps) => `<option value="${fps}"${fps === 30 ? " selected" : ""}>${fps} fps</option>`).join("")}</select>`)}${field("Format", `<select data-export-format disabled><option>Checking this browser…</option></select>`)}</div>
         <p class="form-note" data-export-note></p>`,
-      actions: [{ label: "Cancel", handler: () => this.dialog.close() }, { label: "Export", primary: true, handler: () => void start() }],
+      actions: [{ label: t("projects:cancel", { defaultValue: "Cancel" }), handler: () => this.dialog.close() }, { label: "Export", primary: true, handler: () => void start() }],
     });
     const root = this.dialog;
     const exportButton = [...root.querySelectorAll("#dialog-actions button")].at(-1);
@@ -8613,7 +8622,7 @@ export class UIController {
       const footer = document.querySelector("#dialog-actions");
       footer.innerHTML = "";
       const cancel = document.createElement("button");
-      cancel.type = "button"; cancel.textContent = "Cancel export";
+      cancel.type = "button"; cancel.textContent = t("projects:export.cancel", { defaultValue: "Cancel export" });
       cancel.addEventListener("click", () => controller.abort());
       footer.append(cancel);
       const restore = await this.#snapshotCinematicSession();
@@ -8639,7 +8648,7 @@ export class UIController {
           <p class="form-note">${escapeHtml(result.mimeType)} · ${width} × ${height} · ${result.frames} frames · ${megabytes} MB${result.droppedFrames ? ` · ${result.droppedFrames} frames skipped by real-time recording` : ""}</p>`;
         footer.innerHTML = "";
         const close = document.createElement("button");
-        close.type = "button"; close.textContent = "Close";
+        close.type = "button"; close.textContent = t("projects:close", { defaultValue: "Close" });
         close.addEventListener("click", () => this.dialog.close());
         const download = document.createElement("button");
         download.type = "button"; download.className = "button--primary"; download.textContent = `Download ${result.extension.slice(1).toUpperCase()}`;
@@ -9063,7 +9072,7 @@ export class UIController {
       title: "Dashboard Builder",
       content: `<div class="application-builder" data-application-builder></div>`,
       actions: [
-        { label: "Cancel", handler: () => { builderFinished = true; if (previewing) this.applicationRuntime.cancelPreview(); else if (!previous) this.applicationRuntime.deactivate(); this.dialog.close(); } },
+        { label: t("projects:cancel", { defaultValue: "Cancel" }), handler: () => { builderFinished = true; if (previewing) this.applicationRuntime.cancelPreview(); else if (!previous) this.applicationRuntime.deactivate(); this.dialog.close(); } },
         { label: "Reset", handler: () => { draft = presetApplication(draft.preset); render(); } },
         { label: "Preview", handler: () => { this.dialog.querySelector("[data-application-builder]").syncDraft?.(); this.applicationRuntime.apply(draft, { preview: true }); previewing = true; this.toast("Preview applied. Cancel restores the prior application."); } },
         { label: "Save", primary: true, handler: () => { this.dialog.querySelector("[data-application-builder]").syncDraft?.(); builderFinished = true; const saved = this.projectManager.setApplication(draft); this.applicationRuntime.commitPreview(); this.dialog.close(); this.toast(`Application “${saved.title}” saved.`); } },
@@ -9079,7 +9088,7 @@ export class UIController {
   /** Dashboard Studio (js/dashboard/) loads only when it is first opened. */
   async #openDashboardStudio(intent = "start", shared = null) {
     try {
-      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.124.0-main-screen");
+      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.128.0-windows");
       await openDashboardStudio({ mapController: this.mapController, projectManager: this.projectManager, events: this.events, intent, shared, share: (parts) => this.#shareDashboard(parts), addData: (action) => {
         // A dialog docked beside the map would open behind the studio.
         if (this.dialog.open) this.dialog.close();
@@ -9138,17 +9147,28 @@ export class UIController {
     if (maplibre) this.mapColorPreview = mapPalettes;
     let applied = false;
     let chosen = normalizeSkin(current.skin);
+    const colorName = (key) => ({
+      primary: t("projects:skin.primary", { defaultValue: "Primary" }),
+      secondary: t("projects:skin.secondary", { defaultValue: "Secondary" }),
+      tertiary: t("projects:skin.tertiary", { defaultValue: "Tertiary" }),
+      land: t("projects:skin.land", { defaultValue: "Land" }),
+      water: t("projects:skin.water", { defaultValue: "Water" }),
+      roads: t("projects:skin.roads", { defaultValue: "Roads" }),
+      buildings: t("projects:skin.buildings", { defaultValue: "Buildings" }),
+      vegetation: t("projects:skin.vegetation", { defaultValue: "Parks and vegetation" }),
+      labels: t("projects:skin.labels", { defaultValue: "Labels" }),
+    })[key];
     const gallery = () => ({
       selected: chosen, camera: this.#cameraNow(), layers: this.mapController.getLayers(),
       card: ({ id, label, description }, reason) => `<button type="button" class="skin-card skin-card--${id}${id === chosen ? " is-selected" : ""}" data-skin-id="${id}" data-skin-choice="${id}" aria-pressed="${id === chosen}"><span class="skin-mini"><i></i><b></b><em></em><small></small></span><strong>${label}</strong><small>${reason || description}</small></button>`,
     });
     this.openDialog({
-      eyebrow: "Appearance",
-      title: "Interface Skin",
-      content: `<div class="presentation-picker"><p class="form-note">Choose a look for the app's panels and menus. On MapLibre, the Match Interface Skin basemap takes its colors too. Your mode, layers, map symbols, and camera stay as they are.</p><fieldset class="skin-gallery"><legend>Interface skin</legend>${skinGalleryMarkup(gallery())}<select id="presentation-skin" hidden>${skinOptionsMarkup(current.skin)}</select></fieldset><fieldset class="skin-customize"><legend>Customize skin colors</legend><p class="form-note">Adjust the interface accents. Colors are saved with this project.</p><div>${["primary", "secondary", "tertiary"].map((name) => `<label><span>${name[0].toUpperCase() + name.slice(1)}</span><input type="color" data-skin-color="${name}" aria-label="${name} color"></label>`).join("")}</div><button type="button" class="button--quiet" data-skin-reset>Reset colors</button></fieldset>${maplibre ? `<fieldset class="skin-customize map-color-customize"><legend>Customize map colors</legend><p class="form-note">Choose which components to override for this skin. These colors apply to the Match Interface Skin basemap on MapLibre, including 3D buildings—not imagery, other basemaps, or your data layers. Colors are saved with this project. Selecting the Skin basemap changes the map immediately, even if you cancel. Check label contrast after changing colors.</p><button type="button" class="button--quiet" data-use-skin-basemap>Match basemap to skin</button><div>${Object.entries(MAP_COLOR_COMPONENTS).map(([key, label]) => `<label><input type="checkbox" data-map-toggle="${key}"><span>${label}</span><input type="color" data-map-color="${key}" aria-label="${label} color"></label>`).join("")}</div><button type="button" class="button--quiet" data-map-reset>Reset map colors</button></fieldset>` : `<fieldset class="skin-customize map-engine-offer"><legend>Customize map colors</legend><p class="form-note">Map colors for land, water, roads, buildings, parks and labels can be set on the MapLibre engine. Switching keeps this page, your layers and the camera; layers stored only in this browser stay on ArcGIS.</p><button type="button" class="button--quiet" data-switch-maplibre>Switch to MapLibre</button></fieldset>`}</div>`,
+      eyebrow: t("projects:skin.eyebrow", { defaultValue: "Appearance" }),
+      title: t("projects:skin.title", { defaultValue: "Interface Skin" }),
+      content: `<div class="presentation-picker"><p class="form-note" data-i18n="projects:skin.help">Choose a look for the app's panels and menus. On MapLibre, the Match Interface Skin basemap takes its colors too. Your mode, layers, map symbols, and camera stay as they are.</p><fieldset class="skin-gallery"><legend data-i18n="projects:skin.legend">Interface skin</legend>${skinGalleryMarkup(gallery())}<select id="presentation-skin" hidden>${skinOptionsMarkup(current.skin)}</select></fieldset><fieldset class="skin-customize"><legend data-i18n="projects:skin.colors">Customize skin colors</legend><p class="form-note" data-i18n="projects:skin.colorsHelp">Adjust the interface accents. Colors are saved with this project.</p><div>${["primary", "secondary", "tertiary"].map((name) => `<label><span>${escapeHtml(colorName(name))}</span><input type="color" data-skin-color="${name}" aria-label="${escapeHtml(colorName(name))}"></label>`).join("")}</div><button type="button" class="button--quiet" data-skin-reset data-i18n="projects:skin.reset">Reset colors</button></fieldset>${maplibre ? `<fieldset class="skin-customize map-color-customize"><legend data-i18n="projects:skin.mapColors">Customize map colors</legend><p class="form-note" data-i18n="projects:skin.mapColorsHelp">Choose which components to override for this skin. These colors apply to the Match Interface Skin basemap on MapLibre, including 3D buildings—not imagery, other basemaps, or your data layers. Colors are saved with this project. Selecting the Skin basemap changes the map immediately, even if you cancel. Check label contrast after changing colors.</p><button type="button" class="button--quiet" data-use-skin-basemap data-i18n="projects:skin.match">Match basemap to skin</button><div>${Object.keys(MAP_COLOR_COMPONENTS).map((key) => `<label><input type="checkbox" data-map-toggle="${key}"><span>${escapeHtml(colorName(key))}</span><input type="color" data-map-color="${key}" aria-label="${escapeHtml(colorName(key))}"></label>`).join("")}</div><button type="button" class="button--quiet" data-map-reset data-i18n="projects:skin.mapReset">Reset map colors</button></fieldset>` : `<fieldset class="skin-customize map-engine-offer"><legend data-i18n="projects:skin.mapColors">Customize map colors</legend><p class="form-note" data-i18n="projects:skin.engineHelp">Map colors for land, water, roads, buildings, parks and labels can be set on the MapLibre engine. Switching keeps this page, your layers and the camera; layers stored only in this browser stay on ArcGIS.</p><button type="button" class="button--quiet" data-switch-maplibre data-i18n="projects:skin.switch">Switch to MapLibre</button></fieldset>`}</div>`,
       actions: [
-        { label: "Cancel", handler: () => this.dialog.close() },
-        { label: "Apply", primary: true, handler: () => {
+        { label: t("projects:cancel", { defaultValue: "Cancel" }), handler: () => this.dialog.close() },
+        { label: t("projects:skin.apply", { defaultValue: "Apply" }), primary: true, handler: () => {
           const skin = this.dialog.querySelector("#presentation-skin").value;
           this.projectManager.patchPresentation({ skin, skinColors: palettes, ...(maplibre ? { mapColors: mapPalettes } : {}) });
           applied = true;
@@ -9156,7 +9176,7 @@ export class UIController {
           applyInterfaceSkin(skin, { colors: palettes[skin] });
           this.syncBasemapTheme?.();
           this.dialog.close();
-          this.toast("Interface skin applied.");
+          this.toast(t("projects:skin.applied", { defaultValue: "Interface skin applied." }));
         } },
       ],
     });
@@ -9352,7 +9372,7 @@ export class UIController {
       const embed = payload.embed ? {
         kind: payload.embed.kind === "briefing" ? "briefing" : "map",
         title: payload.embed.title || title,
-        message: payload.embed.message || "Paste this iframe into your site. It opens the same public GISMap Online link without authoring controls.",
+        message: payload.embed.message || t("projects:share.embedDefault", { defaultValue: "Paste this iframe into your site. It opens the same public GISMap Online link without authoring controls." }),
       } : null;
       const embedUrl = embed ? createEmbedUrl(url, { kind: embed.kind }) : null;
       const embedIframe = embed ? createEmbedIframe(url, { kind: embed.kind, title: embed.title }) : null;
@@ -9378,15 +9398,15 @@ export class UIController {
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
       };
       this.openDialog({
-        eyebrow: payload.eyebrow || "Shareable workflow",
+        eyebrow: payload.eyebrow || t("projects:share.workflow", { defaultValue: "Shareable workflow" }),
         title,
-        content: `<div class="workflow-share">${payload.qr === false ? `<p class="workflow-share__long">This ${kind} carries more than a QR code can hold (${url.length.toLocaleString()} characters), so it shares as a link and files instead. The link opens everything on any device.</p>` : `<div class="tour-share-card"><canvas data-workflow-share-card width="760" height="960" role="img" aria-label="Branded QR card for ${escapeHtml(title)}"></canvas><p class="tour-share-card__status" data-workflow-share-status>Building QR card…</p></div>`}${payload.notice ? `<p class="workflow-share__notice">${escapeHtml(payload.notice)}</p>` : ""}<p>${escapeHtml(payload.message || `Scan this code to open the ${kind} on another device.`)}</p><label class="field"><span>Share link</span><input data-workflow-share-url readonly value="${escapeHtml(url)}"></label>${embed ? `<details class="tour-embed"><summary>Embed on a website</summary><p class="form-note">${escapeHtml(embed.message)}</p><label class="field"><span>Embed URL</span><input readonly value="${escapeHtml(embedUrl)}"></label><textarea readonly rows="6" data-workflow-embed-code>${escapeHtml(embedIframe)}</textarea><button type="button" data-workflow-copy-embed>Copy embed HTML</button></details>` : ""}${downloads.length ? `<div class="workflow-share-downloads"><span>Report files</span><div>${downloads.map((download, index) => `<button type="button" data-share-download="${index}">${escapeHtml(download.label)}</button>`).join("")}</div></div>` : ""}</div>`,
+        content: `<div class="workflow-share">${payload.qr === false ? `<p class="workflow-share__long">${escapeHtml(t("projects:share.tooLong", { defaultValue: "This is more than a QR code can hold ({{length}} characters), so it shares as a link and files instead. The link opens everything on any device.", length: url.length.toLocaleString(formatLocale()) }))}</p>` : `<div class="tour-share-card"><canvas data-workflow-share-card width="760" height="960" role="img" aria-label="${escapeHtml(t("projects:share.cardFor", { defaultValue: "Branded QR card for {{name}}", name: title }))}"></canvas><p class="tour-share-card__status" data-workflow-share-status>${escapeHtml(t("projects:share.building", { defaultValue: "Building QR card…" }))}</p></div>`}${payload.notice ? `<p class="workflow-share__notice">${escapeHtml(payload.notice)}</p>` : ""}<p>${escapeHtml(payload.message || t("projects:share.scan", { defaultValue: "Scan this code to open it on another device." }))}</p><label class="field"><span data-i18n="projects:share.link">Share link</span><input data-workflow-share-url readonly value="${escapeHtml(url)}"></label>${embed ? `<details class="tour-embed"><summary data-i18n="projects:share.embed">Embed on a website</summary><p class="form-note">${escapeHtml(embed.message)}</p><label class="field"><span data-i18n="projects:share.embedUrl">Embed URL</span><input readonly value="${escapeHtml(embedUrl)}"></label><textarea readonly rows="6" data-workflow-embed-code>${escapeHtml(embedIframe)}</textarea><button type="button" data-workflow-copy-embed data-i18n="projects:share.copyEmbed">Copy embed HTML</button></details>` : ""}${downloads.length ? `<div class="workflow-share-downloads"><span data-i18n="projects:share.files">Report files</span><div>${downloads.map((download, index) => `<button type="button" data-share-download="${index}">${escapeHtml(download.label)}</button>`).join("")}</div></div>` : ""}</div>`,
         actions: [
-          ...(payload.qr === false ? [] : [{ label: "Download image", handler: () => {
-            if (!this.workflowShareImageFile) return this.error("The QR image is still being prepared.");
+          ...(payload.qr === false ? [] : [{ label: t("projects:share.image", { defaultValue: "Download image" }), handler: () => {
+            if (!this.workflowShareImageFile) return this.error(t("projects:share.preparingQr", { defaultValue: "The QR image is still being prepared." }));
             saveFile(this.workflowShareImageFile);
           } }]),
-          { label: "Share", handler: async () => {
+          { label: t("projects:share.button", { defaultValue: "Share" }), handler: async () => {
             const attachments = (await Promise.all(downloads.filter((download) => download.share).map((download) => fileFor(download).catch(() => null)))).filter(Boolean);
             // Offer the richest bundle the device accepts: QR image and reports, then the image alone, then just the link.
             const options = [
@@ -9395,21 +9415,21 @@ export class UIController {
             ].filter((files) => files.length).map((files) => ({ title, url, files }));
             const share = options.find((option) => navigator.canShare?.(option)) || { title, url };
             if (navigator.share) await navigator.share(share);
-            else { await navigator.clipboard.writeText(url); this.toast("Share link copied."); }
+            else { await navigator.clipboard.writeText(url); this.toast(t("projects:share.copied", { defaultValue: "Share link copied." })); }
           } },
-          { label: "Copy link", primary: true, handler: async () => { await navigator.clipboard.writeText(url); this.toast("Share link copied."); } },
+          { label: t("projects:share.copy", { defaultValue: "Copy link" }), primary: true, handler: async () => { await navigator.clipboard.writeText(url); this.toast(t("projects:share.copied", { defaultValue: "Share link copied." })); } },
         ],
       });
       this.dialog.querySelectorAll("[data-share-download]").forEach((button) => button.addEventListener("click", async () => {
         const label = button.textContent;
         button.disabled = true;
-        button.textContent = "Preparing…";
+        button.textContent = t("projects:share.preparing", { defaultValue: "Preparing…" });
         try { saveFile(await fileFor(downloads[Number(button.dataset.shareDownload)])); } catch (error) { this.error(error.message); }
         finally { button.disabled = false; button.textContent = label; }
       }));
       this.dialog.querySelector("[data-workflow-copy-embed]")?.addEventListener("click", async () => {
         await navigator.clipboard.writeText(embedIframe);
-        this.toast("Embed HTML copied.");
+        this.toast(t("projects:share.embedCopied", { defaultValue: "Embed HTML copied." }));
       });
       const canvas = this.dialog.querySelector("[data-workflow-share-card]");
       const status = this.dialog.querySelector("[data-workflow-share-status]");
@@ -9418,10 +9438,10 @@ export class UIController {
         const file = await this.#drawBrandedQrCard(canvas, url, { title, ...card, fileStem: route, isCurrent: () => renderToken === this.workflowShareRenderToken });
         if (file) {
           this.workflowShareImageFile = file;
-          status.textContent = "This QR contains the complete link.";
+          status.textContent = t("projects:share.complete", { defaultValue: "This QR contains the complete link." });
         }
       } catch (error) {
-        status.textContent = `The QR image could not be created here (${error?.message || "unknown error"}). Copy link still works.`;
+        status.textContent = t("projects:share.qrFailed", { defaultValue: "The QR image could not be created here ({{error}}). Copy link still works.", error: error?.message || "?" });
       }
     } catch (error) {
       this.error(error.message);
@@ -9496,7 +9516,7 @@ export class UIController {
         kind: "briefing",
         eyebrow: "Share briefing",
         qr: link.qr,
-        notice: filtered ? `Data filters travel with this link: ${filtered === 1 ? "one layer shows" : `${filtered} layers show`} only part of its data.` : "",
+        notice: filtered ? t("projects:share.linkFilters", { defaultValue: "Data filters travel with this link: some layers show only part of their data." }) : "",
         message: `${slides ? `Opens the ${slides}-slide presentation directly` : "Opens this briefing's features"}, with the same layers, styles${filtered ? ", filters" : ""} and look.${link.qr ? "" : " To share by QR, host the briefing file on the web and link to it as ?briefing=<file address>."}`,
         embed: { kind: "briefing", title, message: "Paste this iframe into your site to present this briefing. It keeps the same public data, selected slides, filters, camera, and visual treatment." },
         card: {
@@ -10303,40 +10323,40 @@ export class UIController {
   async #filterDialog(uid) {
     let layer = this.mapController.getLayer(uid);
     if (!layer?.filterable) {
-      throw new Error("This layer does not support attribute filters.");
+      throw new Error(t("data:filter.unsupported", { defaultValue: "This layer does not support attribute filters." }));
     }
     layer = await this.mapController.loadLayer(uid, { allowTruncated: true });
     const fields = (layer.fields ?? []).filter((field) => field.name && !/geometry|blob|raster/i.test(field.type || ""));
-    if (!fields.length) throw new Error("This layer does not expose fields that can be filtered.");
+    if (!fields.length) throw new Error(t("data:filter.noFields", { defaultValue: "This layer does not expose fields that can be filtered." }));
     // Conditions are remembered per layer, so reopening the dialog shows the filter as built.
     this.filterConditions ??= new Map();
     const saved = this.filterConditions.get(uid);
     const savedMatches = saved && saved.expression === (layer.where || null);
     let builder = null;
     this.openDialog({
-      eyebrow: "Map layer filter",
-      title: `Filter ${layer.title || "layer"}`,
-      content: `<p class="form-note">Filter changes which features appear on the map and in the attribute table. Query data explores a separate analysis dataset and does not change this map filter.</p><div data-layer-filter-builder></div>${layer.where ? `<p class="form-note"><strong>Current filter:</strong> <code>${escapeHtml(layer.where)}</code></p>` : ''}`,
+      eyebrow: t("data:filter.eyebrow", { defaultValue: "Map layer filter" }),
+      title: t("data:filter.title", { defaultValue: "Filter {{name}}", name: layer.title || t("projects:share.layer", { defaultValue: "Layer" }) }),
+      content: `<p class="form-note" data-i18n="data:filter.help">Filter changes which features appear on the map and in the attribute table. Query data explores a separate analysis dataset and does not change this map filter.</p><div data-layer-filter-builder></div>${layer.where ? `<p class="form-note"><strong data-i18n="data:filter.current">Current filter:</strong> <code>${escapeHtml(layer.where)}</code></p>` : ''}`,
       actions: [
-        { label: "Clear filter", handler: async () => {
+        { label: t("data:filter.clear", { defaultValue: "Clear filter" }), handler: async () => {
           try {
             this.mapController.setDefinitionExpression(uid, null);
             const updated = await this.mapController.loadLayer(uid, { allowTruncated: true });
             this.filterConditions.delete(uid);
             this.dialog.close();
-            this.toast(updated?.truncated ? "Filter cleared. The layer exceeds the feature limit; only the first matching features are shown." : "Layer filter cleared.");
+            this.toast(updated?.truncated ? t("data:filter.clearedPartial", { defaultValue: "Filter cleared. The layer exceeds the feature limit; only the first matching features are shown." }) : t("data:filter.cleared", { defaultValue: "Layer filter cleared." }));
           } catch (error) { this.error(error.message); }
         }},
-        { label: "Apply filter", primary: true, handler: async () => {
+        { label: t("data:filter.apply", { defaultValue: "Apply filter" }), primary: true, handler: async () => {
           try {
             const { conditions, logic } = builder;
             const expression = conditionsToWhere(conditions, logic, fields);
-            if (!expression) throw new Error("Complete a condition first, or choose Clear filter.");
+            if (!expression) throw new Error(t("data:filter.incomplete", { defaultValue: "Complete a condition first, or choose Clear filter." }));
             this.mapController.setDefinitionExpression(uid, expression);
             const updated = await this.mapController.loadLayer(uid, { allowTruncated: true });
             this.filterConditions.set(uid, { conditions, logic, expression });
             this.dialog.close();
-            this.toast(updated?.truncated ? "Filter applied, but the layer still exceeds the feature limit. Narrow it further to show all matching features." : `Filter applied: ${expression}`);
+            this.toast(updated?.truncated ? t("data:filter.appliedPartial", { defaultValue: "Filter applied, but the layer still exceeds the feature limit. Narrow it further to show all matching features." }) : t("data:filter.applied", { defaultValue: "Filter applied: {{filter}}", filter: expression }));
           } catch (error) { this.error(error.message); }
         }},
       ],
@@ -11517,7 +11537,7 @@ export class UIController {
       content: `<p class="form-note">Everything else on the map loaded. ${issues.length} issue${issues.length === 1 ? "" : "s"}:</p><ul class="spec-issues">${rows}</ul>`,
       actions: [
         { label: "Copy as JSON", handler: async () => { await navigator.clipboard.writeText(JSON.stringify(issues, null, 2)); this.toast("Issues copied."); } },
-        { label: "Close", primary: true, handler: () => this.dialog.close() },
+        { label: t("projects:close", { defaultValue: "Close" }), primary: true, handler: () => this.dialog.close() },
       ],
     });
   }
@@ -11690,7 +11710,7 @@ export class UIController {
       title: note.title || "Shared observation",
       content: `<p>${escapeHtml(note.body).replaceAll("\n", "<br>")}</p><p class="form-note">${escapeHtml(bundle.session?.title || "Field observation")} · ${escapeHtml(note.type)} · ${latitude.toFixed(5)}, ${longitude.toFixed(5)}</p>${reference ? `<p class="form-note">Related dataset: ${escapeHtml(reference.datasetTitle || reference.datasetId || reference.targetId)}${reference.featureId ? ` · feature ${escapeHtml(reference.featureId)}` : ""}. The source is not automatically loaded; it may require access or reconnection.</p>` : ""}<p class="form-note">This is a preview. Importing saves the observation to this device; it does not overwrite conflicting notes.</p>`,
       actions: [
-        { label: "Close", handler: () => this.dialog.close() },
+        { label: t("projects:close", { defaultValue: "Close" }), handler: () => this.dialog.close() },
         { label: "Import observation", primary: true, handler: async (event) => {
           const button = event.currentTarget; button.disabled = true;
           try {

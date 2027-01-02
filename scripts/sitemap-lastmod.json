@@ -56,16 +56,16 @@
     "lastmod": "2026-12-21"
   },
   "/examples/": {
-    "hash": "ad97c2eb8619d23b",
-    "lastmod": "2027-01-01"
+    "hash": "e99b8f0f05654833",
+    "lastmod": "2027-01-02"
   },
   "/examples/data-connections/local-postgis/": {
     "hash": "6481f0b8b8f017f3",
     "lastmod": "2026-12-21"
   },
   "/guides/": {
-    "hash": "72d8e2f1719770f6",
-    "lastmod": "2027-01-01"
+    "hash": "78b22a8d7e459018",
+    "lastmod": "2027-01-02"
   },
   "/examples/ai/trip-tour/": {
     "hash": "49ebbe41f223daca",
@@ -156,32 +156,32 @@
     "lastmod": "2026-12-27"
   },
   "/online-gis/": {
-    "hash": "5b542e3e469bbf73",
-    "lastmod": "2027-01-01"
+    "hash": "d8ee800ec2876e5c",
+    "lastmod": "2027-01-02"
   },
   "/interactive-map-maker/": {
-    "hash": "4c8250bcb16bacd9",
-    "lastmod": "2027-01-01"
+    "hash": "569683676666755b",
+    "lastmod": "2027-01-02"
   },
   "/animated-map-maker/": {
-    "hash": "39435a99d41a630f",
-    "lastmod": "2027-01-01"
+    "hash": "736fd6cdb88bbd2a",
+    "lastmod": "2027-01-02"
   },
   "/ai-map-generator/": {
-    "hash": "d3f7bcb8ad9dbc7f",
-    "lastmod": "2027-01-01"
+    "hash": "375c09e5061de1a3",
+    "lastmod": "2027-01-02"
   },
   "/share-embed-gis-map/": {
     "hash": "8da7e892dcc69013",
     "lastmod": "2026-12-21"
   },
   "/arcgis-rest-service-viewer/": {
-    "hash": "ebeeb5ef9015a4e6",
-    "lastmod": "2027-01-01"
+    "hash": "4a50f7be08fff572",
+    "lastmod": "2027-01-02"
   },
   "/arcgis-feature-service-viewer/": {
-    "hash": "1ffbc06ea0a80641",
-    "lastmod": "2027-01-01"
+    "hash": "45a9663aa6f4cade",
+    "lastmod": "2027-01-02"
   },
   "/ai-arcgis-map-generator/": {
     "hash": "20f12dcfce8d8451",
@@ -192,12 +192,12 @@
     "lastmod": "2026-12-21"
   },
   "/geojson-viewer/": {
-    "hash": "a6f33a1795b65dfa",
-    "lastmod": "2027-01-01"
+    "hash": "e68c6fd9a78fe68e",
+    "lastmod": "2027-01-02"
   },
   "/3d-gis-viewer/": {
-    "hash": "a6e313c3ffe1b4a8",
-    "lastmod": "2027-01-01"
+    "hash": "7f83dc74e219a7af",
+    "lastmod": "2027-01-02"
   },
   "/guides/interactive-map/": {
     "hash": "60d9cf7be4f19266",
@@ -220,8 +220,8 @@
     "lastmod": "2026-12-21"
   },
   "/guides/languages/": {
-    "hash": "1bb46d0ec035e521",
-    "lastmod": "2027-01-01"
+    "hash": "51cf914ef9db195f",
+    "lastmod": "2027-01-02"
   },
   "/guides/ai-agents/": {
     "hash": "88f1a7493f71c708",
@@ -232,16 +232,16 @@
     "lastmod": "2026-12-21"
   },
   "/chatgpt-map-generator/": {
-    "hash": "1fd54140102674c8",
-    "lastmod": "2027-01-01"
+    "hash": "36090363e5c4d9b2",
+    "lastmod": "2027-01-02"
   },
   "/claude-map-generator/": {
     "hash": "0a4e3c6d45cb099d",
     "lastmod": "2026-12-21"
   },
   "/ai-gis/": {
-    "hash": "666e19b56e558c27",
-    "lastmod": "2027-01-01"
+    "hash": "8df898a9d79ece63",
+    "lastmod": "2027-01-02"
   },
   "/ai-dashboard-map-generator/": {
     "hash": "e2b776229e592bc4",
@@ -256,12 +256,12 @@
     "lastmod": "2026-12-21"
   },
   "/online-lidar-viewer/": {
-    "hash": "0fdb749c6c091273",
-    "lastmod": "2027-01-01"
+    "hash": "197ab1e6144ddb49",
+    "lastmod": "2027-01-02"
   },
   "/ai-story-map-generator/": {
-    "hash": "72da79fa44dcc7d0",
-    "lastmod": "2027-01-01"
+    "hash": "c6d7feda6c1d39a2",
+    "lastmod": "2027-01-02"
   },
   "/guides/course/": {
     "hash": "78a51778f916ad34",
@@ -308,104 +308,156 @@
     "lastmod": "2026-12-21"
   },
   "/es/creador-de-mapas-interactivos/": {
-    "hash": "69704ab954e7c650",
-    "lastmod": "2027-01-01"
+    "hash": "944bc6e0199a54bc",
+    "lastmod": "2027-01-02"
   },
   "/es/sig-en-linea/": {
-    "hash": "decdb10a8a7bd40b",
-    "lastmod": "2027-01-01"
+    "hash": "679098d298ff4fc1",
+    "lastmod": "2027-01-02"
   },
   "/es/visor-geojson/": {
-    "hash": "8a77e6b83e315401",
-    "lastmod": "2027-01-01"
+    "hash": "31e45308094bf56d",
+    "lastmod": "2027-01-02"
   },
   "/es/visor-featureserver-arcgis/": {
-    "hash": "4fdb506049a7e647",
-    "lastmod": "2027-01-01"
+    "hash": "8ed693e3d6285d7c",
+    "lastmod": "2027-01-02"
   },
   "/es/visor-servicios-arcgis-rest/": {
-    "hash": "00ed60efa05f461f",
-    "lastmod": "2027-01-01"
+    "hash": "21560638c300eeaf",
+    "lastmod": "2027-01-02"
   },
   "/es/visor-sig-3d/": {
-    "hash": "d0f359a95f565f19",
-    "lastmod": "2027-01-01"
+    "hash": "ee71efc50be421ca",
+    "lastmod": "2027-01-02"
   },
   "/es/creador-de-mapas-animados/": {
-    "hash": "97726aa429d5ee56",
-    "lastmod": "2027-01-01"
+    "hash": "c56d089b5c057054",
+    "lastmod": "2027-01-02"
   },
   "/es/visor-lidar-en-linea/": {
-    "hash": "ccf0c46469da0dff",
-    "lastmod": "2027-01-01"
+    "hash": "9163ad29853bf1f5",
+    "lastmod": "2027-01-02"
   },
   "/es/generador-de-mapas-con-ia/": {
-    "hash": "5ab59d21deba9ddd",
-    "lastmod": "2027-01-01"
+    "hash": "948063ba8792934c",
+    "lastmod": "2027-01-02"
   },
   "/es/mapas-interactivos-con-chatgpt/": {
-    "hash": "f3fbafefd1cb629e",
-    "lastmod": "2027-01-01"
+    "hash": "6459a31f831b5271",
+    "lastmod": "2027-01-02"
   },
   "/es/sig-con-ia/": {
-    "hash": "ab9707e4bd45857a",
-    "lastmod": "2027-01-01"
+    "hash": "156d71490cadcfe2",
+    "lastmod": "2027-01-02"
   },
   "/es/mapa-narrativo-con-ia/": {
-    "hash": "a862260221db0acd",
-    "lastmod": "2027-01-01"
+    "hash": "ae5b3113a96b05ed",
+    "lastmod": "2027-01-02"
   },
   "/pt-br/": {
     "hash": "049d3585ee348715",
     "lastmod": "2027-01-01"
   },
   "/pt-br/criador-de-mapas-interativos/": {
-    "hash": "956b23d050563f8a",
-    "lastmod": "2027-01-01"
+    "hash": "dc1527558a8ca1b0",
+    "lastmod": "2027-01-02"
   },
   "/pt-br/sig-online/": {
-    "hash": "ec77dbc5ed6719a4",
-    "lastmod": "2027-01-01"
+    "hash": "59fcc98516d08b28",
+    "lastmod": "2027-01-02"
   },
   "/pt-br/visualizador-geojson/": {
-    "hash": "506949d48f070bc3",
-    "lastmod": "2027-01-01"
+    "hash": "21fa17bf8f6dccd7",
+    "lastmod": "2027-01-02"
   },
   "/pt-br/visualizador-featureserver-arcgis/": {
-    "hash": "ada4390c1d28a687",
-    "lastmod": "2027-01-01"
+    "hash": "9f93316134cea683",
+    "lastmod": "2027-01-02"
   },
   "/pt-br/visualizador-servicos-arcgis-rest/": {
-    "hash": "8f7e6916f1971eeb",
-    "lastmod": "2027-01-01"
+    "hash": "fc2f1adf310ff436",
+    "lastmod": "2027-01-02"
   },
   "/pt-br/visualizador-sig-3d/": {
-    "hash": "72bd16ef9dee752a",
-    "lastmod": "2027-01-01"
+    "hash": "2a968f372cf41c69",
+    "lastmod": "2027-01-02"
   },
   "/pt-br/criador-de-mapas-animados/": {
-    "hash": "b30b140e01b2bbe5",
-    "lastmod": "2027-01-01"
+    "hash": "5956f4fd4df527ac",
+    "lastmod": "2027-01-02"
   },
   "/pt-br/visualizador-lidar-online/": {
-    "hash": "58accf0dd7f8598d",
-    "lastmod": "2027-01-01"
+    "hash": "c589d38faf2c7c60",
+    "lastmod": "2027-01-02"
   },
   "/pt-br/gerador-de-mapas-com-ia/": {
-    "hash": "96e7a6d3c9ea04ba",
-    "lastmod": "2027-01-01"
+    "hash": "7ec526ef2d48aade",
+    "lastmod": "2027-01-02"
   },
   "/pt-br/mapas-interativos-com-chatgpt/": {
-    "hash": "beb0450a154066bb",
-    "lastmod": "2027-01-01"
+    "hash": "73a939d8252b7bde",
+    "lastmod": "2027-01-02"
   },
   "/pt-br/sig-com-ia/": {
-    "hash": "2d4482b30d71a1d7",
-    "lastmod": "2027-01-01"
+    "hash": "39398af204f7cbdf",
+    "lastmod": "2027-01-02"
   },
   "/pt-br/mapa-narrativo-com-ia/": {
-    "hash": "4e008e829dff3239",
-    "lastmod": "2027-01-01"
+    "hash": "cf3ac3209a4fbf13",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/": {
+    "hash": "d2172ab8a03e2a28",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/createur-de-cartes-interactives/": {
+    "hash": "4012de3eff73c866",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/sig-en-ligne/": {
+    "hash": "7190ea2f233877a1",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/visionneuse-geojson/": {
+    "hash": "bd24627036824d50",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/visionneuse-featureserver-arcgis/": {
+    "hash": "68381fa16fbc79c7",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/visionneuse-services-arcgis-rest/": {
+    "hash": "19f08b6f7179d4d0",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/visionneuse-sig-3d/": {
+    "hash": "c5fdf3ead8f1a026",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/createur-de-cartes-animees/": {
+    "hash": "fc887ed491ebe34a",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/visionneuse-lidar-en-ligne/": {
+    "hash": "6dfdcb37cee9dd7d",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/generateur-de-cartes-avec-ia/": {
+    "hash": "e477151ad2bd3555",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/cartes-interactives-avec-chatgpt/": {
+    "hash": "49d2225276f411d0",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/sig-avec-ia/": {
+    "hash": "e480d85fcc702efd",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/carte-narrative-avec-ia/": {
+    "hash": "83894184d54bc1ac",
+    "lastmod": "2027-01-02"
   },
   "/examples/ai/": {
     "hash": "126b47ae3da055f4",

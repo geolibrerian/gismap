@@ -1,0 +1,40 @@
+{
+  "nav": {
+    "appMenu": "Menu de l’application",
+    "bookmarks": "Signets",
+    "briefing": "Briefing",
+    "data": "Données",
+    "discover": "Découvrir",
+    "discoverTitle": "Ouvrir le guide de découverte de GISMap Online, sur une page séparée",
+    "draw": "Dessin",
+    "field": "Terrain",
+    "intel": "Infos",
+    "layers": "Couches",
+    "map": "Carte",
+    "mapTools": "Outils de carte",
+    "menu": "Menu",
+    "modes": "Modes",
+    "more": "Plus",
+    "moreWorkflows": "Autres parcours",
+    "openField": "Ouvrir le mode Terrain",
+    "places": "Lieux",
+    "project": "Projet",
+    "tools": "Outils",
+    "tours": "Visites",
+    "workflows": "Parcours mobiles"
+  },
+  "welcome": {
+    "about": "À propos de GISMap Online",
+    "actions": "Pour commencer",
+    "ai": "Créer avec l’IA",
+    "catalog": "Ouvrir le catalogue de départ",
+    "close": "Fermer l’introduction",
+    "connect": "Connecter votre IA",
+    "examples": "Explorer les exemples",
+    "eyebrow": "Bienvenue dans",
+    "headline": "Commencez par une carte, pas par un manuel.",
+    "intro": "Créez des cartes interactives et des briefings cartographiques dans votre navigateur. Ouvrez des services ArcGIS publics, du GeoJSON ou des fichiers locaux, donnez du style à vos données et partagez un lien vers une carte publique, sans compte GISMap Online ni installation.",
+    "learn": "Apprendre GISMap Online",
+    "start": "Commencer une carte"
+  }
+}

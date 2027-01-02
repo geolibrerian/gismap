@@ -6,6 +6,7 @@
 // (js/charting-tools.js), so they save with the project and can be edited by hand.
 // Pure apart from the tool handlers, which reach the app through `host`.
 
+import { formatLocale, t } from "./i18n/index.js?v=0.128.0-windows";
 import { createAssistantTools, findLayer, textToolInstructions } from "./map-assistant.js?v=0.121.0-skin-name";
 import { AGGREGATIONS, CHART_PALETTES, CHART_PANEL_PLACEMENTS, CHART_SORTS, CHART_THEMES, CHART_TYPES, chartFields, chartSummary, displayChartRows, recommendCharts } from "./charting-tools.js?v=0.122.0-movement";
 import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.110.0-skins";
@@ -266,38 +267,42 @@ export function createChartsTools(host) {
 /** What a Charts tool call did, in a few words. */
 export function describeChartsToolCall(call, result, ok) {
   const args = call.arguments || {};
-  if (!ok) return `${call.name.replaceAll("_", " ")} failed: ${result?.error || "error"}`;
+  if (!ok) return t("assistant:did.failed", { defaultValue: "{{action}} failed: {{error}}", action: call.name.replaceAll("_", " "), error: result?.error || "error" });
+  const layer = () => t("assistant:aLayer", { defaultValue: "a layer" });
   switch (call.name) {
-    case "get_map_state": return "Read the map";
-    case "chart_fields": return `Read ${result?.title || "the layer"}'s chart fields`;
-    case "describe_layer": return `Read ${result?.title || args.layer}'s metadata`;
-    case "summarize_field": return `Summarized ${args.field}`;
-    case "create_chart": return `${result?.preview ? "Previewed" : "Made"} “${result?.chart?.title || "a chart"}” (${result?.chart?.type || args.type}, ${Number(result?.records ?? 0).toLocaleString()} records)`;
-    case "list_charts": return `Listed charts (${Array.isArray(result) ? result.length : 0})`;
-    case "update_chart": return `Updated “${result?.chart?.title || args.chart}”`;
-    case "remove_chart": return `Removed “${result?.removed || args.chart}”`;
-    case "create_instant_dashboard": return `Made the dashboard “${result?.dashboard || "dashboard"}”`;
+    case "get_map_state": return t("assistant:did.readMap", { defaultValue: "Read the map" });
+    case "chart_fields": return t("assistant:did.chartFields", { defaultValue: "Read the chart fields of {{name}}", name: result?.title || layer() });
+    case "describe_layer": return t("assistant:did.metadata", { defaultValue: "Read the metadata of {{name}}", name: result?.title || args.layer });
+    case "summarize_field": return t("assistant:did.summarized", { defaultValue: "Summarized {{name}}", name: args.field });
+    case "create_chart": {
+      const values = { name: result?.chart?.title || result?.chart?.type || args.type, records: Number(result?.records ?? 0).toLocaleString(formatLocale()) };
+      return result?.preview ? t("assistant:did.previewedChart", { defaultValue: "Previewed the chart “{{name}}” (records: {{records}})", ...values }) : t("assistant:did.madeChart", { defaultValue: "Made the chart “{{name}}” (records: {{records}})", ...values });
+    }
+    case "list_charts": return t("assistant:did.listedCharts", { defaultValue: "Listed charts ({{found}})", found: Array.isArray(result) ? result.length : 0 });
+    case "update_chart": return t("assistant:did.updated", { defaultValue: "Updated {{name}}", name: result?.chart?.title || args.chart });
+    case "remove_chart": return t("assistant:did.removed", { defaultValue: "Removed {{name}}", name: result?.removed || args.chart });
+    case "create_instant_dashboard": return t("assistant:did.madeDashboard", { defaultValue: "Made the dashboard “{{name}}”", name: result?.dashboard || "✓" });
     default: return null;
   }
 }
 
 const STARTERS = [
-  { label: "Chart the main layer for me", prompt: "Look at the main layer on the map and make the chart that best shows what it's about." },
-  { label: "Top 10 categories by a value", prompt: "Make a bar chart of the top 10 categories of the main layer by its most important numeric field." },
-  { label: "How is a value distributed?", prompt: "Show the distribution of the main layer's most important numeric field as a histogram." },
-  { label: "Build a dashboard", prompt: "Build an instant dashboard for the main layer on the map." },
+  { get label() { return t("assistant:charts.start1", { defaultValue: "Chart the main layer for me" }); }, get prompt() { return t("assistant:charts.ask1", { defaultValue: "Look at the main layer on the map and make the chart that best shows what it's about." }); } },
+  { get label() { return t("assistant:charts.start2", { defaultValue: "Top 10 categories by a value" }); }, get prompt() { return t("assistant:charts.ask2", { defaultValue: "Make a bar chart of the top 10 categories of the main layer by its most important numeric field." }); } },
+  { get label() { return t("assistant:charts.start3", { defaultValue: "How is a value distributed?" }); }, get prompt() { return t("assistant:charts.ask3", { defaultValue: "Show the distribution of the main layer's most important numeric field as a histogram." }); } },
+  { get label() { return t("assistant:charts.start4", { defaultValue: "Build a dashboard" }); }, get prompt() { return t("assistant:charts.ask4", { defaultValue: "Build an instant dashboard for the main layer on the map." }); } },
 ];
 
 /** The panel profile (js/assistant-panel.js) for the Charts assistant. */
 export const CHARTS_ASSISTANT_PROFILE = Object.freeze({
   id: "charts-assistant",
-  name: "Charts assistant",
-  heading: "Describe the chart you want",
-  intro: "Say what you want to see, such as “sales by state as a bar chart”, and the assistant picks the fields, builds the chart beside the map and links it to the map. It uses the AI model you connect: Ollama on your computer, or OpenAI, Anthropic or another provider with your own key.",
-  empty: "Describe a chart in plain words. The assistant reads your layer's fields, builds a linked chart beside the map, and tells you what it shows. Ask for changes the same way.",
-  placeholder: "Describe a chart, or a change to one…",
+  get name() { return t("assistant:charts.name", { defaultValue: "Charts assistant" }); },
+  get heading() { return t("assistant:charts.heading", { defaultValue: "Describe the chart you want" }); },
+  get intro() { return t("assistant:charts.intro", { defaultValue: "Say what you want to see, such as “sales by state as a bar chart”, and the assistant picks the fields, builds the chart beside the map and links it to the map. It uses the AI model you connect: Ollama on your computer, or OpenAI, Anthropic or another provider with your own key." }); },
+  get empty() { return t("assistant:charts.empty", { defaultValue: "Describe a chart in plain words. The assistant reads your layer's fields, builds a linked chart beside the map, and tells you what it shows. Ask for changes the same way." }); },
+  get placeholder() { return t("assistant:charts.placeholder", { defaultValue: "Describe a chart, or a change to one…" }); },
   starters: STARTERS,
-  note: (provider) => `Your messages, the map's layers and chart figures computed from your data go to ${provider}.`,
+  note: (provider) => t("assistant:charts.note", { defaultValue: "Your messages, the map's layers and chart figures computed from your data go to {{provider}}.", provider }),
   actions: "chart steps",
   tools: () => CHART_ASSISTANT_TOOLS,
   // `state` here is { map, charts } (see the UI's Charts assistant).

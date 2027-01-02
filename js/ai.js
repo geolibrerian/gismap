@@ -1,3 +1,4 @@
+import { t } from "./i18n/index.js?v=0.128.0-windows";
 import { fromProviderResponse, toProviderRequest } from "./map-assistant.js?v=0.121.0-skin-name";
 
 const CONFIG_KEY = "gismap-online:ai-config:v2";
@@ -138,10 +139,10 @@ export class AIController {
       model: (config.model || defaults.model).trim(),
     };
     this.token = config.token?.trim() || "";
-    if (!this.config.endpoint) throw new Error("An AI endpoint URL is required.");
-    if (!this.config.model) throw new Error("An AI model is required.");
+    if (!this.config.endpoint) throw new Error(t("ai:error.endpoint", { defaultValue: "An AI endpoint URL is required." }));
+    if (!this.config.model) throw new Error(t("ai:error.model", { defaultValue: "An AI model is required." }));
     if (provider !== "ollama" && !this.token) {
-      throw new Error("An API token is required for this online provider.");
+      throw new Error(t("ai:error.token", { defaultValue: "An API token is required for this online provider." }));
     }
     localStorage.setItem(CONFIG_KEY, JSON.stringify(this.config));
     this.events.publish("ai:configured", { config: { ...this.config } });
@@ -152,7 +153,7 @@ export class AIController {
     const model = (config?.model || "").trim();
     const provider = config?.provider || "ollama";
     if (provider === "openai") {
-      if (!config?.token?.trim()) throw new Error("Enter an OpenAI API token to test the connection.");
+      if (!config?.token?.trim()) throw new Error(t("ai:error.openaiToken", { defaultValue: "Enter an OpenAI API token to test the connection." }));
       const response = await fetch(`${endpoint}/models/${encodeURIComponent(model)}`, {
         headers: { Authorization: `Bearer ${config.token.trim()}` },
       });
@@ -160,19 +161,19 @@ export class AIController {
       return { endpoint, model };
     }
     if (provider !== "ollama") {
-      throw new Error("Connection testing is available for Ollama and OpenAI. Other providers are checked when you send an insight request.");
+      throw new Error(t("ai:error.noTest", { defaultValue: "Connection testing is available for Ollama and OpenAI. Other providers are checked when you send an insight request." }));
     }
     const response = await this.#fetchOllama(`${endpoint}/api/tags`, {}, endpoint);
-    if (!response.ok) throw new Error(`Ollama returned ${response.status} while listing models.`);
+    if (!response.ok) throw new Error(t("ai:error.list", { defaultValue: "Ollama returned {{status}} while listing models.", status: response.status }));
     const payload = await response.json();
     const models = (payload.models ?? []).map((item) => item.name || item.model).filter(Boolean);
     if (model && !models.includes(model)) {
       const suggestion = models.find((name) => name === model || name.startsWith(`${model}:`));
-      const installed = models.length ? models.join(", ") : "none reported";
+      const installed = models.length ? models.join(", ") : t("ai:error.noModels", { defaultValue: "none reported" });
       throw new Error(
         suggestion
-          ? `Connected to Ollama, but use the exact model tag “${suggestion}”.`
-          : `Connected to Ollama, but “${model}” is not installed. Installed models: ${installed}.`,
+          ? t("ai:error.exactTag", { defaultValue: "Connected to Ollama, but use the exact model tag “{{model}}”.", model: suggestion })
+          : t("ai:error.notInstalled", { defaultValue: "Connected to Ollama, but “{{model}}” is not installed. Installed models: {{installed}}.", model, installed }),
       );
     }
     return { endpoint, models };

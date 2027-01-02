@@ -1,0 +1,47 @@
+{
+  "eyebrow": "Conexão de IA",
+  "title": "Configurar o provedor de IA",
+  "provider": "Provedor",
+  "local": "Ollama (local)",
+  "compatible": "Endpoint compatível com a OpenAI",
+  "endpoint": "Endpoint",
+  "model": "Modelo",
+  "token": "Token de API",
+  "tokenHint": "somente provedores online",
+  "hint": {
+    "ollama": "Use a tag completa do Ollama, com o sufixo, como `:27b`.",
+    "openai": "Digite o identificador de um modelo da API da OpenAI disponível para esta chave de API. A OpenAI usa a Responses API.",
+    "bedrock": "Digite um ID de modelo ou de perfil de inferência do Bedrock (com prefixo `us.` ou `global.`, por exemplo) habilitado nesta região. Coloque sua região no endpoint e cole uma chave de API do Bedrock como token.",
+    "other": "Digite o identificador de modelo aceito por este provedor."
+  },
+  "ollama": {
+    "title": "Acesso do navegador ao Ollama no macOS (uma única vez)",
+    "run": "O Ollama precisa permitir exatamente a origem deste site. Execute isto no Terminal:",
+    "restart": "Depois, encerre o Ollama por completo pelo ícone na barra de menus, abra-o de novo e escolha **Testar a conexão**.",
+    "scope": "Limitar a permissão a {{site}} é mais seguro do que usar `*`. A API local do Ollama não tem autenticação."
+  },
+  "privacy": "O provedor, o endpoint e o modelo podem ser lembrados neste dispositivo. Os tokens de API ficam somente na memória da página e nunca são salvos nem exportados; digite-os de novo depois de recarregar. Usar chaves diretamente no navegador só é adequado para testes pessoais. Para um serviço público pago, use um proxy controlado.",
+  "guide": "Ler o guia de conexão de IA (em inglês) ↗",
+  "disable": "Desativar a IA",
+  "test": "Testar a conexão",
+  "use": "Usar nesta aba",
+  "checking": "Verificando…",
+  "checkingOllama": "Verificando o Ollama e os modelos instalados…",
+  "checkingProvider": "Verificando as credenciais do provedor e o acesso ao modelo…",
+  "foundModels_one": "Conectado. {{count}} modelo instalado encontrado.",
+  "foundModels_other": "Conectado. {{count}} modelos instalados encontrados.",
+  "modelAvailable": "Conectado. {{model}} está disponível para esta chave de API.",
+  "enabled": "IA ativada nesta aba.",
+  "disabled": "IA desativada.",
+  "error": {
+    "endpoint": "É necessária a URL de um endpoint de IA.",
+    "model": "É necessário um modelo de IA.",
+    "token": "Este provedor online precisa de um token de API.",
+    "openaiToken": "Digite um token de API da OpenAI para testar a conexão.",
+    "noTest": "O teste de conexão está disponível para o Ollama e a OpenAI. Os outros provedores são verificados quando você envia uma consulta.",
+    "list": "O Ollama retornou {{status}} ao listar os modelos.",
+    "exactTag": "Conectado ao Ollama, mas use a tag exata do modelo: “{{model}}”.",
+    "notInstalled": "Conectado ao Ollama, mas “{{model}}” não está instalado. Modelos instalados: {{installed}}.",
+    "noModels": "nenhum"
+  }
+}

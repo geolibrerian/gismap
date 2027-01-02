@@ -1,5 +1,5 @@
 // The side panels' names, and the text of the menu items that show and hide them.
-import { t } from "./i18n/index.js?v=0.124.0-main-screen";
+import { t } from "./i18n/index.js?v=0.128.0-windows";
 
 export const DOCKABLE_PANELS = Object.freeze({ places: "Places", bookmarks: "Bookmarks", draw: "Draw", intelligence: "Intelligence", layers: "Layers", observations: "Notes & Tasks" });
 // The panels' own headings, so a menu item names a panel as its heading does.
