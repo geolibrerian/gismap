@@ -3,9 +3,9 @@
 // ({ field, op, value, value2 }) and Match all/any; js/briefing-conditions.js
 // turns them into filters and js/filter-sql.js into a where clause.
 import { fieldKind } from "./presentation-query.js?v=0.30.0";
-import { conditionComplete, conditionKind, conditionLabel, defaultOperator, operatorsFor } from "./briefing-conditions.js?v=0.131.0-discover-language";
-import { operatorText } from "./briefing-text.js?v=0.131.0-discover-language";
-import { formatLocale, t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { conditionComplete, conditionKind, conditionLabel, defaultOperator, operatorsFor } from "./briefing-conditions.js?v=0.132.0-places-briefing";
+import { operatorText } from "./briefing-text.js?v=0.132.0-places-briefing";
+import { formatLocale, t } from "./i18n/index.js?v=0.132.0-places-briefing";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const NO_VALUE = new Set(["is_null", "is_not_null"]);

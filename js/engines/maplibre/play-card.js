@@ -1,6 +1,6 @@
 // The small player on the map for a 3D data view that moves (js/view3d-play.js):
 // play or pause, the step now shown, and a slider to any step. A MapLibre control.
-import { playLabel } from "../../view3d-play.js?v=0.131.0-discover-language";
+import { playLabel } from "../../view3d-play.js?v=0.132.0-places-briefing";
 
 export class PlayCard {
   constructor({ title, labels, onToggle, onSeek }) { Object.assign(this, { title, labels, onToggle, onSeek }); }

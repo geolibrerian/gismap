@@ -1,5 +1,5 @@
 import { limitError } from "./memory-budget.js?v=0.105.0-select";
-import { DATA_LIMITS } from "./source-provider.js?v=0.131.0-discover-language";
+import { DATA_LIMITS } from "./source-provider.js?v=0.132.0-places-briefing";
 
 /** Small-output fallback: encoded Blob chunks, never a second feature collection. */
 export class GeoJSONWriter {

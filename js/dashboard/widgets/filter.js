@@ -1,4 +1,4 @@
-import { createLoader, escapeHtml } from "./common.js?v=0.131.0-discover-language";
+import { createLoader, escapeHtml } from "./common.js?v=0.132.0-places-briefing";
 
 export function mount(initial) {
   const load = createLoader();

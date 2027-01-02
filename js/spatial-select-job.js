@@ -1,10 +1,10 @@
 // Select by location against a large service: the service narrows its features to the
 // overlay's area, a worker tests each page exactly, and matches are written before the
 // next page is asked for. Neither the layer nor the candidates are held as a whole.
-import { formatLocale, t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { formatLocale, t } from "./i18n/index.js?v=0.132.0-places-briefing";
 import { DecodedLedger, estimateDecodedBytes, limitError } from "./data/memory-budget.js?v=0.105.0-select";
-import { candidateEnvelope, checkOverlayBounds, envelopeGuard, geometryBounds, wholeInstead } from "./data/select-plan.js?v=0.131.0-discover-language";
-import { DATA_LIMITS, openSource } from "./data/source-provider.js?v=0.131.0-discover-language";
+import { candidateEnvelope, checkOverlayBounds, envelopeGuard, geometryBounds, wholeInstead } from "./data/select-plan.js?v=0.132.0-places-briefing";
+import { DATA_LIMITS, openSource } from "./data/source-provider.js?v=0.132.0-places-briefing";
 import { RESPONSE_TOO_LARGE } from "./engines/maplibre/arcgis-service.js?v=0.105.0-select";
 import { family } from "./spatial-predicate.js?v=0.105.0-select";
 import { BoxIndex, SelectSession } from "./spatial-select-session.js?v=0.105.0-select";

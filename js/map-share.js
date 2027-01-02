@@ -2,14 +2,14 @@
 // rebuild the view travels in the URL fragment (never sent to a server):
 // layers with their styles and filters, basemap, skin, camera and, for a
 // briefing, its slides. Small enough links also fit in a QR code.
-import { normalizeLayerEffect } from "./cinematic/cinematic-effects.js?v=0.131.0-discover-language";
-import { normalizeView3d } from "./view3d.js?v=0.131.0-discover-language";
+import { normalizeLayerEffect } from "./cinematic/cinematic-effects.js?v=0.132.0-places-briefing";
+import { normalizeView3d } from "./view3d.js?v=0.132.0-places-briefing";
 import { decodePayload, encodePayload } from "./link-codec.js?v=0.21.0";
-import { normalizeBriefing } from "./briefing-document.js?v=0.131.0-discover-language";
+import { normalizeBriefing } from "./briefing-document.js?v=0.132.0-places-briefing";
 import { SHARE_BASEMAPS, SHARE_LAYER_TYPES, sanitizeSharedResourceUrl } from "./share.js?v=0.121.0-skin-name";
 import { normalizeSkin } from "./skin-catalog.js?v=0.110.0-skins";
-import { decodeBriefing } from "./briefing-share.js?v=0.131.0-discover-language";
-import { normalizeTextBoxes } from "./text-boxes.js?v=0.131.0-discover-language";
+import { decodeBriefing } from "./briefing-share.js?v=0.132.0-places-briefing";
+import { normalizeTextBoxes } from "./text-boxes.js?v=0.132.0-places-briefing";
 
 const MAX_TEXT_BOXES = 50;
 
@@ -31,6 +31,37 @@ const MAX_SELECTION = 300;
 const KINDS = new Set(["map", "briefing", "dashboard"]);
 /** A packed dashboard (js/dashboard/share.js) larger than this is not one the studio made. */
 const MAX_DASHBOARD = 400000;
+
+/** The slide at the end of a readable map link. JSON never ends this way, so text holding "&slide=" is safe. */
+const TRAILING_SLIDE = /&slide=[^&"{}]*$/;
+const JSON_MAP = /(?:^|&)map=(?=json(?::|%3A))/i;
+
+/**
+ * A fragment (without "#") that points at a slide, or at none. The rest is kept
+ * as written: URLSearchParams would turn a readable `map=json:` link's spaces
+ * into "+", and could split its text at an "&".
+ */
+export function hashWithSlide(hash, slideId) {
+  const raw = String(hash || "").replace(/^#/, "");
+  const kept = JSON_MAP.test(raw)
+    ? raw.replace(/^slide=[^&]*&/, "").replace(TRAILING_SLIDE, "")
+    : raw.split("&").filter((part) => part && !part.startsWith("slide=")).join("&");
+  return [kept, slideId ? `slide=${encodeURIComponent(slideId)}` : ""].filter(Boolean).join("&");
+}
+
+/**
+ * The JSON text in a readable payload, and its length for the limit. `json:` is
+ * as written, so a "+" is a plus sign. `json%3A` is what the briefing player used
+ * to leave in the address (form encoding): there "+" is a space, and the length
+ * is the decoded one, because the encoding made it longer.
+ */
+export function readJsonPayload(payload) {
+  const formEncoded = /^json%3A/i.test(payload);
+  const body = payload.replace(/^json(?::|%3A)/i, "");
+  let json = body;
+  try { json = decodeURIComponent(formEncoded ? body.replace(/\+/g, "%20") : body); } catch { /* Partly encoded: read it as it is. */ }
+  return { json, length: formEncoded ? json.length : body.length };
+}
 
 const text = (value, max = 160) => String(value ?? "").trim().slice(0, max);
 
@@ -223,11 +254,10 @@ export async function readShareLocation(location, { fetchJson = (url) => fetch(u
     // Read the raw fragment rather than the parsed parameter: hand-written JSON may
     // hold "&" or "+" that query-string parsing would split or turn into spaces.
     const raw = String(location.hash || "").replace(/^#/, "");
-    let body = raw.slice(raw.search(/(?:^|&)map=json:/i)).replace(/^&?map=json:/i, "").replace(/&slide=[^&]*$/, "");
-    if (body.length > MAP_SPEC_JSON_LIMIT) throw new Error(`This json: map link is longer than ${MAP_SPEC_JSON_LIMIT.toLocaleString("en-US")} characters; use the compressed #map= form or ?spec=.`);
-    try { body = decodeURIComponent(body); } catch { /* Partly encoded: parse as it is. */ }
+    const { json, length } = readJsonPayload(raw.slice(raw.search(JSON_MAP)).replace(JSON_MAP, "").replace(TRAILING_SLIDE, ""));
+    if (length > MAP_SPEC_JSON_LIMIT) throw new Error(`This json: map link is longer than ${MAP_SPEC_JSON_LIMIT.toLocaleString("en-US")} characters; use the compressed #map= form or ?spec=.`);
     try {
-      return { kind: "map-spec", spec: JSON.parse(body), slide };
+      return { kind: "map-spec", spec: JSON.parse(json), slide };
     } catch (error) {
       throw new Error(`The json: map link is not valid JSON (${error.message}). URI-encode the JSON (encodeURIComponent) and check its quotes and brackets.`);
     }

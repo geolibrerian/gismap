@@ -1,4 +1,4 @@
-import { formatLocale, t } from "../i18n/index.js?v=0.131.0-discover-language";
+import { formatLocale, t } from "../i18n/index.js?v=0.132.0-places-briefing";
 
 const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 const buttons = (host, list) => {
@@ -54,7 +54,7 @@ export function openWorkingDialog(ui, { uid, scope = "selected", where } = {}) {
         { label: t("spatial:save", { defaultValue: "Save as GeoJSON" }), handler: () => saveWorkingFile(map, added) },
         { label: t("spatial:table", { defaultValue: "Table" }), handler: () => { close(); ui.events.publish("table:open", { uid: added }); } },
         { label: t("spatial:temp.use", { defaultValue: "Use in analysis" }), handler: async () => {
-          const { openSpatialAnalysis } = await import("../spatial-analysis-panel.js?v=0.131.0-discover-language");
+          const { openSpatialAnalysis } = await import("../spatial-analysis-panel.js?v=0.132.0-places-briefing");
           openSpatialAnalysis(ui, globalThis.gisMapOnline.analysis, { input: added });
         } },
         { label: t("labels:done", { defaultValue: "Done" }), primary: true, handler: close },

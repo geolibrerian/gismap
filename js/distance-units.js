@@ -1,4 +1,4 @@
-import { formatLocale } from "./i18n/index.js?v=0.131.0-discover-language";
+import { formatLocale } from "./i18n/index.js?v=0.132.0-places-briefing";
 
 // Analysis distances are kept in kilometers. A form and the messages it leads to may use another unit.
 export const DISTANCE_UNITS = Object.freeze([

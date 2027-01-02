@@ -3,7 +3,7 @@
 // English, because projects, links, assistants and the API use them. Each name
 // has an entry under "list" in its namespace, keyed by its own English words;
 // tests/i18n-locales.test.mjs checks that every list has all of its entries.
-import { t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { t } from "./i18n/index.js?v=0.132.0-places-briefing";
 
 export const listKey = (english) => `list.${english.toLowerCase().replaceAll("&", "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60).replace(/^-|-$/g, "")}`;
 

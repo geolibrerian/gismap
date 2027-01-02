@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { MAP_SPEC_JSON_LIMIT, createMapSpecLink, decodeMapSpec, encodeMapSpec, mapSpecFromShareParameters, rendererSpecFromParameters, validateMapSpec } from "../js/map-spec.js";
-import { createShareLink, readShareLocation } from "../js/map-share.js";
+import { MAP_SPEC_JSON_LIMIT, createMapSpecLink, decodeMapSpec, encodeMapSpec, mapSpecFromShareParameters, prepareMapVerification, rendererSpecFromParameters, validateMapSpec } from "../js/map-spec.js";
+import { createShareLink, hashWithSlide, readShareLocation } from "../js/map-share.js";
 import { parseShareParameters } from "../js/share.js";
 import { createMapSpecApi } from "../js/map-spec-api.js";
 import { createChartSpec } from "../js/charting-tools.js";
 import { GisMapError } from "../js/gismap-errors.js";
+import { PLACES_BRIEFING_SPEC } from "../scripts/agent-docs.mjs";
 
 const CORN = "https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Corn/FeatureServer/0";
 const CORN_SPEC = {
@@ -61,6 +62,84 @@ test("an invalid spec keeps what can load and says exactly what was dropped", ()
   assert.equal(validateMapSpec({ version: 2, layers: [] }).spec, null);
   assert.deepEqual(validateMapSpec({ layers: [{ url: CORN }], camera: { center: [-93.6, 42], scale: 500000 } }).spec.camera, { center: [-93.6, 42], scale: 500000, heading: 0, tilt: 0 });
   assert.deepEqual(validateMapSpec({ layers: [{ url: CORN }], camera: { fit: "none" } }).spec.camera, { fit: "none" });
+});
+
+test("a briefing of map views needs no layers, as a chatbot wrote it", async () => {
+  // A ChatGPT link (January 2027): ten slides of camera views and text, and no layers property.
+  const written = JSON.parse(await readFile(new URL("./fixtures/california-places-briefing.json", import.meta.url), "utf8"));
+  assert.equal("layers" in written, false);
+  const opened = await readShareLocation(at(`https://gismap.online/#map=json:${encodeURIComponent(JSON.stringify(written))}`));
+  const { valid, issues, spec } = validateMapSpec(opened.spec);
+  assert.equal(valid, true);
+  assert.deepEqual(issues, [], "nothing to report, so no dialog opens over the title slide");
+  assert.deepEqual(spec.layers, []);
+  assert.deepEqual(spec.briefing.slides.map((slide) => slide.title), written.briefing.slides.map((slide) => slide.title));
+  assert.deepEqual(spec.briefing.slides[1].camera.center, [-124, 41.3]);
+  // It can be shared again, and the verification report agrees with the validator.
+  assert.deepEqual((await decodeMapSpec((await createMapSpecLink(spec)).payload)).briefing, spec.briefing);
+  const report = await prepareMapVerification(PLACES_BRIEFING_SPEC);
+  assert.deepEqual([report.status, report.checks.linkRoundTrip, report.errors, report.warnings], ["validated", "passed", [], []], "the documented example works too");
+  const shown = [];
+  const api = createMapSpecApi({ layers: { list: () => [] }, camera: { set: async () => {} }, host: { showIssues: (found) => shown.push(found), loadBriefing: async (briefing) => shown.push(briefing.slides.length) } });
+  assert.deepEqual((await api.load(opened.spec).ready).issues, []);
+  assert.deepEqual(shown, [10], "the slides load and no issues are shown");
+});
+
+test("a readable briefing link survives presenting, reloading and sharing", async () => {
+  const written = JSON.parse(await readFile(new URL("./fixtures/california-places-briefing.json", import.meta.url), "utf8"));
+  // The address as the player used to leave it: json%3A, "+" for spaces, then the slide.
+  const shared = at((await readFile(new URL("./fixtures/california-places-address.txt", import.meta.url), "utf8")).trim());
+  assert.match(shared.hash, /^#map=json%3A.*\+.*&slide=s-9ffe87b7$/);
+  const opened = await readShareLocation(shared);
+  assert.deepEqual([opened.kind, opened.slide, opened.spec], ["map-spec", "s-9ffe87b7", written]);
+  assert.deepEqual(validateMapSpec(opened.spec).issues, []);
+  assert.deepEqual(await decodeMapSpec(shared.hash.slice("#map=".length).replace(/&slide=.*$/, "")), written, "the core module reads it too");
+  // Presenting now only adds, changes and removes the slide.
+  const link = `map=json:${encodeURIComponent(JSON.stringify(written))}`;
+  assert.equal(hashWithSlide(`#${link}`, "s-1"), `${link}&slide=s-1`);
+  assert.equal(hashWithSlide(`#${link}&slide=s-1`, "s-2"), `${link}&slide=s-2`);
+  assert.equal(hashWithSlide(`#${link}&slide=s-2`, null), link);
+  assert.deepEqual((await readShareLocation(at(`https://gismap.online/#${link}&slide=s-1`))).spec, written);
+  // Plus signs, ampersands and percent signs in the text mean themselves in both forms.
+  const signs = { version: 1, title: "C++ & 50% of A+B &slide=3", layers: [] };
+  const encoded = encodeURIComponent(JSON.stringify(signs));
+  for (const hash of [`map=json:${encoded}`, `${new URLSearchParams({ map: `json:${JSON.stringify(signs)}` })}`, `map=json:{"version":1,"title":"C++ & 50% of A+B &slide=3","layers":[]}`]) {
+    assert.deepEqual((await readShareLocation({ hash: `#${hashWithSlide(hash, "s-1")}` })).spec, signs, hash);
+  }
+  // Form encoding lengthens a link, which must not push it over the limit; a long map is still refused.
+  const long = { version: 1, title: "x", description: "[{,}]".repeat(1400), layers: [] };
+  const rewritten = new URLSearchParams({ map: `json:${JSON.stringify(long)}` }).toString();
+  assert.ok(rewritten.length > MAP_SPEC_JSON_LIMIT);
+  assert.deepEqual((await readShareLocation({ hash: `#${rewritten}` })).spec, long);
+  await assert.rejects(readShareLocation({ hash: `#map=json%3A${"a".repeat(MAP_SPEC_JSON_LIMIT + 1)}` }), /longer than/);
+  // Other fragments keep everything else, wherever the slide was.
+  assert.equal(hashWithSlide("#slide=s-1&briefing=zAbc", "s-2"), "briefing=zAbc&slide=s-2");
+  assert.equal(hashWithSlide("", "s-1"), "slide=s-1");
+  assert.equal(hashWithSlide("#slide=s-1", null), "");
+});
+
+test("only a map with briefing slides can leave layers out", async () => {
+  const slides = [{ template: "title", title: "Places" }];
+  for (const [name, input] of Object.entries({
+    "no briefing": { version: 1, title: "Nothing" },
+    "no slides": { version: 1, briefing: { slides: [] } },
+    "no usable slide": { version: 1, briefing: { slides: [null] } },
+    "null briefing": { version: 1, briefing: null },
+    "layers that are not a list": { version: 1, layers: { url: CORN }, briefing: { slides } },
+    "null layers": { version: 1, layers: null, briefing: { slides } },
+  })) {
+    const { valid, issues } = validateMapSpec(input);
+    assert.equal(valid, false, name);
+    assert.ok(issues.some((issue) => issue.level === "error" && issue.path === "layers"), name);
+  }
+  await assert.rejects(encodeMapSpec({ version: 1, layers: [] }), (error) => error.code === "INVALID_SPEC", "an empty map still makes no link");
+  for (const layers of [null, [{ url: `${CORN}?token=abc` }]]) await assert.rejects(encodeMapSpec({ version: 1, layers, briefing: { slides } }), (error) => error.code === "INVALID_SPEC", "a link never drops its only layer silently");
+  // The schema states the same rule.
+  const schema = JSON.parse(await readFile(new URL("../schemas/map-v1.schema.json", import.meta.url), "utf8"));
+  assert.equal(schema.required, undefined);
+  assert.deepEqual(schema.anyOf.map((option) => option.required), [["layers"], ["briefing"]]);
+  assert.equal(schema.anyOf[1].properties.briefing.properties.slides.minItems, 1);
+  assert.equal(schema.properties.layers.minItems, undefined, "an empty list is accepted, as in validateMapSpec");
 });
 
 test("specs encode as compressed or readable #map= payloads and decode back", async () => {

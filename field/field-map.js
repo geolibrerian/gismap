@@ -76,7 +76,7 @@ export function pointAt({ x, y, mapPoint }, collection, toScreen) {
  */
 export async function createFieldMap({ container, setup = mainMapSetup(), draft = null, points, onPick, onOpen }) {
   const [{ createEngine }, { EventBus }, { ResourceManager }] = await Promise.all([
-    import("../js/engines/engine-registry.js?v=0.131.0-discover-language"),
+    import("../js/engines/engine-registry.js?v=0.132.0-places-briefing"),
     import("../js/events.js?v=0.18.2"),
     import("../js/data/resource-manager.js?v=0.104.0-memory"),
   ]);

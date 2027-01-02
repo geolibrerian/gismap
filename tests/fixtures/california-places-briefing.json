@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "title": "California Tourist Sites — Geographic Briefing",
+  "basemap": "usgs-imagery",
+  "camera": {
+    "center": [
+      -120.4,
+      37
+    ],
+    "zoom": 5.3,
+    "tilt": 0,
+    "heading": 0
+  },
+  "briefing": {
+    "slides": [
+      {
+        "template": "title",
+        "title": "California: A Journey Through the Golden State",
+        "subtitle": "Eight iconic destinations · North to South · Wikipedia geographic locations"
+      },
+      {
+        "template": "map-narrative",
+        "title": "1. Redwood National and State Parks",
+        "camera": {
+          "center": [
+            -124,
+            41.3
+          ],
+          "zoom": 8.5,
+          "tilt": 35,
+          "heading": 20
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "**Northern California · Nature and conservation**\n\nExplore the ancient coastal redwood forests and rugged Pacific shoreline. The park system protects some of the world's tallest trees and diverse coastal habitats.\n\n**Briefing point:** A signature natural landscape of California's far north."
+          }
+        ]
+      },
+      {
+        "template": "map-narrative",
+        "title": "2. Golden Gate Park",
+        "camera": {
+          "center": [
+            -122.47694,
+            37.76972
+          ],
+          "zoom": 13.2,
+          "tilt": 35,
+          "heading": 0
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "**San Francisco · Urban culture and recreation**\n\nA major city park with gardens, museums, lakes and cultural attractions. Its location west of downtown makes it a green corridor toward the Pacific.\n\n**Briefing point:** The relationship between urban open space, culture and the waterfront."
+          }
+        ]
+      },
+      {
+        "template": "map-narrative",
+        "title": "3. Yosemite National Park",
+        "camera": {
+          "center": [
+            -119.517,
+            37.85
+          ],
+          "zoom": 9,
+          "tilt": 45,
+          "heading": 25
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "**Sierra Nevada · Mountain landscapes**\n\nYosemite is known for its glacially shaped valley, granite formations, waterfalls and giant sequoias.\n\n**Briefing point:** A defining example of California's high-elevation wilderness."
+          }
+        ]
+      },
+      {
+        "template": "map-narrative",
+        "title": "4. Monterey Bay Aquarium",
+        "camera": {
+          "center": [
+            -121.9019,
+            36.6181
+          ],
+          "zoom": 15.5,
+          "tilt": 35,
+          "heading": 0
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "**Monterey · Marine science and conservation**\n\nThe aquarium sits on Monterey Bay, a productive marine ecosystem with kelp forests, deep submarine canyon habitats and abundant wildlife.\n\n**Briefing point:** Coastal tourism connected to ocean education and conservation."
+          }
+        ]
+      },
+      {
+        "template": "map-narrative",
+        "title": "5. Hearst Castle",
+        "camera": {
+          "center": [
+            -121.16778,
+            35.68528
+          ],
+          "zoom": 14.5,
+          "tilt": 40,
+          "heading": 0
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "**San Simeon · Architecture and heritage**\n\nThe hilltop estate combines monumental architecture, art collections, gardens and sweeping views of the Central Coast.\n\n**Briefing point:** A prominent cultural heritage destination along the Pacific coast."
+          }
+        ]
+      },
+      {
+        "template": "map-narrative",
+        "title": "6. Santa Monica Pier",
+        "camera": {
+          "center": [
+            -118.49861,
+            34.00861
+          ],
+          "zoom": 14.5,
+          "tilt": 35,
+          "heading": 0
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "**Los Angeles County · Coastal recreation**\n\nThe historic pier extends into the Pacific and anchors a popular beach and entertainment district.\n\n**Briefing point:** A recognizable Southern California public waterfront."
+          }
+        ]
+      },
+      {
+        "template": "map-narrative",
+        "title": "7. Disneyland Resort",
+        "camera": {
+          "center": [
+            -117.92,
+            33.81
+          ],
+          "zoom": 14.5,
+          "tilt": 35,
+          "heading": 0
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "**Anaheim · Theme park tourism**\n\nThe original Disneyland park opened in 1955 and became a major destination in the wider Anaheim resort district.\n\n**Briefing point:** The role of themed entertainment in California's visitor economy."
+          }
+        ]
+      },
+      {
+        "template": "map-narrative",
+        "title": "8. Balboa Park",
+        "camera": {
+          "center": [
+            -117.14528,
+            32.73139
+          ],
+          "zoom": 13.8,
+          "tilt": 40,
+          "heading": 0
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "**San Diego · Museums, gardens and civic heritage**\n\nBalboa Park brings together museums, landscaped gardens, cultural institutions and landmark architecture.\n\n**Briefing point:** A fitting southern endpoint combining culture, public space and history."
+          }
+        ]
+      },
+      {
+        "template": "map-narrative",
+        "title": "Closing perspective: California's geographic variety",
+        "camera": {
+          "center": [
+            -120.4,
+            37
+          ],
+          "zoom": 5.3,
+          "tilt": 0,
+          "heading": 0
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "**The route connects three broad destination themes:**\n\n- **Natural heritage:** Redwood forests and Yosemite's Sierra Nevada landscapes.\n- **Coastal identity:** San Francisco, Monterey, Hearst Castle and Santa Monica.\n- **Culture and entertainment:** Disneyland and Balboa Park.\n\nThe sequence is a statewide overview, not a road-optimized itinerary. Check current access, reservations, seasonal conditions and travel times before visiting."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -3,7 +3,7 @@
 // the map's layers (with their filters), a snapshot of the map and its link. A report
 // about one place is js/location-report.js, whose sections and limits this one shares.
 import { PdfDocument } from "./pdf-document.js?v=0.110.0-skins";
-import { AUTHORED_SECTIONS, addReportInferences, addReportMapPage, isSectionHeading, normalizeLocationReport, plainText, readAuthoredSections } from "./location-report.js?v=0.131.0-discover-language";
+import { AUTHORED_SECTIONS, addReportInferences, addReportMapPage, isSectionHeading, normalizeLocationReport, plainText, readAuthoredSections } from "./location-report.js?v=0.132.0-places-briefing";
 
 /** What one report's tables may hold; the rest is left out and said so. */
 export const MAP_REPORT_LIMITS = Object.freeze({ tables: 4, columns: 8, rows: 30 });

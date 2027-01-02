@@ -1,5 +1,5 @@
 import { normalizeApplicationConfig } from "./application-config.js?v=0.68.0-charts1";
-import { t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { t } from "./i18n/index.js?v=0.132.0-places-briefing";
 
 const escape = (value) => String(value).replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
 

@@ -1,8 +1,8 @@
 // Markup and form reading for a layer's Labels editor.
-import { t } from "./i18n/index.js?v=0.131.0-discover-language";
-import { listed } from "./listed-text.js?v=0.131.0-discover-language";
-import { TEXT_BOX_FONTS } from "./text-boxes.js?v=0.131.0-discover-language";
-import { normalizeLabeling } from "./layer-labels.js?v=0.131.0-discover-language";
+import { t } from "./i18n/index.js?v=0.132.0-places-briefing";
+import { listed } from "./listed-text.js?v=0.132.0-places-briefing";
+import { TEXT_BOX_FONTS } from "./text-boxes.js?v=0.132.0-places-briefing";
+import { normalizeLabeling } from "./layer-labels.js?v=0.132.0-places-briefing";
 
 const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 const checked = (value) => (value ? " checked" : "");

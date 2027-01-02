@@ -6,7 +6,7 @@
 // spread evenly by area: latitude is drawn by the sine of its value, so a large
 // polygon's poleward part does not get too many. A fractional remainder (2.6
 // points) becomes a point with that probability, so totals stay unbiased.
-import { formatLocale, t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { formatLocale, t } from "./i18n/index.js?v=0.132.0-places-briefing";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 
 export const MAX_RANDOM_POINTS = 100000;

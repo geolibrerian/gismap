@@ -4,7 +4,7 @@
     "lastmod": "2027-01-02"
   },
   "/discover/": {
-    "hash": "2bc5611034730ca3",
+    "hash": "6f1771a5f8cc43f2",
     "lastmod": "2027-01-02"
   },
   "/discover/examples/3d-strata/": {
@@ -41,6 +41,10 @@
   },
   "/discover/save-share/": {
     "hash": "6c27893069eb5caa",
+    "lastmod": "2027-01-02"
+  },
+  "/discover/news/": {
+    "hash": "a486564909b252b3",
     "lastmod": "2027-01-02"
   },
   "/discover/about/": {
@@ -356,7 +360,7 @@
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/": {
-    "hash": "ab51d55357537816",
+    "hash": "a15447c3e1f9ef9e",
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/ejemplos/estratos-3d/": {
@@ -393,6 +397,10 @@
   },
   "/es/descubrir/guardar-compartir/": {
     "hash": "d61087b02b7fa230",
+    "lastmod": "2027-01-02"
+  },
+  "/es/descubrir/novedades/": {
+    "hash": "ea8cbaef87838674",
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/acerca-de/": {
@@ -460,7 +468,7 @@
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/": {
-    "hash": "3c70f3ab2bde135f",
+    "hash": "d8f98fc49de3d1eb",
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/exemplos/estratos-3d/": {
@@ -497,6 +505,10 @@
   },
   "/pt-br/descobrir/salvar-compartilhar/": {
     "hash": "0da50667a2e61dfc",
+    "lastmod": "2027-01-02"
+  },
+  "/pt-br/descobrir/novidades/": {
+    "hash": "da26e40cfea3a71c",
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/sobre/": {
@@ -564,7 +576,7 @@
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/": {
-    "hash": "8913e6fadc9d462c",
+    "hash": "d1cd3164959770ed",
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/exemples/strates-3d/": {
@@ -601,6 +613,10 @@
   },
   "/fr/decouvrir/enregistrer-partager/": {
     "hash": "3ff71c3c55da58de",
+    "lastmod": "2027-01-02"
+  },
+  "/fr/decouvrir/nouveautes/": {
+    "hash": "c04708255f25a500",
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/a-propos/": {
@@ -748,11 +764,11 @@
     "lastmod": "2026-12-21"
   },
   "/llms.txt": {
-    "hash": "a06bf490d9f97316",
+    "hash": "e66afde82cde88a6",
     "lastmod": "2027-01-02"
   },
   "/llms-full.txt": {
-    "hash": "ca703ef6992dcc68",
+    "hash": "eb21c26d1948eb13",
     "lastmod": "2027-01-02"
   },
   "/api/catalog.json": {

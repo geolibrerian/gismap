@@ -6,22 +6,22 @@
 // Older app links (`#map=z…` holding the compact share payload) still open; they
 // decode to map-v1 too. Pure functions only, so headless callers can build links.
 import { decodePayload, encodePayload } from "./link-codec.js?v=0.21.0";
-import { MAP_SPEC_JSON_LIMIT, QR_SAFE_LENGTH, readShare } from "./map-share.js?v=0.131.0-discover-language";
+import { MAP_SPEC_JSON_LIMIT, QR_SAFE_LENGTH, readJsonPayload, readShare } from "./map-share.js?v=0.132.0-places-briefing";
 import { SHARE_BASEMAPS, SHARE_LAYER_TYPES, SHARE_LIMITS, sanitizeSharedResourceUrl } from "./share.js?v=0.121.0-skin-name";
-import { validateRendererSpec } from "./renderer-spec.js?v=0.131.0-discover-language";
-import { normalizeBriefing, validateBriefing } from "./briefing-document.js?v=0.131.0-discover-language";
+import { validateRendererSpec } from "./renderer-spec.js?v=0.132.0-places-briefing";
+import { normalizeBriefing, validateBriefing } from "./briefing-document.js?v=0.132.0-places-briefing";
 import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "./scene3d.js?v=0.108.0-captures";
-import { normalizeSubsurface, normalizeUnderground } from "./subsurface.js?v=0.131.0-discover-language";
-import { CINEMATIC_EFFECT_TYPES, normalizeLayerEffect } from "./cinematic/cinematic-effects.js?v=0.131.0-discover-language";
-import { VIEW3D_TYPES, normalizeView3d } from "./view3d.js?v=0.131.0-discover-language";
+import { normalizeSubsurface, normalizeUnderground } from "./subsurface.js?v=0.132.0-places-briefing";
+import { CINEMATIC_EFFECT_TYPES, normalizeLayerEffect } from "./cinematic/cinematic-effects.js?v=0.132.0-places-briefing";
+import { VIEW3D_TYPES, normalizeView3d } from "./view3d.js?v=0.132.0-places-briefing";
 import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.110.0-skins";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
-import { AGGREGATIONS, CHART_TYPES, normalizeChartStyle } from "./charting-tools.js?v=0.131.0-discover-language";
+import { AGGREGATIONS, CHART_TYPES, normalizeChartStyle } from "./charting-tools.js?v=0.132.0-places-briefing";
 
 export const MAP_SPEC_VERSION = 1;
 export const MAP_SPEC_SCHEMA = "https://gismap.online/schemas/map-v1.schema.json";
-import { SPATIAL_OPERATION_IDS, SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.131.0-discover-language";
-import { normalizeLocationReport } from "./location-report.js?v=0.131.0-discover-language";
+import { SPATIAL_OPERATION_IDS, SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.132.0-places-briefing";
+import { normalizeLocationReport } from "./location-report.js?v=0.132.0-places-briefing";
 
 export { MAP_SPEC_JSON_LIMIT };
 
@@ -102,7 +102,9 @@ export function validateMapSpec(input, { allowHttp = false } = {}) {
   if (input.legend !== undefined) spec.legend = input.legend === true;
   // Layers: each checked on its own, so one bad layer does not lose the map.
   const layers = Array.isArray(input.layers) ? input.layers : [];
-  if (!Array.isArray(input.layers)) issue("error", "INVALID_SPEC", "layers", "layers must be a list of { url } objects.", 'Use "layers": [{ "url": "https://…/FeatureServer/0" }].');
+  const briefing = input.briefing && typeof input.briefing === "object" ? normalizeBriefing(input.briefing) : null;
+  // A briefing can present the basemap alone (camera views and text), so it may leave layers out.
+  if (!Array.isArray(input.layers) && !(input.layers === undefined && briefing?.slides.length)) issue("error", "INVALID_SPEC", "layers", "layers must be a list of { url } objects.", 'Use "layers": [{ "url": "https://…/FeatureServer/0" }]. Only a map with briefing slides can leave layers out.');
   if (layers.length > SHARE_LIMITS.maxLayers) issue("error", "TOO_MANY_LAYERS", "layers", `A map holds at most ${SHARE_LIMITS.maxLayers} layers; the rest were left out.`);
   spec.layers = [];
   const kept = new Map(); // position in input.layers → position in spec.layers
@@ -184,9 +186,8 @@ export function validateMapSpec(input, { allowHttp = false } = {}) {
   });
   if (layers.length && !spec.layers.length) issue("error", "INVALID_SPEC", "layers", "None of the layers can be loaded.");
   if (input.briefing !== undefined && input.briefing !== null) {
-    if (typeof input.briefing !== "object") issue("warning", "INVALID_SPEC", "briefing", "briefing must be a briefing-v1 document; it was ignored.");
+    if (!briefing) issue("warning", "INVALID_SPEC", "briefing", "briefing must be a briefing-v1 document; it was ignored.");
     else {
-      const briefing = normalizeBriefing(input.briefing);
       validateBriefing(briefing).filter((item) => item.level === "error").forEach((item) => issue("warning", "INVALID_SPEC", `briefing.slides[${item.slideId}]`, item.message));
       spec.briefing = briefing;
     }
@@ -342,7 +343,9 @@ function chartTitle(chart) {
 /** The `#map=` payload for a spec: compressed (`z…`) by default, or readable (`json:…`). */
 export async function encodeMapSpec(input, { compress = true } = {}) {
   const { spec, issues } = validateMapSpec(input, { allowHttp: true });
-  if (!spec || !spec.layers.length) throw new GisMapError("INVALID_SPEC", issues.find((item) => item.level === "error")?.message || "The map spec has no layers.", { details: { issues } });
+  // A briefing may have no layers, but not because they were dropped: the link would lose them silently.
+  const layerless = spec?.briefing?.slides.length && !issues.some((item) => item.level === "error");
+  if (!spec || (!spec.layers.length && !layerless)) throw new GisMapError("INVALID_SPEC", issues.find((item) => item.level === "error")?.message || "The map spec has no layers.", { details: { issues } });
   if (compress) return encodePayload(spec);
   const json = encodeURIComponent(JSON.stringify(spec));
   if (json.length > MAP_SPEC_JSON_LIMIT) throw new GisMapError("SPEC_TOO_LONG", `The readable spec is ${json.length.toLocaleString("en-US")} characters; json: links hold at most ${MAP_SPEC_JSON_LIMIT.toLocaleString("en-US")}.`, { details: { length: json.length, limit: MAP_SPEC_JSON_LIMIT } });
@@ -385,13 +388,11 @@ export function mapSpecFromSharePayload(payload, options = {}) {
  */
 export async function decodeMapSpec(value, options = {}) {
   const payload = String(value || "").trim();
-  if (/^json:/i.test(payload)) {
-    const body = payload.slice(5);
-    if (body.length > MAP_SPEC_JSON_LIMIT) throw new GisMapError("SPEC_TOO_LONG", `This json: map link is longer than ${MAP_SPEC_JSON_LIMIT.toLocaleString("en-US")} characters.`, { details: { length: body.length } });
-    let decoded = body;
-    try { decoded = decodeURIComponent(body); } catch { /* Already plain JSON. */ }
+  if (/^json(?::|%3A)/i.test(payload)) {
+    const { json, length } = readJsonPayload(payload);
+    if (length > MAP_SPEC_JSON_LIMIT) throw new GisMapError("SPEC_TOO_LONG", `This json: map link is longer than ${MAP_SPEC_JSON_LIMIT.toLocaleString("en-US")} characters.`, { details: { length } });
     try {
-      return JSON.parse(decoded);
+      return JSON.parse(json);
     } catch (error) {
       throw new GisMapError("INVALID_SPEC", `The json: map link is not valid JSON (${error.message}).`, { hint: "URI-encode the JSON with encodeURIComponent, or check for a missing quote or bracket." });
     }

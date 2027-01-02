@@ -2,7 +2,7 @@
 // coordinate. One canvas renderer draws them live over the map and again into
 // captured images, so PDFs and Smart Images show them where they sit on screen.
 
-import { t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { t } from "./i18n/index.js?v=0.132.0-places-briefing";
 
 export const TEXT_BOX_FONTS = Object.freeze([
   { id: "sans", label: "Sans serif", css: "Inter, 'Helvetica Neue', Arial, sans-serif" },

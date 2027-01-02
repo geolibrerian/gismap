@@ -5557,6 +5557,10 @@
     "tabs.resize": {
       "status": "checked",
       "src": "87b70e76d93f"
+    },
+    "news.allNews": {
+      "status": "checked",
+      "src": "67c7790c9f96"
     }
   },
   "ai": {

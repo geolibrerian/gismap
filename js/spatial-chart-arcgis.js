@@ -1,7 +1,7 @@
 // The portable spatialChart (js/spatial-chart.js) as an ArcGIS SceneView
 // renderer (SDK autocast JSON) and layer elevationInfo. Heights are display
 // metres, as on MapLibre; source geometry and attributes are not changed.
-import { spatialChartGroupColor } from "./spatial-chart.js?v=0.131.0-discover-language";
+import { spatialChartGroupColor } from "./spatial-chart.js?v=0.132.0-places-briefing";
 
 const FIELD = /^[A-Za-z_][A-Za-z0-9_.]*$/;
 const field = (name) => {

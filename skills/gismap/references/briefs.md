@@ -2,6 +2,12 @@
 
 Without code, a chatbot can put a whole briefing in one link: add `"briefing": { "layerId": "<layer URL>", "selection": { "useAll": true }, "slides": [...] }` to a map-v1 object and write it after `#map=json:`. Feature slides use the layer's OBJECTID as `featureId`. The link opens presenting. Readable links hold 8,192 characters.
 
+A briefing about places rather than a dataset can leave `layers` and `layerId` out: each `map-narrative` slide is a camera view of the basemap with text. `feature` slides and `stat` blocks read a layer, so they need one; if a public dataset fits the question, use it.
+
+```json
+{"version":1,"title":"California landmarks","basemap":"usgs-imagery","camera":{"center":[-120.4,37],"zoom":5.3},"briefing":{"slides":[{"template":"title","title":"California landmarks","subtitle":"North to south"},{"template":"map-narrative","title":"Yosemite Valley","camera":{"center":[-119.57,37.74],"zoom":12,"tilt":45},"blocks":[{"type":"text","markdown":"A glacier-carved valley in the Sierra Nevada."}]}]}}
+```
+
 Use briefing-v1: https://gismap.online/schemas/briefing-v1.schema.json and the `briefing` namespace of the core or in-page API. `briefing.validate` is static; its success does not verify the data, scene, or mobile presentation. A map-v1 can include a briefing document. Existing examples at https://gismap.online/examples/ai/ demonstrate this model. Validate slide layer references, camera and visibility after reopening. Full independent per-slide styling/filter and publishing parity is not guaranteed; test what is retained rather than claiming it.
 
 ## Start with a finished briefing tutorial

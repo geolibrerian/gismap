@@ -1,7 +1,7 @@
 // Portable configuration and MapLibre layer compilation for 3D spatial charts.
 // Source geometries are never changed: these specs create derived render layers.
 
-import { t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { t } from "./i18n/index.js?v=0.132.0-places-briefing";
 
 export const SPATIAL_CHART_MODES = Object.freeze([
   "attribute-extrusion",
