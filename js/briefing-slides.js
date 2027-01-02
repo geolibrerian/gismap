@@ -1,5 +1,5 @@
-import { previewGridAtlas, generateGridAtlas, extentToBounds } from "./briefing-grid-atlas.js?v=0.123.0-portuguese";
-import { createTimelineSourceCache } from "./briefing-timeline-source.js?v=0.123.0-portuguese";
+import { previewGridAtlas, generateGridAtlas, extentToBounds } from "./briefing-grid-atlas.js?v=0.123.1-language-news";
+import { createTimelineSourceCache } from "./briefing-timeline-source.js?v=0.123.1-language-news";
 // The Slides tab of the Briefing panel: build an ordered set of slides from the
 // briefing's features and data, and preview them over the live map. The slides
 // themselves are plain data (briefing-document.js); this file only draws and edits.
@@ -28,22 +28,22 @@ import {
   isRoutineField,
   DISTANCE_UNITS,
   SPATIAL_RELATIONSHIPS,
-} from "./briefing-document.js?v=0.123.0-portuguese";
+} from "./briefing-document.js?v=0.123.1-language-news";
 import { compileWhere } from "./engines/maplibre/where.js?v=0.40.0-timeline";
-import { generateTimeline, previewTimeline, isYearField } from "./briefing-timeline.js?v=0.123.0-portuguese";
-import { isDateField, previewDateTimeline } from "./briefing-timeline-dates.js?v=0.123.0-portuguese";
-import { generateFilterSeries, seriesWhere } from "./briefing-data-series.js?v=0.123.0-portuguese";
-import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.123.0-portuguese";
-import { previewFilterSeries, formatSeriesTitle } from "./briefing-series-preview.js?v=0.123.0-portuguese";
-import { briefingLayerRef } from "./briefing-api.js?v=0.123.0-portuguese";
+import { generateTimeline, previewTimeline, isYearField } from "./briefing-timeline.js?v=0.123.1-language-news";
+import { isDateField, previewDateTimeline } from "./briefing-timeline-dates.js?v=0.123.1-language-news";
+import { generateFilterSeries, seriesWhere } from "./briefing-data-series.js?v=0.123.1-language-news";
+import { generateSpatialChartBrief } from "./briefing-spatial-chart.js?v=0.123.1-language-news";
+import { previewFilterSeries, formatSeriesTitle } from "./briefing-series-preview.js?v=0.123.1-language-news";
+import { briefingLayerRef } from "./briefing-api.js?v=0.123.1-language-news";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
-import { BriefingPlayer, slideHasMap } from "./briefing-player.js?v=0.123.0-portuguese";
+import { BriefingPlayer, slideHasMap } from "./briefing-player.js?v=0.123.1-language-news";
 import { expandTimelinePdfSlides } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { briefingFileStem, briefingPdf, markdownToText } from "./briefing-pdf.js?v=0.110.0-skins";
 import { featureId } from "./presentation-query.js?v=0.30.0";
 import { startWorkspaceWalkthrough } from "./workspace-walkthrough.js?v=0.110.1-world";
-import { FILTER_LABELS, STAT_LABELS, briefingLabel, issueText, slideTemplateText, slideTypeText } from "./briefing-text.js?v=0.123.0-portuguese";
-import { formatLocale, t } from "./i18n/index.js?v=0.123.0-portuguese";
+import { FILTER_LABELS, STAT_LABELS, briefingLabel, issueText, slideTemplateText, slideTypeText } from "./briefing-text.js?v=0.123.1-language-news";
+import { formatLocale, t } from "./i18n/index.js?v=0.123.1-language-news";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const templateLabel = (id) => slideTemplateText(SLIDE_TEMPLATES.find((template) => template.id === id))?.label || t("briefing:slideWord", { defaultValue: "Slide" });

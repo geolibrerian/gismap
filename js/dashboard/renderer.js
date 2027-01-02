@@ -2,10 +2,10 @@
 // renderer lays widgets on a CSS grid and mounts each widget's own module,
 // loaded on first use. A widget that fails shows its error in its own frame;
 // the rest of the dashboard keeps working.
-import { widgetNeedsSetup } from "./commands.js?v=0.123.0-portuguese";
+import { widgetNeedsSetup } from "./commands.js?v=0.123.1-language-news";
 import { DashboardEventBus } from "./events.js?v=0.4.0-styles";
 import { icon } from "./icons.js?v=0.4.0-styles";
-import { joinWhere, whereFor, widgetFilterWhere } from "./filters.js?v=0.123.0-portuguese";
+import { joinWhere, whereFor, widgetFilterWhere } from "./filters.js?v=0.123.1-language-news";
 import { fontsHref, isDarkBasemap, STYLE_VARS, styleOutput } from "./theme.js?v=0.4.0-styles";
 
 export const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
@@ -13,17 +13,17 @@ export const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (ch
 /** Widget modules, registered by type and imported only when a dashboard uses them. */
 const COMPONENTS = new Map();
 export function registerWidgetComponent(type, load) { COMPONENTS.set(type, load); }
-registerWidgetComponent("map", () => import("./widgets/map.js?v=0.123.0-portuguese"));
-registerWidgetComponent("metric", () => import("./widgets/metric.js?v=0.123.0-portuguese"));
-registerWidgetComponent("bar-chart", () => import("./widgets/chart.js?v=0.123.0-portuguese"));
-registerWidgetComponent("line-chart", () => import("./widgets/chart.js?v=0.123.0-portuguese"));
-registerWidgetComponent("table", () => import("./widgets/table.js?v=0.123.0-portuguese"));
+registerWidgetComponent("map", () => import("./widgets/map.js?v=0.123.1-language-news"));
+registerWidgetComponent("metric", () => import("./widgets/metric.js?v=0.123.1-language-news"));
+registerWidgetComponent("bar-chart", () => import("./widgets/chart.js?v=0.123.1-language-news"));
+registerWidgetComponent("line-chart", () => import("./widgets/chart.js?v=0.123.1-language-news"));
+registerWidgetComponent("table", () => import("./widgets/table.js?v=0.123.1-language-news"));
 registerWidgetComponent("text", () => import("./widgets/text.js?v=0.4.0-styles"));
-registerWidgetComponent("image", () => import("./widgets/image.js?v=0.123.0-portuguese"));
-registerWidgetComponent("filter", () => import("./widgets/filter.js?v=0.123.0-portuguese"));
-registerWidgetComponent("bookmarks", () => import("./widgets/story.js?v=0.123.0-portuguese"));
-registerWidgetComponent("tour", () => import("./widgets/story.js?v=0.123.0-portuguese"));
-registerWidgetComponent("briefing", () => import("./widgets/story.js?v=0.123.0-portuguese"));
+registerWidgetComponent("image", () => import("./widgets/image.js?v=0.123.1-language-news"));
+registerWidgetComponent("filter", () => import("./widgets/filter.js?v=0.123.1-language-news"));
+registerWidgetComponent("bookmarks", () => import("./widgets/story.js?v=0.123.1-language-news"));
+registerWidgetComponent("tour", () => import("./widgets/story.js?v=0.123.1-language-news"));
+registerWidgetComponent("briefing", () => import("./widgets/story.js?v=0.123.1-language-news"));
 
 const STATUS_TEXT = { loading: "Loading", current: "", stale: "Stale", error: "Error", unavailable: "Unavailable", setup: "Needs setup", partial: "Partial data" };
 

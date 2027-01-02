@@ -120,4 +120,13 @@ function glass() {
     <rect class="pane-accent" x="12" y="9" width="34" height="6" rx="3"/><path class="pane-line" d="M286 12h22M322 12h22M14 44h52M14 66h92M14 80h74M14 94h84"/><rect class="pane-accent" x="13" y="116" width="58" height="18" rx="5"/>`);
 }
 
-export const STORY_ART = Object.freeze({ saving, glass, skins, trees, vehicles, columns, ai, course });
+/** One map, greeted from three places in the three interface languages. */
+function languages() {
+  const greeting = (x, y, width, text) => `<g transform="translate(${x} ${y})"><path class="bubble" d="M10 0H${width - 10}a10 10 0 0 1 10 10v18a10 10 0 0 1-10 10H34l-10 13-4-13H10a10 10 0 0 1-10-10V10A10 10 0 0 1 10 0Z"/><text class="bubble-text" x="${width / 2}" y="24" text-anchor="middle">${text}</text><circle class="quake-ring" cx="23" cy="62" r="11"/><circle class="quake" cx="23" cy="62" r="6.5"/></g>`;
+  return frame(`<rect class="land" width="${WIDTH}" height="${HEIGHT}"/>
+    <g class="contour">${contours(286, 118, 7, 14, 1.1)}${contours(56, 40, 4, 13, 2.6)}</g>
+    <path class="river" d="M134-10c-18 42 30 62 12 106s-14 42-8 82"/>
+    ${greeting(36, 22, 70, "Hello")}${greeting(232, 18, 70, "Hola")}${greeting(146, 82, 62, "Olá")}`);
+}
+
+export const STORY_ART = Object.freeze({ languages, saving, glass, skins, trees, vehicles, columns, ai, course });

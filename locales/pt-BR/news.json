@@ -1,5 +1,11 @@
 {
   "stories": {
+    "languages": {
+      "kicker": "Idiomas",
+      "title": "O mapa agora fala português",
+      "text": "Use o aplicativo em português do Brasil, com 12 guias no mesmo idioma. O espanhol agora inclui mapas salvos e briefings. Algumas mensagens continuam em inglês.",
+      "label": "Escolher um idioma"
+    },
     "autosave": {
       "kicker": "Salvamento",
       "title": "Seu trabalho agora se salva sozinho",
@@ -50,6 +56,10 @@
     }
   },
   "updates": {
+    "languages": {
+      "title": "Português do Brasil",
+      "text": "No aplicativo e em 12 guias. O espanhol também cobre mais."
+    },
     "autosave": {
       "title": "Salvamento automático",
       "text": "A hora do último salvamento fica na parte de baixo deste painel."

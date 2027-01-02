@@ -1,5 +1,11 @@
 {
   "stories": {
+    "languages": {
+      "kicker": "Idiomas",
+      "title": "El mapa ahora habla portugués",
+      "text": "Usa la aplicación en portugués de Brasil, con 12 guías en ese idioma. El español ya incluye los mapas guardados y los informes. Algunos mensajes siguen en inglés.",
+      "label": "Elegir un idioma"
+    },
     "autosave": {
       "kicker": "Guardado",
       "title": "Tu trabajo ahora se guarda solo",
@@ -50,6 +56,10 @@
     }
   },
   "updates": {
+    "languages": {
+      "title": "Portugués de Brasil",
+      "text": "En la aplicación y en 12 guías. El español también abarca más."
+    },
     "autosave": {
       "title": "Guardado automático",
       "text": "La hora del último guardado está al final de este panel."
