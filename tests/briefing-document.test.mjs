@@ -100,7 +100,7 @@ test("the player has a 16:9 desktop stage and swipeable phone cards that never p
   assert.match(css, /body\.briefing-exploring \.briefing-cards__deck/, "exploring hands gestures to the map");
   assert.match(fieldwork, /body\.fieldwork-desktop\.briefing-presenting #app \.map-workspace\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/, "the live map occupies the single presentation column");
   assert.match(fieldwork, /body\.briefing-presenting #app #viewDiv\s*\{[^}]*inset:\s*0/, "hidden docks do not leave the map inset");
-  assert.match(player, /params\.set\("slide", slideId\)/, "slides are deep-linked by ID");
+  assert.match(player, /hashWithSlide\(location\.hash, slideId\)/, "slides are deep-linked by ID");
   assert.match(player, /requestFullscreen/);
   assert.match(player, /setViewPadding\(/, "the camera centres in the visible part of the map");
   assert.match(player, /Reset slide/);

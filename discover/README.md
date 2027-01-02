@@ -16,6 +16,17 @@ Keep links to the workspace absolute (`/?example=…`) and keep links between
 Discovery categories under `/discover/`. The workspace owns mapping state;
 Discovery must never modify it.
 
+## News
+
+The list on `news/index.html`, the three newest items on `index.html` and the RSS
+files (`news/feed.xml`, and one beside each translated News page) come from
+`STORIES` and `UPDATES` in `js/side-panel-news.js`, the lists behind "What's new"
+in the app. Their translations come from `locales/<lang>/news.json`. To add news,
+edit those, then run the commands below; don't edit between `<!-- news -->` and
+`<!-- /news -->`. See `scripts/news-feed.mjs`. A story whose button has new
+words also needs them, with " →", in each `scripts/discover-locales/<lang>.json`; the
+test names what is missing.
+
 ## Languages
 
 The language switch in the header links each page to its versions in Spanish,

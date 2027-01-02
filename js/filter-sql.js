@@ -2,7 +2,7 @@
 // that ArcGIS services and the MapLibre where parser both accept. Field names
 // are checked against the layer; values are always literals, never SQL.
 import { fieldKind } from "./presentation-query.js?v=0.30.0";
-import { conditionToFilter } from "./briefing-conditions.js?v=0.131.0-discover-language";
+import { conditionToFilter } from "./briefing-conditions.js?v=0.132.0-places-briefing";
 
 const FIELD_NAME = /^[A-Za-z_][\w.]*$/;
 const COMPARE = { eq: "=", neq: "<>", gt: ">", gte: ">=", lt: "<", lte: "<=" };

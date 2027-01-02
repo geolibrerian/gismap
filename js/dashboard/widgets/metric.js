@@ -1,4 +1,4 @@
-import { createLoader, escapeHtml, formatNumber } from "./common.js?v=0.131.0-discover-language";
+import { createLoader, escapeHtml, formatNumber } from "./common.js?v=0.132.0-places-briefing";
 
 const LABEL = { count: "Count", sum: "Sum", avg: "Average", min: "Minimum", max: "Maximum" };
 

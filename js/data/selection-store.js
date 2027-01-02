@@ -1,4 +1,4 @@
-import { DATA_LIMITS, featureKey } from "./source-provider.js?v=0.131.0-discover-language";
+import { DATA_LIMITS, featureKey } from "./source-provider.js?v=0.132.0-places-briefing";
 
 /** Explicit selections contain only stable keys, never feature geometries. */
 export class SelectionStore {

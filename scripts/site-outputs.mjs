@@ -20,6 +20,7 @@ import { PROMPT_EXAMPLES, mcpLine, promptExamplePath } from "./ai-prompt-example
 import { POLICY_PAGES, policyBody } from "./policy-pages.mjs";
 import { securityTxt } from "./trust-page.mjs";
 import { PHILOSOPHY_PAGE } from "./philosophy-page.mjs";
+import { NEWS_PAGE, newsCatalog, newsRss } from "./news-feed.mjs";
 import { DISCOVER_PATHS, discoverVersions, translateDiscoverPage } from "./discover-pages.mjs";
 import { YOUTUBE, siteFooter, siteHeader, stylesheetLink } from "./site-chrome.mjs";
 import { ENGINE_EXAMPLES, SHOWCASE_MAPS } from "./showcase-examples.mjs";
@@ -488,20 +489,23 @@ function translatedHub({ ui, pages }) {
   return shell({ title: ui.hubTitle, description: ui.hubDescription, path: ui.hubPath, ui, body });
 }
 
-/** Every Discover page in every other language, as [file, html]. */
+/** Every Discover page in every other language, and the news as RSS in all of them, as [file, contents]. */
 async function translatedDiscoverPages(readText) {
-  const pages = [];
+  const pages = [[`${NEWS_PAGE.slice(1)}feed.xml`, newsRss({ html: await readText(`${NEWS_PAGE.slice(1)}index.html`), path: NEWS_PAGE, lang: "en" })]];
   for (const language of GUIDE_LANGUAGES) {
     const { ui } = language;
-    const catalog = JSON.parse(await readText(`scripts/discover-locales/${ui.lang}.json`));
+    const news = JSON.parse(await readText(`locales/${ui.lang}/news.json`));
+    const catalog = { ...newsCatalog(ui.lang, news), ...JSON.parse(await readText(`scripts/discover-locales/${ui.lang}.json`)) };
     const localize = (path) => DISCOVER_PATHS.find(({ en }) => en === path)?.[ui.lang] ?? translatedPage(language, path.slice(1, -1))?.path ?? null;
     for (const paths of DISCOVER_PATHS) {
       const html = await readText(`${paths.en.slice(1)}index.html`);
-      pages.push([`${paths[ui.lang].slice(1)}index.html`, translateDiscoverPage({
+      const page = translateDiscoverPage({
         path: paths.en, html, lang: ui.lang, catalog, localize,
         appHref: (href) => localizedAppHref(href, ui.lang),
         header: siteHeader(paths.en, ui, discoverVersions(paths.en)), footer: siteFooter(ui),
-      })]);
+      }).replaceAll(`"${NEWS_PAGE}feed.xml"`, `"${paths[ui.lang]}feed.xml"`);
+      pages.push([`${paths[ui.lang].slice(1)}index.html`, page]);
+      if (paths.en === NEWS_PAGE) pages.push([`${paths[ui.lang].slice(1)}feed.xml`, newsRss({ html: page, path: paths[ui.lang], lang: ui.lang, pack: news })]);
     }
   }
   return pages;

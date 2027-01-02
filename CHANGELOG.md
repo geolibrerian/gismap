@@ -6,8 +6,11 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **A News page in Discover, with RSS.** [News](https://gismap.online/discover/news/) lists every story and release from “What’s new” in the app, newest first, and has an RSS file you can follow in a feed reader. The Discover home page shows the three newest, and “Just released” in the side panel has an **All news** link. It is in Spanish, Portuguese and French too, each with its own RSS file; those are machine drafts, and no native speaker has reviewed them yet.
 - **The About page answers more questions.** It now says what GISMap Online does, what data it opens, what it costs, where maps are kept and who makes it, with answers to common questions, for people and for AI assistants. It says the same in Spanish, Portuguese and French; those are machine drafts, and no native speaker has reviewed them yet. `/about` now leads there too.
 - Fixed: the site’s AI search could give out broken links, because it reads each page’s links as if the page were at the top of the site. Links on the public pages now work either way.
+- Fixed: a briefing link with no data layers, such as a chatbot's tour of landmarks, opened with a warning that some of the map could not be shown, although every slide had loaded. A map with briefing slides can now leave `layers` out of its JSON, and the instructions for AI assistants show how.
+- Fixed: reloading a briefing opened from a readable `#map=json:` link, or sharing it from the address bar, opened an empty map. Starting the slides no longer re-encodes the address, and links already shared that way now open.
 - **The AI assistants can make PDF reports.** Ask the Map assistant or the Analysis assistant for a PDF report, and it writes its findings and downloads the file. Before, they said they could not make a PDF.
   - A **map report** is about a layer, the whole map or many places, such as a ranking of countries. It has real tables, each layer's filter and number of features, and a page with the map as shown. No place has to be clicked.
   - The **Location Intelligence Report** is about one place: the one you last clicked, or one you name.

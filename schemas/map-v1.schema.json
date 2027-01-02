@@ -4,7 +4,10 @@
   "title": "GISMap Online map spec (map-v1)",
   "description": "A whole map as one JSON object: layers with styles and filters, linked chart panels, basemap, look and camera. Open it at https://gismap.online/#map=json:<URI-encoded JSON> (written by hand, up to 8 KB), as the compressed #map= form from mapSpec.createLink, or host the file and open https://gismap.online/?spec=<https URL>. Invalid parts are skipped and reported; the rest of the map still opens.",
   "type": "object",
-  "required": ["layers"],
+  "anyOf": [
+    { "required": ["layers"] },
+    { "required": ["briefing"], "properties": { "briefing": { "type": "object", "required": ["slides"], "properties": { "slides": { "minItems": 1 } } } } }
+  ],
   "properties": {
     "$schema": { "type": "string", "description": "Optional: https://gismap.online/schemas/map-v1.schema.json." },
     "version": { "const": 1, "default": 1, "description": "The spec version. Always 1." },
@@ -42,9 +45,8 @@
     },
     "layers": {
       "type": "array",
-      "minItems": 1,
       "maxItems": 10,
-      "description": "The data, drawn in order (the last is on top). At most 10.",
+      "description": "The data, drawn in order (the last is on top). At most 10. Required, except that a map with briefing slides can leave it out to present the basemap alone.",
       "items": { "$ref": "#/$defs/layer" }
     },
     "analysis": {

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { DISCOVER_LANGUAGES, DISCOVER_PATHS, mapPageText, pageText } from "../scripts/discover-pages.mjs";
+import { newsCatalog } from "../scripts/news-feed.mjs";
 import { HAND_WRITTEN_PAGES } from "../scripts/apply-site-chrome.mjs";
 import { GUIDE_LANGUAGES } from "../scripts/site-outputs.mjs";
 import { checkString, loadGlossary } from "../scripts/locale-tools.mjs";
@@ -61,7 +62,7 @@ test("the application opens Discover in the interface language", async () => {
   assert.equal(pageInLanguage("./discover/?lang=es#x", "en"), "./discover/#x");
   const [app, news] = await Promise.all([read("index.html"), read("js/side-panel-news.js")]);
   const links = [...`${app}${news}`.matchAll(/<a [^>]*(?:\.\/|appUrl\(")discover\/[^>]*>/g)].map(([tag]) => tag);
-  assert.equal(links.length, 5);
+  assert.equal(links.length, 6);
   for (const link of links) {
     assert.match(link, / data-i18n-page/, link);
     assert.match(link, / data-i18n(?:-title)?="/, "it is updated with its text");
@@ -70,7 +71,9 @@ test("the application opens Discover in the interface language", async () => {
 
 for (const lang of TRANSLATIONS) {
   test(`${lang} Discover pages translate the current English`, async () => {
-    const strings = await catalog(lang);
+    const own = await catalog(lang);
+    // The news is translated with the application.
+    const strings = { ...newsCatalog(lang, JSON.parse(await read(`locales/${lang}/news.json`))), ...own };
     const glossary = loadGlossary();
     const used = new Set();
     for (const { en } of DISCOVER_PATHS) for (const english of pageText(await read(`${en.slice(1)}index.html`))) {
@@ -81,7 +84,7 @@ for (const lang of TRANSLATIONS) {
       assert.deepEqual(tags(translated), tags(english), `${lang}: numbered tags differ in: ${translated}`);
       assert.deepEqual(checkString({ english, translated, locale: lang, glossary }).errors, [], translated);
     }
-    assert.deepEqual(Object.keys(strings).filter((english) => !used.has(english)), [], `${lang} has translations no page uses`);
+    assert.deepEqual(Object.keys(own).filter((english) => !used.has(english)), [], `${lang} has translations no page uses`);
   });
 
   test(`${lang} Discover pages stay in ${lang}`, async () => {

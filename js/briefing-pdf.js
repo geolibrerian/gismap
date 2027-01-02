@@ -1,6 +1,7 @@
 // A briefing as a landscape PDF handout: a cover with the QR code back to the
 // live briefing, then one page per slide laid out like the 16:9 stage (content
 // column beside a map snapshot), in the colours of the briefing's skin.
+import { hashWithSlide } from "./map-share.js?v=0.132.0-places-briefing";
 import { PDF_COLORS, PdfDocument, brandedQrImage, imageToJpeg, loadBrandLogo, pdfColor, printPalette } from "./pdf-document.js?v=0.110.0-skins";
 
 const PAGE = { width: 792, height: 612, margin: 48 };
@@ -110,8 +111,6 @@ export async function briefingPdf({ title = "Briefing", skin = null, slides = []
 export function withSlide(link, slideId) {
   if (!link || !slideId) return link;
   const url = new URL(link);
-  const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
-  hash.set("slide", slideId);
-  url.hash = hash.toString();
+  url.hash = hashWithSlide(url.hash, slideId);
   return url.href;
 }

@@ -2,20 +2,22 @@ import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { discoverAlternates, discoverVersions } from "./discover-pages.mjs";
+import { fillNews } from "./news-feed.mjs";
 import { relativizeHtml, rootLinksHtml } from "./relative-links.mjs";
 import { siteFooter, siteHeader, stylesheetLink } from "./site-chrome.mjs";
 
 // Stamps the shared header, footer and stylesheet (scripts/site-chrome.mjs,
 // css/content.css) into the hand-written pages, and writes their links as
 // scripts/relative-links.mjs does, so they match the generated ones.
-// Discover pages also get their language switch and hreflang links.
+// Discover pages also get their language switch and hreflang links, and two of them
+// the news (scripts/news-feed.mjs).
 // Run it after changing either, and before scripts/build-examples.mjs, which
 // makes the translated Discover pages from these. With --check, fails instead when a page is out of date.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 export const HAND_WRITTEN_PAGES = Object.freeze([
   "discover/index.html",
-  ...["about", "about/silas-toms", "ai", "ai/publish-with-gismap-si", "data", "demos", "embed", "engines", "examples/3d-strata", "get-involved", "learn", "save-share"].map((name) => `discover/${name}/index.html`),
+  ...["about", "about/silas-toms", "ai", "ai/publish-with-gismap-si", "data", "demos", "embed", "engines", "examples/3d-strata", "get-involved", "learn", "news", "save-share"].map((name) => `discover/${name}/index.html`),
   "skills/index.html",
   "examples/data-connections/local-postgis/index.html",
 ]);
@@ -46,7 +48,7 @@ export function applySiteChrome(file, html, css) {
   // The skip link lands on the main content.
   if (!/<main[^>]*\bid="content"/.test(page)) page = page.replace(/<main(?=[\s>])/, '<main id="content"');
   // The page's own links are written the way generated pages write theirs.
-  return relativizeHtml(file, rootLinksHtml(file, page));
+  return relativizeHtml(file, fillNews(path, rootLinksHtml(file, page)));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -1,10 +1,10 @@
 // The Style panel's controls for a layer's 3D data view (js/view3d.js).
-import { t } from "./i18n/index.js?v=0.131.0-discover-language";
-import { listed } from "./listed-text.js?v=0.131.0-discover-language";
+import { t } from "./i18n/index.js?v=0.132.0-places-briefing";
+import { listed } from "./listed-text.js?v=0.132.0-places-briefing";
 import { EFFECT_RAMPS, fieldKind } from "./cinematic/effect-data.js?v=0.2.0";
-import { DISTANCE_UNITS, distanceLimits, fromKilometers, toKilometers } from "./distance-units.js?v=0.131.0-discover-language";
-import { PLAY_REPEATS, PLAY_SECONDS, playSequences } from "./view3d-play.js?v=0.131.0-discover-language";
-import { VIEW3D_SIZE, VIEW3D_STATISTICS, VIEW3D_TYPES, normalizeView3d, view3dProblem } from "./view3d.js?v=0.131.0-discover-language";
+import { DISTANCE_UNITS, distanceLimits, fromKilometers, toKilometers } from "./distance-units.js?v=0.132.0-places-briefing";
+import { PLAY_REPEATS, PLAY_SECONDS, playSequences } from "./view3d-play.js?v=0.132.0-places-briefing";
+import { VIEW3D_SIZE, VIEW3D_STATISTICS, VIEW3D_TYPES, normalizeView3d, view3dProblem } from "./view3d.js?v=0.132.0-places-briefing";
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 const option = (value, label, current) => `<option value="${escapeHtml(value)}"${value === current ? " selected" : ""}>${escapeHtml(label)}</option>`;

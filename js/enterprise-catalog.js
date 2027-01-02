@@ -1,4 +1,4 @@
-import { t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { t } from "./i18n/index.js?v=0.132.0-places-briefing";
 
 export const ENTERPRISE_CATALOGS = [
   {

@@ -1,8 +1,8 @@
 import { limitError } from "./memory-budget.js?v=0.105.0-select";
-import { wholeInstead } from "./select-plan.js?v=0.131.0-discover-language";
+import { wholeInstead } from "./select-plan.js?v=0.132.0-places-briefing";
 import { workingMetadata } from "./working-metadata.js?v=0.105.0-select";
-import { captureSource, openSource, DATA_LIMITS } from "./source-provider.js?v=0.131.0-discover-language";
-import { GeoJSONWriter } from "./output-writer.js?v=0.131.0-discover-language";
+import { captureSource, openSource, DATA_LIMITS } from "./source-provider.js?v=0.132.0-places-briefing";
+import { GeoJSONWriter } from "./output-writer.js?v=0.132.0-places-briefing";
 
 /** An analysis result is already in memory, so its file is bounded only against runaway sizes. */
 const RESULT_BYTES = 256 * 1024 * 1024;

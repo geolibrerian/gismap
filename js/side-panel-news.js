@@ -6,6 +6,9 @@
 // `from` / `until` (YYYY-MM-DD, both days included) shows only between them.
 // To translate an entry, add its words to locales/en/news.json under its id; without
 // that it shows in English. tests/i18n-locales.test.mjs keeps the two the same.
+// The public News page and its RSS files (scripts/news-feed.mjs) list the same stories
+// and releases: after a change here, run node scripts/apply-site-chrome.mjs and
+// node scripts/build-examples.mjs.
 // Datasets and examples are named by id, so their words stay in js/catalog.js
 // and js/example-projects.js, and are translated in locales/*/datasets.json.
 import { POPULAR_SERVICES } from "./catalog.js?v=0.122.0-movement";
@@ -13,11 +16,11 @@ import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
 import { INTERFACE_SKINS, normalizeSkin } from "./skin-catalog.js?v=0.110.0-skins";
 import { appUrl } from "./app-root.js";
 import { BRAND, brandName } from "./brand.js";
-import { formatLocale } from "./i18n/index.js?v=0.131.0-discover-language";
-import { readEmbedOptions } from "./embed-options.js?v=0.131.0-discover-language";
-import { STORY_ART } from "./side-panel-news-art.js?v=0.131.0-discover-language";
+import { formatLocale } from "./i18n/index.js?v=0.132.0-places-briefing";
+import { readEmbedOptions } from "./embed-options.js?v=0.132.0-places-briefing";
+import { STORY_ART } from "./side-panel-news-art.js?v=0.132.0-places-briefing";
 
-/** Large cards, one at a time. `go` is what the button does: { example }, { action } or { href }. */
+/** Large cards, one at a time. `go` is what the button does: { example }, { action } or { href }. A story needs a `date`, the day it was released, unless UPDATES has one for its id. */
 export const STORIES = Object.freeze([
   {
     id: "languages", art: "languages", kicker: "Languages", until: "2027-01-31",
@@ -44,31 +47,31 @@ export const STORIES = Object.freeze([
     label: "Choose a skin", go: { action: "map-presentation" },
   },
   {
-    id: "christmas-trees", art: "trees", kicker: "Seasonal map", until: "2027-01-06",
+    id: "christmas-trees", date: "2026-12-26", art: "trees", kicker: "Seasonal map", until: "2027-01-06",
     title: "Oakland’s trees, all lit up",
     text: "All 68,297 trees in the city’s public inventory, dressed for Christmas around Lake Merritt.",
     label: "Open the map", go: { example: "oakland-christmas-trees" },
   },
   {
-    id: "moving-markers", art: "vehicles", kicker: "Map symbols",
+    id: "moving-markers", date: "2026-12-25", art: "vehicles", kicker: "Map symbols",
     title: "Markers that move",
     text: "Fire trucks, helicopters, tractors and more. Add a point layer, then pick one under Style.",
     label: "Add data", go: { action: "data-link" },
   },
   {
-    id: "stand-up-data", art: "columns", kicker: "3D",
+    id: "stand-up-data", date: "2026-12-22", art: "columns", kicker: "3D",
     title: "Stand your data up",
     text: "See Ventura County’s population as 3D hexagons, then try columns, squares and arcs on your own layers.",
     label: "Open the example", go: { example: "ventura-population-hexagons" },
   },
   {
-    id: "connect-ai", art: "ai", kicker: "Works with AI",
+    id: "connect-ai", date: "2026-12-18", art: "ai", kicker: "Works with AI",
     title: "Ask your AI for a map",
     text: "Connect your assistant to GISMap Online, describe the map you want, and get a link that opens it.",
     label: "Connect your AI", go: { href: "https://mcp.gismap.online/#connect" },
   },
   {
-    id: "course", art: "course", kicker: "Free course",
+    id: "course", date: "2026-12-20", art: "course", kicker: "Free course",
     title: "From zero to dashboard",
     text: "New to maps? Seven levels take you from your first layer to a dashboard you can share.",
     label: "Start the course", go: { href: "guides/course/" },
@@ -166,7 +169,7 @@ export function createSidePanelNews({ host, handlers, open = true, now = new Dat
       <ul class="side-news__list">${data.map(({ service, symbol }) => `<li><button type="button" class="side-news__row" data-news-data="${escapeHtml(service.id)}"><img src="${appUrl(`assets/symbols/${symbol}.svg`)}" alt="" width="32" height="32" loading="lazy" /><span><strong data-i18n="datasets:service.${escapeHtml(service.id)}.title">${escapeHtml(service.title)}</strong><small>${escapeHtml(service.provider)}</small></span><span class="side-news__add" data-i18n="workspace:news.add">Add</span></button></li>`).join("")}</ul>
     </section>
     <section>
-      <div class="side-news__head"><h3 data-i18n="workspace:news.updates">Just released</h3></div>
+      <div class="side-news__head"><h3 data-i18n="workspace:news.updates">Just released</h3><a class="side-news__more" href="${appUrl("discover/news/")}" data-i18n-page target="_blank" rel="noopener" data-i18n="workspace:news.allNews">All news</a></div>
       <ul class="side-news__list">${updates.map(({ date, id, title, text, go }) => `<li>${control(go, "side-news__row side-news__row--update", `<time datetime="${date}">${escapeHtml(shortDate(date))}</time><span><strong data-i18n="news:updates.${id}.title">${escapeHtml(title)}</strong><small data-i18n="news:updates.${id}.text">${escapeHtml(text)}</small></span>`)}</li>`).join("")}</ul>
     </section>
     <footer><a href="${appUrl("examples/")}" target="_blank" rel="noopener" data-i18n="workspace:news.examples">Examples</a><a href="${appUrl("discover/learn/")}" data-i18n-page target="_blank" rel="noopener" data-i18n="workspace:news.tutorials">Tutorials</a><a href="https://www.youtube.com/@GISMapOnline" target="_blank" rel="noopener">YouTube</a><button type="button" data-news-hide data-i18n="workspace:news.hide">Hide news</button></footer>`;

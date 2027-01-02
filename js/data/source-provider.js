@@ -1,7 +1,7 @@
-import { formatLocale, t } from "../i18n/index.js?v=0.131.0-discover-language";
+import { formatLocale, t } from "../i18n/index.js?v=0.132.0-places-briefing";
 import { RESPONSE_TOO_LARGE, describeArcGIS, parseQueryUrl, queryGeometry, requestArcGIS } from "../engines/maplibre/arcgis-service.js?v=0.105.0-select";
 import { retainedIdBytes } from "./memory-budget.js?v=0.105.0-select";
-import { serviceSpatialReference, wholeInstead } from "./select-plan.js?v=0.131.0-discover-language";
+import { serviceSpatialReference, wholeInstead } from "./select-plan.js?v=0.132.0-places-briefing";
 import { graphicToGeoJSONFeature } from "../export/export-core.js?v=0.18.2";
 import { intersectsBox } from "./box-intersects.js?v=0.101.0-data";
 

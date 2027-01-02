@@ -3,11 +3,11 @@
 // chart, a filter and opacity — apart from the map it was made on. The
 // Style › Advanced saves them per layer, and they become map-v1 layers,
 // briefings and tours.
-import { t } from "./i18n/index.js?v=0.131.0-discover-language";
-import { listed } from "./listed-text.js?v=0.131.0-discover-language";
-import { validateRendererSpec } from "./renderer-spec.js?v=0.131.0-discover-language";
-import { SPATIAL_CHART_MODES, SPATIAL_CHART_TYPE } from "./spatial-chart.js?v=0.131.0-discover-language";
-import { createSlide, normalizeBriefing } from "./briefing-document.js?v=0.131.0-discover-language";
+import { t } from "./i18n/index.js?v=0.132.0-places-briefing";
+import { listed } from "./listed-text.js?v=0.132.0-places-briefing";
+import { validateRendererSpec } from "./renderer-spec.js?v=0.132.0-places-briefing";
+import { SPATIAL_CHART_MODES, SPATIAL_CHART_TYPE } from "./spatial-chart.js?v=0.132.0-places-briefing";
+import { createSlide, normalizeBriefing } from "./briefing-document.js?v=0.132.0-places-briefing";
 
 export const LAYER_STYLE_TYPE = "gismap-layer-style";
 export const LAYER_STYLE_VERSION = 1;

@@ -1,5 +1,5 @@
 import { brandWordmark } from "./brand.js";
-import { t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { t } from "./i18n/index.js?v=0.132.0-places-briefing";
 // Prebuilt map page templates. Each one draws a whole page onto a canvas from
 // the current map capture and a few project details; the same page becomes the
 // preview, the PDF (as one full-page image plus link areas) and the Smart Image.

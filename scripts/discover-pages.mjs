@@ -28,6 +28,7 @@ export const DISCOVER_PATHS = Object.freeze([
   { en: "/discover/demos/", es: "/es/descubrir/demostraciones/", "pt-BR": "/pt-br/descobrir/demonstracoes/", fr: "/fr/decouvrir/demonstrations/" },
   { en: "/discover/embed/", es: "/es/descubrir/insertar/", "pt-BR": "/pt-br/descobrir/incorporar/", fr: "/fr/decouvrir/integrer/" },
   { en: "/discover/save-share/", es: "/es/descubrir/guardar-compartir/", "pt-BR": "/pt-br/descobrir/salvar-compartilhar/", fr: "/fr/decouvrir/enregistrer-partager/" },
+  { en: "/discover/news/", es: "/es/descubrir/novedades/", "pt-BR": "/pt-br/descobrir/novidades/", fr: "/fr/decouvrir/nouveautes/" },
   { en: "/discover/about/", es: "/es/descubrir/acerca-de/", "pt-BR": "/pt-br/descobrir/sobre/", fr: "/fr/decouvrir/a-propos/" },
   { en: "/discover/about/silas-toms/", es: "/es/descubrir/acerca-de/silas-toms/", "pt-BR": "/pt-br/descobrir/sobre/silas-toms/", fr: "/fr/decouvrir/a-propos/silas-toms/" },
   { en: "/discover/get-involved/", es: "/es/descubrir/participar/", "pt-BR": "/pt-br/descobrir/participar/", fr: "/fr/decouvrir/participer/" },

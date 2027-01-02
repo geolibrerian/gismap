@@ -290,6 +290,8 @@ export type MapSpec = {
   legend?: boolean;
   briefing?: BriefingDocument | null;
 };
+/** A spec as written: a map with briefing slides can leave layers out. A validated spec always has them. */
+export type MapSpecInput = MapSpec | (Omit<MapSpec, "layers" | "briefing"> & { layers?: undefined; briefing: BriefingDocument });
 export type SpecIssue = { level: "error" | "warning"; code: ErrorCode; path: string; message: string; hint?: string };
 
 export type SmartImageManifest = {
@@ -385,9 +387,9 @@ export const mapSpec: Readonly<{
     url: string | null; warnings: SpecIssue[]; errors: SpecIssue[];
   }>;
   /** The #map= payload: compressed ("z…") or readable ("json:…", at most jsonLimit characters, else SPEC_TOO_LONG). */
-  encode(spec: MapSpec, options?: { compress?: boolean }): Promise<string>;
-  decode(payload: string): Promise<MapSpec>;
-  createLink(spec: MapSpec, options?: { baseUrl?: string; compress?: boolean }): Promise<{ url: string; payload: string; qr: boolean }>;
+  encode(spec: MapSpecInput, options?: { compress?: boolean }): Promise<string>;
+  decode(payload: string): Promise<MapSpecInput>;
+  createLink(spec: MapSpecInput, options?: { baseUrl?: string; compress?: boolean }): Promise<{ url: string; payload: string; qr: boolean }>;
   /** The spec behind a simple ?layer= link: pass parseShareParameters(url.search) from /js/share.js. */
   fromShareParameters(shared: unknown): MapSpec;
 }>;

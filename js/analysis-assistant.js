@@ -9,9 +9,9 @@
 // Later, with GISMap SI, the same assistant will also drive ETL pipelines: those
 // tools join through the `si` seam, offered only while the user is signed in.
 
-import { formatLocale, t } from "./i18n/index.js?v=0.131.0-discover-language";
-import { LOCATION_REPORT_TOOL, MAP_REPORT_TOOL, REPORT_INSTRUCTION, createAssistantTools, findLayer, textToolInstructions } from "./map-assistant.js?v=0.131.0-discover-language";
-import { SPATIAL_OPERATIONS as TURF_OPERATIONS } from "./spatial-analysis.js?v=0.131.0-discover-language";
+import { formatLocale, t } from "./i18n/index.js?v=0.132.0-places-briefing";
+import { LOCATION_REPORT_TOOL, MAP_REPORT_TOOL, REPORT_INSTRUCTION, createAssistantTools, findLayer, textToolInstructions } from "./map-assistant.js?v=0.132.0-places-briefing";
+import { SPATIAL_OPERATIONS as TURF_OPERATIONS } from "./spatial-analysis.js?v=0.132.0-places-briefing";
 import { SPATIAL_OPERATIONS as SQL_OPERATIONS, boundedSql } from "./duckdb-query-workspace.js?v=0.95.4-menus";
 
 /** Rows the model sees from one query; the rest are counted. */
