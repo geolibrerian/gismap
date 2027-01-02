@@ -7,6 +7,7 @@ All notable changes to GIS Map Online are documented here. This project follows
 ## Unreleased
 
 - **The About page answers more questions.** It now says what GISMap Online does, what data it opens, what it costs, where maps are kept and who makes it, with answers to common questions, for people and for AI assistants. It says the same in Spanish, Portuguese and French; those are machine drafts, and no native speaker has reviewed them yet. `/about` now leads there too.
+- Fixed: the site’s AI search could give out broken links, because it reads each page’s links as if the page were at the top of the site. Links on the public pages now work either way.
 - **The AI assistants can make PDF reports.** Ask the Map assistant or the Analysis assistant for a PDF report, and it writes its findings and downloads the file. Before, they said they could not make a PDF.
   - A **map report** is about a layer, the whole map or many places, such as a ranking of countries. It has real tables, each layer's filter and number of features, and a page with the map as shown. No place has to be clicked.
   - The **Location Intelligence Report** is about one place: the one you last clicked, or one you name.
