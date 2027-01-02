@@ -86,7 +86,7 @@ test("the shortcuts are wired: a layer's Flow graphic button and the CSV hand-of
   const ui = fs.readFileSync(new URL("../js/ui.js", import.meta.url), "utf8");
   assert.match(ui, /data-layer-action="flow"[^>]*>Flow graphic<\/button>/);
   assert.match(ui, /case "flow":\s*void this\.#openInfographics\(\{ layerUid: uid \}\)/);
-  assert.match(ui, /label: "Open in Flow Map"/);
+  assert.match(ui, /label: t\("data:tableLink\.openFlows", \{ defaultValue: "Open in Flow Map" \}\)/);
   const dialog = fs.readFileSync(new URL("../js/link-loader-dialog.js", import.meta.url), "utf8");
   assert.match(dialog, /outcome\.action\.run\(\)/);
 });

@@ -4,7 +4,7 @@
 // four queries run at once, and a superseded request is dropped when it
 // returns. Large aggregations run in a module worker.
 import { runAggregation } from "./aggregate.js?v=0.4.0-styles";
-import { resolveLayer } from "./commands.js?v=0.128.0-windows";
+import { resolveLayer } from "./commands.js?v=0.129.0-data-services";
 
 const MAX_CONCURRENT = 4;
 const WORKER_THRESHOLD = 20_000;

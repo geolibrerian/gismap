@@ -8,7 +8,7 @@
 // can explain itself and the person can override it. Everything here is pure
 // except the injected fetch.
 
-import { t } from "./i18n/index.js?v=0.128.0-windows";
+import { t } from "./i18n/index.js?v=0.129.0-data-services";
 
 import { describeStacJson, parseStacLink } from "./stac-client.js?v=0.116.0-autosave";
 

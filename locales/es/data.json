@@ -130,21 +130,25 @@
     "addingOf": "Añadiendo {{index}} de {{total}}…",
     "retry": "Reintentar las capas con error",
     "allAdded": "Todas las capas añadidas",
-    "failed": "No se pudo añadir: {{names}}."
+    "failed": "No se pudo añadir: {{names}}.",
+    "none": "Este FeatureServer no publica ninguna capa de entidades."
   },
   "catalog": {
     "eyebrow": "Catálogo inicial",
     "services": "Servicios de datos populares",
     "title": "Proyectos y datos de ejemplo",
     "projects": "Proyectos de ejemplo",
-    "projectsHelp": "Mapas, briefings y recorridos terminados. Cada uno se abre como un proyecto nuevo que puedes explorar, cambiar y guardar como tuyo.",
+    "projectsHelp": "Mapas, briefings y recorridos terminados. Cada uno se abre como un proyecto nuevo que puedes explorar, cambiar y guardar como tuyo. Su contenido está en inglés.",
     "all": "Ver todos los ejemplos (en inglés) ↗",
     "directory": "Directorio de servidores SIG",
     "more": "Más servicios de datos públicos (en inglés) ↗",
     "replace": "¿Abrir “{{name}}”? Sustituye el mapa que tienes abierto. Guarda antes tu proyecto para conservar los cambios.",
     "open": "Abrir",
     "openNamed": "Abrir {{name}}",
-    "directoryHelp": "Usa una dirección principal que termine en `/rest/services`. GISMap Online lee sus carpetas y servicios en directo; el directorio no se copia ni se indexa."
+    "directoryHelp": "Usa una dirección principal que termine en `/rest/services`. GISMap Online lee sus carpetas y servicios en directo; el directorio no se copia ni se indexa.",
+    "directoryIntro": "Busca en el directorio original de servidores ArcGIS públicos de gobiernos (en inglés) y pega abajo la dirección principal que elijas.",
+    "endpoint": "Dirección del servidor ArcGIS",
+    "curate": "Edita `js/catalog.js` para adaptar esta lista."
   },
   "filter": {
     "eyebrow": "Filtro de la capa",
@@ -207,6 +211,23 @@
     "empty": "Esta carpeta está vacía.",
     "note": "Los servicios se consultan en directo en `{{address}}`. El propietario del servicio controla la disponibilidad y el acceso.",
     "cors": "Puede que el servidor no permita el acceso desde otros sitios.",
-    "open": "Abrir el servidor ↗"
+    "open": "Abrir el servidor ↗",
+    "live": "Directorio de servidor ArcGIS en directo",
+    "invalid": "Escribe una URL válida de un directorio de servidor ArcGIS.",
+    "protocol": "El directorio del servidor debe usar HTTP o HTTPS.",
+    "topLevel": "Usa la dirección principal de ArcGIS que termina en /rest/services.",
+    "status": "El directorio de servicios devolvió {{status}}.",
+    "unreadable": "No se pudo leer el directorio de servicios.",
+    "issues_one": "No se pudo mostrar {{count}} capa de este enlace",
+    "issues_other": "No se pudieron mostrar {{count}} capas de este enlace"
+  },
+  "tableLink": {
+    "unreadable": "No se pudo leer el enlace. Puede que su servidor no permita que otros sitios lo lean (CORS); descarga el archivo y ábrelo desde este dispositivo.",
+    "status": "El enlace respondió {{status}}.",
+    "sheet": "En Google Sheets, permite que cualquier persona con el enlace pueda ver el documento.",
+    "webPage": "El enlace devolvió una página web, no una tabla.",
+    "noCoordinates": "Esta tabla no tiene columnas de latitud y longitud, así que no se puede mostrar como puntos.",
+    "flows": "Parece una tabla de flujos ({{from}} → {{to}}), no de puntos.",
+    "openFlows": "Abrir en el mapa de flujos"
   }
 }

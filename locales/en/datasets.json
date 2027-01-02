@@ -1,0 +1,118 @@
+{
+  "service": {
+    "esri-usa-wildfires": {
+      "title": "USA Wildfires",
+      "description": "Current wildfire incidents and daily fire perimeter data for the United States.",
+      "layers1": "Current incidents",
+      "layers2": "Current perimeters",
+      "charts1": "Largest incidents · acres reported"
+    },
+    "esri-modis-hotspots-recent": {
+      "title": "Recent MODIS Hotspot Data",
+      "description": "Recent thermal anomalies detected by the MODIS satellite instruments."
+    },
+    "esri-active-hurricanes": {
+      "title": "Active Hurricanes",
+      "description": "Current tropical cyclone tracks, forecasts, and related observations."
+    },
+    "esri-recent-hurricanes": {
+      "title": "Recent Hurricanes",
+      "description": "Recent tropical cyclone tracks and observations published for hurricane analysis."
+    },
+    "esri-air-quality-pm25": {
+      "title": "PM2.5 observations",
+      "description": "Explore reported fine-particle concentrations and compare their distributions by country.",
+      "layers1": "OpenAQ – PM2.5 (µg/m³)",
+      "charts1": "PM2.5 by country · 12 highest medians, µg/m³"
+    },
+    "calfire-historic-fire-perimeters": {
+      "title": "California Historic Fire Perimeters",
+      "description": "Mapped perimeters of California wildfires from 1878 to 2025, from CAL FIRE's historic fire perimeter record."
+    },
+    "usfs-nidrm-insect-disease-risk": {
+      "title": "Forest Insect and Disease Risk",
+      "description": "Share of tree basal area projected to die from insects and diseases from 2024 to 2038, from the USDA Forest Service national risk map.",
+      "layers1": "Projected basal area loss (%)"
+    },
+    "esri-usgs-seismic-activity": {
+      "title": "USGS Seismic Activity",
+      "description": "Recent earthquake and seismic activity reported by the USGS."
+    },
+    "usgs-recent-earthquakes-map": {
+      "title": "USGS Recent Earthquakes Map Service",
+      "description": "A USGS ArcGIS MapServer presenting recent earthquake activity."
+    },
+    "esri-ndfd-wind-gusts": {
+      "title": "NDFD Wind Gusts",
+      "description": "Forecast wind-gust conditions from the National Digital Forecast Database."
+    },
+    "esri-ndfd-precipitation": {
+      "title": "NDFD Precipitation",
+      "description": "Forecast precipitation from the National Digital Forecast Database."
+    },
+    "esri-ndfd-daily-temperature": {
+      "title": "NDFD Daily Temperature",
+      "description": "Daily temperature forecasts from the National Digital Forecast Database."
+    },
+    "esri-historical-quakes": {
+      "title": "Historical Quakes",
+      "description": "A stable historical earthquake archive published as an ArcGIS FeatureServer, with source-authored magnitude symbols."
+    },
+    "usgs-earthquakes-month": {
+      "title": "Earthquakes — past 30 days",
+      "description": "Continuously updated GeoJSON feed of global earthquake activity.",
+      "charts1": "Earthquakes by magnitude"
+    },
+    "esri-world-countries": {
+      "title": "World countries — generalized",
+      "description": "Generalized country boundaries from an ArcGIS feature service."
+    }
+  },
+  "kind": {
+    "briefing": "Briefing",
+    "seasonal": "Seasonal",
+    "guided-tour": "Guided tour",
+    "map-with-charts": "Map with charts",
+    "animated-map": "Animated map",
+    "3d-map": "3D map",
+    "spatial-analysis": "Spatial analysis"
+  },
+  "project": {
+    "historical-quakes-briefing": {
+      "title": "Historical Quakes",
+      "description": "Finished slides with moving map views and a seismic pulse, built on a stable earthquake archive."
+    },
+    "oakland-christmas-trees": {
+      "title": "Oakland’s trees, dressed for Christmas",
+      "description": "Every standing tree in Oakland’s public inventory as a Christmas tree with blinking lights, opening over Lake Merritt."
+    },
+    "ballparks-by-state": {
+      "title": "Major League ballparks by state",
+      "description": "Slides for eight states over population density, with each ballpark colored by league."
+    },
+    "classic-ballparks-tour": {
+      "title": "Eight classic ballparks",
+      "description": "A tour that flies from Fenway Park to seven more ballparks, with a caption at each stop."
+    },
+    "wildfires-by-state-charts": {
+      "title": "U.S. wildfire incidents by state",
+      "description": "Current incidents colored by state, with linked charts of incidents and acres burned."
+    },
+    "california-animated-fires-1960s": {
+      "title": "California animated fires, 1960s",
+      "description": "CAL FIRE’s mapped perimeters from the 1960s with a decorative flame effect over 3D terrain."
+    },
+    "california-fires-by-decade": {
+      "title": "California fires by decade",
+      "description": "Every fire of 1,000 acres or more since 1950, stacked in 3D by decade."
+    },
+    "arizona-rock-by-age": {
+      "title": "Arizona rock by age",
+      "description": "The state geologic map stacked by age, from Proterozoic up to Holocene."
+    },
+    "ventura-population-hexagons": {
+      "title": "Ventura County population in hexagons",
+      "description": "Census blocks turned into dots, summed into hexagons and raised in 3D as the map opens."
+    }
+  }
+}

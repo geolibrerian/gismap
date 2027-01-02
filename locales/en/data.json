@@ -130,7 +130,8 @@
     "addingOf": "Adding {{index}} of {{total}}…",
     "retry": "Retry failed layers",
     "allAdded": "All layers added",
-    "failed": "Could not add: {{names}}."
+    "failed": "Could not add: {{names}}.",
+    "none": "This FeatureServer does not advertise any feature layers."
   },
   "catalog": {
     "eyebrow": "Starter catalog",
@@ -144,7 +145,10 @@
     "replace": "Open “{{name}}”? It replaces the map you have open. Save your project first to keep any changes.",
     "open": "Open",
     "openNamed": "Open {{name}}",
-    "directoryHelp": "Use a top-level address ending in `/rest/services`. GISMap Online reads its folders and services live; the directory itself is not copied or indexed."
+    "directoryHelp": "Use a top-level address ending in `/rest/services`. GISMap Online reads its folders and services live; the directory itself is not copied or indexed.",
+    "directoryIntro": "Search the original directory of public government ArcGIS servers, then paste a selected top-level endpoint below.",
+    "endpoint": "ArcGIS server endpoint",
+    "curate": "Edit `js/catalog.js` to curate this list."
   },
   "filter": {
     "eyebrow": "Map layer filter",
@@ -207,6 +211,23 @@
     "empty": "This folder is empty.",
     "note": "Services are discovered live from `{{address}}`. Availability and access are controlled by the service owner.",
     "cors": "The server may not allow cross-origin browser access.",
-    "open": "Open the server ↗"
+    "open": "Open the server ↗",
+    "live": "Live ArcGIS server directory",
+    "invalid": "Enter a valid ArcGIS server directory URL.",
+    "protocol": "The server directory must use HTTP or HTTPS.",
+    "topLevel": "Use the top-level ArcGIS endpoint ending in /rest/services.",
+    "status": "Service directory returned {{status}}.",
+    "unreadable": "Could not read the service directory.",
+    "issues_one": "{{count}} layer in this link could not be shown",
+    "issues_other": "{{count}} layers in this link could not be shown"
+  },
+  "tableLink": {
+    "unreadable": "The link could not be read. Its server may not allow other sites to read it (CORS); download the file and use Add local file instead.",
+    "status": "The link answered {{status}}.",
+    "sheet": "For a Google Sheet, set sharing to Anyone with the link can view.",
+    "webPage": "The link returned a web page, not a table.",
+    "noCoordinates": "This table has no latitude and longitude columns, so it can't be mapped as points.",
+    "flows": "This looks like a table of flows ({{from}} → {{to}}), not points.",
+    "openFlows": "Open in Flow Map"
   }
 }

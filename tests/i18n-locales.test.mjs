@@ -6,6 +6,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { flatten } from "../js/i18n/trust.js";
 import { availableLocales, browserLocale, chooseLocale, formatLocale, parseKey, saveLocale, setInterfaceLanguage, t, INTERFACE_LANGUAGE_KEY } from "../js/i18n/index.js";
+import { CATALOG_TEXT, exampleText, serviceText } from "../js/catalog-text.js";
+import { EXAMPLE_PROJECTS } from "../js/example-projects.js";
+import { POPULAR_SERVICES } from "../js/catalog.js";
 import { BRIEFING_LABELS } from "../js/briefing-text.js";
 import { STORIES, UPDATES } from "../js/side-panel-news.js";
 import { BASEMAPS } from "../js/basemap-catalog.js";
@@ -24,6 +27,7 @@ const tagged = sources.map((file) => ({ file, ...extractTaggedStrings(readFileSy
 // Text kept in lists of data instead of beside its key: [spec, English].
 const listed = [
   ...BRIEFING_LABELS.map(([key, english]) => [`briefing:${key}`, english]),
+  ...CATALOG_TEXT.map(([key, english]) => [`datasets:${key}`, english]),
   ...TOUR_STEPS.map((step, index) => [`shell:guide.step${index + 1}`, step]),
   ...STORIES.flatMap((story) => ["kicker", "title", "text", "label"].map((field) => [`news:stories.${story.id}.${field}`, story[field]])),
   ...UPDATES.flatMap((update) => ["title", "text"].map((field) => [`news:updates.${update.id}.${field}`, update[field]])),
@@ -283,4 +287,26 @@ test("text that code rewrites isn't also tagged with the wording it started with
     const text = readFileSync(file, "utf8");
     for (const hook of hooks) assert.doesNotMatch(text, new RegExp(`<[^<>]*\\s${hook}\\b[^<>]*\\sdata-i18n=`), `${file} ${hook}`);
   }
+});
+
+test("the starter catalog's datasets and examples follow the interface language", async () => {
+  const wildfires = POPULAR_SERVICES.find(({ id }) => id === "esri-usa-wildfires");
+  const tour = EXAMPLE_PROJECTS.find(({ id }) => id === "classic-ballparks-tour");
+  assert.deepEqual(POPULAR_SERVICES.map(serviceText), POPULAR_SERVICES, "English is the catalog as written");
+  assert.deepEqual(EXAMPLE_PROJECTS.map(exampleText), [...EXAMPLE_PROJECTS]);
+  const version = readFileSync("js/catalog-text.js", "utf8").match(/i18n\/index\.js(\?v=[^"]+)/)[1];
+  const shared = await import(`../js/i18n/index.js${version}`);
+  for (const [locale, title, layer, kind] of [
+    ["es", "Incendios forestales en EE. UU.", "Incidentes actuales", "Recorrido guiado"],
+    ["pt-BR", "Incêndios florestais nos EUA", "Incidentes atuais", "Tour guiado"],
+    ["fr", "Feux de forêt aux États-Unis", "Incidents en cours", "Visite guidée"],
+  ]) {
+    await shared.setInterfaceLanguage(locale, { root: null, fetchImpl: fileFetch() });
+    const named = serviceText(wildfires);
+    assert.deepEqual([named.title, named.layers[0].title, exampleText(tour).kind], [title, layer, kind]);
+    assert.deepEqual([named.url, named.provider, named.layers[0].url, named.layers.length], [wildfires.url, wildfires.provider, wildfires.layers[0].url, wildfires.layers.length], "only words change");
+    for (const item of POPULAR_SERVICES) assert.notEqual(serviceText(item).description, item.description, `${locale} ${item.id}`);
+    for (const item of EXAMPLE_PROJECTS) assert.notEqual(exampleText(item).description, item.description, `${locale} ${item.id}`);
+  }
+  await shared.setInterfaceLanguage("en", { root: null });
 });

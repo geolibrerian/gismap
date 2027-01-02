@@ -1,8 +1,8 @@
 // The dialogs that give work back: saved projects with their unsaved versions, recent
 // sessions, and the files a map is missing. What is kept, and when, is in autosave.js.
 // Failures keep their English: a translated error needs a person's review first (i18n/trust.js).
-import { describeChanges } from "./autosave.js?v=0.128.0-windows";
-import { formatLocale, t } from "./i18n/index.js?v=0.128.0-windows";
+import { describeChanges } from "./autosave.js?v=0.129.0-data-services";
+import { formatLocale, t } from "./i18n/index.js?v=0.129.0-data-services";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 const when = (value) => new Date(value).toLocaleString(formatLocale());

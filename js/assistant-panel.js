@@ -4,7 +4,7 @@
 // instructions. The engine is js/map-assistant.js; the model call is
 // AIController.chat (js/ai.js).
 import { ASSISTANT_TOOLS, SI_ASSISTANT_TOOLS, buildAssistantInstructions, runAssistantTurn } from "./map-assistant.js?v=0.121.0-skin-name";
-import { t } from "./i18n/index.js?v=0.128.0-windows";
+import { t } from "./i18n/index.js?v=0.129.0-data-services";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
