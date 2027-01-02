@@ -145,13 +145,18 @@ export const discoverAlternates = (path) => [...discoverVersions(path).map(([lan
 export function translateDiscoverPage({ path, html, lang, catalog, localize, appHref, header, footer }) {
   const here = DISCOVER_PATHS.find((entry) => entry.en === path)[lang];
   let page = mapPageText(rootLinksHtml(`${path.slice(1)}index.html`, html), (english) => catalog[english] ?? null);
-  // Structured data repeats the title and description.
+  // Structured data repeats the title, the description and the questions, without inline tags.
+  // An @id names the same person or product in every language, so it stays.
+  const plain = (text) => text.replace(/<\/?\d+\/?>/g, "").replaceAll("&amp;", "&");
+  const plainCatalog = new Map(Object.entries(catalog).map(([english, translated]) => [plain(english), plain(translated)]));
+  const address = `https://gismap.online${path}`;
   page = page.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (_, open, json, close) => {
     const translate = (value) => {
       if (Array.isArray(value)) return value.map(translate);
-      if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, translate(entry)]));
-      if (value === `https://gismap.online${path}`) return `https://gismap.online${here}`;
-      return typeof value === "string" ? catalog[value] ?? value : value;
+      if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, key === "@id" ? entry : translate(entry)]));
+      if (typeof value !== "string") return value;
+      if (value === address || value.startsWith(`${address}#`)) return `https://gismap.online${here}${value.slice(address.length)}`;
+      return plainCatalog.get(value) ?? value;
     };
     return open + JSON.stringify(translate(JSON.parse(json))).replace(/</g, "\\u003c") + close;
   });
