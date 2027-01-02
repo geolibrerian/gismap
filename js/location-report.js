@@ -90,6 +90,17 @@ const HEADING_ALIASES = {
 // The closing offer of a chat reply ("Would you like me to…") is conversation, not report text.
 const CHAT_OFFER = /^(would you like|do you want|shall i|let me know|i can also|if you('d| would) like)/i;
 
+// A heading line ("## Name" or "**Name**") as { name, id }; id is the report section it opens, if any.
+function readHeading(line) {
+  const heading = line.match(/^#{1,4}\s+(.+?)\s*#*$/) || line.match(/^\*\*(.+?)\*\*:?$/);
+  if (!heading) return null;
+  const name = heading[1].replace(/[*_:`]/g, "").replace(/^\d+[.)]\s*/, "").trim().toLowerCase();
+  return { name, id: Object.keys(HEADING_ALIASES).find((key) => HEADING_ALIASES[key].test(name)) };
+}
+
+/** Whether a line is the heading of a report section, rather than a heading of its author's own. */
+export const isSectionHeading = (line) => Boolean(readHeading(String(line).trim())?.id);
+
 /**
  * Reads an AI answer written with the report's section headings (Markdown "##" or
  * bold lines) into { sections }. Inference bullets may end "(Basis: A, B; Confidence: medium)".
@@ -103,12 +114,10 @@ export function parseReportMarkdown(text) {
   for (const raw of lines) {
     const line = raw.trim();
     if (/^-{3,}$|^\*{3,}$/.test(line)) continue;
-    const heading = line.match(/^#{1,4}\s+(.+?)\s*#*$/) || line.match(/^\*\*(.+?)\*\*:?$/);
+    const heading = readHeading(line);
     if (heading) {
-      const name = heading[1].replace(/[*_:`]/g, "").replace(/^\d+[.)]\s*/, "").trim().toLowerCase();
-      const id = Object.keys(HEADING_ALIASES).find((key) => HEADING_ALIASES[key].test(name));
-      if (id) { current = id; continue; }
-      if (CHAT_OFFER.test(name)) { current = null; continue; }
+      if (heading.id) { current = heading.id; continue; }
+      if (CHAT_OFFER.test(heading.name)) { current = null; continue; }
     }
     if (CHAT_OFFER.test(line)) { current = null; continue; }
     if (!current) continue;
@@ -149,17 +158,55 @@ function parseInference(text) {
   return { statement, confidence: tail[1].toLowerCase() };
 }
 
-/** Markdown emphasis, code and links reduced to their words. */
+const tableCells = (line) => line.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim());
+
+// The PDF prints text, not tables: each row becomes a line, "Nepal: Stations 69, Average 89.8".
+function tablesToLines(markdown) {
+  return markdown.replace(/^[ \t]*(\|.+\|)[ \t]*\n[ \t]*\|[ \t:|-]+\|[ \t]*((?:\n[ \t]*\|.*\|[ \t]*)*)/gm, (_table, head, body) => {
+    const [, ...labels] = tableCells(head);
+    return body.split("\n").filter((line) => line.trim()).map((line) => {
+      const [name, ...values] = tableCells(line);
+      const facts = values.map((value, index) => `${labels[index] || ""} ${value}`.trim()).join(", ");
+      return facts ? `${name}: ${facts}` : name;
+    }).join("\n");
+  });
+}
+
+/** Markdown emphasis, code, links and tables reduced to their words. Underscores inside names (density_km2) stay. */
 export function plainText(markdown) {
-  return String(markdown ?? "")
+  return tablesToLines(String(markdown ?? "").replace(/\r/g, ""))
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/(\*\*|__)(.*?)\1/g, "$2").replace(/(\*|_)(\S.*?\S|\S)\1/g, "$2")
+    .replace(/\*\*(.*?)\*\*/g, "$1").replace(/(?<!\w)__(\S.*?\S|\S)__(?!\w)/g, "$1")
+    .replace(/\*(\S.*?\S|\S)\*/g, "$1").replace(/(?<!\w)_(\S.*?\S|\S)_(?!\w)/g, "$1")
     .replace(/`([^`]*)`/g, "$1")
     .replace(/^\s*>\s?/gm, "")
     .replace(/^\s*#{1,6}\s+/gm, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+/**
+ * The sections an assistant passes to its report tool, as plain text. Models write them as an
+ * object, as that object in a JSON string, or as one Markdown text with the report's headings;
+ * lists come as arrays or as bullets. Unknown sections are kept for normalizeLocationReport to report.
+ */
+export function readAuthoredSections(value) {
+  let source = value;
+  if (typeof source === "string") {
+    try { source = JSON.parse(source); } catch { return parseReportMarkdown(source).sections; }
+  }
+  if (!source || typeof source !== "object" || Array.isArray(source)) return {};
+  const readItem = (id, item) => {
+    if (item && typeof item === "object") return [{ ...item, statement: plainText(item.statement ?? item.text) }];
+    const items = listItems(String(item ?? ""));
+    return id === "inferences" ? items.map(parseInference) : items;
+  };
+  return Object.fromEntries(Object.entries(source).map(([id, content]) => {
+    if (SECTION[id]?.kind === "text") return [id, plainText(Array.isArray(content) ? content.join("\n") : content)];
+    if (SECTION[id]?.kind === "list") return [id, (Array.isArray(content) ? content : [content]).flatMap((item) => readItem(id, item))];
+    return [id, content];
+  }));
 }
 
 /**
@@ -234,10 +281,13 @@ function inRing(ring, [x, y]) {
   return inside;
 }
 
-/** Caveats the app knows from the data itself: nothing found, layers read in part, coded values. */
-export function automaticLimitations({ features = [], layers = [], partialLink = false } = {}) {
+/**
+ * Caveats the app knows from the data itself: nothing found, layers read in part, coded values.
+ * `analysed`: the author wrote about the layers, so the report rests on more than the location.
+ */
+export function automaticLimitations({ features = [], layers = [], partialLink = false, analysed = false } = {}) {
   const notes = [];
-  if (!features.length) notes.push("No map feature was found at this place; the report rests on the location alone.");
+  if (!features.length) notes.push(analysed ? "No map feature was found at this place itself." : "No map feature was found at this place; the report rests on the location alone.");
   if (partialLink) notes.push("The map link does not carry layers made in the browser (such as hexagons or dots); it reopens the layers they were made from.");
   for (const layer of layers) {
     if (layer.truncated) notes.push(`${layer.title}: the map holds only part of this layer, so features outside it are not reflected.`);
@@ -291,19 +341,14 @@ export function buildLocationReportPdf({ report = { sections: {} }, place = {}, 
 
   if (sections.inferences?.length) {
     heading("inferences");
-    note("Reasoned from the layers together and general knowledge; check before relying on them.");
-    sections.inferences.forEach((item) => {
-      pdf.addLines(`- ${item.statement}`, { size: 10, leading: 15 });
-      const why = [item.basis?.length ? `Basis: ${item.basis.join(", ")}` : "", item.confidence ? `Confidence: ${item.confidence}` : ""].filter(Boolean).join(" · ");
-      if (why) pdf.addLines(`  ${why}`, { size: 8.5, leading: 13, color: colors.muted });
-    });
+    addReportInferences(pdf, sections.inferences);
   }
   if (sections.context) {
     heading("context");
     note("General knowledge about the area, not map data.");
     body(sections.context);
   }
-  const limitations = [...(sections.limitations || []), ...automaticLimitations({ features, layers, partialLink: links.partial })];
+  const limitations = [...(sections.limitations || []), ...automaticLimitations({ features, layers, partialLink: links.partial, analysed: Boolean(sections.observations) })];
   if (limitations.length) { heading("limitations"); bullets(limitations); }
   if (sections.nextSteps?.length) { heading("nextSteps"); bullets(sections.nextSteps); }
 
@@ -317,23 +362,37 @@ export function buildLocationReportPdf({ report = { sections: {} }, place = {}, 
   }
 
   if (mapImage) {
-    // The map gets a landscape page of its own, edge to edge, with a slim strip of links below it.
-    const [width, height, edge, strip] = [792, 612, 18, 30];
-    pdf.newPage({ width, height, header: false });
-    pdf.addImageAt(mapImage, { x: edge, y: height - edge, width: width - edge * 2, height: height - edge * 2 - strip, link: links.map || links.place || null, border: "#cfd8d4", geo });
-    const y = edge + 10;
-    // One line in the strip: a long title is shortened.
-    const caption = `${SECTION.map.title} · ${report.title || place.address || coordinates || "Location report"}`;
-    pdf.addTextAt(caption.length > 62 ? `${caption.slice(0, 60).trimEnd()}…` : caption, { x: edge, y, width: 320, size: 9, color: colors.muted, bold: true, bottom: 0 });
-    if (links.map) pdf.addTextAt("Open this map in GISMap Online", { x: 340, y, width: 170, size: 9, link: links.map, bottom: 0 });
-    if (links.place) pdf.addTextAt("Open at this place", { x: 520, y, width: 100, size: 9, link: links.place, bottom: 0 });
-    pdf.addTextAt("gismap.online", { x: width - edge - 62, y, width: 62, size: 9, bold: true, color: colors.accent, link: SITE_URL, bottom: 0 });
+    addReportMapPage(pdf, { mapImage, links, geo, title: report.title || place.address || coordinates || "Location report" });
   } else if (links.map) {
     heading("map");
     pdf.addLines("Open this map in GISMap Online", { size: 10, leading: 15, link: links.map });
     if (links.place) pdf.addLines("Open GISMap Online at this place", { size: 10, leading: 15, link: links.place });
   }
   return pdf.toBlob();
+}
+
+/** Inferences as bullets, each with its basis and confidence. */
+export function addReportInferences(pdf, inferences) {
+  pdf.addLines("Reasoned from the layers together and general knowledge; check before relying on them.", { size: 8.5, leading: 13, color: pdf.colors.muted });
+  inferences.forEach((item) => {
+    pdf.addLines(`- ${item.statement}`, { size: 10, leading: 15 });
+    const why = [item.basis?.length ? `Basis: ${item.basis.join(", ")}` : "", item.confidence ? `Confidence: ${item.confidence}` : ""].filter(Boolean).join(" · ");
+    if (why) pdf.addLines(`  ${why}`, { size: 8.5, leading: 13, color: pdf.colors.muted });
+  });
+}
+
+/** The map on a landscape page of its own, edge to edge, with a slim strip of links below it. */
+export function addReportMapPage(pdf, { mapImage, links = {}, geo = null, title }) {
+  const [width, height, edge, strip] = [792, 612, 18, 30];
+  pdf.newPage({ width, height, header: false });
+  pdf.addImageAt(mapImage, { x: edge, y: height - edge, width: width - edge * 2, height: height - edge * 2 - strip, link: links.map || links.place || null, border: "#cfd8d4", geo });
+  const y = edge + 10;
+  // One line in the strip: a long title is shortened.
+  const caption = `${SECTION.map.title} · ${title}`;
+  pdf.addTextAt(caption.length > 62 ? `${caption.slice(0, 60).trimEnd()}…` : caption, { x: edge, y, width: 320, size: 9, color: pdf.colors.muted, bold: true, bottom: 0 });
+  if (links.map) pdf.addTextAt("Open this map in GISMap Online", { x: 340, y, width: 170, size: 9, link: links.map, bottom: 0 });
+  if (links.place) pdf.addTextAt("Open at this place", { x: 520, y, width: 100, size: 9, link: links.place, bottom: 0 });
+  pdf.addTextAt("gismap.online", { x: width - edge - 62, y, width: 62, size: 9, bold: true, color: pdf.colors.accent, link: SITE_URL, bottom: 0 });
 }
 
 /** A file name for a report about `place`. */

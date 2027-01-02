@@ -61,7 +61,7 @@ export const APP_GUIDE = Object.freeze([
   { path: "Tools → Legend · Measurement · Elevation profile · Compass", keywords: "legend measure distance area elevation profile compass gallery widget", text: "Map tools; availability depends on the map engine." },
   // Panels
   { path: "Side panel → Places", keywords: "search address place find geocode go to coordinates", text: "Search for an address, place or longitude, latitude. On MapLibre, press Enter to search." },
-  { path: "Side panel → Intelligence (Map Insight)", keywords: "click identify feature info popup insight attributes", text: "Click the map to see the features there and the address. The selected feature is highlighted, as set in Map → Layout & display…." },
+  { path: "Side panel → Intelligence (Map Insight)", keywords: "click identify feature info popup insight attributes location intelligence map report pdf table tables", text: "Click the map to see the features there and the address. The selected feature is highlighted, as set in Map → Layout & display…. Download location report saves a PDF about the place; Write report with AI has the connected model write its findings. The Map and Analysis assistants can make this PDF too. For findings about a whole layer or many places, they make a map report with tables instead: ask for a PDF report." },
   { path: "Side panel → Layers", keywords: "layers style symbology filter opacity table remove order", text: "Each layer's menu changes its style, filter and opacity, opens its attribute table, or removes it." },
 ]);
 

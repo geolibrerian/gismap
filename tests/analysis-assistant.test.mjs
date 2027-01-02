@@ -102,6 +102,17 @@ test("spatial analysis results leave out the GeoJSON and are described in a few 
   assert.equal(describeAnalysisToolCall({ name: "run_spatial_analysis", arguments: { operation: "buffer" } }, result, true), "Ran buffer (features: 2)");
 });
 
+test("the Analysis assistant makes the PDF report, also through a text tool call", async () => {
+  const call = { name: "create_location_report", arguments: { title: "PM2.5", sections: { summary: "High.", inferences: [{ statement: "Dust.", basis: ["OpenAQ"], confidence: "low" }] } } };
+  const reply = fromProviderResponse("ollama", { message: { content: `\`\`\`tool\n${JSON.stringify(call, null, 2)}\n\`\`\`` } }, { textTools: true, toolNames: new Set(ANALYSIS_TOOLS.map((tool) => tool.name)) });
+  assert.deepEqual(reply.toolCalls[0].arguments, call.arguments);
+  const tools = createAnalysisTools({ api, createLocationReport: async ({ title, sections }) => ({ file: { name: "report.pdf" }, place: { longitude: 1, latitude: 2, address: null }, report: { title, sections }, issues: [] }) });
+  const result = await tools.create_location_report(reply.toolCalls[0].arguments);
+  assert.deepEqual(result, { downloaded: "report.pdf", place: { longitude: 1, latitude: 2 }, sections: ["summary", "inferences"] });
+  assert.equal(describeAnalysisToolCall(call, result, true), "Downloaded the PDF report “report.pdf”");
+  assert.match(buildAnalysisInstructions(), /create_location_report is only for a report about one place/);
+});
+
 test("a turn stops with the assistant's own words after too many steps", async () => {
   const messages = [{ role: "user", content: "go" }];
   const answer = await runAssistantTurn({ messages, maxSteps: 1, actions: "analysis steps", call: async () => ({ content: "", toolCalls: [{ id: "1", name: "list_tables", arguments: {} }] }), execute: async () => ({ count: 1n }) });

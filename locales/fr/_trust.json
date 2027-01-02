@@ -5772,7 +5772,7 @@
     },
     "map.note": {
       "status": "checked",
-      "src": "ff87ec8fb8fb"
+      "src": "74c1871a5f49"
     },
     "yourEndpoint": {
       "status": "checked",
@@ -6024,7 +6024,7 @@
     },
     "analysis.note": {
       "status": "checked",
-      "src": "b622199cdaae"
+      "src": "260d1dde52db"
     },
     "charts.name": {
       "status": "checked",
@@ -6080,7 +6080,11 @@
     },
     "charts.note": {
       "status": "checked",
-      "src": "883d84d2518a"
+      "src": "6ae267fcd05a"
+    },
+    "did.madeReport": {
+      "status": "checked",
+      "src": "042d7471e89c"
     }
   },
   "data": {

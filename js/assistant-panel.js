@@ -3,7 +3,7 @@
 // (Map, Analysis, Charts) through a profile: its name, words, tools and
 // instructions. The engine is js/map-assistant.js; the model call is
 // AIController.chat (js/ai.js).
-import { ASSISTANT_TOOLS, SI_ASSISTANT_TOOLS, buildAssistantInstructions, runAssistantTurn } from "./map-assistant.js?v=0.121.0-skin-name";
+import { ASSISTANT_TOOLS, SI_ASSISTANT_TOOLS, buildAssistantInstructions, runAssistantTurn } from "./map-assistant.js?v=0.130.0-tool-windows";
 import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 
@@ -44,6 +44,8 @@ export function describeToolCall(call, result, ok) {
     case "present_briefing": return t("assistant:did.presenting", { defaultValue: "Started presenting the briefing" });
     case "create_tour": return t("assistant:did.madeTour", { defaultValue: "Made a tour (places: {{places}})", places: result?.chapters?.length ?? 0 });
     case "draft_field_task": return t("assistant:did.draftedTask", { defaultValue: "Drafted the field task “{{name}}”", name: args.title });
+    case "create_location_report":
+    case "create_map_report": return t("assistant:did.madeReport", { defaultValue: "Downloaded the PDF report “{{name}}”", name: result?.downloaded });
     case "get_share_link": return t("assistant:did.shareLink", { defaultValue: "Made a share link" });
     case "si_find_datasets": return t("assistant:did.siSearched", { defaultValue: "Searched GISMap SI for “{{query}}” ({{found}} found)", query: args.search || "", found });
     case "si_dataset_context": return t("assistant:did.siContext", { defaultValue: "Read the GISMap SI context (datasets: {{found}})", found: result?.datasets?.length ?? 0 });
@@ -69,7 +71,7 @@ export const MAP_ASSISTANT_PROFILE = Object.freeze({
   get empty() { return t("assistant:map.empty", { defaultValue: "Ask for a map, a briefing, a guided tour or a field task. The assistant reads your data first, then builds it on the map, and you can keep refining it." }); },
   get placeholder() { return t("assistant:map.placeholder", { defaultValue: "Ask for a map, a briefing, a tour or a field task…" }); },
   starters: STARTERS,
-  note: (provider) => t("assistant:map.note", { defaultValue: "Your messages, the map's layers and the results of map actions go to {{provider}}.", provider }),
+  note: (provider) => t("assistant:map.note", { defaultValue: "Your messages, the map's layers, the place you clicked and the results of map actions go to {{provider}}.", provider }),
   actions: "map actions",
   tools: ({ si }) => (si ? [...ASSISTANT_TOOLS, ...SI_ASSISTANT_TOOLS] : ASSISTANT_TOOLS),
   instructions: ({ state, textTools, si }) => buildAssistantInstructions({ state, textTools, si }),

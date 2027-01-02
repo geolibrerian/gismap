@@ -23,7 +23,7 @@ import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
 import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.130.0-tool-windows";
-import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.121.0-skin-name";
+import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.130.0-tool-windows";
 import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.130.0-tool-windows";
 import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.130.0-tool-windows";
 import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.130.0-tool-windows";
@@ -35,7 +35,8 @@ import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.130.0
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.130.0-tool-windows";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
-import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.110.0-skins";
+import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.130.0-tool-windows";
+import { buildMapReportPdf, mapReportFileName } from "./map-report.js?v=0.130.0-tool-windows";
 import { formatAttributeValue } from "./attribute-format.js?v=0.18.2";
 import { normalizeApplicationConfig, presetApplication } from "./application-config.js?v=0.68.0-charts1";
 import { featureFilterFor, featureId, fieldKind, filterRecords, histogram, requestGuard, sortRecords } from "./presentation-query.js?v=0.30.0";
@@ -230,7 +231,7 @@ export class UIController {
     this.assistant = new MapAssistantPanel({
       ai: this.aiController,
       tools: () => (this.assistantTools ??= createAssistantTools(this.#assistantHost())),
-      state: () => summarizeMapState(globalThis.gisMapOnline),
+      state: () => summarizeMapState(globalThis.gisMapOnline, { clickedPlace: this.#clickedPlace() }),
       configure: () => this.#aiDialog(),
       si: () => this.siWorkspace?.assistantSi() ?? null,
     });
@@ -241,7 +242,7 @@ export class UIController {
       profile: ANALYSIS_ASSISTANT_PROFILE,
       ai: this.aiController,
       tools: () => (this.analysisAssistantTools ??= createAnalysisTools({ ...this.#assistantHost(), sql: this.#analysisSqlHost() })),
-      state: () => summarizeMapState(globalThis.gisMapOnline),
+      state: () => summarizeMapState(globalThis.gisMapOnline, { clickedPlace: this.#clickedPlace() }),
       configure: () => this.#aiDialog(),
     });
     this.chartsAssistant = new AssistantPanel({
@@ -3644,6 +3645,12 @@ export class UIController {
     };
   }
 
+  /** The place open in Intelligence, for the assistants: what a report is about unless they give another. */
+  #clickedPlace() {
+    const { point, address } = this.lastInsight || {};
+    return point ? { address: address?.address || null, longitude: Number(point.longitude.toFixed(6)), latitude: Number(point.latitude.toFixed(6)) } : null;
+  }
+
   /** What the Map assistant's tools reach in the app (see map-assistant.js createAssistantTools). */
   #assistantHost() {
     return {
@@ -3719,6 +3726,14 @@ export class UIController {
         return this.projectManager.exportJson();
       },
       createTour: (places, options) => this.createTourFromPlaces(places, { ...options, open: true }),
+      clickedPlace: () => this.#clickedPlace(),
+      // A report about the whole map, with the assistant's tables, downloaded.
+      createMapReport: (report) => this.#downloadMapReport({ ...report, author: this.#aiAuthor() }),
+      // The Location Intelligence Report with the assistant's own sections, downloaded.
+      createLocationReport: async ({ at, title, sections }) => {
+        if (!at && !this.lastInsight?.point) throw new GisMapError("INVALID_SPEC", "No place has been clicked on the map yet.", { hint: "Ask the user to click the place the report is about, or give longitude and latitude from the data." });
+        return this.locationReport({ at, report: { title, sections, author: this.#aiAuthor() }, download: true });
+      },
       draftFieldTask: (draft) => this.fieldTasks?.newTaskFrom(draft),
       presentBriefing: async () => {
         const api = globalThis.gisMapOnline;
@@ -11397,7 +11412,7 @@ export class UIController {
    * js/location-report.js. Its analysis comes from `report` (an agent's or a map link's
    * sections), from `answer` (an Intelligence reply), or, with `ai`, from the configured
    * AI writing the sections now. Without any, the app's own sections still make a report.
-   * Returns { file, report, issues, links }; `download` saves it too.
+   * Returns { file, place, report, issues, links }; `download` saves it too.
    */
   async #downloadLocationReport(payload = this.lastInsight, { report: authored = null, answer = null, ai = false, download = true } = {}) {
     if (!payload?.point) throw new Error("Click a location before making a report.");
@@ -11426,20 +11441,9 @@ export class UIController {
       .flatMap(([label, key]) => (typeof attributes[key] === "string" && attributes[key].trim() ? [{ label, value: attributes[key].trim() }] : []));
     const place = { longitude: point.longitude, latitude: point.latitude, address: payload.address?.address || null, geographies };
     // Every layer is a source, hidden ones too: a hexagon layer is made from hidden blocks.
-    const layers = this.mapController.getLayers().map((layer) => {
-      const config = this.mapController.getLayerConfig(layer);
-      const sentinels = (this.mapController.layerMetadata?.(layer)?.sentinels || []).filter((item) => item.source !== "heuristic");
-      const url = /^https?:\/\//.test(config.url || "") ? config.url : null;
-      const note = [layer.visible === false ? "Hidden on the map, so not read at the place." : "", url ? "" : "Made in the browser from the map's other layers."].filter(Boolean).join(" ");
-      return { title: config.title || layer.title, url, truncated: Boolean(layer.truncated), sentinels, ...(note ? { note } : {}) };
-    });
-    // A share link carries layers from addresses, not layers made in the browser (hexagons,
-    // dots). A map opened from a map link with such layers links back to that link, whose
-    // analysis steps make them again; otherwise the PDF says what the share link leaves out.
-    const derived = layers.some((layer) => !layer.url);
-    const opened = /^#map=/.test(globalThis.location.hash) ? globalThis.location.href : null;
-    const mapLink = derived && opened ? opened : await this.#mapShareLink().then((link) => link.url).catch(() => null);
-    const links = { map: mapLink, place: locationUrl(globalThis.location.href, { latitude: point.latitude, longitude: point.longitude }), partial: derived && !opened };
+    const layers = this.#reportLayers("Hidden on the map, so not read at the place.");
+    const { mapLink, partial } = await this.#reportMapLink(layers);
+    const links = { map: mapLink, place: locationUrl(globalThis.location.href, { latitude: point.latitude, longitude: point.longitude }), partial };
     const capture = await this.mapController.captureImage().catch(() => null);
     const geo = capture?.dataUrl ? this.#viewCrop()?.geo : null;
     const mapImage = capture?.dataUrl
@@ -11455,7 +11459,48 @@ export class UIController {
       setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
       this.toast(report.author ? "Location Intelligence Report downloaded." : "Location report downloaded.");
     }
-    return { file, report, issues, links };
+    return { file, place, report, issues, links };
+  }
+
+  /** The map's layers as a report lists them; `hiddenNote` says what hiding means for that report. */
+  #reportLayers(hiddenNote) {
+    return this.mapController.getLayers().map((layer) => {
+      const config = this.mapController.getLayerConfig(layer);
+      const sentinels = (this.mapController.layerMetadata?.(layer)?.sentinels || []).filter((item) => item.source !== "heuristic");
+      const url = /^https?:\/\//.test(config.url || "") ? config.url : null;
+      const note = [layer.visible === false ? hiddenNote : "", url ? "" : "Made in the browser from the map's other layers."].filter(Boolean).join(" ");
+      return { title: config.title || layer.title, url, truncated: Boolean(layer.truncated), sentinels, ...(note ? { note } : {}) };
+    });
+  }
+
+  /** The link a report opens the map with, and whether it leaves out layers made in the browser. */
+  async #reportMapLink(layers) {
+    // A share link carries layers from addresses, not layers made in the browser (hexagons,
+    // dots). A map opened from a map link with such layers links back to that link, whose
+    // analysis steps make them again; otherwise the PDF says what the share link leaves out.
+    const derived = layers.some((layer) => !layer.url);
+    const opened = /^#map=/.test(globalThis.location.hash) ? globalThis.location.href : null;
+    const mapLink = derived && opened ? opened : await this.#mapShareLink().then((link) => link.url).catch(() => null);
+    return { mapLink, partial: derived && !opened };
+  }
+
+  /** A checked map report (map-report.js normalizeMapReport) as a PDF of the map as shown now, downloaded. */
+  async #downloadMapReport(report) {
+    const counts = new Map((globalThis.gisMapOnline.describe().state?.layers || []).map((layer) => [layer.id, layer.featureCount]));
+    const listed = this.mapController.getLayers();
+    const layers = this.#reportLayers("Hidden on the map.").map((layer, index) => {
+      const filter = this.mapController.getLayerConfig(listed[index])?.definitionExpression;
+      return { ...layer, filter: hasDataFilter(filter) ? filter : null, count: counts.get(listed[index].uid) ?? null };
+    });
+    const { mapLink, partial } = await this.#reportMapLink(layers);
+    const capture = await this.mapController.captureImage().catch(() => null);
+    const geo = capture?.dataUrl ? this.#viewCrop()?.geo : null;
+    const mapImage = capture?.dataUrl ? await brandedMapImage(capture, { title: report.title, subtitle: `The map as shown on ${new Date().toLocaleString()}` }) : null;
+    const blob = buildMapReportPdf({ report, layers, links: { map: mapLink, partial }, mapImage, logo: await loadBrandLogo(), geo });
+    const file = new File([blob], mapReportFileName(report.title), { type: "application/pdf" });
+    this.#download(file);
+    this.toast("Map report downloaded.");
+    return { file };
   }
 
   /** Who wrote AI sections, for the report's byline: the provider's model. */
