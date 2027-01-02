@@ -6,8 +6,8 @@
 // a number, and value_count, how many did. A cell with no numbers has null
 // statistics, never zero. Density divides by the cell's own area, which is never
 // clipped, so H3 cells stay true to their IDs.
-import { formatLocale, t } from "./i18n/index.js?v=0.130.0-tool-windows";
-import { formatDistance, fromKilometers } from "./distance-units.js?v=0.130.0-tool-windows";
+import { formatLocale, t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { formatDistance, fromKilometers } from "./distance-units.js?v=0.131.0-discover-language";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 
 export const BIN_METHODS = Object.freeze(["h3", "turf"]);

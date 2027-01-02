@@ -4,7 +4,7 @@
 // tests/i18n-locales.test.mjs can match them with locales/en/datasets.json.
 import { POPULAR_SERVICES } from "./catalog.js?v=0.122.0-movement";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
-import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { t } from "./i18n/index.js?v=0.131.0-discover-language";
 
 const text = (key, english) => t(`datasets:${key}`, { defaultValue: english });
 const kindKey = (kind) => `kind.${kind.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;

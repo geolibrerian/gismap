@@ -25,6 +25,11 @@ takes the English page here as the template and fills in the text from
 translation. Don't edit the pages under `/es/descubrir/`, `/pt-br/descobrir/` or
 `/fr/decouvrir/`.
 
+`?lang=es` (or `pt-BR`, `fr`, `en`) on any version of a page opens it in that
+language, through a few lines of script beside the switch. The workspace tags its
+links here with `data-i18n-page` (`js/i18n/index.js`), which adds `?lang=` for the
+interface language. Without JavaScript the page opens as addressed.
+
 After changing an English page, run:
 
     node scripts/apply-site-chrome.mjs

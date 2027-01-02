@@ -13,9 +13,9 @@ import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
 import { INTERFACE_SKINS, normalizeSkin } from "./skin-catalog.js?v=0.110.0-skins";
 import { appUrl } from "./app-root.js";
 import { BRAND, brandName } from "./brand.js";
-import { formatLocale } from "./i18n/index.js?v=0.130.0-tool-windows";
-import { readEmbedOptions } from "./embed-options.js?v=0.130.0-tool-windows";
-import { STORY_ART } from "./side-panel-news-art.js?v=0.130.0-tool-windows";
+import { formatLocale } from "./i18n/index.js?v=0.131.0-discover-language";
+import { readEmbedOptions } from "./embed-options.js?v=0.131.0-discover-language";
+import { STORY_ART } from "./side-panel-news-art.js?v=0.131.0-discover-language";
 
 /** Large cards, one at a time. `go` is what the button does: { example }, { action } or { href }. */
 export const STORIES = Object.freeze([
@@ -169,7 +169,7 @@ export function createSidePanelNews({ host, handlers, open = true, now = new Dat
       <div class="side-news__head"><h3 data-i18n="workspace:news.updates">Just released</h3></div>
       <ul class="side-news__list">${updates.map(({ date, id, title, text, go }) => `<li>${control(go, "side-news__row side-news__row--update", `<time datetime="${date}">${escapeHtml(shortDate(date))}</time><span><strong data-i18n="news:updates.${id}.title">${escapeHtml(title)}</strong><small data-i18n="news:updates.${id}.text">${escapeHtml(text)}</small></span>`)}</li>`).join("")}</ul>
     </section>
-    <footer><a href="${appUrl("examples/")}" target="_blank" rel="noopener" data-i18n="workspace:news.examples">Examples</a><a href="${appUrl("discover/learn/")}" target="_blank" rel="noopener" data-i18n="workspace:news.tutorials">Tutorials</a><a href="https://www.youtube.com/@GISMapOnline" target="_blank" rel="noopener">YouTube</a><button type="button" data-news-hide data-i18n="workspace:news.hide">Hide news</button></footer>`;
+    <footer><a href="${appUrl("examples/")}" target="_blank" rel="noopener" data-i18n="workspace:news.examples">Examples</a><a href="${appUrl("discover/learn/")}" data-i18n-page target="_blank" rel="noopener" data-i18n="workspace:news.tutorials">Tutorials</a><a href="https://www.youtube.com/@GISMapOnline" target="_blank" rel="noopener">YouTube</a><button type="button" data-news-hide data-i18n="workspace:news.hide">Hide news</button></footer>`;
 
   let shown = 0;
   const showStory = () => {

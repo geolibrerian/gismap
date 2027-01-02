@@ -1,11 +1,11 @@
-import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.130.0-tool-windows";
+import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.131.0-discover-language";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { MAX_PANEL_TRANSPARENCY, createPanelGlass, normalizePanelTransparency } from "./panel-glass.js?v=0.119.0-still-map";
-import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.130.0-tool-windows";
+import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.131.0-discover-language";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
-import { DOCKABLE_PANELS, panelName, panelToggleText } from "./panel-names.js?v=0.130.0-tool-windows";
-import { optionName } from "./map-option-names.js?v=0.130.0-tool-windows";
-import { renderNotesHub } from "./notes-hub.js?v=0.130.0-tool-windows";
+import { DOCKABLE_PANELS, panelName, panelToggleText } from "./panel-names.js?v=0.131.0-discover-language";
+import { optionName } from "./map-option-names.js?v=0.131.0-discover-language";
+import { renderNotesHub } from "./notes-hub.js?v=0.131.0-discover-language";
 import { bindPhoneMenu, closePhoneMenuFolds, foldPhoneMenu } from "./phone-menu.js?v=0.116.0-autosave";
 import { refreshMapNoteFilters } from './map-note-filters.js?v=0.4.1';
 import { openDataMapNotesPanel } from "./data-map-notes-panel.js?v=0.73.0-si-notes";
@@ -15,28 +15,28 @@ import { openMapNotesPanel } from "./map-notes-panel.js?v=0.121.0-skin-name";
 import { refreshNoteRelationships } from "./note-relationships-ui.js?v=0.1.0";
 import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
 import { POPULAR_SERVICES } from "./catalog.js?v=0.122.0-movement";
-import { exampleText, serviceText } from "./catalog-text.js?v=0.130.0-tool-windows";
+import { exampleText, serviceText } from "./catalog-text.js?v=0.131.0-discover-language";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
-import { modeOffered } from "./embed-options.js?v=0.130.0-tool-windows";
-import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.130.0-tool-windows";
+import { modeOffered } from "./embed-options.js?v=0.131.0-discover-language";
+import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.131.0-discover-language";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
-import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.130.0-tool-windows";
-import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.130.0-tool-windows";
-import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.130.0-tool-windows";
-import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.130.0-tool-windows";
-import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.130.0-tool-windows";
+import { AssistantPanel, MapAssistantPanel } from "./assistant-panel.js?v=0.131.0-discover-language";
+import { createAssistantTools, summarizeMapState } from "./map-assistant.js?v=0.131.0-discover-language";
+import { ANALYSIS_ASSISTANT_PROFILE, createAnalysisTools } from "./analysis-assistant.js?v=0.131.0-discover-language";
+import { CHARTS_ASSISTANT_PROFILE, createChartsTools } from "./charts-assistant.js?v=0.131.0-discover-language";
+import { ENTERPRISE_CATALOGS, EnterpriseCatalog, normalizeArcGisDirectoryUrl } from "./enterprise-catalog.js?v=0.131.0-discover-language";
 import { createShareUrl, parseShareParameters } from "./share.js?v=0.121.0-skin-name";
-import { mapSpecFromShareParameters } from "./map-spec.js?v=0.130.0-tool-windows";
-import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.130.0-tool-windows";
+import { mapSpecFromShareParameters } from "./map-spec.js?v=0.131.0-discover-language";
+import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.131.0-discover-language";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.130.0-tool-windows";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.131.0-discover-language";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
-import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.130.0-tool-windows";
+import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.131.0-discover-language";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
-import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.130.0-tool-windows";
-import { buildMapReportPdf, mapReportFileName } from "./map-report.js?v=0.130.0-tool-windows";
+import { buildLocationReportPdf, featuresAtPlace, locationReportFileName, locationReportPrompt, normalizeLocationReport, parseReportMarkdown } from "./location-report.js?v=0.131.0-discover-language";
+import { buildMapReportPdf, mapReportFileName } from "./map-report.js?v=0.131.0-discover-language";
 import { formatAttributeValue } from "./attribute-format.js?v=0.18.2";
 import { normalizeApplicationConfig, presetApplication } from "./application-config.js?v=0.68.0-charts1";
 import { featureFilterFor, featureId, fieldKind, filterRecords, histogram, requestGuard, sortRecords } from "./presentation-query.js?v=0.30.0";
@@ -49,42 +49,42 @@ import { bindMobileSheetResize } from "./mobile-sheet-resize.js?v=0.52.7";
 import { BRAND } from "./brand.js";
 import { BRAND_LOGO, PdfDocument, brandedMapImage, brandedQrCanvas, imageToJpeg, loadBrandLogo, printPalette, qrAsset } from "./pdf-document.js?v=0.110.0-skins";
 import { fitsMercator } from "./geo-fit.js?v=0.110.0-skins";
-import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImage, renderTemplate, templateCompact, templateMapAspect } from "./map-templates.js?v=0.130.0-tool-windows";
-import { withLegendPictures } from "./legend-pictures.js?v=0.130.0-tool-windows";
+import { DEFAULT_PAGE_FRAME, IMAGE_ANCHORS, MAP_TEMPLATES, getTemplate, loadImage, renderTemplate, templateCompact, templateMapAspect } from "./map-templates.js?v=0.131.0-discover-language";
+import { withLegendPictures } from "./legend-pictures.js?v=0.131.0-discover-language";
 import { featureLayerUrl, locationUrl } from "./field-task-share.js?v=0.121.0-skin-name";
 import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
-import { layerScaleNote } from "./layer-scale-note.js?v=0.130.0-tool-windows";
+import { layerScaleNote } from "./layer-scale-note.js?v=0.131.0-discover-language";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides, addIncludedText } from "./briefing-slides.js?v=0.130.0-tool-windows";
-import { briefingLabel } from "./briefing-text.js?v=0.130.0-tool-windows";
-import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.130.0-tool-windows";
-import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.130.0-tool-windows";
-import { createFilterBuilder } from "./filter-builder.js?v=0.130.0-tool-windows";
-import { conditionsToWhere } from "./filter-sql.js?v=0.130.0-tool-windows";
-import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.130.0-tool-windows";
+import { BriefingSlides, addIncludedText } from "./briefing-slides.js?v=0.131.0-discover-language";
+import { briefingLabel } from "./briefing-text.js?v=0.131.0-discover-language";
+import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.131.0-discover-language";
+import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.131.0-discover-language";
+import { createFilterBuilder } from "./filter-builder.js?v=0.131.0-discover-language";
+import { conditionsToWhere } from "./filter-sql.js?v=0.131.0-discover-language";
+import { aiDescriptionPrompt, applyAiDescriptions, describeWhere, generateBriefing, readAiDescriptions, rendererTheme } from "./briefing-generator.js?v=0.131.0-discover-language";
 import { briefingFileStem } from "./briefing-pdf.js?v=0.110.0-skins";
-import { MARKER_GROUPS, MARKER_SYMBOLS, RAMPS, markerSymbolName, rampColors, compileRenderer } from "./renderer-spec.js?v=0.130.0-tool-windows";
+import { MARKER_GROUPS, MARKER_SYMBOLS, RAMPS, markerSymbolName, rampColors, compileRenderer } from "./renderer-spec.js?v=0.131.0-discover-language";
 import { bindPointCloudControls, pointCloudControlsMarkup } from "./pointcloud-controls.js?v=0.108.0-captures";
 import { describePlacement } from "./capture-align.js?v=0.108.0-captures";
 import { bindSplatControls, splatControlsMarkup } from "./splat-controls.js?v=0.108.0-captures";
-import { bindSubsurfaceControls, canDrawBelowGround, subsurfaceControlsMarkup } from "./subsurface-controls.js?v=0.130.0-tool-windows";
-import { listedOrder, spatialChartColor, spatialChartGroupColor, spreadColors } from "./spatial-chart.js?v=0.130.0-tool-windows";
+import { bindSubsurfaceControls, canDrawBelowGround, subsurfaceControlsMarkup } from "./subsurface-controls.js?v=0.131.0-discover-language";
+import { listedOrder, spatialChartColor, spatialChartGroupColor, spreadColors } from "./spatial-chart.js?v=0.131.0-discover-language";
 import { saveEngine } from "./engine-preference.js?v=0.52.1";
 import { BASEMAPS } from "./basemap-catalog.js?v=0.121.0-skin-name";
 import { initializeStudioTabs } from "./studio-tabs.js?v=0.55.0-fieldwork1";
-import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.130.0-tool-windows";
+import { CartographyLab, niceScale } from "./cartography-lab.js?v=0.131.0-discover-language";
 import { extrusionRoute, fitPointColumns, readPointColumns } from "./point-columns.js?v=0.103.2-point-columns";
 import { CONTEXT_ACTIONS, createSuggestionPreferences, deriveWorkspace, executeContextAction, suggestionKey, summarizeFeature } from "./contextual-workspace.js?v=0.121.0-skin-name";
 import { BRIEFING_WALKTHROUGH_STEPS, CINEMATIC_WALKTHROUGH_STEPS, HISTORICAL_QUAKES_BRIEFING_TUTORIAL_STEPS, createExampleWalkthroughSteps, startWorkspaceWalkthrough, waitForWalkthroughTarget } from "./workspace-walkthrough.js?v=0.110.1-world";
-import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.130.0-tool-windows";
-import { CinematicModeController } from "./cinematic/mode.js?v=0.130.0-tool-windows";
-import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.130.0-tool-windows";
-import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.130.0-tool-windows";
-import { WORLD, bindEnginePickers, engineOptionsMarkup, syncEnginePickers, worldAddress } from "./engine-picker.js?v=0.130.0-tool-windows";
-import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.130.0-tool-windows";
+import { HISTORICAL_QUAKES_SOURCE, HISTORICAL_QUAKES_WHERE, createHistoricalQuakesExampleBriefing } from "./example-hazards-briefing.js?v=0.131.0-discover-language";
+import { CinematicModeController } from "./cinematic/mode.js?v=0.131.0-discover-language";
+import { bindEffectParts, effectPartsMarkup, readEffectParts, readsData, syncEffectParts } from "./effect-colors.js?v=0.131.0-discover-language";
+import { bindView3d, view3dMarkup } from "./view3d-ui.js?v=0.131.0-discover-language";
+import { WORLD, bindEnginePickers, engineOptionsMarkup, syncEnginePickers, worldAddress } from "./engine-picker.js?v=0.131.0-discover-language";
+import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, isHexagonLayer, suggestEffect } from "./cinematic/cinematic-effects.js?v=0.131.0-discover-language";
 import { PROVENANCE_STATUSES } from "./cinematic/clock.js?v=0.1.0";
-import { recommendAnimations } from "./cinematic/recommend.js?v=0.130.0-tool-windows";
+import { recommendAnimations } from "./cinematic/recommend.js?v=0.131.0-discover-language";
 
 // What each provenance label tells a viewer about a track's displayed progression.
 const PROVENANCE_HELP = Object.freeze({
@@ -95,18 +95,18 @@ const PROVENANCE_HELP = Object.freeze({
   illustrative: "Illustrative: decorative motion that does not measure anything.",
 });
 import { numericFieldCandidates, temporalFieldCandidates, textFieldCandidates } from "./cinematic/temporal-adapter.js?v=0.4.0-sequence";
-import { buildClipPackage, clipToCinematicSpec, createCinematicClip, exportCinematicClip, normalizeCinematicClip } from "./cinematic/clip-model.js?v=0.130.0-tool-windows";
-import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, exportCinematicVideo, observationIndexAt, renderClipPoster } from "./cinematic/clip-export.js?v=0.130.0-tool-windows";
-import { CHART_PANEL_PLACEMENTS, CHART_TYPES, PRESENTATION_TARGETS, chartFields, chartOption, createChartSpec, displayChartRows, loadECharts, queryChart, recommendCharts, renderChartFallback, rowsAsCsv } from "./charting-tools.js?v=0.130.0-tool-windows";
-import { MapChartOverlayController } from "./map-chart-tools.js?v=0.130.0-tool-windows";
-import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummary } from "./text-box-editor.js?v=0.130.0-tool-windows";
-import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.130.0-tool-windows";
-import { normalizeLabeling } from "./layer-labels.js?v=0.130.0-tool-windows";
+import { buildClipPackage, clipToCinematicSpec, createCinematicClip, exportCinematicClip, normalizeCinematicClip } from "./cinematic/clip-model.js?v=0.131.0-discover-language";
+import { availableVideoFormats, cameraAt, CLIP_FRAME_RATES, clipFrameCount, exportCinematicVideo, observationIndexAt, renderClipPoster } from "./cinematic/clip-export.js?v=0.131.0-discover-language";
+import { CHART_PANEL_PLACEMENTS, CHART_TYPES, PRESENTATION_TARGETS, chartFields, chartOption, createChartSpec, displayChartRows, loadECharts, queryChart, recommendCharts, renderChartFallback, rowsAsCsv } from "./charting-tools.js?v=0.131.0-discover-language";
+import { MapChartOverlayController } from "./map-chart-tools.js?v=0.131.0-discover-language";
+import { readTextBoxEditor, textBoxEditorMarkup, textBoxRunMarkup, textBoxSummary } from "./text-box-editor.js?v=0.131.0-discover-language";
+import { labelEditorMarkup, labelableFields, readLabelEditor, syncLabelEditor } from "./label-editor.js?v=0.131.0-discover-language";
+import { normalizeLabeling } from "./layer-labels.js?v=0.131.0-discover-language";
 import { APP_ROOT, appUrl } from "./app-root.js?v=0.65.0-paths";
-import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.130.0-tool-windows";
-import { defaultRun } from "./text-boxes.js?v=0.130.0-tool-windows";
-import { listed } from "./listed-text.js?v=0.130.0-tool-windows";
-import { availableLocales, formatLocale, interfaceLanguage, saveLocale, setInterfaceLanguage, setLabel, t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { droppedFiles, openMissingFilesDialog, openProjectsDialog, pickFiles } from "./recent-work.js?v=0.131.0-discover-language";
+import { defaultRun } from "./text-boxes.js?v=0.131.0-discover-language";
+import { listed } from "./listed-text.js?v=0.131.0-discover-language";
+import { availableLocales, formatLocale, interfaceLanguage, saveLocale, setInterfaceLanguage, setLabel, t } from "./i18n/index.js?v=0.131.0-discover-language";
 
 const BUILDINGS_3D_KEY = "gismap-online:buildings-3d:v1";
 /** Local file formats whose stored name is not how they are written. */
@@ -2247,12 +2247,12 @@ export class UIController {
           break;
         }
         case "tools-spatial-analysis": {
-          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.130.0-tool-windows");
+          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.131.0-discover-language");
           openSpatialAnalysis(this, globalThis.gisMapOnline.analysis);
           break;
         }
         case "tools-stac-search": {
-          const { openStacSearch } = await import("./stac-search-panel.js?v=0.130.0-tool-windows");
+          const { openStacSearch } = await import("./stac-search-panel.js?v=0.131.0-discover-language");
           openStacSearch(this);
           break;
         }
@@ -5191,7 +5191,7 @@ export class UIController {
 
   /** Data › Add data from a link: detect the link's type, then use the loader GISMap has for it. */
   async #openLinkLoader(prefill = "") {
-    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.130.0-tool-windows");
+    const { openLinkLoader } = await import("./link-loader-dialog.js?v=0.131.0-discover-language");
     const fillAndRun = (url) => {
       const field = this.dialog.querySelector("[data-connection-url]");
       if (!field) return;
@@ -5253,7 +5253,7 @@ export class UIController {
         fillAndRun(url.replace(/\/collections(\/.*)?$/i, ""));
       },
       openStac: async (url) => {
-        const { openStacSearch } = await import("./stac-search-panel.js?v=0.130.0-tool-windows");
+        const { openStacSearch } = await import("./stac-search-panel.js?v=0.131.0-discover-language");
         openStacSearch(this, url);
       },
       openPmtiles: async (url) => {
@@ -9116,7 +9116,7 @@ export class UIController {
   /** Dashboard Studio (js/dashboard/) loads only when it is first opened. */
   async #openDashboardStudio(intent = "start", shared = null) {
     try {
-      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.130.0-tool-windows");
+      const { openDashboardStudio } = await import("./dashboard/studio.js?v=0.131.0-discover-language");
       await openDashboardStudio({ mapController: this.mapController, projectManager: this.projectManager, events: this.events, intent, shared, share: (parts) => this.#shareDashboard(parts), addData: (action) => {
         // A dialog docked beside the map would open behind the studio.
         if (this.dialog.open) this.dialog.close();
@@ -10284,7 +10284,7 @@ export class UIController {
           this.#openLabelEditor(uid);
           break;
         case "random-points": {
-          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.130.0-tool-windows");
+          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.131.0-discover-language");
           const fields = numericLayerFields(layer);
           const field = fields.find((item) => /pop/i.test(item.name)) || fields[0];
           await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -10292,7 +10292,7 @@ export class UIController {
           break;
         }
         case "hexbin": {
-          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.130.0-tool-windows");
+          const { openSpatialAnalysis } = await import("./spatial-analysis-panel.js?v=0.131.0-discover-language");
           // Activating the layer redraws the side panel; the tool docks once that has settled.
           await new Promise((resolve) => requestAnimationFrame(resolve));
           openSpatialAnalysis(this, globalThis.gisMapOnline.analysis, { operation: "hexbin", input: uid });

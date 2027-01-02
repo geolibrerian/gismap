@@ -1,12 +1,12 @@
 // Provider-neutral Charting Tools model. Chart configurations belong to
 // GISMap Online; ECharts is only the lazy-loaded renderer for a configuration.
 
-import { formatLocale, t } from "./i18n/index.js?v=0.130.0-tool-windows";
-import { listed } from "./listed-text.js?v=0.130.0-tool-windows";
+import { formatLocale, t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { listed } from "./listed-text.js?v=0.131.0-discover-language";
 import { fieldKind, featureFilterFor } from "./presentation-query.js";
 // Pure renderer-JSON readers (no SDK), shared with the map legend so a chart's
 // colours are the colours the legend shows.
-import { rendererValue, symbolColor, symbolPaint } from "./engines/maplibre/arcgis-renderer.js?v=0.130.0-tool-windows";
+import { rendererValue, symbolColor, symbolPaint } from "./engines/maplibre/arcgis-renderer.js?v=0.131.0-discover-language";
 import { loadUmdLibrary } from "./umd-loader.js?v=0.102.2-umd-loader";
 
 export const CHART_SCHEMA_VERSION = 1;

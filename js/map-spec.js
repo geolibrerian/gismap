@@ -6,22 +6,22 @@
 // Older app links (`#map=z…` holding the compact share payload) still open; they
 // decode to map-v1 too. Pure functions only, so headless callers can build links.
 import { decodePayload, encodePayload } from "./link-codec.js?v=0.21.0";
-import { MAP_SPEC_JSON_LIMIT, QR_SAFE_LENGTH, readShare } from "./map-share.js?v=0.130.0-tool-windows";
+import { MAP_SPEC_JSON_LIMIT, QR_SAFE_LENGTH, readShare } from "./map-share.js?v=0.131.0-discover-language";
 import { SHARE_BASEMAPS, SHARE_LAYER_TYPES, SHARE_LIMITS, sanitizeSharedResourceUrl } from "./share.js?v=0.121.0-skin-name";
-import { validateRendererSpec } from "./renderer-spec.js?v=0.130.0-tool-windows";
-import { normalizeBriefing, validateBriefing } from "./briefing-document.js?v=0.130.0-tool-windows";
+import { validateRendererSpec } from "./renderer-spec.js?v=0.131.0-discover-language";
+import { normalizeBriefing, validateBriefing } from "./briefing-document.js?v=0.131.0-discover-language";
 import { SCENE3D_TYPES, normalizeScene3d, scene3dTypeFor } from "./scene3d.js?v=0.108.0-captures";
-import { normalizeSubsurface, normalizeUnderground } from "./subsurface.js?v=0.130.0-tool-windows";
-import { CINEMATIC_EFFECT_TYPES, normalizeLayerEffect } from "./cinematic/cinematic-effects.js?v=0.130.0-tool-windows";
-import { VIEW3D_TYPES, normalizeView3d } from "./view3d.js?v=0.130.0-tool-windows";
+import { normalizeSubsurface, normalizeUnderground } from "./subsurface.js?v=0.131.0-discover-language";
+import { CINEMATIC_EFFECT_TYPES, normalizeLayerEffect } from "./cinematic/cinematic-effects.js?v=0.131.0-discover-language";
+import { VIEW3D_TYPES, normalizeView3d } from "./view3d.js?v=0.131.0-discover-language";
 import { INTERFACE_SKINS } from "./skin-catalog.js?v=0.110.0-skins";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
-import { AGGREGATIONS, CHART_TYPES, normalizeChartStyle } from "./charting-tools.js?v=0.130.0-tool-windows";
+import { AGGREGATIONS, CHART_TYPES, normalizeChartStyle } from "./charting-tools.js?v=0.131.0-discover-language";
 
 export const MAP_SPEC_VERSION = 1;
 export const MAP_SPEC_SCHEMA = "https://gismap.online/schemas/map-v1.schema.json";
-import { SPATIAL_OPERATION_IDS, SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.130.0-tool-windows";
-import { normalizeLocationReport } from "./location-report.js?v=0.130.0-tool-windows";
+import { SPATIAL_OPERATION_IDS, SPATIAL_OPERATIONS } from "./spatial-analysis.js?v=0.131.0-discover-language";
+import { normalizeLocationReport } from "./location-report.js?v=0.131.0-discover-language";
 
 export { MAP_SPEC_JSON_LIMIT };
 

@@ -4,9 +4,9 @@
 // and metres, with the legend that explains it. Heights start at zero and are
 // proportional to the value, so twice as tall always means twice as much.
 import { EFFECT_RAMPS, fieldKind, formatValue, hexToRgb, NO_VALUE_COLOR, numericScale, rampColor, rendererColors } from "./cinematic/effect-data.js?v=0.2.0";
-import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
-import { normalizePlay } from "./view3d-play.js?v=0.130.0-tool-windows";
-import { DISTANCE_UNITS, fromKilometers } from "./distance-units.js?v=0.130.0-tool-windows";
+import { t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { normalizePlay } from "./view3d-play.js?v=0.131.0-discover-language";
+import { DISTANCE_UNITS, fromKilometers } from "./distance-units.js?v=0.131.0-discover-language";
 
 export const VIEW3D_TYPES = Object.freeze({
   columns: { label: "Columns", note: "One column per feature." },

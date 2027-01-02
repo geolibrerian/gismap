@@ -1,4 +1,4 @@
-import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { t } from "./i18n/index.js?v=0.131.0-discover-language";
 
 export const ENTERPRISE_CATALOGS = [
   {

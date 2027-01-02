@@ -10,6 +10,8 @@
 // data-i18n-title, data-i18n-placeholder and data-i18n-label (optgroups) set
 // those attributes. The namespace defaults to "common". Values for {{name}}
 // placeholders go in data-i18n-options as JSON, e.g. '{"count":3}'.
+// A link to a page that takes ?lang= (the Discover pages) is tagged
+// data-i18n-page as well, and opens it in the interface language.
 // Markup that code adds after the language loads is translated as it arrives,
 // and so is a tagged element whose text code rewrites.
 // From code: t("ns:key", { defaultValue: "English" }).
@@ -110,7 +112,21 @@ function english(spec, options) {
   return i18n.exists(key, lookupOptions) ? i18n.t(key, lookupOptions) : null;
 }
 
+/** `href` with ?lang= set to `locale`, or without it for English, which those pages open in anyway. */
+export function pageInLanguage(href, locale = current) {
+  const [, path, search = "", hash = ""] = String(href).match(/^([^?#]*)(\?[^#]*)?(#.*)?$/);
+  const query = new URLSearchParams(search);
+  if (locale === SOURCE_LOCALE) query.delete("lang");
+  else query.set("lang", locale);
+  return `${path}${String(query) ? `?${query}` : ""}${hash}`;
+}
+
 function translateElement(element) {
+  if (element.hasAttribute("data-i18n-page")) {
+    const href = element.getAttribute("href");
+    const localized = pageInLanguage(href);
+    if (localized !== href) element.setAttribute("href", localized);
+  }
   const options = optionsOf(element);
   if (!originalLang.has(element)) originalLang.set(element, element.getAttribute("lang"));
   let inEnglish = false;

@@ -1,7 +1,7 @@
 // Markup and form reading for the Draw panel's text box editor.
-import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
-import { listed } from "./listed-text.js?v=0.130.0-tool-windows";
-import { TEXT_BOX_FONTS, defaultRun, normalizeTextBox } from "./text-boxes.js?v=0.130.0-tool-windows";
+import { t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { listed } from "./listed-text.js?v=0.131.0-discover-language";
+import { TEXT_BOX_FONTS, defaultRun, normalizeTextBox } from "./text-boxes.js?v=0.131.0-discover-language";
 
 const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 const checked = (value) => (value ? " checked" : "");

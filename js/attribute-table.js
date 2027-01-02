@@ -1,5 +1,5 @@
-import { captureSource, openSource, DATA_LIMITS } from "./data/source-provider.js?v=0.130.0-tool-windows";
-import { formatLocale, setLabel, t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { captureSource, openSource, DATA_LIMITS } from "./data/source-provider.js?v=0.131.0-discover-language";
+import { formatLocale, setLabel, t } from "./i18n/index.js?v=0.131.0-discover-language";
 import { formatAttributeValue } from "./attribute-format.js?v=0.18.2";
 
 const DISPLAY_SETTINGS_KEY = "gismap-online:display:v1";

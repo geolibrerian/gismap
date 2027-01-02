@@ -1,4 +1,4 @@
-import { DATA_LIMITS, featureKey } from "./source-provider.js?v=0.130.0-tool-windows";
+import { DATA_LIMITS, featureKey } from "./source-provider.js?v=0.131.0-discover-language";
 
 /** Explicit selections contain only stable keys, never feature geometries. */
 export class SelectionStore {

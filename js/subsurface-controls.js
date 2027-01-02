@@ -1,7 +1,7 @@
 // The "Below ground" controls (Style › Advanced): depth,
 // thickness or diameter from a fixed value or a field in its units, depth
 // exaggeration and colour. Changes apply right away, like an animated effect.
-import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { t } from "./i18n/index.js?v=0.131.0-discover-language";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 

@@ -1,17 +1,17 @@
 // Browser-side spatial analysis on the version-pinned Turf bundle. Everything runs
 // on the viewer's device: results are local GeoJSON layers, and nothing is uploaded.
-import { PLANS, planAnalysis } from "./data/select-plan.js?v=0.130.0-tool-windows";
-import { captureSource, openSource } from "./data/source-provider.js?v=0.130.0-tool-windows";
+import { PLANS, planAnalysis } from "./data/select-plan.js?v=0.131.0-discover-language";
+import { captureSource, openSource } from "./data/source-provider.js?v=0.131.0-discover-language";
 import { LINEAGE_VERSION, sourceReference } from "./data/working-metadata.js?v=0.105.0-select";
-import { formatDistance, formatDistanceLimits } from "./distance-units.js?v=0.130.0-tool-windows";
+import { formatDistance, formatDistanceLimits } from "./distance-units.js?v=0.131.0-discover-language";
 import { graphicToGeoJSONFeature } from "./export/export-core.js?v=0.18.2";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
-import { BIN_STATISTICS, binPoints } from "./hex-binning.js?v=0.130.0-tool-windows";
-import { randomPointsByValue } from "./random-points.js?v=0.130.0-tool-windows";
+import { BIN_STATISTICS, binPoints } from "./hex-binning.js?v=0.131.0-discover-language";
+import { randomPointsByValue } from "./random-points.js?v=0.131.0-discover-language";
 import { family, located, touching } from "./spatial-predicate.js?v=0.105.0-select";
-import { formatLocale, t } from "./i18n/index.js?v=0.130.0-tool-windows";
-import { listed } from "./listed-text.js?v=0.130.0-tool-windows";
-import { PROGRESS_LABELS, captureOverlay, streamSelect } from "./spatial-select-job.js?v=0.130.0-tool-windows";
+import { formatLocale, t } from "./i18n/index.js?v=0.131.0-discover-language";
+import { listed } from "./listed-text.js?v=0.131.0-discover-language";
+import { PROGRESS_LABELS, captureOverlay, streamSelect } from "./spatial-select-job.js?v=0.131.0-discover-language";
 import { loadUmdLibrary } from "./umd-loader.js?v=0.102.2-umd-loader";
 
 export const MAX_ANALYSIS_FEATURES = 20000;

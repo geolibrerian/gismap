@@ -6,6 +6,7 @@ import { HAND_WRITTEN_PAGES } from "../scripts/apply-site-chrome.mjs";
 import { GUIDE_LANGUAGES } from "../scripts/site-outputs.mjs";
 import { checkString, loadGlossary } from "../scripts/locale-tools.mjs";
 import { rootLinksHtml } from "../scripts/relative-links.mjs";
+import { pageInLanguage } from "../js/i18n/index.js";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const page = async (path) => rootLinksHtml(`${path.slice(1)}index.html`, await read(`${path.slice(1)}index.html`));
@@ -35,6 +36,36 @@ test("the language switch links every version of a page, in plain HTML", async (
     assert.ok(html.includes(`<link rel="canonical" href="https://gismap.online${paths[lang]}">`));
   }
   assert.doesNotMatch(await page("/guides/"), /site-language/, "a page in one language has no switch");
+});
+
+test("?lang= opens any version of a page in that language", async () => {
+  /** Where the page's own script sends a visitor to `path`; null when it stays. */
+  const open = async (path, search, hash = "") => {
+    const html = header(await page(path));
+    const links = [...html.match(/<details class="site-language">[\s\S]*<\/details>/)[0].matchAll(/<a href="([^"]+)" hreflang="([^"]+)"[^>]*?( aria-current="page")?>/g)]
+      .map(([, href, hreflang, current]) => ({ href: `https://gismap.online${href}`, hreflang, hasAttribute: () => Boolean(current) }));
+    let to = null;
+    new Function("document", "location", html.match(/<script>([\s\S]*?)<\/script>/)[1])({ querySelectorAll: () => links }, { search, hash, replace: (url) => { to = url; } });
+    return to;
+  };
+  for (const paths of DISCOVER_PATHS) for (const [from] of DISCOVER_LANGUAGES) for (const [lang] of DISCOVER_LANGUAGES) {
+    assert.equal(await open(paths[from], `?lang=${lang}`), from === lang ? null : `https://gismap.online${paths[lang]}`, `${paths[from]}?lang=${lang}`);
+  }
+  assert.equal(await open("/discover/save-share/", "?lang=PT-br&ref=x", "#pdf"), "https://gismap.online/pt-br/descobrir/salvar-compartilhar/?ref=x#pdf");
+  for (const search of ["", "?lang=", "?lang=de", "?lang=//evil.example"]) assert.equal(await open("/discover/", search), null, search);
+});
+
+test("the application opens Discover in the interface language", async () => {
+  assert.equal(pageInLanguage("./discover/", "es"), "./discover/?lang=es");
+  assert.equal(pageInLanguage("./discover/?lang=es", "pt-BR"), "./discover/?lang=pt-BR");
+  assert.equal(pageInLanguage("./discover/?lang=es#x", "en"), "./discover/#x");
+  const [app, news] = await Promise.all([read("index.html"), read("js/side-panel-news.js")]);
+  const links = [...`${app}${news}`.matchAll(/<a [^>]*(?:\.\/|appUrl\(")discover\/[^>]*>/g)].map(([tag]) => tag);
+  assert.equal(links.length, 5);
+  for (const link of links) {
+    assert.match(link, / data-i18n-page/, link);
+    assert.match(link, / data-i18n(?:-title)?="/, "it is updated with its text");
+  }
 });
 
 for (const lang of TRANSLATIONS) {
@@ -70,6 +101,15 @@ for (const lang of TRANSLATIONS) {
     }
     assert.match(header(await page(DISCOVER_PATHS[0][lang])), new RegExp(`href="${DISCOVER_PATHS[0][lang]}" aria-current="page"`));
     assert.ok(header(await page(ui.hubPath)).includes(`href="${DISCOVER_PATHS[0][lang]}"`), "the translated guides lead to these pages");
+  });
+
+  test(`${lang} pages quote the print and 3D chart settings as the application shows them`, async () => {
+    const pack = async (locale, name) => JSON.parse(await read(`locales/${locale}/${name}.json`));
+    const text = async (path) => page(DISCOVER_PATHS.find(({ en }) => en === path)[lang]);
+    const [printing, style] = await Promise.all([pack(lang, "printing"), pack(lang, "style")]);
+    const [share, strata] = await Promise.all([text("/discover/save-share/"), text("/discover/examples/3d-strata/")]);
+    for (const label of [printing.qr, printing.links, printing.pdf]) assert.ok(label && share.includes(label), label);
+    for (const label of [style.threeD.chart, style.threeD.strata, style.threeD.stacked, style.threeD.slabColors]) assert.ok(label && strata.includes(`<strong>${label}</strong>`), label);
   });
 
   test(`${lang} save and share page names the menus the application shows`, async () => {
