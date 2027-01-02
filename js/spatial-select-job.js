@@ -1,9 +1,10 @@
 // Select by location against a large service: the service narrows its features to the
 // overlay's area, a worker tests each page exactly, and matches are written before the
 // next page is asked for. Neither the layer nor the candidates are held as a whole.
+import { formatLocale, t } from "./i18n/index.js?v=0.130.0-tool-windows";
 import { DecodedLedger, estimateDecodedBytes, limitError } from "./data/memory-budget.js?v=0.105.0-select";
-import { candidateEnvelope, checkOverlayBounds, envelopeGuard, geometryBounds, wholeInstead } from "./data/select-plan.js?v=0.105.0-select";
-import { DATA_LIMITS, openSource } from "./data/source-provider.js?v=0.105.0-select";
+import { candidateEnvelope, checkOverlayBounds, envelopeGuard, geometryBounds, wholeInstead } from "./data/select-plan.js?v=0.130.0-tool-windows";
+import { DATA_LIMITS, openSource } from "./data/source-provider.js?v=0.130.0-tool-windows";
 import { RESPONSE_TOO_LARGE } from "./engines/maplibre/arcgis-service.js?v=0.105.0-select";
 import { family } from "./spatial-predicate.js?v=0.105.0-select";
 import { BoxIndex, SelectSession } from "./spatial-select-session.js?v=0.105.0-select";
@@ -21,9 +22,9 @@ const PAGE_BYTES = 2 * MIB;
 
 export const PROGRESS_LABELS = Object.freeze({ overlay: "Preparing overlay", candidates: "Finding candidates", checking: "Checking candidates", writing: "Writing result", adding: "Adding layer" });
 
-const count = (value) => value.toLocaleString("en-US");
-const overlayTooLarge = () => wholeInstead(limitError("geometry-memory", "The overlay's geometry exceeds the memory budget for searching a service. Use a smaller or simpler overlay, such as dissolved buffers."));
-const tooManyOverlays = () => wholeInstead(limitError("overlay-count", `The overlay holds more than ${count(DATA_LIMITS.overlayRows)} features. Narrow its filter, or dissolve it first.`));
+const count = (value) => value.toLocaleString(formatLocale() || "en-US");
+const overlayTooLarge = () => wholeInstead(limitError("geometry-memory", t("spatial:read.overlaySize", { defaultValue: "The overlay's geometry exceeds the memory budget for searching a service. Use a smaller or simpler overlay, such as dissolved buffers." })));
+const tooManyOverlays = () => wholeInstead(limitError("overlay-count", t("spatial:read.overlayCount", { defaultValue: "The overlay holds more than {{limit}} features. Narrow its filter, or dissolve it first.", limit: count(DATA_LIMITS.overlayRows) })));
 
 /** Overlay geometry only: attributes play no part in the selection. */
 class OverlayGeometry {
@@ -148,7 +149,7 @@ export async function streamSelect({ mapController, input, overlay: overlaySourc
     signal?.throwIfAborted();
     onProgress({ phase: "overlay" });
     const overlay = overlaySource instanceof OverlayGeometry ? overlaySource : await readOverlay(mapController, overlaySource, ledger, signal);
-    if (overlay.seen && !overlay.geometries.length) throw new Error("The overlay for Select by location needs features with geometry.");
+    if (overlay.seen && !overlay.geometries.length) throw new Error(t("spatial:read.overlayEmpty", { defaultValue: "The overlay for Select by location needs features with geometry." }));
     const bounds = geometryBounds(overlay.geometries);
     // Nothing can touch an empty overlay, so the service is not asked.
     if (!bounds) return { candidateCount: 0, pages: 0, warnings: [], sourceRevision: null, overlayRevision: overlay.sourceRevision ?? null, estimatedPeakBytes: ledger.peak };
@@ -166,7 +167,7 @@ export async function streamSelect({ mapController, input, overlay: overlaySourc
       ...PAGES, maxFeatures: DATA_LIMITS.candidateRows,
       onCount: (total) => {
         candidates = total;
-        if (total > DATA_LIMITS.candidateRows) throw limitError("candidate-count", `${count(total)} features lie in the area around the overlay, more than the ${count(DATA_LIMITS.candidateRows)} this analysis can check. Narrow the input filter, or split the overlay into smaller areas.`);
+        if (total > DATA_LIMITS.candidateRows) throw limitError("candidate-count", t("spatial:read.candidates", { defaultValue: "{{total}} features lie in the area around the overlay, more than the {{limit}} this analysis can check. Narrow the input filter, or split the overlay into smaller areas.", total: count(total), limit: count(DATA_LIMITS.candidateRows) }));
         onProgress({ phase: "checking", checked: 0, total, matches: 0 });
       },
       onRetain: (bytes) => ledger.set("ids", bytes, IDS_TOO_LARGE),

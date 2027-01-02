@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
+import vm from "node:vm";
 import { flatten } from "../js/i18n/trust.js";
 import { availableLocales, browserLocale, chooseLocale, formatLocale, parseKey, saveLocale, setInterfaceLanguage, t, INTERFACE_LANGUAGE_KEY } from "../js/i18n/index.js";
 import { CATALOG_TEXT, exampleText, serviceText } from "../js/catalog-text.js";
@@ -17,6 +18,20 @@ import { optionName } from "../js/map-option-names.js";
 import { panelToggleText } from "../js/panel-names.js";
 import { TOUR_STEPS } from "../js/tour-guide.js";
 import { MAP_ASSISTANT_PROFILE, describeToolCall } from "../js/assistant-panel.js";
+import { listKey } from "../js/listed-text.js";
+import { MARKER_GROUPS, MARKER_SYMBOLS, RAMPS } from "../js/renderer-spec.js";
+import { TEXT_BOX_FONTS } from "../js/text-boxes.js";
+import { EFFECT_SWATCHES, OPERATORS } from "../js/effect-colors.js";
+import { EFFECT_RAMPS } from "../js/cinematic/effect-data.js";
+import { CINEMATIC_EFFECTS, CINEMATIC_EFFECT_CATEGORIES, sizeLabel } from "../js/cinematic/cinematic-effects.js";
+import { VIEW3D_STATISTICS, VIEW3D_TYPES } from "../js/view3d.js";
+import { PLAY_REPEATS } from "../js/view3d-play.js";
+import { SPATIAL_CHART_MODES } from "../js/spatial-chart.js";
+import { SPATIAL_OPERATIONS, runSpatialOperation } from "../js/spatial-analysis.js";
+import { DISTANCE_UNITS } from "../js/distance-units.js";
+import { PROGRESS_LABELS } from "../js/spatial-select-job.js";
+import { CHART_FAMILIES, CHART_TYPES, chartColors, displayChartRows, recommendCharts } from "../js/charting-tools.js";
+import { IMAGE_ANCHORS, MAP_TEMPLATES } from "../js/map-templates.js";
 import { checkLocale, checkString, extractTaggedStrings, loadGlossary, localeDirs, namespacesOf, placeholders, protectedTermsIn } from "../scripts/locale-tools.mjs";
 
 const catalog = (ns) => flatten(JSON.parse(readFileSync(`locales/en/${ns}.json`, "utf8")));
@@ -24,8 +39,30 @@ const glossary = loadGlossary();
 const sources = ["index.html", ...readdirSync("js", { recursive: true }).filter((file) => file.endsWith(".js") && !file.includes("vendor")).map((file) => `js/${file}`)];
 const tagged = sources.map((file) => ({ file, ...extractTaggedStrings(readFileSync(file, "utf8")) }));
 
+// Names in lists of data that projects, assistants and the API also use (js/listed-text.js).
+const NAMES = {
+  style: [
+    ...TEXT_BOX_FONTS.map(({ label }) => label), ...Object.keys(RAMPS).map((name) => name.replaceAll("-", " ")),
+    ...Object.values(EFFECT_RAMPS).map(({ label }) => label), ...EFFECT_SWATCHES.map(([, name]) => name), ...Object.values(OPERATORS).flatMap((words) => words.map(([, label]) => label)),
+    ...Object.values(CINEMATIC_EFFECTS).flatMap(({ label, note }) => [label, note]), ...CINEMATIC_EFFECT_CATEGORIES, ...Object.keys(CINEMATIC_EFFECTS).map(sizeLabel), "Effect size", "None",
+    ...Object.values(VIEW3D_TYPES).flatMap(({ label, note }) => [`3D ${label.toLowerCase()}`, note]), ...Object.values(VIEW3D_STATISTICS), ...Object.values(PLAY_REPEATS),
+    ...SPATIAL_CHART_MODES.filter((mode) => mode !== "attribute-extrusion").map((mode) => mode.replaceAll("-", " ")),
+  ],
+  symbols: [...Object.values(MARKER_GROUPS), ...Object.values(MARKER_SYMBOLS).map(({ label }) => label), "Circle"],
+  spatial: [
+    ...SPATIAL_OPERATIONS.flatMap(({ label, group, description, options }) => [label, group, description, ...options.flatMap((option) => [option.label, ...(option.choices || []).map(([, name]) => name)])]),
+    ...DISTANCE_UNITS.map(({ label }) => label), ...Object.values(PROGRESS_LABELS), "Point", "Line", "Polygon", "Rectangle",
+  ],
+  charting: [
+    ...CHART_FAMILIES.map(({ label }) => label), ...CHART_TYPES.map(({ label }) => label), "Count", "Sum", "Average", "Min", "Max",
+    "Feature geometry", "Point", "Line midpoint", "Polygon interior", "Polygon centroid", "Hide overlap", "Cluster", "Reposition", "Progressive", "All features", "Clustered",
+  ],
+  printing: [...MAP_TEMPLATES.flatMap(({ label, description }) => [label, description]), ...IMAGE_ANCHORS.map((anchor) => anchor.replace("-", " "))],
+};
+
 // Text kept in lists of data instead of beside its key: [spec, English].
 const listed = [
+  ...Object.entries(NAMES).flatMap(([ns, names]) => [...new Set(names.filter(Boolean))].map((name) => [`${ns}:${listKey(name)}`, name])),
   ...BRIEFING_LABELS.map(([key, english]) => [`briefing:${key}`, english]),
   ...CATALOG_TEXT.map(([key, english]) => [`datasets:${key}`, english]),
   ...TOUR_STEPS.map((step, index) => [`shell:guide.step${index + 1}`, step]),
@@ -248,13 +285,14 @@ test("a window opened from a menu has the name the menu gives it, in every langu
   const read = (locale, ns) => flatten(JSON.parse(readFileSync(`locales/${locale}/${ns}.json`, "utf8")));
   const plain = (text) => text.replace(/…$/, "");
   for (const locale of localeDirs()) {
-    const packs = Object.fromEntries(["menu", "common", "assistant", "data", "projects"].map((ns) => [ns, read(locale, ns)]));
+    const packs = Object.fromEntries(["menu", "common", "assistant", "data", "projects", "spatial", "charting", "printing"].map((ns) => [ns, read(locale, ns)]));
     for (const [name, item] of [
       ["assistant:map.name", "tools.mapAssistant"], ["assistant:analysis.name", "tools.analysisAssistant"], ["assistant:charts.name", "tools.chartsAssistant"],
       ["data:url.geoTitle", "data.addGeoUrl"], ["data:url.arcgisTitle", "data.addArcgisRestService"], ["data:url.wmsTitle", "data.addWmsService"],
       ["data:url.wfsTitle", "data.addWfsService"], ["data:url.tilesTitle", "data.addVectorTilesMvt"], ["data:catalog.services", "data.popularDataServices"],
       ["projects:create.title", "project.createProject"], ["projects:save.title", "project.saveProject"], ["projects:delete.title", "project.deleteProjects"],
       ["projects:download.title", "project.downloadProject"], ["projects:share.title", "project.shareExport"], ["projects:mapPdf", "project.mapPdf"], ["projects:skin.title", "modes.interfaceSkin"],
+      ["spatial:title", "tools.spatialAnalysis"], ["charting:title", "tools.chartTools"], ["printing:title", "tools.printEditor"],
     ]) {
       const { ns, key } = parseKey(name);
       assert.equal(packs[ns][key], plain(packs.menu[item]), `${locale} ${name}`);
@@ -308,5 +346,44 @@ test("the starter catalog's datasets and examples follow the interface language"
     for (const item of POPULAR_SERVICES) assert.notEqual(serviceText(item).description, item.description, `${locale} ${item.id}`);
     for (const item of EXAMPLE_PROJECTS) assert.notEqual(exampleText(item).description, item.description, `${locale} ${item.id}`);
   }
+  await shared.setInterfaceLanguage("en", { root: null });
+});
+
+test("analyses, chart suggestions and chart drawings speak the interface language", async () => {
+  const version = readFileSync("js/listed-text.js", "utf8").match(/i18n\/index\.js(\?v=[^"]+)/)[1];
+  const shared = await import(`../js/i18n/index.js${version}`);
+  const fields = [{ name: "region", alias: "Region", type: "string" }, { name: "sales", alias: "Sales", type: "double" }];
+  const row = (label, value) => ({ label, value, records: [] });
+  const chart = { chart: { type: "donut", style: { topN: 1 } }, rows: [row("North", 5), row("South", 3), row("(No value)", 1)] };
+  const square = (x) => ({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[x, 0], [x + 1, 0], [x + 1, 1], [x, 1], [x, 0]]] } });
+  const sandbox = {};
+  sandbox.globalThis = sandbox; sandbox.self = sandbox;
+  vm.runInNewContext(readFileSync("js/vendor/turf-7.4.0.min.js", "utf8"), sandbox);
+  const { turf } = sandbox;
+  const measured = () => runSpatialOperation(turf, "measure", { input: { type: "FeatureCollection", features: [square(0), square(2)] } }).summary;
+  const needed = () => { try { runSpatialOperation(turf, "clip", { input: { type: "FeatureCollection", features: [square(0)] } }); } catch (error) { return error.message; } return ""; };
+  const words = () => [recommendCharts(fields, { family: "bar-column" })[0].label, displayChartRows(chart).at(-1).label, measured(), needed(), chartColors(chart, displayChartRows(chart), { renderer: { type: "simple", symbol: { type: "simple-marker", color: [1, 2, 3, 255] } } }).note];
+  await shared.setInterfaceLanguage("en", { root: null });
+  const english = words();
+  assert.deepEqual(english.slice(0, 2), ["Sales by Region", "Other (2)"]);
+  for (const [locale, suggestion, other, clip] of [["es", "Sales por Region", "Otros (2)", /^Recortar necesita/], ["pt-BR", "Sales por Region", "Outros (2)", /^Recortar precisa/], ["fr", "Sales par Region", "Autres (2)", /^Découper/]]) {
+    await shared.setInterfaceLanguage(locale, { root: null, fetchImpl: fileFetch() });
+    const translated = words();
+    assert.deepEqual(translated.slice(0, 2), [suggestion, other], locale);
+    assert.match(translated[3], clip);
+    translated.forEach((text, index) => assert.notEqual(text, english[index], `${locale} ${index}`));
+  }
+  await shared.setInterfaceLanguage("en", { root: null });
+});
+
+test("a chart keeps the stored name of its empty group and shows a translated one", async () => {
+  const { chartLabel } = await import("../js/charting-tools.js");
+  const version = readFileSync("js/charting-tools.js", "utf8").match(/i18n\/index\.js(\?v=[^"]+)/)[1];
+  const shared = await import(`../js/i18n/index.js${version}`);
+  await shared.setInterfaceLanguage("es", { root: null, fetchImpl: fileFetch() });
+  // Hidden groups are saved by name, so a project opened in another language must still find them.
+  const result = { chart: { type: "bar", style: { hidden: ["(No value)"] } }, rows: [{ label: "North", value: 2, records: [] }, { label: "(No value)", value: 1, records: [] }] };
+  assert.deepEqual(displayChartRows(result).map(({ label }) => label), ["North"]);
+  assert.deepEqual([chartLabel("(No value)"), chartLabel("North")], ["(Sin valor)", "North"]);
   await shared.setInterfaceLanguage("en", { root: null });
 });

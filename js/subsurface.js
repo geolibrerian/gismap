@@ -4,7 +4,7 @@
 // ground so what lies under it shows. Pure: no DOM and no map SDK. The MapLibre
 // engine draws the triangles built here with three.js; the ArcGIS engine uses
 // the SDK's own 3D symbols (subsurfaceArcgis).
-import { rendererValue, symbolPaint } from "./engines/maplibre/arcgis-renderer.js?v=0.122.0-movement";
+import { rendererValue, symbolPaint } from "./engines/maplibre/arcgis-renderer.js?v=0.130.0-tool-windows";
 
 export const SUBSURFACE_TYPE = "subsurface";
 export const UNDERGROUND_DEFAULTS = Object.freeze({ enabled: false, groundOpacity: 0.45 });

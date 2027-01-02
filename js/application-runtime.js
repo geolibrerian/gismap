@@ -1,13 +1,14 @@
 import { releaseLayerAnalysis } from "./analysis-dataset.js?v=0.54.0-analysis1";
+import { formatLocale, t } from "./i18n/index.js?v=0.130.0-tool-windows";
 import { ApplicationState } from "./application-state.js?v=0.18.2";
 import { PanelRegistry, ToolRegistry } from "./application-registry.js?v=0.27.1";
-import { LayoutManager } from "./layout-manager.js?v=0.68.0-charts1";
+import { LayoutManager } from "./layout-manager.js?v=0.130.0-tool-windows";
 import { normalizeApplicationConfig, presetApplication } from "./application-config.js?v=0.68.0-charts1";
 import { DuckDBBrowserClient } from "./duckdb-client.js?v=0.104.0-memory";
 import { normalizeDataCatalog, planNaturalLanguageQuery, validateReadOnlySQL } from "./data-catalog.js?v=0.18.2";
 import { PanelManager } from "./panel-manager.js?v=0.18.2";
 import { applyInterfaceSkin } from "./skin-catalog.js?v=0.110.0-skins";
-import { CHART_DEFAULT_TOP, chartCategories, chartColors, chartFilterForRow, chartOption, chartSummary, createChartSpec, displayChartRows, loadECharts, queryChart, renderChartFallback, resolveChartTheme } from "./charting-tools.js?v=0.122.0-movement";
+import { CHART_DEFAULT_TOP, chartCategories, chartColors, chartFilterForRow, chartLabel, chartOption, chartSummary, createChartSpec, displayChartRows, loadECharts, queryChart, renderChartFallback, resolveChartTheme } from "./charting-tools.js?v=0.130.0-tool-windows";
 
 const STATIC_PANELS = {
   places: "places-panel",
@@ -342,7 +343,7 @@ export class ApplicationRuntime {
           bins = Array.from({ length: 8 }, (_, index) => ({ min: min + width * index, max: index === 7 ? maxValue : min + width * (index + 1), count: 0 }));
           values.forEach((value) => { bins[Math.min(7, Math.floor((value - min) / width))].count += 1; });
           render(context.state.value.filters);
-        })().catch((error) => { host.innerHTML = `<div class="panel-empty"><strong>Chart unavailable</strong><p>${escapeHtml(error.message)}</p></div>`; });
+        })().catch((error) => { host.innerHTML = `<div class="panel-empty"><strong>${escapeHtml(t("charting:unavailable", { defaultValue: "Chart unavailable" }))}</strong><p>${escapeHtml(error.message)}</p></div>`; });
         const subscription = context.state.subscribe(render, (state) => state.filters);
         context.onCleanup(() => subscription.remove());
       },
@@ -401,7 +402,7 @@ export class ApplicationRuntime {
       const located = records.filter((record) => record.geometry);
       if (located.length) void this.mapController.goToFeatures(located.slice(0, 2000), { animate: true }).catch(() => {});
       const note = host.querySelector("[data-dashboard-chart-selection]");
-      if (note) note.textContent = `${records.length.toLocaleString()} matching feature${records.length === 1 ? "" : "s"} selected on the map.`;
+      if (note) note.textContent = t("charting:selected", { defaultValue: "{{total}} matching features selected on the map.", defaultValue_one: "{{total}} matching feature selected on the map.", count: records.length, total: records.length.toLocaleString(formatLocale()) });
     };
     const filterRow = (row) => {
       const expression = chartFilterForRow(result, row);
@@ -430,16 +431,17 @@ export class ApplicationRuntime {
       const topN = spec.style.topN ?? CHART_DEFAULT_TOP[spec.type] ?? 0;
       const options = [...new Set([5, 8, 12, 16, 24, 40, topN])].filter((value) => value > 0).sort((a, b) => a - b);
       const hidden = new Set(spec.style.hidden);
-      return `<div class="chart-dashboard__tools" role="group" aria-label="Chart categories"><label><span>Show</span><select data-chart-top>${options.map((value) => `<option value="${value}"${value === topN ? " selected" : ""}>Top ${value}</option>`).join("")}<option value="0"${topN === 0 ? " selected" : ""}>All ${all.length}</option></select></label><label><span>Rest</span><select data-chart-other><option value="group"${spec.style.other === "group" ? " selected" : ""}>Group as Other</option><option value="hide"${spec.style.other === "hide" ? " selected" : ""}>Leave out</option></select></label><details class="chart-dashboard__categories"><summary data-chart-category-count>${all.length - hidden.size}/${all.length}</summary><div class="chart-dashboard__category-list"><button type="button" data-chart-show-all>Show all</button>${all.map((item) => `<label title="${escapeHtml(item.label)}"><input type="checkbox" value="${escapeHtml(item.label)}"${hidden.has(String(item.label)) ? "" : " checked"} data-chart-category><span>${escapeHtml(item.label)}</span><small>${item.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}</small></label>`).join("")}</div></details></div>`;
+      return `<div class="chart-dashboard__tools" role="group" aria-label="${escapeHtml(t("charting:tools.categories", { defaultValue: "Chart categories" }))}"><label><span>${escapeHtml(t("charting:tools.show", { defaultValue: "Show" }))}</span><select data-chart-top>${options.map((value) => `<option value="${value}"${value === topN ? " selected" : ""}>${escapeHtml(t("charting:tools.top", { defaultValue: "Top {{total}}", total: value }))}</option>`).join("")}<option value="0"${topN === 0 ? " selected" : ""}>${escapeHtml(t("charting:tools.all", { defaultValue: "All {{total}}", total: all.length }))}</option></select></label><label><span>${escapeHtml(t("charting:tools.rest", { defaultValue: "Rest" }))}</span><select data-chart-other><option value="group"${spec.style.other === "group" ? " selected" : ""}>${escapeHtml(t("charting:tools.group", { defaultValue: "Group as Other" }))}</option><option value="hide"${spec.style.other === "hide" ? " selected" : ""}>${escapeHtml(t("charting:tools.leaveOut", { defaultValue: "Leave out" }))}</option></select></label><details class="chart-dashboard__categories"><summary data-chart-category-count>${all.length - hidden.size}/${all.length}</summary><div class="chart-dashboard__category-list"><button type="button" data-chart-show-all>${escapeHtml(t("charting:tools.showAll", { defaultValue: "Show all" }))}</button>${all.map((item) => `<label title="${escapeHtml(chartLabel(item.label))}"><input type="checkbox" value="${escapeHtml(item.label)}"${hidden.has(String(item.label)) ? "" : " checked"} data-chart-category><span>${escapeHtml(chartLabel(item.label))}</span><small>${item.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}</small></label>`).join("")}</div></details></div>`;
     };
     const stats = (summary, theme) => {
       if (!summary) return "";
       const number = (value) => Number(value).toLocaleString(undefined, { notation: Math.abs(value) >= 100000 ? "compact" : "standard", maximumFractionDigits: Math.abs(value) >= 100 ? 0 : 2 });
-      const measure = summary.aggregation === "count" ? "Records" : `${summary.aggregation === "sum" ? "Total" : summary.aggregation === "avg" ? "Average" : summary.aggregation === "min" ? "Lowest" : "Highest"} ${summary.field || ""}`.trim();
+      const field = summary.field || "";
+      const measure = (summary.aggregation === "count" ? t("charting:stat.records", { defaultValue: "Records" }) : summary.aggregation === "sum" ? t("charting:stat.sum", { defaultValue: "Total {{field}}", field }) : summary.aggregation === "avg" ? t("charting:stat.avg", { defaultValue: "Average {{field}}", field }) : summary.aggregation === "min" ? t("charting:stat.min", { defaultValue: "Lowest {{field}}", field }) : t("charting:stat.max", { defaultValue: "Highest {{field}}", field })).trim();
       const tiles = [
-        summary.total != null ? [measure, number(summary.total)] : ["Matching records", number(summary.records ?? 0)],
-        ["Groups", `${summary.groups.toLocaleString()}${summary.shown < summary.groups ? `<small> · ${summary.shown} shown</small>` : ""}`],
-        summary.top ? [`Leading ${spec.dimension?.field || "group"}`, `${escapeHtml(summary.top.label)}${summary.top.share != null ? `<small> · ${(summary.top.share * 100).toFixed(summary.top.share < .1 ? 1 : 0)}%</small>` : ""}`] : null,
+        summary.total != null ? [measure, number(summary.total)] : [t("charting:stat.matching", { defaultValue: "Matching records" }), number(summary.records ?? 0)],
+        [t("charting:stat.groups", { defaultValue: "Groups" }), `${summary.groups.toLocaleString()}${summary.shown < summary.groups ? `<small> · ${escapeHtml(t("charting:stat.shown", { defaultValue: "{{total}} shown", total: summary.shown }))}</small>` : ""}`],
+        summary.top ? [spec.dimension?.field ? t("charting:stat.leading", { defaultValue: "Leading {{field}}", field: spec.dimension.field }) : t("charting:stat.leadingGroup", { defaultValue: "Leading group" }), `${escapeHtml(chartLabel(summary.top.label))}${summary.top.share != null ? `<small> · ${(summary.top.share * 100).toFixed(summary.top.share < .1 ? 1 : 0)}%</small>` : ""}`] : null,
       ].filter(Boolean);
       return `<dl class="chart-dashboard__stats chart-dashboard__stats--${theme}">${tiles.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
     };
@@ -459,7 +461,7 @@ export class ApplicationRuntime {
       const hidden = spec.style.hidden.length;
       const count = shell.querySelector("[data-chart-category-count]");
       if (count) count.textContent = `${chartCategories(chartResult).length - hidden}/${chartCategories(chartResult).length}`;
-      shell.querySelector("[data-chart-colors]").textContent = [colored.note, hidden ? `${hidden} categor${hidden === 1 ? "y" : "ies"} left out.` : ""].filter(Boolean).join(" ");
+      shell.querySelector("[data-chart-colors]").textContent = [colored.note, hidden ? t("charting:leftOut", { defaultValue: "{{total}} categories left out.", defaultValue_one: "{{total}} category left out.", count: hidden, total: hidden }) : ""].filter(Boolean).join(" ");
       const plot = shell.querySelector("[data-chart-plot]");
       chartInstance?.dispose?.(); chartInstance = null;
       plot.innerHTML = renderChartFallback(chartResult, { rows: displayRows, colors: colored.colors });
@@ -491,18 +493,18 @@ export class ApplicationRuntime {
     const query = async () => {
       const token = ++request;
       const layer = this.mapController.getLayer(spec.source.layerId) || this.mapController.getLayer(context.state.value.activeLayerId) || this.mapController.getLayers()[0];
-      if (!layer?.queryable) { host.innerHTML = `<div class="panel-empty"><strong>Choose a feature layer</strong><p>This chart’s source is unavailable.</p></div>`; return; }
-      if (!result) host.innerHTML = `<div class="panel-empty"><strong>Computing ${escapeHtml(spec.title)}…</strong><p>Applying the current layer filter.</p></div>`;
+      if (!layer?.queryable) { host.innerHTML = `<div class="panel-empty"><strong>${escapeHtml(t("charting:live.chooseLayer", { defaultValue: "Choose a feature layer" }))}</strong><p>${escapeHtml(t("charting:live.noSource", { defaultValue: "This chart’s source is unavailable." }))}</p></div>`; return; }
+      if (!result) host.innerHTML = `<div class="panel-empty"><strong>${escapeHtml(t("charting:live.computing", { defaultValue: "Computing {{title}}…", title: spec.title }))}</strong><p>${escapeHtml(t("charting:live.applying", { defaultValue: "Applying the current layer filter." }))}</p></div>`;
       try {
         const next = await queryChart(this.mapController, layer, { ...spec, source: { ...spec.source, layerId: layer.uid } });
         if (token !== request) return;
         result = next;
-        const warning = result.quality.status === "complete" ? `${result.quality.processedRecords.toLocaleString()} matching records` : result.quality.warning;
+        const warning = result.quality.status === "complete" ? t("charting:live.matching", { defaultValue: "{{total}} matching records", total: result.quality.processedRecords.toLocaleString(formatLocale()) }) : result.quality.warning;
         const activeFilter = context.state.value.filters[filterId];
         const filterHint = activeFilter?.expression?.label
-          ? `Map filter active: ${activeFilter.expression.label}.`
-          : "Click a chart mark to filter the map to that group.";
-        host.innerHTML = `<div class="composable-chart chart-dashboard"><header class="chart-dashboard__head"><span class="eyebrow">${escapeHtml(result.layer.title || "Layer")} · linked</span>${toolbar()}</header><div data-chart-stats></div><div class="chart-dashboard__plot" data-chart-plot></div><footer class="chart-dashboard__notes"><p class="form-note">${escapeHtml(warning)} · <span data-dashboard-chart-filter>${escapeHtml(filterHint)}</span></p><p class="form-note" data-chart-colors></p><p data-dashboard-chart-selection class="form-note"></p>${activeFilter ? '<button type="button" class="chart-dashboard__clear" data-dashboard-chart-clear>Show all map data</button>' : ""}</footer></div>`;
+          ? t("charting:live.active", { defaultValue: "Map filter active: {{filter}}.", filter: activeFilter.expression.label })
+          : t("charting:live.hint", { defaultValue: "Click a chart mark to filter the map to that group." });
+        host.innerHTML = `<div class="composable-chart chart-dashboard"><header class="chart-dashboard__head"><span class="eyebrow">${escapeHtml(t("charting:live.linked", { defaultValue: "{{layer}} · linked", layer: result.layer.title || t("style:layer", { defaultValue: "Layer" }) }))}</span>${toolbar()}</header><div data-chart-stats></div><div class="chart-dashboard__plot" data-chart-plot></div><footer class="chart-dashboard__notes"><p class="form-note">${escapeHtml(warning)} · <span data-dashboard-chart-filter>${escapeHtml(filterHint)}</span></p><p class="form-note" data-chart-colors></p><p data-dashboard-chart-selection class="form-note"></p>${activeFilter ? `<button type="button" class="chart-dashboard__clear" data-dashboard-chart-clear>${escapeHtml(t("charting:live.clear", { defaultValue: "Show all map data" }))}</button>` : ""}</footer></div>`;
         if (!activeFilter) pinned = null;
         host.querySelector("[data-dashboard-chart-clear]")?.addEventListener("click", () => { pinned = null; this.mapController.clearFeatureHighlight?.(); context.dispatch("filters:clear", { id: filterId }); });
         host.querySelector("[data-chart-top]")?.addEventListener("change", (event) => restyle({ topN: Number(event.target.value) }));
@@ -516,7 +518,7 @@ export class ApplicationRuntime {
         });
         await draw();
       } catch (error) {
-        if (token === request) host.innerHTML = `<div class="panel-empty"><strong>Chart unavailable</strong><p>${escapeHtml(error.message)}</p></div>`;
+        if (token === request) host.innerHTML = `<div class="panel-empty"><strong>${escapeHtml(t("charting:unavailable", { defaultValue: "Chart unavailable" }))}</strong><p>${escapeHtml(error.message)}</p></div>`;
       }
     };
     // A short panel gives its height to the plot: the stats and colour note step aside.

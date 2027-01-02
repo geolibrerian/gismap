@@ -1,4 +1,7 @@
 import { normalizeApplicationConfig } from "./application-config.js?v=0.68.0-charts1";
+import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+
+const escape = (value) => String(value).replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
 
 export class LayoutManager {
   constructor({ registry, state, hosts = {}, mapController = null, documentRef = globalThis.document, onConfigChange = null } = {}) {
@@ -128,9 +131,9 @@ export class LayoutManager {
     const inWorkspace = panel.type === "charts" && panel.placement.region === "right" && this.workspaceHost;
     section.classList.toggle("application-panel--workspace-chart", Boolean(inWorkspace));
     const chartControls = panel.type === "charts"
-      ? `<button type="button" class="application-panel__settings" data-chart-panel-settings>Settings</button>`
+      ? `<button type="button" class="application-panel__settings" data-chart-panel-settings>${escape(t("charting:frame.settings", { defaultValue: "Settings" }))}</button>`
       : "";
-    const collapseControl = inWorkspace ? "" : `<button type="button" class="application-panel__collapse" data-panel-collapse aria-label="Collapse panel" title="Collapse panel">−</button>`;
+    const collapseControl = inWorkspace ? "" : `<button type="button" class="application-panel__collapse" data-panel-collapse aria-label="${escape(t("charting:frame.collapse", { defaultValue: "Collapse panel" }))}" title="${escape(t("charting:frame.collapse", { defaultValue: "Collapse panel" }))}">−</button>`;
     section.innerHTML = `<header><strong data-panel-drag></strong><div class="application-panel__actions">${chartControls}${collapseControl}</div></header><div data-panel-body class="application-panel__body"></div>`;
     section.querySelector("strong").textContent = panel.title;
     section.querySelector("[data-panel-collapse]")?.addEventListener("click", () => {
@@ -145,7 +148,7 @@ export class LayoutManager {
     if (panel.type === "charts" && panel.placement.region !== "bottom") section.style.setProperty("--chart-panel-height", `${panel.placement.size?.height || 300}px`);
     if (panel.placement.region === "floating") {
       section.querySelector("[data-panel-drag]").classList.add("application-panel__floating-drag");
-      section.querySelector("[data-panel-drag]").setAttribute("title", "Drag floating panel");
+      section.querySelector("[data-panel-drag]").setAttribute("title", t("charting:frame.drag", { defaultValue: "Drag floating panel" }));
       section.style.width = `${panel.placement.size?.width || 360}px`;
       section.style.height = `${panel.placement.size?.height || 300}px`;
       section.style.left = `${panel.placement.position?.x || 24}px`;
@@ -177,7 +180,7 @@ export class LayoutManager {
     }
     const tabs = this.document.createElement("nav");
     tabs.className = "application-bottom-tabs";
-    tabs.setAttribute("aria-label", config.layout.kind === "bottom-nav" ? "Bottom navigation" : "Bottom workspace tabs");
+    tabs.setAttribute("aria-label", config.layout.kind === "bottom-nav" ? t("charting:frame.navigation", { defaultValue: "Bottom navigation" }) : t("charting:frame.tabs", { defaultValue: "Bottom workspace tabs" }));
     panels.forEach((panel) => {
       const button = this.document.createElement("button");
       button.type = "button";
@@ -200,7 +203,7 @@ export class LayoutManager {
     collapse.type = "button";
     collapse.className = "application-bottom-tabs__collapse";
     collapse.textContent = "⌄";
-    collapse.setAttribute("aria-label", "Collapse bottom workspace");
+    collapse.setAttribute("aria-label", t("charting:frame.collapseBottom", { defaultValue: "Collapse bottom workspace" }));
     collapse.addEventListener("click", () => {
       config.layout.bottomCollapsed = dock.classList.toggle("is-collapsed");
       this.#resizeMap();
@@ -217,7 +220,7 @@ export class LayoutManager {
     handle.tabIndex = 0;
     handle.setAttribute("role", "separator");
     handle.setAttribute("aria-orientation", "horizontal");
-    handle.setAttribute("aria-label", "Resize bottom workspace");
+    handle.setAttribute("aria-label", t("charting:frame.resizeBottom", { defaultValue: "Resize bottom workspace" }));
     const resize = (height) => {
       config.layout.bottomHeight = Math.min(globalThis.innerHeight * .7, Math.max(180, height));
       this.document.body.style.setProperty("--application-bottom-height", `${config.layout.bottomHeight}px`);

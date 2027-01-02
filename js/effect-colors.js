@@ -4,7 +4,9 @@
 // Default stores nothing, so an effect only carries a color someone chose.
 // With `fields`, a color can come from the data ("By field"), and so can the
 // effect's size and which features animate at all.
-import { NATIVE_EFFECTS, chosenEffectColor, effectSettings, interiorShown, sizeLabel } from "./cinematic/cinematic-effects.js?v=0.122.0-movement";
+import { NATIVE_EFFECTS, chosenEffectColor, effectSettings, interiorShown, sizeLabel } from "./cinematic/cinematic-effects.js?v=0.130.0-tool-windows";
+import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { listed } from "./listed-text.js?v=0.130.0-tool-windows";
 import { EFFECT_RAMPS, fieldKind } from "./cinematic/effect-data.js?v=0.2.0";
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
@@ -13,7 +15,7 @@ export const EFFECT_SWATCHES = Object.freeze([
   ["#e0242b", "Red"], ["#f7c21a", "Gold"], ["#2fc45a", "Green"], ["#2b7cff", "Blue"], ["#9146ff", "Violet"], ["#ff3da0", "Pink"],
 ]);
 const LAYER_COLORS = "@layer";
-const OPERATORS = { number: [["gte", "is at least"], ["lte", "is at most"], ["eq", "equals"]], date: [["gte", "is on or after"], ["lte", "is on or before"], ["eq", "is on"]], category: [["eq", "is"], ["ne", "is not"]] };
+export const OPERATORS = { number: [["gte", "is at least"], ["lte", "is at most"], ["eq", "equals"]], date: [["gte", "is on or after"], ["lte", "is on or before"], ["eq", "is on"]], category: [["eq", "is"], ["ne", "is not"]] };
 
 const swatchFor = (color) => { const chosen = chosenEffectColor(color)?.toLowerCase(); return !chosen ? "" : EFFECT_SWATCHES.some(([value]) => value === chosen) ? chosen : "custom"; };
 const usable = (fields) => (fields || []).filter((field) => fieldKind(field) && !/^(shape__?(area|length)|objectid|fid)$/i.test(field.name));
@@ -21,15 +23,15 @@ const fieldOptions = (fields, current) => fields.map((field) => `<option value="
 
 function choices(name, part, label, color, by, fields, off) {
   const current = by && fields.length ? "field" : swatchFor(color);
-  const radio = (value, text) => `<input type="radio" name="${escapeHtml(name)}-${part}" value="${value}" aria-label="${label} color: ${text}"${value === current ? " checked" : ""}${off}>`;
-  const byField = !fields.length ? "" : `<div class="effect-parts__by" data-effect-by><select data-effect-by-field aria-label="${label} color from"${off}><option value="${LAYER_COLORS}"${by?.layer ? " selected" : ""}>Match layer colors</option>${fieldOptions(fields, by?.field)}</select>`
-    + `<select data-effect-by-ramp aria-label="${label} color range"${off}>${Object.entries(EFFECT_RAMPS).map(([key, ramp]) => `<option value="${key}"${key === (by?.ramp || "heat") ? " selected" : ""}>${ramp.label}</option>`).join("")}</select></div>`;
-  return `<div class="effect-colors" role="radiogroup" aria-label="${label} color" data-effect-color="${part}"><div class="effect-colors__choices">`
-    + `<label class="effect-colors__text">${radio("", "Default")}<span>Default</span></label>`
-    + EFFECT_SWATCHES.map(([value, title]) => `<label class="effect-colors__choice" title="${title}">${radio(value, title)}<span style="background:${value}"></span></label>`).join("")
-    + `<label class="effect-colors__text">${radio("custom", "Custom")}<span>Custom</span></label>`
-    + `<input type="color" aria-label="${label} custom color" value="${escapeHtml(chosenEffectColor(color) || "#2b7cff")}"${off}>`
-    + (fields.length ? `<label class="effect-colors__text">${radio("field", "By field")}<span>By field</span></label>` : "")
+  const radio = (value, text) => `<input type="radio" name="${escapeHtml(name)}-${part}" value="${value}" aria-label="${escapeHtml(t("style:parts.named", { defaultValue: "{{part}} color: {{color}}", part: label, color: text }))}"${value === current ? " checked" : ""}${off}>`;
+  const byField = !fields.length ? "" : `<div class="effect-parts__by" data-effect-by><select data-effect-by-field aria-label="${escapeHtml(t("style:parts.from", { defaultValue: "{{part}} color from", part: label }))}"${off}><option value="${LAYER_COLORS}"${by?.layer ? " selected" : ""} data-i18n="style:parts.match">Match layer colors</option>${fieldOptions(fields, by?.field)}</select>`
+    + `<select data-effect-by-ramp aria-label="${escapeHtml(t("style:parts.range", { defaultValue: "{{part}} color range", part: label }))}"${off}>${Object.entries(EFFECT_RAMPS).map(([key, ramp]) => `<option value="${key}"${key === (by?.ramp || "heat") ? " selected" : ""}>${escapeHtml(listed("style", ramp.label))}</option>`).join("")}</select></div>`;
+  return `<div class="effect-colors" role="radiogroup" aria-label="${escapeHtml(t("style:parts.color", { defaultValue: "{{part}} color", part: label }))}" data-effect-color="${part}"><div class="effect-colors__choices">`
+    + `<label class="effect-colors__text">${radio("", t("style:default", { defaultValue: "Default" }))}<span>${escapeHtml(t("style:default", { defaultValue: "Default" }))}</span></label>`
+    + EFFECT_SWATCHES.map(([value, name]) => [value, listed("style", name)]).map(([value, title]) => `<label class="effect-colors__choice" title="${escapeHtml(title)}">${radio(value, title)}<span style="background:${value}"></span></label>`).join("")
+    + `<label class="effect-colors__text">${radio("custom", t("style:parts.customName", { defaultValue: "Custom" }))}<span>${escapeHtml(t("style:parts.customName", { defaultValue: "Custom" }))}</span></label>`
+    + `<input type="color" aria-label="${escapeHtml(t("style:parts.custom", { defaultValue: "{{part}} custom color", part: label }))}" value="${escapeHtml(chosenEffectColor(color) || "#2b7cff")}"${off}>`
+    + (fields.length ? `<label class="effect-colors__text">${radio("field", t("style:parts.byField", { defaultValue: "By field" }))}<span>${escapeHtml(t("style:parts.byField", { defaultValue: "By field" }))}</span></label>` : "")
     + `</div>${byField}</div>`;
 }
 
@@ -37,10 +39,10 @@ function dataRows(settings, fields, off) {
   if (!fields.length) return "";
   const measured = fields.filter((field) => fieldKind(field) !== "category"), filter = settings.filter;
   const value = escapeHtml(filter?.value ?? "");
-  return (measured.length ? `<label class="field" data-effect-size-row><span data-effect-size-label>Effect size</span><select data-effect-size${off}><option value="">Same for every feature</option>${fieldOptions(measured, settings.sizeBy?.field)}</select></label>` : "")
-    + `<div class="effect-parts__filter" data-effect-filter-row><label class="field"><span>Animate only where</span><select data-effect-filter-field${off}><option value="">Everything animates</option>${fieldOptions(fields, filter?.field)}</select></label>`
-    + `<div class="effect-parts__by" data-effect-filter-rule><select data-effect-filter-op aria-label="Comparison" data-saved="${escapeHtml(filter?.op || "")}"${off}></select>`
-    + `<select data-effect-filter-choice aria-label="Value"${off}>${filter ? `<option value="${value}" selected>${value}</option>` : ""}</select><input data-effect-filter-value aria-label="Value" value="${value}"${off}></div></div>`;
+  return (measured.length ? `<label class="field" data-effect-size-row><span data-effect-size-label>${escapeHtml(listed("style", "Effect size"))}</span><select data-effect-size${off}><option value="" data-i18n="style:parts.same">Same for every feature</option>${fieldOptions(measured, settings.sizeBy?.field)}</select></label>` : "")
+    + `<div class="effect-parts__filter" data-effect-filter-row><label class="field"><span data-i18n="style:parts.where">Animate only where</span><select data-effect-filter-field${off}><option value="" data-i18n="style:parts.everything">Everything animates</option>${fieldOptions(fields, filter?.field)}</select></label>`
+    + `<div class="effect-parts__by" data-effect-filter-rule><select data-effect-filter-op aria-label="Comparison" data-i18n-aria-label="style:parts.comparison" data-saved="${escapeHtml(filter?.op || "")}"${off}></select>`
+    + `<select data-effect-filter-choice aria-label="Value" data-i18n-aria-label="style:parts.value"${off}>${filter ? `<option value="${value}" selected>${value}</option>` : ""}</select><input data-effect-filter-value aria-label="Value" data-i18n-aria-label="style:parts.value" value="${value}"${off}></div></div>`;
 }
 
 /**
@@ -52,10 +54,10 @@ export function effectPartsMarkup(name, effect, { type = effect?.type, areas = f
   const value = effect || {}, settings = effectSettings(value), off = disabled ? " disabled" : "", fields = usable(all);
   const own = settings.interior !== undefined;
   const interior = areas && interiorShown({ ...value, type });
-  const toggle = (part, label, on) => `<label class="effect-parts__toggle" data-effect-toggle="${part}"><input type="checkbox"${on ? " checked" : ""}${off}><span>${label}</span></label>`;
+  const toggle = (part, label, on) => `<label class="effect-parts__toggle" data-effect-toggle="${part}"><input type="checkbox"${on ? " checked" : ""}${off}><span>${escapeHtml(label)}</span></label>`;
   return `<div class="effect-parts" data-effect-parts${areas ? " data-areas" : ""}${mixed ? " data-mixed" : ""}${own ? " data-interior-set" : ""}>`
-    + `<div class="effect-parts__row">${toggle("border", mixed ? "Lines and borders" : "Border", settings.border !== false)}<span class="effect-parts__label">Color</span>${choices(name, "border", areas ? "Border" : "Effect", value.color, settings.colorBy, fields, off)}</div>`
-    + `<div class="effect-parts__row">${toggle("interior", "Interior", interior)}${choices(name, "interior", "Interior", own ? settings.interiorColor : value.color, own ? settings.interiorColorBy : settings.colorBy, fields, off)}</div>`
+    + `<div class="effect-parts__row">${toggle("border", mixed ? t("style:parts.linesBorders", { defaultValue: "Lines and borders" }) : t("style:parts.border", { defaultValue: "Border" }), settings.border !== false)}<span class="effect-parts__label" data-i18n="style:color">Color</span>${choices(name, "border", areas ? t("style:parts.border", { defaultValue: "Border" }) : t("style:effect.effect", { defaultValue: "Effect" }), value.color, settings.colorBy, fields, off)}</div>`
+    + `<div class="effect-parts__row">${toggle("interior", t("style:parts.interior", { defaultValue: "Interior" }), interior)}${choices(name, "interior", t("style:parts.interior", { defaultValue: "Interior" }), own ? settings.interiorColor : value.color, own ? settings.interiorColorBy : settings.colorBy, fields, off)}</div>`
     + `${dataRows(settings, fields, off)}</div>`;
 }
 
@@ -112,7 +114,7 @@ export function syncEffectParts(root, type) {
     holder.querySelector("[data-effect-by-ramp]").hidden = !["number", "date"].includes(pickedKind(holder.querySelector("[data-effect-by-field]")));
   }
   const size = root.querySelector("[data-effect-size-row]");
-  if (size) { size.hidden = native; root.querySelector("[data-effect-size-label]").textContent = sizeLabel(type); }
+  if (size) { size.hidden = native; root.querySelector("[data-effect-size-label]").textContent = listed("style", sizeLabel(type)); }
   const filter = root.querySelector("[data-effect-filter-row]");
   if (!filter) return;
   filter.hidden = type === "strata";
@@ -123,7 +125,7 @@ export function syncEffectParts(root, type) {
   if (op.dataset.kind !== kind) {
     const saved = op.dataset.saved;
     op.dataset.kind = kind;
-    op.innerHTML = OPERATORS[kind].map(([value, label]) => `<option value="${value}"${value === saved ? " selected" : ""}>${label}</option>`).join("");
+    op.innerHTML = OPERATORS[kind].map(([value, label]) => `<option value="${value}"${value === saved ? " selected" : ""}>${escapeHtml(listed("style", label))}</option>`).join("");
     // Read before the type changes: a date input drops what is not a date.
     const value = input.value;
     input.type = kind === "date" ? "date" : "number"; input.step = "any"; input.value = value;
@@ -149,7 +151,7 @@ export function bindEffectParts(root, typeOf, onChange = () => {}, { valuesOf = 
     const values = await Promise.resolve(valuesOf(asked)).catch(() => []);
     if (field.value !== asked) return;
     const saved = current && !values.some((item) => String(item.value) === current) ? [{ value: current, label: current }] : [];
-    choice.innerHTML = '<option value="">Choose a value…</option>' + [...saved, ...values].map((item) => `<option value="${escapeHtml(item.value)}"${String(item.value) === current ? " selected" : ""}>${escapeHtml(item.label)}</option>`).join("");
+    choice.innerHTML = '<option value="" data-i18n="style:parts.chooseValue">Choose a value…</option>' + [...saved, ...values].map((item) => `<option value="${escapeHtml(item.value)}"${String(item.value) === current ? " selected" : ""}>${escapeHtml(item.label)}</option>`).join("");
   };
   void fillChoices();
   // Using a custom picker selects Custom.
@@ -158,7 +160,7 @@ export function bindEffectParts(root, typeOf, onChange = () => {}, { valuesOf = 
   root.addEventListener("change", (event) => {
     event.stopPropagation();
     if (event.target.closest('[data-effect-toggle="interior"], [data-effect-color="interior"]')) root.setAttribute("data-interior-set", "");
-    if (event.target === field) { choice.innerHTML = '<option value="">Choose a value…</option>'; root.querySelector("[data-effect-filter-value]").value = ""; }
+    if (event.target === field) { choice.innerHTML = '<option value="" data-i18n="style:parts.chooseValue">Choose a value…</option>'; root.querySelector("[data-effect-filter-value]").value = ""; }
     syncEffectParts(root, typeOf());
     if (event.target === field) void fillChoices();
     // A half-made rule changes nothing yet.

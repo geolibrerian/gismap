@@ -6,6 +6,7 @@
 // spread evenly by area: latitude is drawn by the sine of its value, so a large
 // polygon's poleward part does not get too many. A fractional remainder (2.6
 // points) becomes a point with that probability, so totals stay unbiased.
+import { formatLocale, t } from "./i18n/index.js?v=0.130.0-tool-windows";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 
 export const MAX_RANDOM_POINTS = 100000;
@@ -13,7 +14,9 @@ const AUTO_TARGET = 10000;
 const ATTEMPTS_PER_POINT = 200;
 
 const invalid = (message) => new GisMapError("INVALID_SPEC", message);
-const plural = (count, one, many = `${one}s`) => `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
+const number = (value) => value.toLocaleString(formatLocale() || "en-US");
+const COUNTED = { "point": "spatial:n.point", "random point": "spatial:n.randomPoint", "polygon": "spatial:n.polygon" };
+const plural = (count, one) => t(COUNTED[one], { defaultValue: `{{total}} ${one}s`, defaultValue_one: `{{total}} ${one}`, count, total: number(count) });
 const RADIANS = Math.PI / 180;
 
 /** A small seeded generator (mulberry32), returning numbers in [0, 1). */
@@ -51,8 +54,8 @@ const numeric = (value) => {
  */
 export function randomPointsByValue({ turf, polygons, field, unitsPerPoint = null, seed = 1 }) {
   field = String(field || "").trim();
-  if (!field) throw invalid("Random points need a numeric field, such as population.");
-  if (!polygons.features.some((feature) => Object.hasOwn(feature.properties || {}, field))) throw invalid(`No polygon has the field "${field}".`);
+  if (!field) throw invalid(t("spatial:random.needsField", { defaultValue: "Random points need a numeric field, such as population." }));
+  if (!polygons.features.some((feature) => Object.hasOwn(feature.properties || {}, field))) throw invalid(t("spatial:random.noField", { defaultValue: 'No polygon has the field "{{field}}".', field }));
   const skipped = { missingValue: 0, notPositive: 0 };
   const sources = [];
   polygons.features.forEach((feature, index) => {
@@ -61,12 +64,12 @@ export function randomPointsByValue({ turf, polygons, field, unitsPerPoint = nul
     else if (value <= 0) skipped.notPositive += 1;
     else sources.push({ feature, index, value });
   });
-  if (!sources.length) throw invalid(`No polygon has a positive number in ${field}.`);
+  if (!sources.length) throw invalid(t("spatial:random.noPositive", { defaultValue: "No polygon has a positive number in {{field}}.", field }));
   const total = sources.reduce((sum, item) => sum + item.value, 0);
   const auto = unitsPerPoint === null || unitsPerPoint === undefined || unitsPerPoint === "";
   const units = auto ? niceUnits(total / AUTO_TARGET) : Number(unitsPerPoint);
-  if (!Number.isFinite(units) || units <= 0) throw invalid("Units per point must be a positive number.");
-  if (total / units > MAX_RANDOM_POINTS) throw invalid(`That makes too many points: about ${Math.round(total / units).toLocaleString("en-US")}, over the ${MAX_RANDOM_POINTS.toLocaleString("en-US")} limit. Use at least ${niceUnits(total / MAX_RANDOM_POINTS).toLocaleString("en-US")} ${field} per point.`);
+  if (!Number.isFinite(units) || units <= 0) throw invalid(t("spatial:random.units", { defaultValue: "Units per point must be a positive number." }));
+  if (total / units > MAX_RANDOM_POINTS) throw invalid(t("spatial:random.tooMany", { defaultValue: "That makes too many points: about {{total}}, over the {{limit}} limit. Use at least {{units}} {{field}} per point.", total: number(Math.round(total / units)), limit: number(MAX_RANDOM_POINTS), units: number(niceUnits(total / MAX_RANDOM_POINTS)), field }));
 
   const random = seededRandom(seed);
   const features = [];
@@ -88,13 +91,15 @@ export function randomPointsByValue({ turf, polygons, field, unitsPerPoint = nul
     unplaced += count - placed;
   }
   const notes = [
-    skipped.missingValue && `${plural(skipped.missingValue, "polygon")} had no number in ${field}`,
-    skipped.notPositive && `${plural(skipped.notPositive, "polygon")} had zero or less`,
-    unplaced && `${plural(unplaced, "point")} could not be placed in very thin polygons`,
+    skipped.missingValue && t("spatial:random.noNumber", { defaultValue: "{{polygons}} had no number in {{field}}", polygons: plural(skipped.missingValue, "polygon"), field }),
+    skipped.notPositive && t("spatial:random.zero", { defaultValue: "{{polygons}} had zero or less", polygons: plural(skipped.notPositive, "polygon") }),
+    unplaced && t("spatial:random.thin", { defaultValue: "{{points}} could not be placed in very thin polygons", points: plural(unplaced, "point") }),
   ].filter(Boolean);
-  const summary = `${plural(features.length, "random point")} in ${plural(sources.length, "polygon")}, one per ${units.toLocaleString("en-US")} ${field}${auto ? " (chosen to make about 10,000)" : ""}.`
-    + (notes.length ? ` Skipped: ${notes.join("; ")}.` : "")
-    + " Each point records the polygon it came from and how much it represents; the positions inside each polygon are random.";
+  const summary = (auto
+    ? t("spatial:random.summaryAuto", { defaultValue: "{{points}} in {{polygons}}, one per {{units}} {{field}} (chosen to make about 10,000).", points: plural(features.length, "random point"), polygons: plural(sources.length, "polygon"), units: number(units), field })
+    : t("spatial:random.summary", { defaultValue: "{{points}} in {{polygons}}, one per {{units}} {{field}}.", points: plural(features.length, "random point"), polygons: plural(sources.length, "polygon"), units: number(units), field }))
+    + (notes.length ? ` ${t("spatial:skipped", { defaultValue: "Skipped: {{notes}}.", notes: notes.join("; ") })}` : "")
+    + ` ${t("spatial:random.note", { defaultValue: "Each point records the polygon it came from and how much it represents; the positions inside each polygon are random." })}`;
   return {
     collection: { type: "FeatureCollection", features },
     summary,

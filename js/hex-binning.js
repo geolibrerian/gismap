@@ -6,7 +6,8 @@
 // a number, and value_count, how many did. A cell with no numbers has null
 // statistics, never zero. Density divides by the cell's own area, which is never
 // clipped, so H3 cells stay true to their IDs.
-import { formatDistance, fromKilometers } from "./distance-units.js?v=0.114.0-analysis-units";
+import { formatLocale, t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { formatDistance, fromKilometers } from "./distance-units.js?v=0.130.0-tool-windows";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 
 export const BIN_METHODS = Object.freeze(["h3", "turf"]);
@@ -15,7 +16,9 @@ export const BIN_CELL_WARNING = 25000;
 export const MAX_BIN_CELLS = 100000;
 
 const invalidMessage = (message) => new GisMapError("INVALID_SPEC", message);
-const plural = (count, one, many = `${one}s`) => `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
+const number = (value) => value.toLocaleString(formatLocale() || "en-US");
+const COUNTED = { "point": "spatial:n.point", "hexagon": "spatial:n.hexagon", "empty cell": "spatial:n.emptyCell" };
+const plural = (count, one) => t(COUNTED[one], { defaultValue: `{{total}} ${one}s`, defaultValue_one: `{{total}} ${one}`, count, total: number(count) });
 
 /** The property a statistic is stored in, which the result is styled by. */
 export function statisticField(statistic, field) {
@@ -74,13 +77,13 @@ export function binPoints({ turf, h3, points, area = null, method = "h3", resolu
   if (!BIN_METHODS.includes(method)) throw invalidMessage(`Method must be one of: ${BIN_METHODS.join(", ")}.`);
   if (!BIN_STATISTICS.includes(statistic)) throw invalidMessage(`Statistic must be one of: ${BIN_STATISTICS.join(", ")}.`);
   field = String(field || "").trim();
-  if (!field && !["count", "density"].includes(statistic)) throw invalidMessage(`The ${statistic} statistic needs a numeric field.`);
-  if (field && !points.features.some((feature) => Object.hasOwn(feature.properties || {}, field))) throw invalidMessage(`No point has the field "${field}".`);
+  if (!field && !["count", "density"].includes(statistic)) throw invalidMessage(t("spatial:hex.needsField", { defaultValue: "The {{statistic}} statistic needs a numeric field.", statistic }));
+  if (field && !points.features.some((feature) => Object.hasOwn(feature.properties || {}, field))) throw invalidMessage(t("spatial:hex.noField", { defaultValue: 'No point has the field "{{field}}".', field }));
   if (method === "h3" && !h3) throw invalidMessage("The H3 library is not loaded.");
-  if (method === "h3" && (!Number.isInteger(resolution) || resolution < 0 || resolution > 15)) throw invalidMessage("H3 resolution must be a whole number from 0 to 15.");
+  if (method === "h3" && (!Number.isInteger(resolution) || resolution < 0 || resolution > 15)) throw invalidMessage(t("spatial:hex.resolution", { defaultValue: "H3 resolution must be a whole number from 0 to 15." }));
 
   const studyParts = area ? area.features.filter((feature) => polygonParts(feature.geometry || {}).length).map((feature) => ({ feature, box: turf.bbox(feature) })) : null;
-  if (area && !studyParts.length) throw invalidMessage("The study area needs polygon features.");
+  if (area && !studyParts.length) throw invalidMessage(t("spatial:hex.study", { defaultValue: "The study area needs polygon features." }));
   const skipped = { invalidCoordinates: 0, outsideArea: 0, outsideGrid: 0, missingValue: 0 };
   let binned = 0;
   const kept = [];
@@ -90,7 +93,7 @@ export function binPoints({ turf, h3, points, area = null, method = "h3", resolu
     if (studyParts && !studyParts.some(({ feature, box }) => inBox(x, y, box) && turf.booleanPointInPolygon([x, y], feature))) { skipped.outsideArea += 1; continue; }
     kept.push(point);
   }
-  if (!kept.length) throw invalidMessage(skipped.outsideArea ? "No points fall inside the study area." : "No points have valid coordinates.");
+  if (!kept.length) throw invalidMessage(skipped.outsideArea ? t("spatial:hex.outside", { defaultValue: "No points fall inside the study area." }) : t("spatial:hex.invalid", { defaultValue: "No points have valid coordinates." }));
 
   // Cells by key: an H3 index, or a position in the Turf grid.
   const cells = new Map();
@@ -108,7 +111,12 @@ export function binPoints({ turf, h3, points, area = null, method = "h3", resolu
     if (value < cell.min) cell.min = value;
     if (value > cell.max) cell.max = value;
   };
-  const tooMany = (count) => invalidMessage(`That makes too many cells: about ${count.toLocaleString("en-US")}, over the ${MAX_BIN_CELLS.toLocaleString("en-US")} limit. Use a ${method === "h3" ? "lower resolution" : "larger hexagon"}${keepEmpty ? ", leave out empty cells," : ""} or a smaller study area.`);
+  const tooMany = (count) => {
+    const total = number(count);
+    const limit = number(MAX_BIN_CELLS);
+    if (method === "h3") return invalidMessage(keepEmpty ? t("spatial:hex.tooManyH3Empty", { defaultValue: "That makes too many cells: about {{total}}, over the {{limit}} limit. Use a lower resolution, leave out empty cells, or a smaller study area.", total, limit }) : t("spatial:hex.tooManyH3", { defaultValue: "That makes too many cells: about {{total}}, over the {{limit}} limit. Use a lower resolution or a smaller study area.", total, limit }));
+    return invalidMessage(keepEmpty ? t("spatial:hex.tooManyEmpty", { defaultValue: "That makes too many cells: about {{total}}, over the {{limit}} limit. Use a larger hexagon, leave out empty cells, or a smaller study area.", total, limit }) : t("spatial:hex.tooMany", { defaultValue: "That makes too many cells: about {{total}}, over the {{limit}} limit. Use a larger hexagon or a smaller study area.", total, limit }));
+  };
   let geometryOf; let identity;
   let cellArea;
 
@@ -129,7 +137,7 @@ export function binPoints({ turf, h3, points, area = null, method = "h3", resolu
     identity = (id) => ({ h3_id: id, h3_resolution: resolution });
     cellArea = (id) => h3.cellArea(id, "km2");
   } else {
-    if (!Number.isFinite(cellKm) || cellKm <= 0) throw invalidMessage("The hexagon side must be a positive number of kilometres.");
+    if (!Number.isFinite(cellKm) || cellKm <= 0) throw invalidMessage(t("spatial:hex.side", { defaultValue: "The hexagon side must be a positive number of kilometres." }));
     const box = studyParts ? turf.bbox(area) : turf.bbox(turf.featureCollection(kept));
     const width = turf.distance([box[0], box[1]], [box[2], box[1]], { units: "kilometers" });
     const height = turf.distance([box[0], box[1]], [box[0], box[3]], { units: "kilometers" });
@@ -172,16 +180,18 @@ export function binPoints({ turf, h3, points, area = null, method = "h3", resolu
     return { type: "Feature", properties, geometry: geometryOf(key) };
   });
   const emptyCells = features.filter((feature) => feature.properties.point_count === 0).length;
-  const scale = method === "h3" ? `H3 resolution ${resolution}, about ${round(h3.getHexagonAreaAvg(resolution, "km2"), 3).toLocaleString("en-US")} km² each` : `side ${formatDistance(cellKm, distanceUnit)}`;
+  const scale = method === "h3" ? t("spatial:hex.scaleH3", { defaultValue: "H3 resolution {{resolution}}, about {{area}} km² each", resolution, area: number(round(h3.getHexagonAreaAvg(resolution, "km2"), 3)) }) : t("spatial:hex.scale", { defaultValue: "side {{distance}}", distance: formatDistance(cellKm, distanceUnit) });
   const notes = [
-    skipped.invalidCoordinates && `${plural(skipped.invalidCoordinates, "point")} had invalid coordinates`,
-    skipped.outsideArea && `${plural(skipped.outsideArea, "point")} fell outside the study area`,
-    skipped.outsideGrid && `${plural(skipped.outsideGrid, "point")} fell outside the grid`,
-    skipped.missingValue && `${plural(skipped.missingValue, "point")} had no number in ${field} (still counted)`,
+    skipped.invalidCoordinates && t("spatial:hex.badCoordinates", { defaultValue: "{{points}} had invalid coordinates", points: plural(skipped.invalidCoordinates, "point") }),
+    skipped.outsideArea && t("spatial:hex.outsideArea", { defaultValue: "{{points}} fell outside the study area", points: plural(skipped.outsideArea, "point") }),
+    skipped.outsideGrid && t("spatial:hex.outsideGrid", { defaultValue: "{{points}} fell outside the grid", points: plural(skipped.outsideGrid, "point") }),
+    skipped.missingValue && t("spatial:hex.noNumber", { defaultValue: "{{points}} had no number in {{field}} (still counted)", points: plural(skipped.missingValue, "point"), field }),
   ].filter(Boolean);
-  const summary = `${plural(binned, "point")} in ${plural(features.length, "hexagon")} (${scale})${emptyCells ? `, ${plural(emptyCells, "empty cell")}` : ""}.`
-    + (notes.length ? ` Skipped: ${notes.join("; ")}.` : "")
-    + (features.length > BIN_CELL_WARNING ? ` That is a lot of cells; the map may be slow.` : "");
+  const summary = (emptyCells
+    ? t("spatial:hex.summaryEmpty", { defaultValue: "{{points}} in {{hexagons}} ({{scale}}), {{empty}}.", points: plural(binned, "point"), hexagons: plural(features.length, "hexagon"), scale, empty: plural(emptyCells, "empty cell") })
+    : t("spatial:hex.summary", { defaultValue: "{{points}} in {{hexagons}} ({{scale}}).", points: plural(binned, "point"), hexagons: plural(features.length, "hexagon"), scale }))
+    + (notes.length ? ` ${t("spatial:skipped", { defaultValue: "Skipped: {{notes}}.", notes: notes.join("; ") })}` : "")
+    + (features.length > BIN_CELL_WARNING ? ` ${t("spatial:hex.many", { defaultValue: "That is a lot of cells; the map may be slow." })}` : "");
   return {
     collection: { type: "FeatureCollection", features },
     summary,

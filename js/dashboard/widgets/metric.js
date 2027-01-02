@@ -1,4 +1,4 @@
-import { createLoader, escapeHtml, formatNumber } from "./common.js?v=0.129.0-data-services";
+import { createLoader, escapeHtml, formatNumber } from "./common.js?v=0.130.0-tool-windows";
 
 const LABEL = { count: "Count", sum: "Sum", avg: "Average", min: "Minimum", max: "Maximum" };
 

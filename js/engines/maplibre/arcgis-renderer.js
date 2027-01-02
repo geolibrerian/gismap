@@ -5,7 +5,7 @@
 // result is MapLibre paint for each layer kind, with data expressions for
 // categories and class breaks. Pure: no DOM, no map SDK.
 
-import { MARKER_SYMBOLS, markerSymbolName } from "../../renderer-spec.js?v=0.122.0-movement";
+import { MARKER_SYMBOLS, markerSymbolName } from "../../renderer-spec.js?v=0.130.0-tool-windows";
 
 const POINTS_PER_PIXEL = 0.75;
 

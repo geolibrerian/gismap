@@ -1,6 +1,7 @@
-import { createFilterBuilder } from "./filter-builder.js?v=0.130.0-assistant-reports";
-import { conditionsToWhere } from "./filter-sql.js?v=0.129.0-data-services";
-import { describeLayerStyle, layerStyleFileName, layerStyleRankField } from "./layer-style.js?v=0.129.0-data-services";
+import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { createFilterBuilder } from "./filter-builder.js?v=0.130.0-tool-windows";
+import { conditionsToWhere } from "./filter-sql.js?v=0.130.0-tool-windows";
+import { describeLayerStyle, layerStyleFileName, layerStyleRankField } from "./layer-style.js?v=0.130.0-tool-windows";
 // The parts of Style › Advanced that work on the whole look of a layer: its
 // filter, its saved styles (js/layer-style.js), and the interactive map link,
 // briefing slides or tour made from them. Colours, symbols and 3D are the
@@ -55,21 +56,21 @@ export class CartographyLab {
     const remembered = this.host.filterMemory?.get(uid);
     const savedFilter = remembered && remembered.expression === where ? remembered : null;
     this.keptWhere = !savedFilter && where ? where : null;
-    pane.innerHTML = `<fieldset class="feedback-settings" data-advanced="filter"><legend>Filter</legend>
-        ${this.keptWhere ? `<p class="form-note cartography-lab__kept">Layer filter: <code>${escapeHtml(this.keptWhere)}</code> <button type="button" class="link-button" data-lab-clear-where>Remove</button></p>` : ""}
+    pane.innerHTML = `<fieldset class="feedback-settings" data-advanced="filter"><legend data-i18n="style:lab.filter">Filter</legend>
+        ${this.keptWhere ? `<p class="form-note cartography-lab__kept">${escapeHtml(t("style:lab.layerFilter", { defaultValue: "Layer filter:" }))} <code>${escapeHtml(this.keptWhere)}</code> <button type="button" class="link-button" data-lab-clear-where data-i18n="style:lab.remove">Remove</button></p>` : ""}
         <div data-lab-filter></div>
-        <p class="form-note" data-lab-status aria-live="polite">Only matching features are drawn. Applies as you edit.</p>
+        <p class="form-note" data-lab-status aria-live="polite">${escapeHtml(t("style:lab.matching", { defaultValue: "Only matching features are drawn. Applies as you edit." }))}</p>
       </fieldset>
-      <fieldset class="feedback-settings" data-advanced="saved"><legend>Saved styles for this layer</legend>
-        <div class="cartography-lab__save"><label class="sr-only" for="lab-style-name">Style name</label><input id="lab-style-name" data-lab-name placeholder="Name this style" maxlength="120"><button type="button" class="button--secondary" data-lab-save>Save style</button></div>
+      <fieldset class="feedback-settings" data-advanced="saved"><legend data-i18n="style:lab.saved">Saved styles for this layer</legend>
+        <div class="cartography-lab__save"><label class="sr-only" for="lab-style-name" data-i18n="style:lab.name">Style name</label><input id="lab-style-name" data-lab-name placeholder="Name this style" data-i18n-placeholder="style:lab.namePlaceholder" maxlength="120"><button type="button" class="button--secondary" data-lab-save data-i18n="style:lab.save">Save style</button></div>
         <ul class="cartography-lab__styles" data-lab-styles></ul>
-        <label class="link-button cartography-lab__import">Import a style file…<input type="file" accept=".json,application/json" data-lab-import hidden></label>
+        <label class="link-button cartography-lab__import">${escapeHtml(t("style:lab.import", { defaultValue: "Import a style file…" }))}<input type="file" accept=".json,application/json" data-lab-import hidden></label>
       </fieldset>
-      <fieldset class="feedback-settings" data-advanced="share"><legend>Create and share</legend>
+      <fieldset class="feedback-settings" data-advanced="share"><legend data-i18n="style:lab.share">Create and share</legend>
         <div class="cartography-lab__outputs">
-          <button type="button" class="button--secondary" data-lab-make="map">Interactive map link</button>
-          <button type="button" class="button--secondary" data-lab-make="briefing">Briefing slides</button>
-          <span class="cartography-lab__tour" title="Stops are the largest features by the height or colour field, when the style has one."><button type="button" class="button--secondary" data-lab-make="tour">Tour</button><label class="sr-only" for="lab-tour-count">Number of tour stops</label><input id="lab-tour-count" type="number" min="2" max="25" value="5" data-lab-tour-count><span>stops</span></span>
+          <button type="button" class="button--secondary" data-lab-make="map" data-i18n="style:lab.mapLink">Interactive map link</button>
+          <button type="button" class="button--secondary" data-lab-make="briefing" data-i18n="style:lab.briefing">Briefing slides</button>
+          <span class="cartography-lab__tour" title="Stops are the largest features by the height or colour field, when the style has one." data-i18n-title="style:lab.tourHelp"><button type="button" class="button--secondary" data-lab-make="tour" data-i18n="style:lab.tour">Tour</button><label class="sr-only" for="lab-tour-count" data-i18n="style:lab.tourCount">Number of tour stops</label><input id="lab-tour-count" type="number" min="2" max="25" value="5" data-lab-tour-count><span data-i18n="style:lab.stops">stops</span></span>
         </div>
         <div class="cartography-lab__result" data-lab-result aria-live="polite"></div>
       </fieldset>`;
@@ -78,7 +79,7 @@ export class CartographyLab {
       fields,
       conditions: savedFilter?.conditions || [],
       logic: savedFilter?.logic || "and",
-      addLabel: "Add a filter condition",
+      addLabel: t("style:lab.addCondition", { defaultValue: "Add a filter condition" }),
       valuesFor: async (name) => (await this.host.mapController.distinctValues(layer, name).catch(() => ({ values: [] }))).values || [],
       onChange: () => this.#scheduleFilter(),
     });
@@ -114,7 +115,7 @@ export class CartographyLab {
     const { where, filter } = this.#filter();
     if (((this.host.layers.get(uid)?.where) || null) === where) return;
     const request = ++this.request;
-    this.#status("Updating the map…");
+    this.#status(t("style:lab.updating", { defaultValue: "Updating the map…" }));
     await this.host.layers.update(uid, { where: where || "" });
     if (filter) this.host.filterMemory?.set(uid, { ...filter, expression: where });
     else this.host.filterMemory?.delete(uid);
@@ -124,7 +125,7 @@ export class CartographyLab {
     const { renderer, spatialChart } = this.host.layers.get(uid) || {};
     if (renderer?.field || spatialChart) await this.host.layers.update(uid, { ...(renderer?.field ? { renderer } : {}), ...(spatialChart ? { spatialChart } : {}) });
     if (request !== this.request) return;
-    this.#status(where ? "Showing only matching features." : "Showing every feature.");
+    this.#status(where ? t("style:lab.onlyMatching", { defaultValue: "Showing only matching features." }) : t("style:lab.every", { defaultValue: "Showing every feature." }));
     this.host.changed?.({});
   }
 
@@ -142,7 +143,7 @@ export class CartographyLab {
       const style = this.host.layerStyles.save(await this.#currentStyle(input.value.trim()));
       input.value = "";
       this.#renderStyles(style.id);
-      this.host.toast(`Saved “${style.name}”. It is kept with the project and in this browser’s style library.`);
+      this.host.toast(t("style:lab.savedToast", { defaultValue: "Saved “{{name}}”. It is kept with the project and in this browser’s style library.", name: style.name }));
     } catch (error) { this.host.error(error.message); }
   }
 
@@ -153,14 +154,14 @@ export class CartographyLab {
     list.innerHTML = styles.length
       ? styles.map((style) => `<li class="cartography-lab__style${style.id === highlight ? " is-new" : ""}">
           <div><strong>${escapeHtml(style.name)}</strong> <span class="cartography-lab__badge">${style.dimension.toUpperCase()}</span><small>${escapeHtml(describeLayerStyle(style))}</small></div>
-          <div class="cartography-lab__style-actions"><button type="button" class="link-button" data-lab-style-apply="${escapeHtml(style.id)}">Apply</button><button type="button" class="link-button" data-lab-style-download="${escapeHtml(style.id)}">Download</button><button type="button" class="link-button" data-lab-style-delete="${escapeHtml(style.id)}" aria-label="Delete ${escapeHtml(style.name)}">Delete</button></div>
+          <div class="cartography-lab__style-actions"><button type="button" class="link-button" data-lab-style-apply="${escapeHtml(style.id)}" data-i18n="style:lab.apply">Apply</button><button type="button" class="link-button" data-lab-style-download="${escapeHtml(style.id)}" data-i18n="style:lab.download">Download</button><button type="button" class="link-button" data-lab-style-delete="${escapeHtml(style.id)}" aria-label="${escapeHtml(t("style:lab.deleteNamed", { defaultValue: "Delete {{name}}", name: style.name }))}" data-i18n="style:lab.delete">Delete</button></div>
         </li>`).join("")
-      : '<li class="form-note">No saved styles for this layer yet.</li>';
+      : '<li class="form-note" data-i18n="style:lab.none">No saved styles for this layer yet.</li>';
     list.querySelectorAll("[data-lab-style-apply]").forEach((button) => button.addEventListener("click", () => void this.#applySaved(button.dataset.labStyleApply)));
     list.querySelectorAll("[data-lab-style-download]").forEach((button) => button.addEventListener("click", () => this.#download(button.dataset.labStyleDownload)));
     list.querySelectorAll("[data-lab-style-delete]").forEach((button) => button.addEventListener("click", () => {
       const style = this.host.layerStyles.get(button.dataset.labStyleDelete);
-      if (!globalThis.confirm(`Delete the style “${style.name}” from this project and this browser?`)) return;
+      if (!globalThis.confirm(t("style:lab.confirmDelete", { defaultValue: "Delete the style “{{name}}” from this project and this browser?", name: style.name }))) return;
       this.host.layerStyles.remove(style.id);
       this.#renderStyles();
     }));
@@ -172,7 +173,7 @@ export class CartographyLab {
       if (style.filter) this.host.filterMemory?.set(uid, { ...style.filter, expression: style.where });
       if (style.spatialChart) { try { if (this.host.camera.get().tilt < 40) await this.host.camera.set({ tilt: style.camera?.tilt ?? 60, ...(style.camera?.heading != null ? { heading: style.camera.heading } : {}) }); } catch { /* Not ready. */ } }
       this.host.changed?.({ replaced: true });
-      this.host.toast(`Applied “${style.name}”.`);
+      this.host.toast(t("style:lab.applied", { defaultValue: "Applied “{{name}}”.", name: style.name }));
     } catch (error) { this.host.error(error.message); }
   }
 
@@ -193,8 +194,8 @@ export class CartographyLab {
       const style = this.host.layerStyles.import(await file.text());
       const sameLayer = this.host.layerStyles.list(this.uid).some((item) => item.id === style.id);
       this.#renderStyles(style.id);
-      this.host.toast(sameLayer ? `Imported “${style.name}”.` : `Imported “${style.name}”. It was made for ${style.source.title || style.source.url}; applying it here works when this layer has the same fields.`);
-      if (!sameLayer && globalThis.confirm(`Apply “${style.name}” to ${this.host.mapController.getLayer(this.uid)?.title || "this layer"}?`)) await this.#applySaved(style.id);
+      this.host.toast(`${t("style:lab.imported", { defaultValue: "Imported “{{name}}”.", name: style.name })}${sameLayer ? "" : ` ${t("style:lab.importedFor", { defaultValue: "It was made for {{source}}; applying it here works when this layer has the same fields.", source: style.source.title || style.source.url })}`}`);
+      if (!sameLayer && globalThis.confirm(t("style:lab.confirmApply", { defaultValue: "Apply “{{name}}” to {{layer}}?", name: style.name, layer: this.host.mapController.getLayer(this.uid)?.title || t("style:lab.thisLayer", { defaultValue: "this layer" }) }))) await this.#applySaved(style.id);
     } catch (error) { this.host.error(error.message); }
   }
 
@@ -204,13 +205,13 @@ export class CartographyLab {
       const style = await this.#currentStyle(this.#el("[data-lab-name]").value.trim());
       if (kind === "map") {
         const link = await this.host.layerStyles.createLink(style);
-        result.innerHTML = `<label class="field"><span>Interactive map link</span><input readonly value="${escapeHtml(link.url)}" data-lab-link></label><p class="cartography-lab__inline"><button type="button" class="button--secondary" data-lab-copy>Copy link</button><a class="button--secondary" href="${escapeHtml(link.url)}" target="_blank" rel="noopener">Open in a new tab</a></p><p class="form-note">The link carries the layer, its style${style.spatialChart ? ", the 3D chart" : ""}${style.where ? " and filter" : ""}, and this view. Anyone can open it; no account is needed.</p>`;
-        result.querySelector("[data-lab-copy]").addEventListener("click", async () => { await navigator.clipboard?.writeText(link.url); this.host.toast("Link copied."); });
+        result.innerHTML = `<label class="field"><span data-i18n="style:lab.mapLink">Interactive map link</span><input readonly value="${escapeHtml(link.url)}" data-lab-link></label><p class="cartography-lab__inline"><button type="button" class="button--secondary" data-lab-copy data-i18n="style:lab.copy">Copy link</button><a class="button--secondary" href="${escapeHtml(link.url)}" target="_blank" rel="noopener" data-i18n="style:lab.open">Open in a new tab</a></p><p class="form-note">${escapeHtml(t("style:lab.linkNote", { defaultValue: "The link carries the layer, its style, any 3D chart and filter, and this view. Anyone can open it; no account is needed." }))}</p>`;
+        result.querySelector("[data-lab-copy]").addEventListener("click", async () => { await navigator.clipboard?.writeText(link.url); this.host.toast(t("style:lab.copied", { defaultValue: "Link copied." })); });
       } else if (kind === "briefing") {
         const existing = this.host.getBriefing?.();
         const briefing = this.host.layerStyles.toBriefing(style, { briefing: existing?.slides?.length ? existing : { title: style.name } });
         await this.host.openBriefing(briefing);
-        result.innerHTML = `<p class="form-note">Added ${style.spatialChart ? 3 : 2} slides${existing?.slides?.length ? " to the current briefing" : ""}: a title, the map${style.spatialChart ? " and the 3D view" : ""}. Keep this style applied when presenting; slides switch the 3D chart on and off but use the layer’s colours.</p>`;
+        result.innerHTML = `<p class="form-note">${escapeHtml(style.spatialChart ? t("style:lab.slides3", { defaultValue: "Added 3 slides: a title, the map and the 3D view." }) : t("style:lab.slides2", { defaultValue: "Added 2 slides: a title and the map." }))} ${escapeHtml(t("style:lab.slidesNote", { defaultValue: "Keep this style applied when presenting; slides switch the 3D chart on and off but use the layer’s colours." }))}</p>`;
       } else if (kind === "tour") {
         await this.#makeTour(style);
         result.innerHTML = "";
@@ -230,7 +231,7 @@ export class CartographyLab {
       const point = this.host.mapController.geographicCoordinates(feature.geometry);
       const value = rank ? feature.attributes?.[rank] : null;
       return point && {
-        title: String(feature.attributes?.[label] ?? `${layer.title || "Feature"} ${index + 1}`),
+        title: String(feature.attributes?.[label] ?? `${layer.title || t("style:lab.aFeature", { defaultValue: "Feature" })} ${index + 1}`),
         body: value != null ? `${alias}: ${Number.isFinite(Number(value)) ? Number(value).toLocaleString() : value}` : "",
         latitude: point.latitude,
         longitude: point.longitude,
@@ -238,7 +239,7 @@ export class CartographyLab {
         ...(style.spatialChart ? { tilt: style.camera?.tilt ?? 60 } : {}),
       };
     }).filter(Boolean);
-    if (!places.length) throw new Error("No features with locations were found for the tour.");
-    this.host.createTour(places, { title: rank ? `Top ${places.length} by ${alias}` : style.name });
+    if (!places.length) throw new Error(t("style:lab.noPlaces", { defaultValue: "No features with locations were found for the tour." }));
+    this.host.createTour(places, { title: rank ? t("style:lab.top", { defaultValue: "Top {{total}} by {{field}}", total: places.length, field: alias }) : style.name });
   }
 }

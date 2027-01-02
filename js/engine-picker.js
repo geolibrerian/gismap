@@ -1,4 +1,4 @@
-import { t } from "./i18n/index.js?v=0.130.0-assistant-reports";
+import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
 import { DEFAULT_SKIN } from "./skin-catalog.js?v=0.110.0-skins";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);

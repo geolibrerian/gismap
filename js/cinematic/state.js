@@ -1,4 +1,4 @@
-import { effectSettings, effectName } from "./cinematic-effects.js?v=0.122.0-movement";
+import { effectSettings, effectName } from "./cinematic-effects.js?v=0.130.0-tool-windows";
 import { PROVENANCE_STATUSES, normalizeTiming } from "./clock.js?v=0.1.0";
 import { normalizeSequence } from "./temporal-adapter.js?v=0.4.0-sequence";
 import { TIMELINE_CHART_STATS } from "./timeline-chart.js?v=0.79.0-quakes";

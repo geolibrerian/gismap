@@ -1,15 +1,17 @@
 // Browser-side spatial analysis on the version-pinned Turf bundle. Everything runs
 // on the viewer's device: results are local GeoJSON layers, and nothing is uploaded.
-import { PLANS, planAnalysis } from "./data/select-plan.js?v=0.105.0-select";
-import { captureSource, openSource } from "./data/source-provider.js?v=0.105.0-select";
+import { PLANS, planAnalysis } from "./data/select-plan.js?v=0.130.0-tool-windows";
+import { captureSource, openSource } from "./data/source-provider.js?v=0.130.0-tool-windows";
 import { LINEAGE_VERSION, sourceReference } from "./data/working-metadata.js?v=0.105.0-select";
-import { formatDistance, formatDistanceLimits } from "./distance-units.js?v=0.114.0-analysis-units";
+import { formatDistance, formatDistanceLimits } from "./distance-units.js?v=0.130.0-tool-windows";
 import { graphicToGeoJSONFeature } from "./export/export-core.js?v=0.18.2";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
-import { BIN_STATISTICS, binPoints } from "./hex-binning.js?v=0.114.0-analysis-units";
-import { randomPointsByValue } from "./random-points.js?v=0.1.0";
+import { BIN_STATISTICS, binPoints } from "./hex-binning.js?v=0.130.0-tool-windows";
+import { randomPointsByValue } from "./random-points.js?v=0.130.0-tool-windows";
 import { family, located, touching } from "./spatial-predicate.js?v=0.105.0-select";
-import { PROGRESS_LABELS, captureOverlay, streamSelect } from "./spatial-select-job.js?v=0.105.0-select";
+import { formatLocale, t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { listed } from "./listed-text.js?v=0.130.0-tool-windows";
+import { PROGRESS_LABELS, captureOverlay, streamSelect } from "./spatial-select-job.js?v=0.130.0-tool-windows";
 import { loadUmdLibrary } from "./umd-loader.js?v=0.102.2-umd-loader";
 
 export const MAX_ANALYSIS_FEATURES = 20000;
@@ -82,6 +84,9 @@ export const SPATIAL_OPERATIONS = Object.freeze([
 export const SPATIAL_OPERATION_IDS = Object.freeze(SPATIAL_OPERATIONS.map(({ id }) => id));
 
 const invalid = (message) => new GisMapError("INVALID_SPEC", message);
+/** A name from SPATIAL_OPERATIONS, and a count, as the interface language writes them. */
+const named = (english) => listed("spatial", english);
+const counted = (value) => value.toLocaleString(formatLocale() || "en-US");
 
 /** Any GeoJSON object as a FeatureCollection of located features. */
 export function toFeatureCollection(value) {
@@ -93,22 +98,25 @@ function featureList(value) {
     : value?.type === "Feature" ? [value]
       : value?.type && value.coordinates ? [{ type: "Feature", properties: {}, geometry: value }]
         : null;
-  if (!Array.isArray(list)) throw invalid("Give a layer, drawings, or GeoJSON.");
+  if (!Array.isArray(list)) throw invalid(t("spatial:need.source", { defaultValue: "Give a layer, drawings, or GeoJSON." }));
   return list;
 }
 
 /** Only the geometry an operation accepts; polygons are flattened to single parts where it needs them. */
 function usable(turf, collection, wanted, label) {
   const features = wanted === "any" ? collection.features : collection.features.filter((feature) => family(feature.geometry) === wanted);
-  if (!features.length) throw invalid(`${label} needs ${wanted === "any" ? "features with geometry" : `${wanted} features`}.`);
+  if (!features.length) throw invalid(wanted === "any" ? t("spatial:need.any", { defaultValue: "{{name}} needs features with geometry.", name: label }) : wanted === "point" ? t("spatial:need.point", { defaultValue: "{{name}} needs point features.", name: label }) : t("spatial:need.polygon", { defaultValue: "{{name}} needs polygon features.", name: label }));
   return wanted === "point" ? turf.flatten(turf.featureCollection(features)) : turf.featureCollection(features);
 }
 
 function number(option, value, distanceUnit) {
   if (option.optional && (value === undefined || value === null || value === "")) return null;
   const parsed = Number(value ?? option.default);
-  if (!Number.isFinite(parsed) || parsed < option.min || parsed > option.max) throw invalid(`${option.label} must be ${option.unit === "km" ? formatDistanceLimits(option, distanceUnit) : `between ${option.min} and ${option.max}`}.`);
-  if (option.integer && !Number.isInteger(parsed)) throw invalid(`${option.label} must be a whole number.`);
+  if (!Number.isFinite(parsed) || parsed < option.min || parsed > option.max) {
+    const name = named(option.label);
+    throw invalid(option.unit === "km" ? t("spatial:need.betweenUnit", { defaultValue: "{{option}} must be between {{min}} and {{max}} {{unit}}.", option: name, ...formatDistanceLimits(option, distanceUnit) }) : t("spatial:need.between", { defaultValue: "{{option}} must be between {{min}} and {{max}}.", option: name, min: option.min, max: option.max }));
+  }
+  if (option.integer && !Number.isInteger(parsed)) throw invalid(t("spatial:need.whole", { defaultValue: "{{option}} must be a whole number.", option: named(option.label) }));
   return parsed;
 }
 
@@ -154,12 +162,12 @@ export function runSpatialOperation(turf, id, { input, overlay, options = {}, h3
   const operation = SPATIAL_OPERATIONS.find((item) => item.id === id);
   if (!operation) throw invalid(`Unknown analysis "${id}". Use one of: ${SPATIAL_OPERATION_IDS.join(", ")}.`);
   const values = Object.fromEntries(operation.options.map((option) => [option.name, optionValue(option, option.name === "method" && id === "hexbin" ? hexbinMethod(options) : options[option.name], distanceUnit)]));
-  const source = usable(turf, toFeatureCollection(input), operation.input, operation.label);
+  const source = usable(turf, toFeatureCollection(input), operation.input, named(operation.label));
   const count = source.features.length;
   let others = null;
   if (operation.overlay && (overlay || !operation.overlayOptional)) {
-    if (!overlay) throw invalid(`${operation.label} needs an overlay.`);
-    others = usable(turf, toFeatureCollection(overlay), operation.overlay, `The overlay for ${operation.label}`);
+    if (!overlay) throw invalid(t("spatial:need.overlay", { defaultValue: "{{analysis}} needs an overlay.", analysis: named(operation.label) }));
+    others = usable(turf, toFeatureCollection(overlay), operation.overlay, t("spatial:need.overlayFor", { defaultValue: "The overlay for {{analysis}}", analysis: named(operation.label) }));
   }
   const lookup = others?.features.map((feature) => located(turf, feature));
   const done = (features, summary) => ({ collection: turf.featureCollection(features.filter(Boolean)), summary });
@@ -173,45 +181,45 @@ export function runSpatialOperation(turf, id, { input, overlay, options = {}, h3
         area += areaKm2; length += lengthKm;
         return { ...feature, properties: { ...feature.properties, area_km2: areaKm2, length_km: lengthKm } };
       });
-      return { ...done(features, `${count} features: ${area.toFixed(2)} km² in area, ${length.toFixed(2)} km in length or perimeter.`), totals: { features: count, areaKm2: area, lengthKm: length } };
+      return { ...done(features, t("spatial:done.measure", { defaultValue: "{{total}} features: {{area}} km² in area, {{length}} km in length or perimeter.", total: count, area: area.toFixed(2), length: length.toFixed(2) })), totals: { features: count, areaKm2: area, lengthKm: length } };
     }
     case "buffer":
       return done(source.features.map((feature) => {
         const zone = turf.buffer(feature, values.distanceKm, { units: "kilometers", steps: 16 });
         return zone && { ...unwrapped(zone), properties: { ...feature.properties } };
-      }), `Buffered ${count} features by ${formatDistance(values.distanceKm, distanceUnit)}.`);
+      }), t("spatial:done.buffer", { defaultValue: "Buffered {{total}} features by {{distance}}.", total: count, distance: formatDistance(values.distanceKm, distanceUnit) }));
     case "dissolve": {
       const flat = turf.flatten(source);
-      if (values.field && !flat.features.some((feature) => Object.hasOwn(feature.properties || {}, values.field))) throw invalid(`No feature has the field "${values.field}".`);
+      if (values.field && !flat.features.some((feature) => Object.hasOwn(feature.properties || {}, values.field))) throw invalid(t("spatial:need.field", { defaultValue: 'No feature has the field "{{field}}".', field: values.field }));
       const merged = turf.dissolve(flat, values.field ? { propertyName: values.field } : {});
-      return done(merged.features, `Dissolved ${count} polygons into ${merged.features.length}.`);
+      return done(merged.features, t("spatial:done.dissolve", { defaultValue: "Dissolved {{total}} polygons into {{result}}.", total: count, result: merged.features.length }));
     }
     case "centroid":
-      return done(source.features.map((feature) => turf.centroid(feature, { properties: feature.properties })), `${count} centroids.`);
+      return done(source.features.map((feature) => turf.centroid(feature, { properties: feature.properties })), t("spatial:done.centroid", { defaultValue: "{{total}} centroids.", total: count }));
     case "convex-hull": {
       const hull = turf.convex(source);
-      if (!hull) throw invalid("A convex hull needs at least three separate positions.");
-      return done([hull], `Convex hull of ${count} features.`);
+      if (!hull) throw invalid(t("spatial:need.hull", { defaultValue: "A convex hull needs at least three separate positions." }));
+      return done([hull], t("spatial:done.hull", { defaultValue: "Convex hull of {{total}} features.", total: count }));
     }
     case "envelope":
-      return done([turf.envelope(source)], `Bounding box of ${count} features.`);
+      return done([turf.envelope(source)], t("spatial:done.envelope", { defaultValue: "Bounding box of {{total}} features.", total: count }));
     case "simplify":
-      return done(source.features.map((feature) => turf.simplify(feature, { tolerance: values.tolerance, highQuality: false, mutate: false })), `Simplified ${count} features.`);
+      return done(source.features.map((feature) => turf.simplify(feature, { tolerance: values.tolerance, highQuality: false, mutate: false })), t("spatial:done.simplify", { defaultValue: "Simplified {{total}} features.", total: count }));
     case "voronoi": {
-      if (count < 2) throw invalid("Voronoi polygons need at least two points.");
+      if (count < 2) throw invalid(t("spatial:need.voronoi", { defaultValue: "Voronoi polygons need at least two points." }));
       const [west, south, east, north] = turf.bbox(source);
       const padX = Math.max((east - west) * 0.1, 0.01); const padY = Math.max((north - south) * 0.1, 0.01);
-      return done(turf.voronoi(source, { bbox: [west - padX, south - padY, east + padX, north + padY] }).features, `Voronoi polygons for ${count} points.`);
+      return done(turf.voronoi(source, { bbox: [west - padX, south - padY, east + padX, north + padY] }).features, t("spatial:done.voronoi", { defaultValue: "Voronoi polygons for {{total}} points.", total: count }));
     }
     case "kmeans": {
-      if (values.clusters > count) throw invalid(`There are only ${count} points, fewer than ${values.clusters} clusters.`);
+      if (values.clusters > count) throw invalid(t("spatial:need.clusters", { defaultValue: "There are only {{total}} points, fewer than {{clusters}} clusters.", total: count, clusters: values.clusters }));
       const result = turf.clustersKmeans(structuredClone(source), { numberOfClusters: Math.round(values.clusters) });
-      return done(result.features.map(({ properties: { centroid, ...properties }, ...feature }) => ({ ...feature, properties })), `${count} points in ${Math.round(values.clusters)} clusters.`);
+      return done(result.features.map(({ properties: { centroid, ...properties }, ...feature }) => ({ ...feature, properties })), t("spatial:done.kmeans", { defaultValue: "{{total}} points in {{clusters}} clusters.", total: count, clusters: Math.round(values.clusters) }));
     }
     case "dbscan": {
       const result = turf.clustersDbscan(structuredClone(source), values.maxDistanceKm, { units: "kilometers", minPoints: Math.round(values.minPoints) });
       const clusters = new Set(result.features.map((feature) => feature.properties.cluster).filter((value) => value !== undefined));
-      return done(result.features, `${clusters.size} clusters from ${count} points; ${result.features.filter((feature) => feature.properties.dbscan === "noise").length} are noise.`);
+      return done(result.features, t("spatial:done.dbscan", { defaultValue: "{{clusters}} clusters from {{total}} points; {{noise}} are noise.", clusters: clusters.size, total: count, noise: result.features.filter((feature) => feature.properties.dbscan === "noise").length }));
     }
     case "hexbin": {
       const result = binPoints({ turf, h3, points: source, area: others, method: values.method, resolution: values.resolution, cellKm: values.cellKm, distanceUnit, statistic: values.statistic, field: values.field, keepEmpty: values.keepEmpty });
@@ -226,11 +234,11 @@ export function runSpatialOperation(turf, id, { input, overlay, options = {}, h3
         const near = turf.nearestPoint(feature, others, { units: "kilometers" });
         return { ...feature, properties: { ...feature.properties, nearest_km: near.properties.distanceToPoint ?? near.properties.dist, nearest_index: near.properties.featureIndex } };
       });
-      return done(features, `Found the nearest of ${others.features.length} overlay points for ${count} points.`);
+      return done(features, t("spatial:done.nearest", { defaultValue: "Found the nearest of {{others}} overlay points for {{total}} points.", others: others.features.length, total: count }));
     }
     case "select": {
       const features = source.features.filter((feature) => touching(turf, feature, lookup).length);
-      return done(features, `${features.length} of ${count} features touch the overlay.`);
+      return done(features, t("spatial:done.select", { defaultValue: "{{matches}} of {{total}} features touch the overlay.", matches: features.length, total: count }));
     }
     case "join": {
       let matched = 0;
@@ -241,7 +249,7 @@ export function runSpatialOperation(turf, id, { input, overlay, options = {}, h3
         const joined = Object.fromEntries(Object.entries(match.feature.properties || {}).map(([key, value]) => [Object.hasOwn(feature.properties || {}, key) ? `join_${key}` : key, value]));
         return { ...feature, properties: { ...feature.properties, ...joined } };
       });
-      return done(features, `Joined fields to ${matched} of ${count} features.`);
+      return done(features, t("spatial:done.join", { defaultValue: "Joined fields to {{matches}} of {{total}} features.", matches: matched, total: count }));
     }
     case "count": {
       let total = 0;
@@ -250,14 +258,14 @@ export function runSpatialOperation(turf, id, { input, overlay, options = {}, h3
         total += pointCount;
         return { ...feature, properties: { ...feature.properties, point_count: pointCount } };
       });
-      return done(features, `Counted ${total} point matches in ${count} polygons.`);
+      return done(features, t("spatial:done.count", { defaultValue: "Counted {{matches}} point matches in {{total}} polygons.", matches: total, total: count }));
     }
     case "clip": {
       const features = source.features.flatMap((feature) => touching(turf, feature, lookup).map((item) => {
         const part = turf.intersect(turf.featureCollection([feature, item.feature]));
         return part && { ...part, properties: { ...feature.properties } };
       }));
-      return done(features, `Clipped ${count} polygons to the overlay.`);
+      return done(features, t("spatial:done.clip", { defaultValue: "Clipped {{total}} polygons to the overlay.", total: count }));
     }
     case "erase": {
       const mask = mergeAll(turf, turf.flatten(others));
@@ -265,7 +273,7 @@ export function runSpatialOperation(turf, id, { input, overlay, options = {}, h3
         const part = turf.difference(turf.featureCollection([feature, mask]));
         return part && { ...part, properties: { ...feature.properties } };
       });
-      return done(features, `Erased the overlay from ${count} polygons.`);
+      return done(features, t("spatial:done.erase", { defaultValue: "Erased the overlay from {{total}} polygons.", total: count }));
     }
     default:
       throw invalid(`Unknown analysis "${id}".`);
@@ -274,12 +282,12 @@ export function runSpatialOperation(turf, id, { input, overlay, options = {}, h3
 
 /** The Turf bundle, loaded the first time it is needed. */
 export function loadTurf() {
-  return loadUmdLibrary({ url: TURF_URL, name: "turf", ready: (value) => Boolean(value?.buffer), failure: "The spatial analysis library could not load." });
+  return loadUmdLibrary({ url: TURF_URL, name: "turf", ready: (value) => Boolean(value?.buffer), failure: t("spatial:library", { defaultValue: "The spatial analysis library could not load." }) });
 }
 
 /** The h3-js bundle, loaded the first time H3 binning runs. */
 export function loadH3() {
-  return loadUmdLibrary({ url: H3_URL, name: "h3", ready: (value) => Boolean(value?.latLngToCell), failure: "The H3 library could not load." });
+  return loadUmdLibrary({ url: H3_URL, name: "h3", ready: (value) => Boolean(value?.latLngToCell), failure: t("spatial:libraryH3", { defaultValue: "The H3 library could not load." }) });
 }
 
 /**
@@ -288,10 +296,10 @@ export function loadH3() {
  */
 export async function readLayerFeatures(mapController, uid, limit = MAX_ANALYSIS_FEATURES, { area = "layer", snapshot = null } = {}) {
   const layer = mapController.getLayer(uid);
-  if (!layer?.queryable) throw invalid(`${layer?.title || "That layer"} cannot be analyzed. Use a vector layer.`);
+  if (!layer?.queryable) throw invalid(t("spatial:need.vector", { defaultValue: "{{layer}} cannot be analyzed. Use a vector layer.", layer: layer?.title || t("spatial:thatLayer", { defaultValue: "That layer" }) }));
   // The view is fixed when reading starts, so every page covers the same area.
   const geometry = snapshot ? snapshot.geometry : area === "view" ? mapController.getViewExtent() : null;
-  if (area === "view" && !geometry) throw invalid("The map view is not ready yet.");
+  if (area === "view" && !geometry) throw invalid(t("spatial:need.view", { defaultValue: "The map view is not ready yet." }));
   const filter = { where: snapshot?.where || layer.where || "1=1", ...(geometry ? { geometry } : {}) };
   const features = [];
   let truncated = false;
@@ -329,7 +337,7 @@ async function readSnapshot(mapController, snapshot, limit, { complete = false, 
   let count = 0;
   for await (const page of reader.readPages({ maxFeatures: limit, partial: !complete })) {
     bytes += page.bytes || 0;
-    if (bytes > MAX_ANALYSIS_BYTES) throw invalid(`The full detail of this layer is over ${MAX_ANALYSIS_BYTES / 1024 / 1024} MB. Narrow the filter or area.`);
+    if (bytes > MAX_ANALYSIS_BYTES) throw invalid(t("spatial:need.smaller", { defaultValue: "The full detail of this layer is over {{size}} MB. Narrow the filter or area.", size: MAX_ANALYSIS_BYTES / 1024 / 1024 }));
     count = page.total;
     for (const feature of page.features) features.push(feature);
   }
@@ -349,19 +357,23 @@ function extrusionScale(collection, field) {
 
 /** Leads a result read from only part of its layer, saying how much and how to cover the rest. */
 function incompleteNote(source, limit, area) {
-  if (source.incompleteInput) return `Incomplete: ${source.title} was itself made from part of its data.`;
-  const used = source.collection.features.length.toLocaleString("en-US");
-  const where = area === "view" ? " in view" : "";
-  const of = source.total ? ` of ${source.total.atLeast ? "more than " : ""}${source.total.count.toLocaleString("en-US")}` : "";
-  const fix = area === "view" ? "Zoom in further or filter the layer to cover them all." : "Zoom in and choose In the current map view, or filter the layer, to cover them all.";
-  return `Incomplete: used the first ${used}${of} features${where} (the limit is ${limit.toLocaleString("en-US")}). ${fix}`;
+  if (source.incompleteInput) return t("spatial:partial.made", { defaultValue: "Incomplete: {{layer}} was itself made from part of its data.", layer: source.title });
+  const used = counted(source.collection.features.length);
+  const most = counted(limit);
+  const total = source.total ? counted(source.total.count) : null;
+  if (area === "view") {
+    const what = !total ? t("spatial:partial.viewUsed", { defaultValue: "Incomplete: used the first {{used}} features in view (the limit is {{limit}}).", used, limit: most }) : source.total.atLeast ? t("spatial:partial.viewOver", { defaultValue: "Incomplete: used the first {{used}} of more than {{total}} features in view (the limit is {{limit}}).", used, total, limit: most }) : t("spatial:partial.viewOf", { defaultValue: "Incomplete: used the first {{used}} of {{total}} features in view (the limit is {{limit}}).", used, total, limit: most });
+    return `${what} ${t("spatial:partial.fixView", { defaultValue: "Zoom in further or filter the layer to cover them all." })}`;
+  }
+  const what = !total ? t("spatial:partial.used", { defaultValue: "Incomplete: used the first {{used}} features (the limit is {{limit}}).", used, limit: most }) : source.total.atLeast ? t("spatial:partial.usedOver", { defaultValue: "Incomplete: used the first {{used}} of more than {{total}} features (the limit is {{limit}}).", used, total, limit: most }) : t("spatial:partial.usedOf", { defaultValue: "Incomplete: used the first {{used}} of {{total}} features (the limit is {{limit}}).", used, total, limit: most });
+  return `${what} ${t("spatial:partial.fix", { defaultValue: "Zoom in and choose In the current map view, or filter the layer, to cover them all." })}`;
 }
 
 export function createSpatialAnalysisApi({ mapController, layers, documentRef = globalThis.document }) {
   /** Fixes what a layer input means now (filter, view, selection), before anything is loaded. */
   const capture = (value, area) => {
     const layer = layers.get(String(value.layerId || value));
-    if (!mapController.getLayer(layer.id)?.queryable) throw invalid(`${layer.title || "That layer"} cannot be analyzed. Use a vector layer.`);
+    if (!mapController.getLayer(layer.id)?.queryable) throw invalid(t("spatial:need.vector", { defaultValue: "{{layer}} cannot be analyzed. Use a vector layer.", layer: layer.title || t("spatial:thatLayer", { defaultValue: "That layer" }) }));
     return captureSource(mapController, { uid: layer.id, scope: value.scope || (area === "view" ? "extent" : "filtered"), objectIds: value.objectIds });
   };
   /** An input as it stands now; `read` then loads it. */
@@ -369,8 +381,8 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
     if (source === "drawings") {
       return async () => {
         const drawings = mapController.getDrawings();
-        if (!drawings.length) throw invalid("There are no drawings on the map.");
-        return { collection: toFeatureCollection({ type: "FeatureCollection", features: drawings }), truncated: false, title: "drawings" };
+        if (!drawings.length) throw invalid(t("spatial:need.drawings", { defaultValue: "There are no drawings on the map." }));
+        return { collection: toFeatureCollection({ type: "FeatureCollection", features: drawings }), truncated: false, title: t("spatial:theDrawings", { defaultValue: "drawings" }) };
       };
     }
     if (source && typeof source === "object" && !source.layerId) return async () => ({ collection: toFeatureCollection(source), truncated: false, title: "GeoJSON" });
@@ -384,7 +396,7 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
     // What was made from part of a dataset stays incomplete, however completely it is read.
     const dataset = mapController.getLayerConfig?.(snapshot.uid)?.workingDataset;
     const incompleteInput = dataset?.complete === false;
-    if (strict && incompleteInput) throw invalid(`${snapshot.title} is incomplete. Choose a complete dataset, or allow an incomplete result.`);
+    if (strict && incompleteInput) throw invalid(t("spatial:need.complete", { defaultValue: "{{layer}} is incomplete. Choose a complete dataset, or allow an incomplete result.", layer: snapshot.title }));
     const read = async () => {
       const about = { title: snapshot.title, where: snapshot.layerWhere };
       let read;
@@ -395,7 +407,7 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
         // its source cannot be read in full; chosen records and new-style outputs are never approximated.
         if (error.name === "AbortError" || strict || !["filtered", "extent"].includes(snapshot.scope)) throw error;
         try { read = await readLayerFeatures(mapController, snapshot.uid, limit, { snapshot }); } catch { throw error; }
-        read.warnings = [`Read from the map's copy of ${snapshot.title}${snapshot.url && /polygon|polyline/.test(snapshot.layer.geometryType || "") ? ", whose outlines may be simplified" : ""}: ${error.message}`];
+        read.warnings = [snapshot.url && /polygon|polyline/.test(snapshot.layer.geometryType || "") ? t("spatial:note.copySimple", { defaultValue: "Read from the map's copy of {{layer}}, whose outlines may be simplified: {{reason}}", layer: snapshot.title, reason: error.message }) : t("spatial:note.copy", { defaultValue: "Read from the map's copy of {{layer}}: {{reason}}", layer: snapshot.title, reason: error.message })];
         read.note = ` ${read.warnings[0]}`;
       }
       return { ...read, ...about, truncated: read.truncated || incompleteInput, incompleteInput: incompleteInput && !read.truncated };
@@ -407,12 +419,12 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
     await layers.update(uid, { renderer: { type: "choropleth", field: styleField, ramp: "viridis", method: "auto" } });
     if (!extrude) return "";
     const multiplier = extrusionScale(collection, styleField);
-    if (!multiplier) return " Nothing to raise in 3D: every value is zero or empty.";
+    if (!multiplier) return ` ${t("spatial:note.flat", { defaultValue: "Nothing to raise in 3D: every value is zero or empty." })}`;
     try {
       await mapController.setLayerSymbology(uid, { mode: "graduated", field: styleField, extrusionEnabled: true, extrusionSource: "field", extrusionField: styleField, extrusionMultiplier: multiplier });
-      return " Tilt the map to see the cells in 3D.";
+      return ` ${t("spatial:note.tilt", { defaultValue: "Tilt the map to see the cells in 3D." })}`;
     } catch (error) {
-      return ` The cells could not be shown in 3D (${error.message}).`;
+      return ` ${t("spatial:note.no3d", { defaultValue: "The cells could not be shown in 3D ({{reason}}).", reason: error.message })}`;
     }
   };
   /** Where an input came from, in terms that still mean something after its layer is gone. */
@@ -444,10 +456,10 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
       const lineage = selectLineage({ plan: PLANS.remote, startedAt, candidateCount: details.candidateCount, matchCount: writer.count,
         input: lineageSource(input, readInput, details), overlay: lineageSource(overlay, readOverlay, { sourceRevision: details.overlayRevision }) });
       return { warnings: details.warnings, sourceRevision: details.sourceRevision, candidateCount: details.candidateCount, lineage };
-    }, { title: name || `Select by location of ${snapshot.title}`.slice(0, 107), operation: "select", inputs, signal, attach: addToMap, onPhase: (phase) => progress({ phase }) });
+    }, { title: name || t("spatial:resultName", { defaultValue: "{{analysis}} of {{layer}}", analysis: named("Select by location"), layer: snapshot.title }).slice(0, 107), operation: "select", inputs, signal, attach: addToMap, onPhase: (phase) => progress({ phase }) });
     return {
       operation: "select", featureCount, truncated: false, layer, warnings, candidateCount, ...(layer ? { datasetId, crs, geometryType, completeness } : {}),
-      summary: `${featureCount.toLocaleString("en-US")} of ${candidateCount.toLocaleString("en-US")} candidate features near the overlay touch it.${featureCount ? "" : addToMap ? " No layer was created." : " The result is empty."}`,
+      summary: `${t("spatial:done.near", { defaultValue: "{{matches}} of {{total}} candidate features near the overlay touch it.", matches: counted(featureCount), total: counted(candidateCount) })}${featureCount ? "" : ` ${addToMap ? t("spatial:done.noLayer", { defaultValue: "No layer was created." }) : t("spatial:done.empty", { defaultValue: "The result is empty." })}`}`,
       ...(addToMap ? {} : { collection }),
     };
   };
@@ -475,7 +487,7 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
       const startedAt = new Date().toISOString();
       let refusal = null;
       if (readOverlay && !readOverlay.incomplete && mapController.working && planAnalysis({ operation, input: readInput.snapshot }) === PLANS.remote) {
-        if (overlay === "drawings" && !mapController.getDrawings().length) throw invalid("There are no drawings on the map.");
+        if (overlay === "drawings" && !mapController.getDrawings().length) throw invalid(t("spatial:need.drawings", { defaultValue: "There are no drawings on the map." }));
         try {
           return await selectInService({ input, overlay, readInput, readOverlay, name: String(output?.title || title || "").slice(0, 107), addToMap, startedAt, signal });
         } catch (error) {
@@ -494,11 +506,11 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
       signal?.throwIfAborted();
       const { collection, summary, totals, binning, randomPoints } = runSpatialOperation(turf, operation, { input: source.collection, overlay: mask?.collection, options, h3, distanceUnit });
       const truncated = source.truncated || Boolean(mask?.truncated);
-      const warnings = [...(source.warnings || []), ...(mask?.warnings || []), ...(refusal ? [`Read the layer from its start instead of searching near the overlay: ${refusal.message}`] : [])];
+      const warnings = [...(source.warnings || []), ...(mask?.warnings || []), ...(refusal ? [t("spatial:note.whole", { defaultValue: "Read the layer from its start instead of searching near the overlay: {{reason}}", reason: refusal.message })] : [])];
       const notes = `${source.note || ""}${mask?.note || ""}${refusal && truncated ? ` ${warnings.at(-1)}` : ""}`;
       // Binned cells say whether they summarise every source feature, in the map and in exports.
       if (binning) for (const feature of collection.features) feature.properties.complete = !truncated;
-      const name = `${String(output?.title || title || `${definition.label} of ${source.title}`).slice(0, 107)}${truncated ? " (incomplete)" : ""}`;
+      const name = `${String(output?.title || title || t("spatial:resultName", { defaultValue: "{{analysis}} of {{layer}}", analysis: named(definition.label), layer: source.title })).slice(0, 107)}${truncated ? ` ${t("spatial:resultIncomplete", { defaultValue: "(incomplete)" })}` : ""}`;
       let layer = null;
       let workingResult = null;
       let styled = "";
@@ -517,7 +529,7 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
           await layers.update(added.uid, { title: name }).catch(() => {});
           layer = { id: added.uid, title: name };
         }
-        if (binning) styled = await styleBins(added.uid, collection, binning).catch((error) => ` The bins could not be styled (${error.message}).`);
+        if (binning) styled = await styleBins(added.uid, collection, binning).catch((error) => ` ${t("spatial:note.unstyled", { defaultValue: "The bins could not be styled ({{reason}}).", reason: error.message })}`);
         // Small dots, so thousands of them read as density rather than a blot.
         if (randomPoints) await layers.update(added.uid, { renderer: { type: "simple", color: "#b2182b", size: 3 } }).catch(() => {});
       }
@@ -526,7 +538,7 @@ export function createSpatialAnalysisApi({ mapController, layers, documentRef = 
         ...(workingResult ? { datasetId: workingResult.datasetId, crs: workingResult.crs, geometryType: workingResult.geometryType, completeness: workingResult.completeness } : {}), ...(totals ? { totals } : {}),
         ...(randomPoints ? { randomPoints } : {}),
         ...(binning ? { binning: { ...binning, complete: !truncated, source: source.title, where: source.where || null } } : {}),
-        summary: `${truncated ? `${source.truncated ? incompleteNote(source, limit, area) : incompleteNote(mask, MAX_ANALYSIS_FEATURES, "layer")} ` : ""}${summary}${collection.features.length ? "" : " The result is empty."}${styled}${notes}`,
+        summary: `${truncated ? `${source.truncated ? incompleteNote(source, limit, area) : incompleteNote(mask, MAX_ANALYSIS_FEATURES, "layer")} ` : ""}${summary}${collection.features.length ? "" : ` ${t("spatial:done.empty", { defaultValue: "The result is empty." })}`}${styled}${notes}`,
         ...(addToMap ? {} : { collection }),
       };
     },

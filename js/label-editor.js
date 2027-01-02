@@ -1,7 +1,8 @@
 // Markup and form reading for a layer's Labels editor.
-import { t } from "./i18n/index.js?v=0.130.0-assistant-reports";
-import { TEXT_BOX_FONTS } from "./text-boxes.js?v=0.117.0-glass";
-import { normalizeLabeling } from "./layer-labels.js?v=0.117.0-glass";
+import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { listed } from "./listed-text.js?v=0.130.0-tool-windows";
+import { TEXT_BOX_FONTS } from "./text-boxes.js?v=0.130.0-tool-windows";
+import { normalizeLabeling } from "./layer-labels.js?v=0.130.0-tool-windows";
 
 const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 const checked = (value) => (value ? " checked" : "");
@@ -16,7 +17,7 @@ export function labelEditorMarkup(layer, spec) {
   const fields = labelableFields(layer);
   const numeric = fields.filter((field) => /integer|double|single|float|number|small|long|decimal/i.test(String(field.type || "")));
   const fieldOptions = (selected, list = fields) => list.map((field) => option(field.name, field.alias && field.alias !== field.name ? `${field.alias} (${field.name})` : field.name, selected)).join("");
-  const fonts = TEXT_BOX_FONTS.map((font) => option(font.id, font.label, spec.style.font)).join("");
+  const fonts = TEXT_BOX_FONTS.map((font) => option(font.id, listed("style", font.label), spec.style.font)).join("");
   const frame = spec.frame;
   return `<div class="workspace-tool label-editor">
 <label class="menu__toggle"><input type="checkbox" data-label-enabled${checked(spec.enabled)}><span data-i18n="labels:show">Show labels for this layer</span></label>

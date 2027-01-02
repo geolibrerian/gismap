@@ -4,8 +4,9 @@
 // and metres, with the legend that explains it. Heights start at zero and are
 // proportional to the value, so twice as tall always means twice as much.
 import { EFFECT_RAMPS, fieldKind, formatValue, hexToRgb, NO_VALUE_COLOR, numericScale, rampColor, rendererColors } from "./cinematic/effect-data.js?v=0.2.0";
-import { normalizePlay } from "./view3d-play.js?v=0.122.0-movement";
-import { DISTANCE_UNITS, fromKilometers } from "./distance-units.js?v=0.114.0-analysis-units";
+import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+import { normalizePlay } from "./view3d-play.js?v=0.130.0-tool-windows";
+import { DISTANCE_UNITS, fromKilometers } from "./distance-units.js?v=0.130.0-tool-windows";
 
 export const VIEW3D_TYPES = Object.freeze({
   columns: { label: "Columns", note: "One column per feature." },
@@ -52,10 +53,10 @@ export function normalizeView3d(input) {
 export function view3dProblem(settings, { fields = [], geometryType = "" } = {}) {
   const number = (wanted) => fieldKind(fields.find((field) => field.name === wanted)) === "number";
   const wrong = [settings.field, ...(settings.play?.fields || [])].find((wanted) => wanted && !number(wanted));
-  if (wrong) return `"${wrong}" is not a number field of this layer.`;
+  if (wrong) return t("style:view3d.notNumber", { defaultValue: '"{{field}}" is not a number field of this layer.', field: wrong });
   if (settings.type !== "arcs" || /line/i.test(geometryType)) return null;
-  if (!settings.to) return "Arcs from points or areas need two fields: the longitude and latitude where each arc ends.";
-  return number(settings.to.x) && number(settings.to.y) ? null : "The arc's end longitude and latitude must be number fields of this layer.";
+  if (!settings.to) return t("style:view3d.needsEnds", { defaultValue: "Arcs from points or areas need two fields: the longitude and latitude where each arc ends." });
+  return number(settings.to.x) && number(settings.to.y) ? null : t("style:view3d.endsNumbers", { defaultValue: "The arc's end longitude and latitude must be number fields of this layer." });
 }
 
 function* positions(coordinates) {

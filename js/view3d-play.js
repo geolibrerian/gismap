@@ -4,6 +4,8 @@
 // Every step is a value from the data and is held for a moment; between two
 // steps the shapes glide, and those in-between heights are estimates.
 
+import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+
 export const PLAY_REPEATS = Object.freeze({ bounce: "Back and forth", loop: "Start again", once: "Play once" });
 export const PLAY_SECONDS = Object.freeze({ min: 0.5, max: 30, usual: 2 });
 const MAX_STEPS = 60;
@@ -51,7 +53,7 @@ const TIDE = ["MLLW", "MLW", "MSL", "MHW", "MHHW"];
 export function playSequences(fields = []) {
   const found = [], named = (wanted) => fields.find((field) => field.name.toUpperCase() === wanted)?.name;
   const tide = TIDE.map((level) => named(level) || (level === "MSL" ? named("MTL") : null)).filter(Boolean);
-  if (tide.length > 2) found.push({ label: `Tide: ${tide[0]} to ${tide.at(-1)}`, fields: tide, repeat: "bounce" });
+  if (tide.length > 2) found.push({ label: t("style:view3d.tide", { defaultValue: "Tide: {{from}} to {{to}}", from: tide[0], to: tide.at(-1) }), fields: tide, repeat: "bounce" });
   // Columns that differ only in a number: POP1990, POP2000, POP2010.
   const series = new Map();
   for (const { name } of fields) {
@@ -61,7 +63,7 @@ export function playSequences(fields = []) {
   for (const [stem, steps] of series) {
     if (steps.length < 3) continue;
     steps.sort((a, b) => a.number - b.number);
-    found.push({ label: `${stem ? `${stem} ` : ""}${steps[0].number} to ${steps.at(-1).number}`, fields: steps.map((step) => step.name), repeat: "loop" });
+    found.push({ label: `${stem ? `${stem} ` : ""}${t("style:view3d.series", { defaultValue: "{{from}} to {{to}}", from: steps[0].number, to: steps.at(-1).number })}`, fields: steps.map((step) => step.name), repeat: "loop" });
   }
   return found;
 }

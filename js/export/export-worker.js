@@ -1,7 +1,7 @@
 import { createFeatureCollection, featureCollectionToKml } from "./export-core.js?v=0.18.2";
-import { GeoJSONWriter } from "../data/output-writer.js?v=0.105.0-select";
+import { GeoJSONWriter } from "../data/output-writer.js?v=0.130.0-tool-windows";
 import { ShapefileWriter } from "./shapefile-writer.js?v=0.102.0-shapefile";
-import { DATA_LIMITS } from "../data/source-provider.js?v=0.105.0-select";
+import { DATA_LIMITS } from "../data/source-provider.js?v=0.130.0-tool-windows";
 
 let activeJob = null;
 self.addEventListener("message", (event) => {

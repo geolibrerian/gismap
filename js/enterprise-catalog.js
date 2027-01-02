@@ -1,4 +1,4 @@
-import { t } from "./i18n/index.js?v=0.130.0-assistant-reports";
+import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
 
 export const ENTERPRISE_CATALOGS = [
   {

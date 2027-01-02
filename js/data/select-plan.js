@@ -1,6 +1,8 @@
 // Decides how Select by location runs, and the area it asks a service for. Pure
 // functions: no map SDK, no requests.
 
+import { t } from "../i18n/index.js?v=0.130.0-tool-windows";
+
 const WEB_MERCATOR = new Set([3857, 102100, 102113, 900913]);
 /** Geographic systems, where a longitude/latitude box keeps straight edges. Others are treated as projected. */
 const GEOGRAPHIC = new Set([4326, 4269, 4267, 4258, 4283, 7844, 4617]);
@@ -50,8 +52,8 @@ export function geometryBounds(geometries) {
 
 /** Refuses overlays one longitude/latitude envelope cannot represent safely. */
 export function checkOverlayBounds([west, south, east, north]) {
-  if (west < -180 || east > 180 || east - west >= 180) throw wholeInstead(new Error("The overlay crosses the 180° meridian or spans half the world, which Select by location cannot search safely in a service yet. Split the overlay into smaller areas."));
-  if (south < -MAX_LATITUDE || north > MAX_LATITUDE) throw wholeInstead(new Error("The overlay is too close to a pole, or its coordinates are not longitude and latitude. Select by location cannot search a service there yet."));
+  if (west < -180 || east > 180 || east - west >= 180) throw wholeInstead(new Error(t("spatial:read.meridian", { defaultValue: "The overlay crosses the 180° meridian or spans half the world, which Select by location cannot search safely in a service yet. Split the overlay into smaller areas." })));
+  if (south < -MAX_LATITUDE || north > MAX_LATITUDE) throw wholeInstead(new Error(t("spatial:read.pole", { defaultValue: "The overlay is too close to a pole, or its coordinates are not longitude and latitude. Select by location cannot search a service there yet." })));
 }
 
 const wkidOf = (reference) => Number(reference?.latestWkid || reference?.wkid) || null;

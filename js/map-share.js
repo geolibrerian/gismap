@@ -2,14 +2,14 @@
 // rebuild the view travels in the URL fragment (never sent to a server):
 // layers with their styles and filters, basemap, skin, camera and, for a
 // briefing, its slides. Small enough links also fit in a QR code.
-import { normalizeLayerEffect } from "./cinematic/cinematic-effects.js?v=0.122.0-movement";
-import { normalizeView3d } from "./view3d.js?v=0.122.0-movement";
+import { normalizeLayerEffect } from "./cinematic/cinematic-effects.js?v=0.130.0-tool-windows";
+import { normalizeView3d } from "./view3d.js?v=0.130.0-tool-windows";
 import { decodePayload, encodePayload } from "./link-codec.js?v=0.21.0";
-import { normalizeBriefing } from "./briefing-document.js?v=0.129.0-data-services";
+import { normalizeBriefing } from "./briefing-document.js?v=0.130.0-tool-windows";
 import { SHARE_BASEMAPS, SHARE_LAYER_TYPES, sanitizeSharedResourceUrl } from "./share.js?v=0.121.0-skin-name";
 import { normalizeSkin } from "./skin-catalog.js?v=0.110.0-skins";
-import { decodeBriefing } from "./briefing-share.js?v=0.129.0-data-services";
-import { normalizeTextBoxes } from "./text-boxes.js?v=0.117.0-glass";
+import { decodeBriefing } from "./briefing-share.js?v=0.130.0-tool-windows";
+import { normalizeTextBoxes } from "./text-boxes.js?v=0.130.0-tool-windows";
 
 const MAX_TEXT_BOXES = 50;
 

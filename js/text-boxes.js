@@ -2,6 +2,8 @@
 // coordinate. One canvas renderer draws them live over the map and again into
 // captured images, so PDFs and Smart Images show them where they sit on screen.
 
+import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+
 export const TEXT_BOX_FONTS = Object.freeze([
   { id: "sans", label: "Sans serif", css: "Inter, 'Helvetica Neue', Arial, sans-serif" },
   { id: "serif", label: "Serif", css: "Georgia, 'Times New Roman', serif" },
@@ -244,7 +246,7 @@ export class TextBoxLayer {
   }
 
   add(input = {}) {
-    if (this.boxes.length >= MAX_BOXES) throw new Error(`A map can hold up to ${MAX_BOXES} text boxes.`);
+    if (this.boxes.length >= MAX_BOXES) throw new Error(t("style:box.most", { defaultValue: "A map can hold up to {{most}} text boxes.", most: MAX_BOXES }));
     const box = normalizeTextBox(input);
     this.boxes.push(box);
     this.selectedId = box.id;

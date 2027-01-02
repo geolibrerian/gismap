@@ -19,6 +19,8 @@
 // style with its breaks, so saved projects and shared links look the same for
 // everyone. suggestRenderers lists the styles that suit a field, ranked.
 
+import { t } from "./i18n/index.js?v=0.130.0-tool-windows";
+
 export const RENDERER_TYPES = Object.freeze(["service", "simple", "choropleth", "graduated-symbols", "categories", "heatmap", "arcgis", "auto"]);
 export const BREAK_METHODS = Object.freeze(["natural-breaks", "quantile", "equal-interval", "auto"]);
 
@@ -568,9 +570,9 @@ export function describeValues(values = [], { exclude = [] } = {}) {
 /** The break method that suits a distribution, with the reason in plain words. */
 export function chooseBreakMethod(stats) {
   const skew = Math.abs(stats?.skew ?? 0);
-  if (skew >= 1) return { method: "quantile", reason: "The values are skewed (a few are much larger than the rest), so quantile classes give each colour about the same number of features." };
-  if (skew >= 0.3) return { method: "natural-breaks", reason: "The values fall in uneven clusters, so natural breaks put the class limits in the gaps between them." };
-  return { method: "equal-interval", reason: "The values are spread evenly, so equal intervals make the classes easiest to read." };
+  if (skew >= 1) return { method: "quantile", reason: t("style:suggest.skewed", { defaultValue: "The values are skewed (a few are much larger than the rest), so quantile classes give each colour about the same number of features." }) };
+  if (skew >= 0.3) return { method: "natural-breaks", reason: t("style:suggest.clustered", { defaultValue: "The values fall in uneven clusters, so natural breaks put the class limits in the gaps between them." }) };
+  return { method: "equal-interval", reason: t("style:suggest.even", { defaultValue: "The values are spread evenly, so equal intervals make the classes easiest to read." }) };
 }
 
 /**
@@ -589,7 +591,7 @@ export function chooseStyleField(fields = []) {
   return (best || numeric[0] || usable.find(isTextField) || null)?.name ?? null;
 }
 
-const METHOD_LABEL = { "natural-breaks": "natural breaks", quantile: "quantile", "equal-interval": "equal interval" };
+const methodLabel = (method) => ({ "natural-breaks": t("style:suggest.natural", { defaultValue: "natural breaks" }), quantile: t("style:suggest.quantile", { defaultValue: "quantile" }), "equal-interval": t("style:suggest.equal", { defaultValue: "equal interval" }) })[method];
 
 /**
  * Ranked styles for one field, from its values. Pure: pass the field's values
@@ -615,9 +617,9 @@ export function suggestRenderers({ field, fieldType = "double", geometryType = "
     if (distinct) {
       const maxCategories = Math.min(10, Math.max(2, distinct));
       const spec = { type: "categories", field, maxCategories };
-      push({ id: "categories", label: `Categories by ${field}`, reason: distinct <= maxCategories ? `${distinct} distinct values, one colour each.` : `${distinct} distinct values: the ${maxCategories} most common get their own colour, the rest are "Other".`, spec, pinnedSpec: spec, breaks: null });
+      push({ id: "categories", label: t("style:suggest.categories", { defaultValue: "Categories by {{field}}", field }), reason: distinct <= maxCategories ? t("style:suggest.categoriesAll", { defaultValue: "{{distinct}} distinct values, one colour each.", distinct }) : t("style:suggest.categoriesTop", { defaultValue: "{{distinct}} distinct values: the {{most}} most common get their own colour, the rest are \"Other\".", distinct, most: maxCategories }), spec, pinnedSpec: spec, breaks: null });
     }
-    if (isPoint) push({ id: "heatmap", label: "Heat map of point density", reason: "Shows where points are concentrated; the field is not used.", spec: { type: "heatmap" }, pinnedSpec: { type: "heatmap" }, breaks: null });
+    if (isPoint) push({ id: "heatmap", label: t("style:suggest.density", { defaultValue: "Heat map of point density" }), reason: t("style:suggest.densityWhy", { defaultValue: "Shows where points are concentrated; the field is not used." }), spec: { type: "heatmap" }, pinnedSpec: { type: "heatmap" }, breaks: null });
     if (options[0]) options[0].recommended = true;
     return { field, stats, options };
   }
@@ -630,11 +632,11 @@ export function suggestRenderers({ field, fieldType = "double", geometryType = "
   const diverging = stats.min < 0 && stats.max > 0;
   const rampName = ramp || (diverging ? "red-blue-diverging" : "greens");
   const preferred = chooseBreakMethod(stats);
-  const excludedNote = stats.excluded ? ` ${stats.excluded.toLocaleString("en-US")} feature${stats.excluded === 1 ? "" : "s"} with ${exclude.join(", ")} ${stats.excluded === 1 ? "is" : "are"} drawn as "No data".` : "";
-  const divergingNote = diverging && !ramp ? " Values run from negative to positive, so a diverging ramp is used." : "";
+  const excludedNote = stats.excluded ? ` ${t("style:suggest.noData", { defaultValue: '{{count}} features with {{values}} are drawn as "No data".', defaultValue_one: '{{count}} feature with {{values}} is drawn as "No data".', count: stats.excluded, values: exclude.join(", ") })}` : "";
+  const divergingNote = diverging && !ramp ? ` ${t("style:suggest.diverging", { defaultValue: "Values run from negative to positive, so a diverging ramp is used." })}` : "";
 
   if (stats.distinct === 1) {
-    push({ id: "simple", label: "Single colour", reason: `Every feature has the value ${stats.min}, so classes would not tell them apart.`, spec: { type: "simple" }, pinnedSpec: { type: "simple" }, breaks: null, recommended: true });
+    push({ id: "simple", label: t("style:suggest.single", { defaultValue: "Single colour" }), reason: t("style:suggest.singleWhy", { defaultValue: "Every feature has the value {{value}}, so classes would not tell them apart.", value: stats.min }), spec: { type: "simple" }, pinnedSpec: { type: "simple" }, breaks: null, recommended: true });
     return { field, stats, options };
   }
 
@@ -646,29 +648,29 @@ export function suggestRenderers({ field, fieldType = "double", geometryType = "
   };
   const methods = [preferred.method, ...["quantile", "natural-breaks", "equal-interval"].filter((method) => method !== preferred.method)];
   const otherReason = {
-    quantile: "Each colour holds about the same number of features.",
-    "natural-breaks": "Class limits fall in the gaps between clusters of values.",
-    "equal-interval": "Every class covers the same range of values.",
+    quantile: t("style:suggest.quantileWhy", { defaultValue: "Each colour holds about the same number of features." }),
+    "natural-breaks": t("style:suggest.naturalWhy", { defaultValue: "Class limits fall in the gaps between clusters of values." }),
+    "equal-interval": t("style:suggest.equalWhy", { defaultValue: "Every class covers the same range of values." }),
   };
   // Points read best as sized symbols; lines and polygons as colours.
   const primaryType = isPoint ? "graduated-symbols" : "choropleth";
   methods.forEach((method, index) => push({
     id: `${primaryType}-${method}`,
-    label: `${primaryType === "choropleth" ? "Colours" : "Sized symbols"}, ${METHOD_LABEL[method]} (${count} classes)`,
+    label: primaryType === "choropleth" ? t("style:suggest.colours", { defaultValue: "Colours, {{method}} ({{classes}} classes)", method: methodLabel(method), classes: count }) : t("style:suggest.sized", { defaultValue: "Sized symbols, {{method}} ({{classes}} classes)", method: methodLabel(method), classes: count }),
     reason: `${index === 0 ? preferred.reason : otherReason[method]}${excludedNote}${primaryType === "choropleth" ? divergingNote : ""}`,
     recommended: index === 0,
     ...classed(primaryType, method),
   }));
   if (isPoint) {
-    push({ id: `choropleth-${preferred.method}`, label: `Coloured points, ${METHOD_LABEL[preferred.method]}`, reason: `Points coloured by class instead of sized.${excludedNote}`, ...classed("choropleth", preferred.method) });
-    push({ id: `size-color-${preferred.method}`, label: `Sized and coloured points, ${METHOD_LABEL[preferred.method]}`, reason: `Both size and colour vary by value.${excludedNote}`, ...classed("graduated-symbols", preferred.method, { ramp: rampName }) });
-    push({ id: "heatmap", label: `Heat map weighted by ${field}`, reason: "Shows where the largest values are concentrated, rather than individual points.", spec: { type: "heatmap", field }, pinnedSpec: { type: "heatmap", field }, breaks: null });
+    push({ id: `choropleth-${preferred.method}`, label: t("style:suggest.points", { defaultValue: "Coloured points, {{method}}", method: methodLabel(preferred.method) }), reason: `${t("style:suggest.pointsWhy", { defaultValue: "Points coloured by class instead of sized." })}${excludedNote}`, ...classed("choropleth", preferred.method) });
+    push({ id: `size-color-${preferred.method}`, label: t("style:suggest.both", { defaultValue: "Sized and coloured points, {{method}}", method: methodLabel(preferred.method) }), reason: `${t("style:suggest.bothWhy", { defaultValue: "Both size and colour vary by value." })}${excludedNote}`, ...classed("graduated-symbols", preferred.method, { ramp: rampName }) });
+    push({ id: "heatmap", label: t("style:suggest.weighted", { defaultValue: "Heat map weighted by {{field}}", field }), reason: t("style:suggest.weightedWhy", { defaultValue: "Shows where the largest values are concentrated, rather than individual points." }), spec: { type: "heatmap", field }, pinnedSpec: { type: "heatmap", field }, breaks: null });
   } else if (!isPolygon) {
-    push({ id: `graduated-symbols-${preferred.method}`, label: `Line widths, ${METHOD_LABEL[preferred.method]}`, reason: `Wider lines for larger values.${excludedNote}`, ...classed("graduated-symbols", preferred.method) });
+    push({ id: `graduated-symbols-${preferred.method}`, label: t("style:suggest.lines", { defaultValue: "Line widths, {{method}}", method: methodLabel(preferred.method) }), reason: `${t("style:suggest.linesWhy", { defaultValue: "Wider lines for larger values." })}${excludedNote}`, ...classed("graduated-symbols", preferred.method) });
   }
   if (stats.integers && stats.distinct <= 8) {
     const spec = { type: "categories", field, maxCategories: Math.max(2, stats.distinct) };
-    push({ id: "categories", label: `One colour per value (${stats.distinct} values)`, reason: "The field has only a few whole-number values, which may be codes or ratings rather than amounts.", spec, pinnedSpec: spec, breaks: null });
+    push({ id: "categories", label: t("style:suggest.perValue", { defaultValue: "One colour per value ({{distinct}} values)", distinct: stats.distinct }), reason: t("style:suggest.perValueWhy", { defaultValue: "The field has only a few whole-number values, which may be codes or ratings rather than amounts." }), spec, pinnedSpec: spec, breaks: null });
   }
   return { field, stats, options };
 }

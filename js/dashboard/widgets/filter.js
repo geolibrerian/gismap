@@ -1,4 +1,4 @@
-import { createLoader, escapeHtml } from "./common.js?v=0.129.0-data-services";
+import { createLoader, escapeHtml } from "./common.js?v=0.130.0-tool-windows";
 
 export function mount(initial) {
   const load = createLoader();
