@@ -13,6 +13,7 @@ import { MAPLIBRE_GROUNDS } from "../js/engines/maplibre/terrain.js";
 import { optionName } from "../js/map-option-names.js";
 import { panelToggleText } from "../js/panel-names.js";
 import { TOUR_STEPS } from "../js/tour-guide.js";
+import { MAP_ASSISTANT_PROFILE, describeToolCall } from "../js/assistant-panel.js";
 import { checkLocale, checkString, extractTaggedStrings, loadGlossary, localeDirs, namespacesOf, placeholders, protectedTermsIn } from "../scripts/locale-tools.mjs";
 
 const catalog = (ns) => flatten(JSON.parse(readFileSync(`locales/en/${ns}.json`, "utf8")));
@@ -237,4 +238,49 @@ test("the side panels, map names and tour steps have their names in every langua
   }
   for (const { label, group } of BASEMAPS) for (const name of [label, group]) assert.equal(optionName(name), name, "English is unchanged");
   for (const { label } of MAPLIBRE_GROUNDS) assert.ok(readFileSync("js/map-option-names.js", "utf8").includes(`'${label}'`), label);
+});
+
+test("a window opened from a menu has the name the menu gives it, in every language", () => {
+  const read = (locale, ns) => flatten(JSON.parse(readFileSync(`locales/${locale}/${ns}.json`, "utf8")));
+  const plain = (text) => text.replace(/…$/, "");
+  for (const locale of localeDirs()) {
+    const packs = Object.fromEntries(["menu", "common", "assistant", "data", "projects"].map((ns) => [ns, read(locale, ns)]));
+    for (const [name, item] of [
+      ["assistant:map.name", "tools.mapAssistant"], ["assistant:analysis.name", "tools.analysisAssistant"], ["assistant:charts.name", "tools.chartsAssistant"],
+      ["data:url.geoTitle", "data.addGeoUrl"], ["data:url.arcgisTitle", "data.addArcgisRestService"], ["data:url.wmsTitle", "data.addWmsService"],
+      ["data:url.wfsTitle", "data.addWfsService"], ["data:url.tilesTitle", "data.addVectorTilesMvt"], ["data:catalog.services", "data.popularDataServices"],
+      ["projects:create.title", "project.createProject"], ["projects:save.title", "project.saveProject"], ["projects:delete.title", "project.deleteProjects"],
+      ["projects:download.title", "project.downloadProject"], ["projects:share.title", "project.shareExport"], ["projects:mapPdf", "project.mapPdf"], ["projects:skin.title", "modes.interfaceSkin"],
+    ]) {
+      const { ns, key } = parseKey(name);
+      assert.equal(packs[ns][key], plain(packs.menu[item]), `${locale} ${name}`);
+    }
+    assert.ok(packs.projects["delete.warning"].includes(`${packs.common["nav.project"]} → ${packs.menu["project.downloadProject"]}`), `${locale} projects:delete.warning`);
+  }
+});
+
+test("an assistant's words and its account of each step follow the interface language", async () => {
+  const call = { name: "create_tour", arguments: {} };
+  assert.equal(describeToolCall(call, { chapters: [1, 2] }, true), "Made a tour (places: 2)");
+  // The panel imports the interface-language module with its version, so it has its own state here.
+  const version = readFileSync("js/assistant-panel.js", "utf8").match(/i18n\/index\.js(\?v=[^"]+)/)[1];
+  const shared = await import(`../js/i18n/index.js${version}`);
+  for (const [locale, name, step] of [["es", "Asistente de mapas", "Recorrido creado (lugares: 2)"], ["pt-BR", "Assistente de mapas", "Tour criado (lugares: 2)"], ["fr", "Assistant de carte", "Visite créée (lieux\u00a0: 2)"]]) {
+    await shared.setInterfaceLanguage(locale, { root: null, fetchImpl: fileFetch() });
+    assert.equal(MAP_ASSISTANT_PROFILE.name, name);
+    assert.ok(MAP_ASSISTANT_PROFILE.note("Ollama").includes("Ollama"));
+    assert.notEqual(MAP_ASSISTANT_PROFILE.starters[0].prompt, MAP_ASSISTANT_PROFILE.starters[0].label);
+    assert.equal(describeToolCall(call, { chapters: [1, 2] }, true), step);
+  }
+  await shared.setInterfaceLanguage("en", { root: null });
+  assert.equal(MAP_ASSISTANT_PROFILE.name, "Map assistant");
+});
+
+test("text that code rewrites isn't also tagged with the wording it started with", () => {
+  // A tagged element is translated again when its text changes, which would put the first wording back.
+  const markup = { "js/link-loader-dialog.js": ["data-link-add"], "js/label-editor.js": ["data-label-template-title"], "js/ui.js": ["data-workflow-share-status", "data-export-status"] };
+  for (const [file, hooks] of Object.entries(markup)) {
+    const text = readFileSync(file, "utf8");
+    for (const hook of hooks) assert.doesNotMatch(text, new RegExp(`<[^<>]*\\s${hook}\\b[^<>]*\\sdata-i18n=`), `${file} ${hook}`);
+  }
 });

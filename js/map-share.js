@@ -5,10 +5,10 @@
 import { normalizeLayerEffect } from "./cinematic/cinematic-effects.js?v=0.122.0-movement";
 import { normalizeView3d } from "./view3d.js?v=0.122.0-movement";
 import { decodePayload, encodePayload } from "./link-codec.js?v=0.21.0";
-import { normalizeBriefing } from "./briefing-document.js?v=0.126.0-french";
+import { normalizeBriefing } from "./briefing-document.js?v=0.128.0-windows";
 import { SHARE_BASEMAPS, SHARE_LAYER_TYPES, sanitizeSharedResourceUrl } from "./share.js?v=0.121.0-skin-name";
 import { normalizeSkin } from "./skin-catalog.js?v=0.110.0-skins";
-import { decodeBriefing } from "./briefing-share.js?v=0.126.0-french";
+import { decodeBriefing } from "./briefing-share.js?v=0.128.0-windows";
 import { normalizeTextBoxes } from "./text-boxes.js?v=0.117.0-glass";
 
 const MAX_TEXT_BOXES = 50;

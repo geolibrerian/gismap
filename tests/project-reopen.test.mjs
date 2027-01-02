@@ -136,5 +136,5 @@ test("Delete projects is in the Project menu and always asks first", async () =>
   // The only caller is the confirmation dialog's own button.
   assert.equal(ui.match(/deleteSaved\(/g).length, 1);
   const confirmation = ui.slice(ui.indexOf("  #confirmDeleteProjects("), ui.indexOf("  #createProjectDialog("));
-  assert.match(confirmation, /label: "Cancel"[\s\S]*deleteSaved\(/);
+  assert.match(confirmation, /label: t\("projects:cancel", \{ defaultValue: "Cancel" \}\)[\s\S]*deleteSaved\(/);
 });

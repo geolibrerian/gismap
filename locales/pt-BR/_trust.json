@@ -5716,5 +5716,2479 @@
       "status": "checked",
       "src": "3a0c7d3fe275"
     }
+  },
+  "assistant": {
+    "map.name": {
+      "status": "checked",
+      "src": "a197d6ebdcbf"
+    },
+    "map.heading": {
+      "status": "checked",
+      "src": "0a481ef6daed"
+    },
+    "map.intro": {
+      "status": "checked",
+      "src": "b6b89348598a"
+    },
+    "map.empty": {
+      "status": "checked",
+      "src": "86f88cbdb27d"
+    },
+    "map.placeholder": {
+      "status": "checked",
+      "src": "f3f27c0a621c"
+    },
+    "map.start1": {
+      "status": "checked",
+      "src": "52df7098fdb3"
+    },
+    "map.start2": {
+      "status": "checked",
+      "src": "534711f0ad5d"
+    },
+    "map.start3": {
+      "status": "checked",
+      "src": "26f97d25e644"
+    },
+    "map.start4": {
+      "status": "checked",
+      "src": "9de30e0ef3a3"
+    },
+    "map.ask1": {
+      "status": "checked",
+      "src": "f3c3b8d7455b"
+    },
+    "map.ask2": {
+      "status": "checked",
+      "src": "3d4e42256177"
+    },
+    "map.ask3": {
+      "status": "checked",
+      "src": "2b7fb69436e5"
+    },
+    "map.ask4": {
+      "status": "checked",
+      "src": "78dcd712ccba"
+    },
+    "map.note": {
+      "status": "checked",
+      "src": "ff87ec8fb8fb"
+    },
+    "yourEndpoint": {
+      "status": "checked",
+      "src": "630505b3b310"
+    },
+    "connect": {
+      "status": "checked",
+      "src": "379be4376ece"
+    },
+    "settings": {
+      "status": "checked",
+      "src": "377c481d3c31"
+    },
+    "send": {
+      "status": "checked",
+      "src": "f6f4688ff23d"
+    },
+    "stop": {
+      "status": "checked",
+      "src": "cae7d57bc067"
+    },
+    "newChat": {
+      "status": "checked",
+      "src": "db18382a249e"
+    },
+    "message": {
+      "status": "checked",
+      "src": "7cf4b02417f4"
+    },
+    "stopped": {
+      "status": "checked",
+      "src": "f8ec77e7a3a0"
+    },
+    "thinking": {
+      "status": "checked",
+      "src": "a02f1cea3c1d"
+    },
+    "did.failed": {
+      "status": "checked",
+      "src": "e80f9ec93984"
+    },
+    "did.readMap": {
+      "status": "checked",
+      "src": "bd907f114d9a"
+    },
+    "did.readFields": {
+      "status": "checked",
+      "src": "a9887a886a3e"
+    },
+    "did.searched": {
+      "status": "checked",
+      "src": "faa6cee403d8"
+    },
+    "did.added": {
+      "status": "checked",
+      "src": "4158d4b22894"
+    },
+    "did.updated": {
+      "status": "checked",
+      "src": "6a26e4912a06"
+    },
+    "did.removed": {
+      "status": "checked",
+      "src": "eb4d4699940c"
+    },
+    "did.readFeatures": {
+      "status": "checked",
+      "src": "2742434b8225"
+    },
+    "did.comparedStyles": {
+      "status": "checked",
+      "src": "b7be6a95f7b7"
+    },
+    "did.moved": {
+      "status": "checked",
+      "src": "34f0fd092c2c"
+    },
+    "did.basemap": {
+      "status": "checked",
+      "src": "c2a224b75927"
+    },
+    "did.openedMap": {
+      "status": "checked",
+      "src": "fe6e01c0f52d"
+    },
+    "did.openedMapIssues": {
+      "status": "checked",
+      "src": "90f9fa4f0a8a"
+    },
+    "did.madeBriefing": {
+      "status": "checked",
+      "src": "7693bcb2b514"
+    },
+    "did.draftedBriefing": {
+      "status": "checked",
+      "src": "a72a661c0a36"
+    },
+    "did.presenting": {
+      "status": "checked",
+      "src": "c033f919564e"
+    },
+    "did.madeTour": {
+      "status": "checked",
+      "src": "c8f0b712a589"
+    },
+    "did.draftedTask": {
+      "status": "checked",
+      "src": "4bca9910f97e"
+    },
+    "did.shareLink": {
+      "status": "checked",
+      "src": "c48929cd9d5b"
+    },
+    "did.siSearched": {
+      "status": "checked",
+      "src": "5f992d1bc3b6"
+    },
+    "did.siContext": {
+      "status": "checked",
+      "src": "619d35178b3b"
+    },
+    "did.siPublish": {
+      "status": "checked",
+      "src": "35506592cf2f"
+    },
+    "did.siVerified": {
+      "status": "checked",
+      "src": "4594984670f1"
+    },
+    "did.metadata": {
+      "status": "checked",
+      "src": "c1d565e941d5"
+    },
+    "did.summarized": {
+      "status": "checked",
+      "src": "840f91a62f1e"
+    },
+    "did.analysis": {
+      "status": "checked",
+      "src": "21543bbc4d09"
+    },
+    "did.analysisPartial": {
+      "status": "checked",
+      "src": "d1d5d7c07101"
+    },
+    "did.tables": {
+      "status": "checked",
+      "src": "6d6543f19f25"
+    },
+    "did.prepared": {
+      "status": "checked",
+      "src": "8bcaa590e19e"
+    },
+    "did.preparedPartial": {
+      "status": "checked",
+      "src": "3a9350de0e61"
+    },
+    "did.wroteSql": {
+      "status": "checked",
+      "src": "f1a622171259"
+    },
+    "did.ranSql": {
+      "status": "checked",
+      "src": "ad51afe625c9"
+    },
+    "did.ranSqlPartial": {
+      "status": "checked",
+      "src": "d7770edcf011"
+    },
+    "did.openedSql": {
+      "status": "checked",
+      "src": "bd34c0b5e5f3"
+    },
+    "did.chartFields": {
+      "status": "checked",
+      "src": "69196e9b0949"
+    },
+    "did.madeChart": {
+      "status": "checked",
+      "src": "bade2deaab4e"
+    },
+    "did.previewedChart": {
+      "status": "checked",
+      "src": "9562f443657d"
+    },
+    "did.listedCharts": {
+      "status": "checked",
+      "src": "642185b82270"
+    },
+    "did.madeDashboard": {
+      "status": "checked",
+      "src": "388b0a6da64b"
+    },
+    "aLayer": {
+      "status": "checked",
+      "src": "e28d98ac666a"
+    },
+    "analysis.name": {
+      "status": "checked",
+      "src": "542153afa63b"
+    },
+    "analysis.heading": {
+      "status": "checked",
+      "src": "bba8301d159a"
+    },
+    "analysis.intro": {
+      "status": "checked",
+      "src": "2c08c0f44d5e"
+    },
+    "analysis.empty": {
+      "status": "checked",
+      "src": "db8335876ace"
+    },
+    "analysis.placeholder": {
+      "status": "checked",
+      "src": "768e3f81f49e"
+    },
+    "analysis.start1": {
+      "status": "checked",
+      "src": "851a2a57f05e"
+    },
+    "analysis.start2": {
+      "status": "checked",
+      "src": "ae67011f30d5"
+    },
+    "analysis.start3": {
+      "status": "checked",
+      "src": "005b3125328c"
+    },
+    "analysis.start4": {
+      "status": "checked",
+      "src": "4d5231e81074"
+    },
+    "analysis.ask1": {
+      "status": "checked",
+      "src": "62c12baa2e1d"
+    },
+    "analysis.ask2": {
+      "status": "checked",
+      "src": "046af1ef1155"
+    },
+    "analysis.ask3": {
+      "status": "checked",
+      "src": "c435652935e5"
+    },
+    "analysis.ask4": {
+      "status": "checked",
+      "src": "78005a01c86f"
+    },
+    "analysis.note": {
+      "status": "checked",
+      "src": "b622199cdaae"
+    },
+    "charts.name": {
+      "status": "checked",
+      "src": "84178e8c5343"
+    },
+    "charts.heading": {
+      "status": "checked",
+      "src": "a424e6f86eeb"
+    },
+    "charts.intro": {
+      "status": "checked",
+      "src": "cd6edaf01851"
+    },
+    "charts.empty": {
+      "status": "checked",
+      "src": "37029caef5c4"
+    },
+    "charts.placeholder": {
+      "status": "checked",
+      "src": "8f5e209b992e"
+    },
+    "charts.start1": {
+      "status": "checked",
+      "src": "42e93174d778"
+    },
+    "charts.start2": {
+      "status": "checked",
+      "src": "0fcae4bac59e"
+    },
+    "charts.start3": {
+      "status": "checked",
+      "src": "8ee2391c8668"
+    },
+    "charts.start4": {
+      "status": "checked",
+      "src": "2e0cd7e01420"
+    },
+    "charts.ask1": {
+      "status": "checked",
+      "src": "7575f3fa3a4c"
+    },
+    "charts.ask2": {
+      "status": "checked",
+      "src": "508a2211d54b"
+    },
+    "charts.ask3": {
+      "status": "checked",
+      "src": "d7919b245fb0"
+    },
+    "charts.ask4": {
+      "status": "checked",
+      "src": "4aa32e1505f8"
+    },
+    "charts.note": {
+      "status": "checked",
+      "src": "883d84d2518a"
+    }
+  },
+  "data": {
+    "type.arcgis": {
+      "status": "checked",
+      "src": "9a57a380fa10"
+    },
+    "type.directory": {
+      "status": "checked",
+      "src": "6a22c6b2c90e"
+    },
+    "type.wms": {
+      "status": "checked",
+      "src": "108d8fb551a2"
+    },
+    "type.wfs": {
+      "status": "checked",
+      "src": "a3d1f21a2ff9"
+    },
+    "type.stacFiles": {
+      "status": "checked",
+      "src": "40ea8f616a56"
+    },
+    "type.vectorTiles": {
+      "status": "checked",
+      "src": "9f20b349999c"
+    },
+    "type.pointcloud": {
+      "status": "checked",
+      "src": "2aa428b6ee87"
+    },
+    "type.model": {
+      "status": "checked",
+      "src": "892df2235648"
+    },
+    "type.splat": {
+      "status": "checked",
+      "src": "c8f5a90f5460"
+    },
+    "type.pmtiles": {
+      "status": "checked",
+      "src": "413c1ff8cd6e"
+    },
+    "type.csv": {
+      "status": "checked",
+      "src": "8108df9788e3"
+    },
+    "type.rasterTiles": {
+      "status": "checked",
+      "src": "e112afac9b5e"
+    },
+    "action.layer": {
+      "status": "checked",
+      "src": "3fc8b134170d"
+    },
+    "action.services": {
+      "status": "checked",
+      "src": "bf3c3d0d9322"
+    },
+    "action.collections": {
+      "status": "checked",
+      "src": "a4dc38097f62"
+    },
+    "action.scenes": {
+      "status": "checked",
+      "src": "a1329c67390b"
+    },
+    "action.middle": {
+      "status": "checked",
+      "src": "2001c53bfa14"
+    },
+    "action.inspect": {
+      "status": "checked",
+      "src": "33be5411662f"
+    },
+    "action.points": {
+      "status": "checked",
+      "src": "3651356a1d29"
+    },
+    "unsupported.stacFiles": {
+      "status": "checked",
+      "src": "ba543154fd04"
+    },
+    "unsupported.model": {
+      "status": "checked",
+      "src": "2f8af047876d"
+    },
+    "unsupported.raster": {
+      "status": "checked",
+      "src": "8b6747a975d6"
+    },
+    "note.s3": {
+      "status": "checked",
+      "src": "f645bb3ec739"
+    },
+    "note.github": {
+      "status": "checked",
+      "src": "cbc8f756c414"
+    },
+    "note.source": {
+      "status": "checked",
+      "src": "7eb079c2c0e7"
+    },
+    "error.notLink": {
+      "status": "checked",
+      "src": "43523872f4b6"
+    },
+    "error.protocol": {
+      "status": "checked",
+      "src": "c2dab74e871a"
+    },
+    "why.sheet": {
+      "status": "checked",
+      "src": "a3ede5bcb088"
+    },
+    "why.service": {
+      "status": "checked",
+      "src": "d53c482b2011"
+    },
+    "why.directory": {
+      "status": "checked",
+      "src": "8f6886f5718f"
+    },
+    "why.host": {
+      "status": "checked",
+      "src": "1d6062b27063"
+    },
+    "why.wmsQuery": {
+      "status": "checked",
+      "src": "ffc7554e61fe"
+    },
+    "why.wmsPath": {
+      "status": "checked",
+      "src": "11359b5f49d1"
+    },
+    "why.wfsQuery": {
+      "status": "checked",
+      "src": "083e505cb8d4"
+    },
+    "why.wfsPath": {
+      "status": "checked",
+      "src": "24324ee70cb0"
+    },
+    "why.ogc": {
+      "status": "checked",
+      "src": "b82f982acb10"
+    },
+    "why.item": {
+      "status": "checked",
+      "src": "8ec03b36db4c"
+    },
+    "why.stacSearch": {
+      "status": "checked",
+      "src": "eab95130cfd4"
+    },
+    "why.stac": {
+      "status": "checked",
+      "src": "1d0050a394d2"
+    },
+    "why.results": {
+      "status": "checked",
+      "src": "eab5240b7f62"
+    },
+    "why.pmtiles": {
+      "status": "checked",
+      "src": "36314441a279"
+    },
+    "why.ept": {
+      "status": "checked",
+      "src": "75c4999e4176"
+    },
+    "why.copc": {
+      "status": "checked",
+      "src": "a8feffa1e3a3"
+    },
+    "why.lidar": {
+      "status": "checked",
+      "src": "f0e42a7abe52"
+    },
+    "why.splat": {
+      "status": "checked",
+      "src": "84a63422fc7c"
+    },
+    "why.model": {
+      "status": "checked",
+      "src": "7d66af0fc937"
+    },
+    "why.ply": {
+      "status": "checked",
+      "src": "04eb86ccb769"
+    },
+    "why.mvt": {
+      "status": "checked",
+      "src": "d0e8623cf00b"
+    },
+    "why.raster": {
+      "status": "checked",
+      "src": "96de7eaf0dc0"
+    },
+    "why.tilejson": {
+      "status": "checked",
+      "src": "029807816011"
+    },
+    "why.parquet": {
+      "status": "checked",
+      "src": "bd81980a81b1"
+    },
+    "why.geojson": {
+      "status": "checked",
+      "src": "f4c9ef942e23"
+    },
+    "why.csv": {
+      "status": "checked",
+      "src": "830da0f553c8"
+    },
+    "why.json": {
+      "status": "checked",
+      "src": "449df9b2d920"
+    },
+    "why.jsonTiles": {
+      "status": "checked",
+      "src": "304ac1ef2e29"
+    },
+    "server.stac": {
+      "status": "checked",
+      "src": "e6f9a0d85a9c"
+    },
+    "server.stacFile": {
+      "status": "checked",
+      "src": "84b057374441"
+    },
+    "server.cors": {
+      "status": "checked",
+      "src": "a9e47d8cf808"
+    },
+    "server.stacAuth": {
+      "status": "checked",
+      "src": "d243207bb455"
+    },
+    "server.auth": {
+      "status": "checked",
+      "src": "0cb6a96bd13e"
+    },
+    "add": {
+      "status": "checked",
+      "src": "e7bc32babef6"
+    },
+    "paste": {
+      "status": "checked",
+      "src": "8275f7c22a05"
+    },
+    "pasteHelp": {
+      "status": "checked",
+      "src": "c623ab33be17"
+    },
+    "openAs": {
+      "status": "checked",
+      "src": "34a5075c645d"
+    },
+    "chooseType": {
+      "status": "checked",
+      "src": "bed57f99b12f"
+    },
+    "layerTitle": {
+      "status": "checked",
+      "src": "f9ba69003da1"
+    },
+    "optional": {
+      "status": "checked",
+      "src": "ec91fdd9256c"
+    },
+    "featureType": {
+      "status": "checked",
+      "src": "1458d416e15b"
+    },
+    "featureTypeHint": {
+      "status": "checked",
+      "src": "864ed9430c1b"
+    },
+    "sourceLayer": {
+      "status": "checked",
+      "src": "364b0ebbdc69"
+    },
+    "sourceLayerHint": {
+      "status": "checked",
+      "src": "fa85cb92cc73"
+    },
+    "allLayers": {
+      "status": "checked",
+      "src": "af71e6271c11"
+    },
+    "refresh": {
+      "status": "checked",
+      "src": "8ac11280d537"
+    },
+    "refreshHint": {
+      "status": "checked",
+      "src": "d5a8fb3bd628"
+    },
+    "addShort": {
+      "status": "checked",
+      "src": "9fd728c66c9a"
+    },
+    "or": {
+      "status": "checked",
+      "src": "7175517a370b"
+    },
+    "file": {
+      "status": "checked",
+      "src": "87b923c269c7"
+    },
+    "fileHelp": {
+      "status": "checked",
+      "src": "4597859d8393"
+    },
+    "chooseFile": {
+      "status": "checked",
+      "src": "3e10c3cd6e0d"
+    },
+    "unknown": {
+      "status": "checked",
+      "src": "9923b88ba128"
+    },
+    "unknownHelp": {
+      "status": "checked",
+      "src": "5a9313967c33"
+    },
+    "table": {
+      "status": "checked",
+      "src": "63c926114e57"
+    },
+    "more": {
+      "status": "checked",
+      "src": "25a067fd69ff"
+    },
+    "confirmed": {
+      "status": "checked",
+      "src": "0a72d6ca4d56"
+    },
+    "recognized": {
+      "status": "checked",
+      "src": "4acb6e01e79f"
+    },
+    "guess": {
+      "status": "checked",
+      "src": "811d022df3c2"
+    },
+    "couldBe": {
+      "status": "checked",
+      "src": "3a4edf7a29a5"
+    },
+    "checking": {
+      "status": "checked",
+      "src": "8ef9b6e6be7d"
+    },
+    "checkFailed": {
+      "status": "checked",
+      "src": "fd98b98a03a8"
+    },
+    "addFailed": {
+      "status": "checked",
+      "src": "da3e3d583325"
+    },
+    "service.eyebrow": {
+      "status": "checked",
+      "src": "bbaeada046de"
+    },
+    "service.select": {
+      "status": "checked",
+      "src": "b2db57326d38"
+    },
+    "service.help": {
+      "status": "checked",
+      "src": "78873f3fdbc1"
+    },
+    "service.all": {
+      "status": "checked",
+      "src": "1c941d1751f3"
+    },
+    "service.layer": {
+      "status": "checked",
+      "src": "17ec58dfb43e"
+    },
+    "service.adding": {
+      "status": "checked",
+      "src": "c6de6f45c827"
+    },
+    "service.added": {
+      "status": "checked",
+      "src": "6b02e0d363a4"
+    },
+    "service.addingOf": {
+      "status": "checked",
+      "src": "a2fa8b94866c"
+    },
+    "service.retry": {
+      "status": "checked",
+      "src": "b8293b22b16d"
+    },
+    "service.allAdded": {
+      "status": "checked",
+      "src": "7c2f227165ef"
+    },
+    "service.failed": {
+      "status": "checked",
+      "src": "4644b54259ef"
+    },
+    "catalog.eyebrow": {
+      "status": "checked",
+      "src": "42e48a69ac02"
+    },
+    "catalog.services": {
+      "status": "checked",
+      "src": "2c264fc7b42b"
+    },
+    "catalog.title": {
+      "status": "checked",
+      "src": "8f488abbc63d"
+    },
+    "catalog.projects": {
+      "status": "checked",
+      "src": "70a78767d158"
+    },
+    "catalog.projectsHelp": {
+      "status": "checked",
+      "src": "a85c55c9927e"
+    },
+    "catalog.all": {
+      "status": "checked",
+      "src": "8bf2202b2f07"
+    },
+    "catalog.directory": {
+      "status": "checked",
+      "src": "b06db6949e9a"
+    },
+    "catalog.more": {
+      "status": "checked",
+      "src": "54b036e953b8"
+    },
+    "catalog.replace": {
+      "status": "checked",
+      "src": "dcc77b4b1d39"
+    },
+    "catalog.open": {
+      "status": "checked",
+      "src": "ed077f3d8125"
+    },
+    "catalog.openNamed": {
+      "status": "checked",
+      "src": "e0f8c156c3df"
+    },
+    "catalog.directoryHelp": {
+      "status": "checked",
+      "src": "f01d5ab1af8a"
+    },
+    "filter.eyebrow": {
+      "status": "checked",
+      "src": "f3b9be67f87e"
+    },
+    "filter.title": {
+      "status": "checked",
+      "src": "2cd6f3b5b7eb"
+    },
+    "filter.help": {
+      "status": "checked",
+      "src": "e902e436d80d"
+    },
+    "filter.current": {
+      "status": "checked",
+      "src": "8e018c9ac777"
+    },
+    "filter.clear": {
+      "status": "checked",
+      "src": "ba59e2d4a5e3"
+    },
+    "filter.apply": {
+      "status": "checked",
+      "src": "d75f056b1bbf"
+    },
+    "filter.clearedPartial": {
+      "status": "checked",
+      "src": "6da018ab910d"
+    },
+    "filter.cleared": {
+      "status": "checked",
+      "src": "4b30023c4999"
+    },
+    "filter.appliedPartial": {
+      "status": "checked",
+      "src": "23f089468eb7"
+    },
+    "filter.applied": {
+      "status": "checked",
+      "src": "16d3017ce847"
+    },
+    "filter.incomplete": {
+      "status": "checked",
+      "src": "b1e9d420712b"
+    },
+    "filter.unsupported": {
+      "status": "checked",
+      "src": "66c8a49b4d44"
+    },
+    "filter.noFields": {
+      "status": "checked",
+      "src": "5c89e8b634a2"
+    },
+    "url.tilesTitle": {
+      "status": "checked",
+      "src": "8fe6ece9ade7"
+    },
+    "url.wmsTitle": {
+      "status": "checked",
+      "src": "ea7847c8687e"
+    },
+    "url.wfsTitle": {
+      "status": "checked",
+      "src": "0c0865274edd"
+    },
+    "url.geoTitle": {
+      "status": "checked",
+      "src": "469ad1a96228"
+    },
+    "url.arcgisTitle": {
+      "status": "checked",
+      "src": "f3e72c242b68"
+    },
+    "url.tilesKind": {
+      "status": "checked",
+      "src": "ae7b3dfa5f77"
+    },
+    "url.geoKind": {
+      "status": "checked",
+      "src": "c6676f7c4bef"
+    },
+    "url.openKind": {
+      "status": "checked",
+      "src": "7a678a76ab8c"
+    },
+    "url.tilesLabel": {
+      "status": "checked",
+      "src": "2cee57722171"
+    },
+    "url.geoLabel": {
+      "status": "checked",
+      "src": "f9ebfafd587e"
+    },
+    "url.wfsLabel": {
+      "status": "checked",
+      "src": "5211064b1c05"
+    },
+    "url.serviceLabel": {
+      "status": "checked",
+      "src": "1e73fdfdf87b"
+    },
+    "url.advanced": {
+      "status": "checked",
+      "src": "7b0bd218a84e"
+    },
+    "url.wfsTypeHint": {
+      "status": "checked",
+      "src": "ffe31494a601"
+    },
+    "url.tilesLayerHint": {
+      "status": "checked",
+      "src": "d5f427c68237"
+    },
+    "url.tilesAll": {
+      "status": "checked",
+      "src": "7abbb577fc3a"
+    },
+    "url.serviceType": {
+      "status": "checked",
+      "src": "5844e6bad41d"
+    },
+    "url.detect": {
+      "status": "checked",
+      "src": "836e5a7f8e81"
+    },
+    "url.feature": {
+      "status": "checked",
+      "src": "ef4071cbe36e"
+    },
+    "url.map": {
+      "status": "checked",
+      "src": "091e9879e377"
+    },
+    "url.image": {
+      "status": "checked",
+      "src": "1eb10ea124ac"
+    },
+    "url.refreshHint": {
+      "status": "checked",
+      "src": "28c26b085311"
+    },
+    "url.tilesHelp": {
+      "status": "checked",
+      "src": "0f88d0e37a67"
+    },
+    "url.geoHelp": {
+      "status": "checked",
+      "src": "eeb0380767d6"
+    },
+    "url.wfsHelp": {
+      "status": "checked",
+      "src": "74b6c97fccda"
+    },
+    "url.arcgisHelp": {
+      "status": "checked",
+      "src": "f9681c966c97"
+    },
+    "url.addTiles": {
+      "status": "checked",
+      "src": "5e609c78c4b8"
+    },
+    "url.addWfs": {
+      "status": "checked",
+      "src": "b253f29f59f8"
+    },
+    "url.addService": {
+      "status": "checked",
+      "src": "7d9366fdae36"
+    },
+    "url.parquetPart": {
+      "status": "checked",
+      "src": "245e12490944"
+    },
+    "directory.reading": {
+      "status": "checked",
+      "src": "d987f563adfb"
+    },
+    "directory.servers": {
+      "status": "checked",
+      "src": "ab1f05fffebb"
+    },
+    "directory.named": {
+      "status": "checked",
+      "src": "5b5de8d85c2d"
+    },
+    "directory.plain": {
+      "status": "checked",
+      "src": "a4c4b4c82132"
+    },
+    "directory.back": {
+      "status": "checked",
+      "src": "aceb696a04c1"
+    },
+    "directory.items": {
+      "status": "checked",
+      "src": "6ea2e12b0d64"
+    },
+    "directory.filter": {
+      "status": "checked",
+      "src": "0f8b1ad27d68"
+    },
+    "directory.filterLabel": {
+      "status": "checked",
+      "src": "81e4b00d3f4a"
+    },
+    "directory.folder": {
+      "status": "checked",
+      "src": "74ccd4330384"
+    },
+    "directory.noMatch": {
+      "status": "checked",
+      "src": "193a0107661b"
+    },
+    "directory.empty": {
+      "status": "checked",
+      "src": "bd88d713ecd3"
+    },
+    "directory.note": {
+      "status": "checked",
+      "src": "4a11c9400314"
+    },
+    "directory.cors": {
+      "status": "checked",
+      "src": "7ed49391d947"
+    },
+    "directory.open": {
+      "status": "checked",
+      "src": "bfea5c4803b4"
+    },
+    "server.listed": {
+      "status": "checked",
+      "src": "cdea7f2374ec"
+    },
+    "server.listedVersion": {
+      "status": "checked",
+      "src": "ef3b685d8ae9"
+    },
+    "server.described": {
+      "status": "checked",
+      "src": "cd233bb901ae"
+    },
+    "server.describedVersion": {
+      "status": "checked",
+      "src": "7b5cd751b172"
+    },
+    "server.layers_one": {
+      "status": "checked",
+      "src": "6136099f74b5"
+    },
+    "server.layers_other": {
+      "status": "checked",
+      "src": "195326953936"
+    },
+    "server.services_one": {
+      "status": "checked",
+      "src": "7e43d2299720"
+    },
+    "server.services_other": {
+      "status": "checked",
+      "src": "5d1bf5f03f0c"
+    },
+    "server.folders_one": {
+      "status": "checked",
+      "src": "b5730f64b1fb"
+    },
+    "server.folders_other": {
+      "status": "checked",
+      "src": "492a5507b478"
+    },
+    "server.points": {
+      "status": "checked",
+      "src": "c54a061dfcc1"
+    },
+    "server.lines": {
+      "status": "checked",
+      "src": "5ea44c3961f1"
+    },
+    "server.polygons": {
+      "status": "checked",
+      "src": "810da493c0fa"
+    },
+    "server.mapService": {
+      "status": "checked",
+      "src": "091e9879e377"
+    },
+    "server.featureService": {
+      "status": "checked",
+      "src": "dd26e5765a7c"
+    },
+    "server.imageService": {
+      "status": "checked",
+      "src": "1eb10ea124ac"
+    }
+  },
+  "labels": {
+    "show": {
+      "status": "checked",
+      "src": "04ac3a3f9ea4"
+    },
+    "text": {
+      "status": "checked",
+      "src": "30786aa04dcd"
+    },
+    "from": {
+      "status": "checked",
+      "src": "bb15849d61b0"
+    },
+    "fromField": {
+      "status": "checked",
+      "src": "1f1d165722cb"
+    },
+    "fromTemplate": {
+      "status": "checked",
+      "src": "f37ecb4c4b9b"
+    },
+    "fromSingle": {
+      "status": "checked",
+      "src": "4f6ca12b2a6c"
+    },
+    "field": {
+      "status": "checked",
+      "src": "f45fc1dfdc96"
+    },
+    "chooseField": {
+      "status": "checked",
+      "src": "e757977090c6"
+    },
+    "template": {
+      "status": "checked",
+      "src": "0575f29df888"
+    },
+    "plain": {
+      "status": "checked",
+      "src": "db8ad3a82695"
+    },
+    "insert": {
+      "status": "checked",
+      "src": "afe11323b2f3"
+    },
+    "noFields": {
+      "status": "checked",
+      "src": "4162bdb9d01f"
+    },
+    "templateHelp": {
+      "status": "checked",
+      "src": "6463703accd6"
+    },
+    "style": {
+      "status": "checked",
+      "src": "7e744141b40e"
+    },
+    "font": {
+      "status": "checked",
+      "src": "64d0b3adcd2d"
+    },
+    "size": {
+      "status": "checked",
+      "src": "2c1cb5c67817"
+    },
+    "color": {
+      "status": "checked",
+      "src": "25e9c8090de7"
+    },
+    "halo": {
+      "status": "checked",
+      "src": "6ac8e5b2ea7a"
+    },
+    "haloWidth": {
+      "status": "checked",
+      "src": "b65c8357fac5"
+    },
+    "align": {
+      "status": "checked",
+      "src": "9d597870c4b3"
+    },
+    "left": {
+      "status": "checked",
+      "src": "58eb9032e3bb"
+    },
+    "center": {
+      "status": "checked",
+      "src": "45c19322f7b9"
+    },
+    "right": {
+      "status": "checked",
+      "src": "883361d5d682"
+    },
+    "bold": {
+      "status": "checked",
+      "src": "94fee62e68e2"
+    },
+    "italic": {
+      "status": "checked",
+      "src": "9bf37cb58a69"
+    },
+    "frame": {
+      "status": "checked",
+      "src": "87c32c44fd38"
+    },
+    "fill": {
+      "status": "checked",
+      "src": "1c2981304937"
+    },
+    "fillOpacity": {
+      "status": "checked",
+      "src": "644af7259517"
+    },
+    "outline": {
+      "status": "checked",
+      "src": "6dd4dd03fc5d"
+    },
+    "outlineWidth": {
+      "status": "checked",
+      "src": "ce044329ef92"
+    },
+    "padding": {
+      "status": "checked",
+      "src": "ee0d7af0bffd"
+    },
+    "radius": {
+      "status": "checked",
+      "src": "76a6d9f3d7a7"
+    },
+    "placement": {
+      "status": "checked",
+      "src": "4df9939944a7"
+    },
+    "height": {
+      "status": "checked",
+      "src": "f6c3cbd1f8e4"
+    },
+    "ground": {
+      "status": "checked",
+      "src": "b177d61214a2"
+    },
+    "above": {
+      "status": "checked",
+      "src": "fa8f0830ead0"
+    },
+    "constant": {
+      "status": "checked",
+      "src": "cf8cf3c95c92"
+    },
+    "geometry": {
+      "status": "checked",
+      "src": "f3ecbd7998db"
+    },
+    "zField": {
+      "status": "checked",
+      "src": "4229cc654ef4"
+    },
+    "zFieldName": {
+      "status": "checked",
+      "src": "b754b8ab68b3"
+    },
+    "zAbove": {
+      "status": "checked",
+      "src": "b4b1fd46004f"
+    },
+    "metres": {
+      "status": "checked",
+      "src": "1f15301ec0f2"
+    },
+    "minZoom": {
+      "status": "checked",
+      "src": "2d1b8aa3a807"
+    },
+    "maxZoom": {
+      "status": "checked",
+      "src": "2bfb138abe52"
+    },
+    "any": {
+      "status": "checked",
+      "src": "2b505597daa7"
+    },
+    "most": {
+      "status": "checked",
+      "src": "7c74bcce3789"
+    },
+    "overlap": {
+      "status": "checked",
+      "src": "614475629b9e"
+    },
+    "help": {
+      "status": "checked",
+      "src": "ebd3fdb510ce"
+    },
+    "remove": {
+      "status": "checked",
+      "src": "df800d5bd251"
+    },
+    "done": {
+      "status": "checked",
+      "src": "11a6767d5674"
+    },
+    "title": {
+      "status": "checked",
+      "src": "934b8899c3d9"
+    }
+  },
+  "project": {
+    "cancel": {
+      "status": "checked",
+      "src": "19766ed6ccb2"
+    },
+    "close": {
+      "status": "checked",
+      "src": "7d9eb7acb13e"
+    },
+    "name": {
+      "status": "checked",
+      "src": "25498193b898"
+    },
+    "local": {
+      "status": "checked",
+      "src": "09e86aac1bc3"
+    },
+    "delete.title": {
+      "status": "checked",
+      "src": "b3ec0fccb38f"
+    },
+    "delete.row": {
+      "status": "checked",
+      "src": "132222bf3d28"
+    },
+    "delete.open": {
+      "status": "checked",
+      "src": "14b67e6207b2"
+    },
+    "delete.named": {
+      "status": "checked",
+      "src": "b939ca9d78e6"
+    },
+    "delete.button": {
+      "status": "checked",
+      "src": "e2d0a54968ea"
+    },
+    "delete.help": {
+      "status": "checked",
+      "src": "b93f442ed0d3"
+    },
+    "delete.all": {
+      "status": "checked",
+      "src": "1fc9a387654d"
+    },
+    "delete.selected": {
+      "status": "checked",
+      "src": "d2ab5d46fed4"
+    },
+    "delete.selectedCount": {
+      "status": "checked",
+      "src": "fcfe83a0d3a6"
+    },
+    "delete.none": {
+      "status": "checked",
+      "src": "9e6847847126"
+    },
+    "delete.ask_one": {
+      "status": "checked",
+      "src": "63397109345b"
+    },
+    "delete.ask_other": {
+      "status": "checked",
+      "src": "7d4365d42200"
+    },
+    "delete.confirm_one": {
+      "status": "checked",
+      "src": "9c0b617e79e9"
+    },
+    "delete.confirm_other": {
+      "status": "checked",
+      "src": "d29a132707d6"
+    },
+    "delete.warning": {
+      "status": "checked",
+      "src": "215e9ce46920"
+    },
+    "delete.openNow": {
+      "status": "checked",
+      "src": "202a884e22d0"
+    },
+    "delete.failed": {
+      "status": "checked",
+      "src": "ffeee4f54643"
+    },
+    "delete.doneOne": {
+      "status": "checked",
+      "src": "949d5e09616a"
+    },
+    "delete.doneMany": {
+      "status": "checked",
+      "src": "daf556100c6f"
+    },
+    "create.eyebrow": {
+      "status": "checked",
+      "src": "7fbe9df91fc8"
+    },
+    "create.title": {
+      "status": "checked",
+      "src": "fa67e4d0dae5"
+    },
+    "create.help": {
+      "status": "checked",
+      "src": "a19736847901"
+    },
+    "save.eyebrow": {
+      "status": "checked",
+      "src": "10d53f81b3e5"
+    },
+    "save.title": {
+      "status": "checked",
+      "src": "08330ed07cfe"
+    },
+    "save.help": {
+      "status": "checked",
+      "src": "218631cc0f10"
+    },
+    "save.local": {
+      "status": "checked",
+      "src": "f7afb2ea30c5"
+    },
+    "details.eyebrow": {
+      "status": "checked",
+      "src": "046b2d1d259a"
+    },
+    "details.title": {
+      "status": "checked",
+      "src": "5f770a8de37b"
+    },
+    "details.help": {
+      "status": "checked",
+      "src": "d116e4d9650b"
+    },
+    "details.share": {
+      "status": "checked",
+      "src": "0491eeb6b745"
+    },
+    "download.eyebrow": {
+      "status": "checked",
+      "src": "8eb72622c3a4"
+    },
+    "download.title": {
+      "status": "checked",
+      "src": "f7e0c1af18fe"
+    },
+    "download.lead": {
+      "status": "checked",
+      "src": "81170f4c5b51"
+    },
+    "download.leadHelp": {
+      "status": "checked",
+      "src": "2ee202ed7248"
+    },
+    "download.png": {
+      "status": "checked",
+      "src": "78052c97e424"
+    },
+    "download.pngHelp": {
+      "status": "checked",
+      "src": "3803a39e3a68"
+    },
+    "download.gis": {
+      "status": "checked",
+      "src": "6838ecae0c65"
+    },
+    "download.gisHelp": {
+      "status": "checked",
+      "src": "2db9e42b00a5"
+    },
+    "download.gisx": {
+      "status": "checked",
+      "src": "1c8be7da3095"
+    },
+    "download.gisxHelp": {
+      "status": "checked",
+      "src": "9b5ff98a4886"
+    },
+    "download.note": {
+      "status": "checked",
+      "src": "6b04ee3d47fd"
+    },
+    "download.rendering": {
+      "status": "checked",
+      "src": "12ed6e11b438"
+    },
+    "smartImage": {
+      "status": "checked",
+      "src": "d70bae874639"
+    },
+    "mapPdf": {
+      "status": "checked",
+      "src": "5bd357f0c532"
+    },
+    "share.title": {
+      "status": "checked",
+      "src": "b30189514ea9"
+    },
+    "share.current": {
+      "status": "checked",
+      "src": "a6e14d931afd"
+    },
+    "share.filters": {
+      "status": "checked",
+      "src": "260b7418754d"
+    },
+    "share.local_one": {
+      "status": "checked",
+      "src": "5d0eea31e632"
+    },
+    "share.local_other": {
+      "status": "checked",
+      "src": "6f7144849e16"
+    },
+    "share.map": {
+      "status": "checked",
+      "src": "a7e8a3f00b95"
+    },
+    "share.mapHelp": {
+      "status": "checked",
+      "src": "331e56172a85"
+    },
+    "share.mapNeeds": {
+      "status": "checked",
+      "src": "14885b53b641"
+    },
+    "share.pdfHelp": {
+      "status": "checked",
+      "src": "eb0597c6457a"
+    },
+    "share.imageHelp": {
+      "status": "checked",
+      "src": "68eda5a69b2a"
+    },
+    "share.briefing": {
+      "status": "checked",
+      "src": "acf247bcb83c"
+    },
+    "share.briefingHelp": {
+      "status": "checked",
+      "src": "75edf25ef46e"
+    },
+    "share.briefingHelpAi": {
+      "status": "checked",
+      "src": "4126d880c5f2"
+    },
+    "share.briefingNeeds": {
+      "status": "checked",
+      "src": "6cc5c580d426"
+    },
+    "share.create": {
+      "status": "checked",
+      "src": "a99b80b89b75"
+    },
+    "share.createHelp": {
+      "status": "checked",
+      "src": "801eb5f0f0c7"
+    },
+    "share.tour": {
+      "status": "checked",
+      "src": "eaf1b1e82fbf"
+    },
+    "share.tourHelp": {
+      "status": "checked",
+      "src": "b4ec77391c14"
+    },
+    "share.dataHelp": {
+      "status": "checked",
+      "src": "357f72af5a02"
+    },
+    "share.dataNeeds": {
+      "status": "checked",
+      "src": "efd0f162bc0b"
+    },
+    "share.thisLayer": {
+      "status": "checked",
+      "src": "afe19f409995"
+    },
+    "share.layer": {
+      "status": "checked",
+      "src": "ac9ffcb2bf47"
+    },
+    "share.linkFilters": {
+      "status": "checked",
+      "src": "82ae8637ada7"
+    },
+    "share.linkLocal": {
+      "status": "checked",
+      "src": "8d5f89106610"
+    },
+    "share.opens": {
+      "status": "checked",
+      "src": "d9dc23c3ef6d"
+    },
+    "share.embedHelp": {
+      "status": "checked",
+      "src": "c7504f6ea074"
+    },
+    "share.spec": {
+      "status": "checked",
+      "src": "ab2408f61664"
+    },
+    "share.workflow": {
+      "status": "checked",
+      "src": "ad8d4ec14314"
+    },
+    "share.tooLong": {
+      "status": "checked",
+      "src": "823aec881e1e"
+    },
+    "share.scan": {
+      "status": "checked",
+      "src": "90cca6c991ef"
+    },
+    "share.cardFor": {
+      "status": "checked",
+      "src": "995c75d8f3bc"
+    },
+    "share.building": {
+      "status": "checked",
+      "src": "afdb32ca9d0f"
+    },
+    "share.complete": {
+      "status": "checked",
+      "src": "cea90f5d5401"
+    },
+    "share.qrFailed": {
+      "status": "checked",
+      "src": "da20c895f6ef"
+    },
+    "share.preparingQr": {
+      "status": "checked",
+      "src": "f3fc6d791e50"
+    },
+    "share.link": {
+      "status": "checked",
+      "src": "712a4823ccb9"
+    },
+    "share.embed": {
+      "status": "checked",
+      "src": "8e42289b0928"
+    },
+    "share.embedUrl": {
+      "status": "checked",
+      "src": "20b3fd9c93d6"
+    },
+    "share.copyEmbed": {
+      "status": "checked",
+      "src": "ec127acce10a"
+    },
+    "share.embedCopied": {
+      "status": "checked",
+      "src": "ac1b079597ca"
+    },
+    "share.embedDefault": {
+      "status": "checked",
+      "src": "4700c8e4bf54"
+    },
+    "share.files": {
+      "status": "checked",
+      "src": "a6c43996eb1e"
+    },
+    "share.image": {
+      "status": "checked",
+      "src": "3ac575dcce24"
+    },
+    "share.button": {
+      "status": "checked",
+      "src": "29887a5ff984"
+    },
+    "share.copy": {
+      "status": "checked",
+      "src": "dbf362d4f210"
+    },
+    "share.copied": {
+      "status": "checked",
+      "src": "97decb59f3a6"
+    },
+    "share.preparing": {
+      "status": "checked",
+      "src": "5d1fa38bcf0d"
+    },
+    "export.eyebrow": {
+      "status": "checked",
+      "src": "6386505902a1"
+    },
+    "export.title": {
+      "status": "checked",
+      "src": "c16e0b819445"
+    },
+    "export.needs": {
+      "status": "checked",
+      "src": "f6396d13fe9b"
+    },
+    "export.features": {
+      "status": "checked",
+      "src": "5697d03daef4"
+    },
+    "export.format": {
+      "status": "checked",
+      "src": "2f343666aaa8"
+    },
+    "export.kmz": {
+      "status": "checked",
+      "src": "16febebe7205"
+    },
+    "export.fileName": {
+      "status": "checked",
+      "src": "3efed3de9d4b"
+    },
+    "export.help": {
+      "status": "checked",
+      "src": "b3c3f1f3abbf"
+    },
+    "export.allDrawings": {
+      "status": "checked",
+      "src": "a531f66a677a"
+    },
+    "export.extentDrawings": {
+      "status": "checked",
+      "src": "8832fe67b445"
+    },
+    "export.filtered": {
+      "status": "checked",
+      "src": "cbbd180dacc7"
+    },
+    "export.selected": {
+      "status": "checked",
+      "src": "52354ce9266a"
+    },
+    "export.extent": {
+      "status": "checked",
+      "src": "ede2d67b8228"
+    },
+    "export.source": {
+      "status": "checked",
+      "src": "afdcf9067360"
+    },
+    "export.button": {
+      "status": "checked",
+      "src": "8ea0925b96a0"
+    },
+    "export.preparing": {
+      "status": "checked",
+      "src": "4aed7510226c"
+    },
+    "export.querying": {
+      "status": "checked",
+      "src": "e3739f793827"
+    },
+    "export.wait": {
+      "status": "checked",
+      "src": "3ff1c7922cf2"
+    },
+    "export.cancel": {
+      "status": "checked",
+      "src": "a3077040dcb8"
+    },
+    "export.done": {
+      "status": "checked",
+      "src": "97069460493d"
+    },
+    "export.failed": {
+      "status": "checked",
+      "src": "832e6b9d6845"
+    },
+    "skin.eyebrow": {
+      "status": "checked",
+      "src": "3907fa7f8072"
+    },
+    "skin.title": {
+      "status": "checked",
+      "src": "e150da2c20fa"
+    },
+    "skin.help": {
+      "status": "checked",
+      "src": "a36087eddf25"
+    },
+    "skin.legend": {
+      "status": "checked",
+      "src": "accc972e7775"
+    },
+    "skin.colors": {
+      "status": "checked",
+      "src": "a54fae891b1d"
+    },
+    "skin.colorsHelp": {
+      "status": "checked",
+      "src": "5afb41cc0706"
+    },
+    "skin.reset": {
+      "status": "checked",
+      "src": "89ace3b2b0c4"
+    },
+    "skin.mapColors": {
+      "status": "checked",
+      "src": "f6d6cb03ca5e"
+    },
+    "skin.mapColorsHelp": {
+      "status": "checked",
+      "src": "70531d2f1851"
+    },
+    "skin.match": {
+      "status": "checked",
+      "src": "24041aa3aa60"
+    },
+    "skin.mapReset": {
+      "status": "checked",
+      "src": "6984ba41f43b"
+    },
+    "skin.engineHelp": {
+      "status": "checked",
+      "src": "113cf3e9afc6"
+    },
+    "skin.switch": {
+      "status": "checked",
+      "src": "44b2eb3242b0"
+    },
+    "skin.apply": {
+      "status": "checked",
+      "src": "31e392d1c037"
+    },
+    "skin.applied": {
+      "status": "checked",
+      "src": "39eee326eeaf"
+    },
+    "skin.primary": {
+      "status": "checked",
+      "src": "efe10c80ec8a"
+    },
+    "skin.secondary": {
+      "status": "checked",
+      "src": "62f2ccfffcc5"
+    },
+    "skin.tertiary": {
+      "status": "checked",
+      "src": "af3ddd815af8"
+    },
+    "skin.land": {
+      "status": "checked",
+      "src": "b6baff9358dd"
+    },
+    "skin.water": {
+      "status": "checked",
+      "src": "7ca7dea90680"
+    },
+    "skin.roads": {
+      "status": "checked",
+      "src": "02e78db22d1c"
+    },
+    "skin.buildings": {
+      "status": "checked",
+      "src": "4e0445c4bd44"
+    },
+    "skin.vegetation": {
+      "status": "checked",
+      "src": "364dd4e432e8"
+    },
+    "skin.labels": {
+      "status": "checked",
+      "src": "934b8899c3d9"
+    },
+    "downloaded": {
+      "status": "checked",
+      "src": "b2febefe3ee0"
+    },
+    "tourFile": {
+      "status": "checked",
+      "src": "c6ce1bd108cc"
+    }
+  },
+  "projects": {
+    "cancel": {
+      "status": "checked",
+      "src": "19766ed6ccb2"
+    },
+    "close": {
+      "status": "checked",
+      "src": "7d9eb7acb13e"
+    },
+    "name": {
+      "status": "checked",
+      "src": "25498193b898"
+    },
+    "local": {
+      "status": "checked",
+      "src": "09e86aac1bc3"
+    },
+    "delete.title": {
+      "status": "checked",
+      "src": "b3ec0fccb38f"
+    },
+    "delete.row": {
+      "status": "checked",
+      "src": "132222bf3d28"
+    },
+    "delete.open": {
+      "status": "checked",
+      "src": "14b67e6207b2"
+    },
+    "delete.named": {
+      "status": "checked",
+      "src": "b939ca9d78e6"
+    },
+    "delete.button": {
+      "status": "checked",
+      "src": "e2d0a54968ea"
+    },
+    "delete.help": {
+      "status": "checked",
+      "src": "b93f442ed0d3"
+    },
+    "delete.all": {
+      "status": "checked",
+      "src": "1fc9a387654d"
+    },
+    "delete.selected": {
+      "status": "checked",
+      "src": "d2ab5d46fed4"
+    },
+    "delete.selectedCount": {
+      "status": "checked",
+      "src": "fcfe83a0d3a6"
+    },
+    "delete.none": {
+      "status": "checked",
+      "src": "9e6847847126"
+    },
+    "delete.ask_one": {
+      "status": "checked",
+      "src": "63397109345b"
+    },
+    "delete.ask_other": {
+      "status": "checked",
+      "src": "7d4365d42200"
+    },
+    "delete.confirm_one": {
+      "status": "checked",
+      "src": "9c0b617e79e9"
+    },
+    "delete.confirm_other": {
+      "status": "checked",
+      "src": "d29a132707d6"
+    },
+    "delete.warning": {
+      "status": "checked",
+      "src": "215e9ce46920"
+    },
+    "delete.openNow": {
+      "status": "checked",
+      "src": "202a884e22d0"
+    },
+    "delete.failed": {
+      "status": "checked",
+      "src": "ffeee4f54643"
+    },
+    "delete.doneOne": {
+      "status": "checked",
+      "src": "949d5e09616a"
+    },
+    "delete.doneMany": {
+      "status": "checked",
+      "src": "daf556100c6f"
+    },
+    "create.eyebrow": {
+      "status": "checked",
+      "src": "7fbe9df91fc8"
+    },
+    "create.title": {
+      "status": "checked",
+      "src": "fa67e4d0dae5"
+    },
+    "create.help": {
+      "status": "checked",
+      "src": "a19736847901"
+    },
+    "save.eyebrow": {
+      "status": "checked",
+      "src": "10d53f81b3e5"
+    },
+    "save.title": {
+      "status": "checked",
+      "src": "08330ed07cfe"
+    },
+    "save.help": {
+      "status": "checked",
+      "src": "218631cc0f10"
+    },
+    "save.local": {
+      "status": "checked",
+      "src": "f7afb2ea30c5"
+    },
+    "details.eyebrow": {
+      "status": "checked",
+      "src": "046b2d1d259a"
+    },
+    "details.title": {
+      "status": "checked",
+      "src": "5f770a8de37b"
+    },
+    "details.help": {
+      "status": "checked",
+      "src": "d116e4d9650b"
+    },
+    "details.share": {
+      "status": "checked",
+      "src": "0491eeb6b745"
+    },
+    "download.eyebrow": {
+      "status": "checked",
+      "src": "8eb72622c3a4"
+    },
+    "download.title": {
+      "status": "checked",
+      "src": "f7e0c1af18fe"
+    },
+    "download.lead": {
+      "status": "checked",
+      "src": "81170f4c5b51"
+    },
+    "download.leadHelp": {
+      "status": "checked",
+      "src": "2ee202ed7248"
+    },
+    "download.png": {
+      "status": "checked",
+      "src": "78052c97e424"
+    },
+    "download.pngHelp": {
+      "status": "checked",
+      "src": "3803a39e3a68"
+    },
+    "download.gis": {
+      "status": "checked",
+      "src": "6838ecae0c65"
+    },
+    "download.gisHelp": {
+      "status": "checked",
+      "src": "2db9e42b00a5"
+    },
+    "download.gisx": {
+      "status": "checked",
+      "src": "1c8be7da3095"
+    },
+    "download.gisxHelp": {
+      "status": "checked",
+      "src": "9b5ff98a4886"
+    },
+    "download.note": {
+      "status": "checked",
+      "src": "6b04ee3d47fd"
+    },
+    "download.rendering": {
+      "status": "checked",
+      "src": "12ed6e11b438"
+    },
+    "smartImage": {
+      "status": "checked",
+      "src": "d70bae874639"
+    },
+    "mapPdf": {
+      "status": "checked",
+      "src": "5bd357f0c532"
+    },
+    "share.title": {
+      "status": "checked",
+      "src": "b30189514ea9"
+    },
+    "share.current": {
+      "status": "checked",
+      "src": "a6e14d931afd"
+    },
+    "share.filters": {
+      "status": "checked",
+      "src": "260b7418754d"
+    },
+    "share.local_one": {
+      "status": "checked",
+      "src": "5d0eea31e632"
+    },
+    "share.local_other": {
+      "status": "checked",
+      "src": "6f7144849e16"
+    },
+    "share.map": {
+      "status": "checked",
+      "src": "a7e8a3f00b95"
+    },
+    "share.mapHelp": {
+      "status": "checked",
+      "src": "331e56172a85"
+    },
+    "share.mapNeeds": {
+      "status": "checked",
+      "src": "14885b53b641"
+    },
+    "share.pdfHelp": {
+      "status": "checked",
+      "src": "eb0597c6457a"
+    },
+    "share.imageHelp": {
+      "status": "checked",
+      "src": "68eda5a69b2a"
+    },
+    "share.briefing": {
+      "status": "checked",
+      "src": "acf247bcb83c"
+    },
+    "share.briefingHelp": {
+      "status": "checked",
+      "src": "75edf25ef46e"
+    },
+    "share.briefingHelpAi": {
+      "status": "checked",
+      "src": "4126d880c5f2"
+    },
+    "share.briefingNeeds": {
+      "status": "checked",
+      "src": "6cc5c580d426"
+    },
+    "share.create": {
+      "status": "checked",
+      "src": "a99b80b89b75"
+    },
+    "share.createHelp": {
+      "status": "checked",
+      "src": "801eb5f0f0c7"
+    },
+    "share.tour": {
+      "status": "checked",
+      "src": "eaf1b1e82fbf"
+    },
+    "share.tourHelp": {
+      "status": "checked",
+      "src": "b4ec77391c14"
+    },
+    "share.dataHelp": {
+      "status": "checked",
+      "src": "357f72af5a02"
+    },
+    "share.dataNeeds": {
+      "status": "checked",
+      "src": "efd0f162bc0b"
+    },
+    "share.thisLayer": {
+      "status": "checked",
+      "src": "afe19f409995"
+    },
+    "share.layer": {
+      "status": "checked",
+      "src": "ac9ffcb2bf47"
+    },
+    "share.linkFilters": {
+      "status": "checked",
+      "src": "82ae8637ada7"
+    },
+    "share.linkLocal": {
+      "status": "checked",
+      "src": "8d5f89106610"
+    },
+    "share.opens": {
+      "status": "checked",
+      "src": "d9dc23c3ef6d"
+    },
+    "share.embedHelp": {
+      "status": "checked",
+      "src": "c7504f6ea074"
+    },
+    "share.spec": {
+      "status": "checked",
+      "src": "ab2408f61664"
+    },
+    "share.workflow": {
+      "status": "checked",
+      "src": "ad8d4ec14314"
+    },
+    "share.tooLong": {
+      "status": "checked",
+      "src": "823aec881e1e"
+    },
+    "share.scan": {
+      "status": "checked",
+      "src": "90cca6c991ef"
+    },
+    "share.cardFor": {
+      "status": "checked",
+      "src": "995c75d8f3bc"
+    },
+    "share.building": {
+      "status": "checked",
+      "src": "afdb32ca9d0f"
+    },
+    "share.complete": {
+      "status": "checked",
+      "src": "cea90f5d5401"
+    },
+    "share.qrFailed": {
+      "status": "checked",
+      "src": "da20c895f6ef"
+    },
+    "share.preparingQr": {
+      "status": "checked",
+      "src": "f3fc6d791e50"
+    },
+    "share.link": {
+      "status": "checked",
+      "src": "712a4823ccb9"
+    },
+    "share.embed": {
+      "status": "checked",
+      "src": "8e42289b0928"
+    },
+    "share.embedUrl": {
+      "status": "checked",
+      "src": "20b3fd9c93d6"
+    },
+    "share.copyEmbed": {
+      "status": "checked",
+      "src": "ec127acce10a"
+    },
+    "share.embedCopied": {
+      "status": "checked",
+      "src": "ac1b079597ca"
+    },
+    "share.embedDefault": {
+      "status": "checked",
+      "src": "4700c8e4bf54"
+    },
+    "share.files": {
+      "status": "checked",
+      "src": "a6c43996eb1e"
+    },
+    "share.image": {
+      "status": "checked",
+      "src": "3ac575dcce24"
+    },
+    "share.button": {
+      "status": "checked",
+      "src": "29887a5ff984"
+    },
+    "share.copy": {
+      "status": "checked",
+      "src": "dbf362d4f210"
+    },
+    "share.copied": {
+      "status": "checked",
+      "src": "97decb59f3a6"
+    },
+    "share.preparing": {
+      "status": "checked",
+      "src": "5d1fa38bcf0d"
+    },
+    "export.eyebrow": {
+      "status": "checked",
+      "src": "6386505902a1"
+    },
+    "export.title": {
+      "status": "checked",
+      "src": "c16e0b819445"
+    },
+    "export.needs": {
+      "status": "checked",
+      "src": "f6396d13fe9b"
+    },
+    "export.features": {
+      "status": "checked",
+      "src": "5697d03daef4"
+    },
+    "export.format": {
+      "status": "checked",
+      "src": "2f343666aaa8"
+    },
+    "export.kmz": {
+      "status": "checked",
+      "src": "16febebe7205"
+    },
+    "export.fileName": {
+      "status": "checked",
+      "src": "3efed3de9d4b"
+    },
+    "export.help": {
+      "status": "checked",
+      "src": "b3c3f1f3abbf"
+    },
+    "export.allDrawings": {
+      "status": "checked",
+      "src": "a531f66a677a"
+    },
+    "export.extentDrawings": {
+      "status": "checked",
+      "src": "8832fe67b445"
+    },
+    "export.filtered": {
+      "status": "checked",
+      "src": "cbbd180dacc7"
+    },
+    "export.selected": {
+      "status": "checked",
+      "src": "52354ce9266a"
+    },
+    "export.extent": {
+      "status": "checked",
+      "src": "ede2d67b8228"
+    },
+    "export.source": {
+      "status": "checked",
+      "src": "afdcf9067360"
+    },
+    "export.button": {
+      "status": "checked",
+      "src": "8ea0925b96a0"
+    },
+    "export.preparing": {
+      "status": "checked",
+      "src": "4aed7510226c"
+    },
+    "export.querying": {
+      "status": "checked",
+      "src": "e3739f793827"
+    },
+    "export.wait": {
+      "status": "checked",
+      "src": "3ff1c7922cf2"
+    },
+    "export.cancel": {
+      "status": "checked",
+      "src": "a3077040dcb8"
+    },
+    "export.done": {
+      "status": "checked",
+      "src": "97069460493d"
+    },
+    "export.failed": {
+      "status": "checked",
+      "src": "832e6b9d6845"
+    },
+    "skin.eyebrow": {
+      "status": "checked",
+      "src": "3907fa7f8072"
+    },
+    "skin.title": {
+      "status": "checked",
+      "src": "e150da2c20fa"
+    },
+    "skin.help": {
+      "status": "checked",
+      "src": "a36087eddf25"
+    },
+    "skin.legend": {
+      "status": "checked",
+      "src": "accc972e7775"
+    },
+    "skin.colors": {
+      "status": "checked",
+      "src": "a54fae891b1d"
+    },
+    "skin.colorsHelp": {
+      "status": "checked",
+      "src": "5afb41cc0706"
+    },
+    "skin.reset": {
+      "status": "checked",
+      "src": "89ace3b2b0c4"
+    },
+    "skin.mapColors": {
+      "status": "checked",
+      "src": "f6d6cb03ca5e"
+    },
+    "skin.mapColorsHelp": {
+      "status": "checked",
+      "src": "70531d2f1851"
+    },
+    "skin.match": {
+      "status": "checked",
+      "src": "24041aa3aa60"
+    },
+    "skin.mapReset": {
+      "status": "checked",
+      "src": "6984ba41f43b"
+    },
+    "skin.engineHelp": {
+      "status": "checked",
+      "src": "113cf3e9afc6"
+    },
+    "skin.switch": {
+      "status": "checked",
+      "src": "44b2eb3242b0"
+    },
+    "skin.apply": {
+      "status": "checked",
+      "src": "31e392d1c037"
+    },
+    "skin.applied": {
+      "status": "checked",
+      "src": "39eee326eeaf"
+    },
+    "skin.primary": {
+      "status": "checked",
+      "src": "efe10c80ec8a"
+    },
+    "skin.secondary": {
+      "status": "checked",
+      "src": "62f2ccfffcc5"
+    },
+    "skin.tertiary": {
+      "status": "checked",
+      "src": "af3ddd815af8"
+    },
+    "skin.land": {
+      "status": "checked",
+      "src": "b6baff9358dd"
+    },
+    "skin.water": {
+      "status": "checked",
+      "src": "7ca7dea90680"
+    },
+    "skin.roads": {
+      "status": "checked",
+      "src": "02e78db22d1c"
+    },
+    "skin.buildings": {
+      "status": "checked",
+      "src": "4e0445c4bd44"
+    },
+    "skin.vegetation": {
+      "status": "checked",
+      "src": "364dd4e432e8"
+    },
+    "skin.labels": {
+      "status": "checked",
+      "src": "934b8899c3d9"
+    },
+    "downloaded": {
+      "status": "checked",
+      "src": "b2febefe3ee0"
+    },
+    "tourFile": {
+      "status": "checked",
+      "src": "c6ce1bd108cc"
+    },
+    "export.packaging": {
+      "status": "checked",
+      "src": "ac78a27bcd47"
+    },
+    "export.retrieving": {
+      "status": "checked",
+      "src": "c63c49ea7239"
+    },
+    "export.retrievingOf": {
+      "status": "checked",
+      "src": "b513e907ff5b"
+    },
+    "export.cancelled": {
+      "status": "checked",
+      "src": "7dda2d7af9e8"
+    }
   }
 }

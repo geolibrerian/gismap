@@ -55,7 +55,7 @@ test("Geo URL entry points and instructions use a consistent label", async () =>
   const ui = await read("js/ui.js");
   const guide = await read("geojson-viewer/index.html");
   assert.match(home, /data-action="data-geojson">Add Geo URL<\/button>/);
-  assert.match(ui, /isGeoJson \? "Add Geo URL"/);
+  assert.match(ui, /isGeoJson \? t\("data:url\.geoTitle", \{ defaultValue: "Add Geo URL" \}\)/);
   assert.match(guide, /or Add Geo URL for a public feed/);
   assert.doesNotMatch(home, />Add GeoJSON URL<\/button>|>GeoJSON URL<\/button>/);
 });

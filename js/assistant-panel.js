@@ -4,47 +4,52 @@
 // instructions. The engine is js/map-assistant.js; the model call is
 // AIController.chat (js/ai.js).
 import { ASSISTANT_TOOLS, SI_ASSISTANT_TOOLS, buildAssistantInstructions, runAssistantTurn } from "./map-assistant.js?v=0.121.0-skin-name";
+import { t } from "./i18n/index.js?v=0.128.0-windows";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-const PROVIDER_NAMES = { ollama: "Ollama", openai: "OpenAI", anthropic: "Anthropic", "openai-compatible": "your AI endpoint" };
+const PROVIDER_NAMES = { ollama: "Ollama", openai: "OpenAI", anthropic: "Anthropic", get "openai-compatible"() { return t("assistant:yourEndpoint", { defaultValue: "your AI endpoint" }); } };
 const MAX_HISTORY = 40;
 
 // What a first-time user can try: a short label, and the fuller request it sends.
 const STARTERS = [
-  { label: "Map U.S. corn sales by county", prompt: "Map U.S. corn sales by county from https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Corn/FeatureServer/0 on a gray basemap, keeping undisclosed counties out of the colours." },
-  { label: "Show current U.S. wildfires and brief me", prompt: "Show current U.S. wildfire incidents and draft a short briefing about them." },
-  { label: "A guided tour of five ballparks", prompt: "Add the Major League Baseball Stadiums layer (https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/Major_League_Baseball_Stadiums/FeatureServer/0) and make a guided tour of its five largest ballparks by capacity, tilted for a 3D look, with a short caption at each from the layer's data." },
-  { label: "Draft a field task for features on the map", prompt: "Draft a field task to check three features of the main layer on the map, with a short checklist." },
+  { get label() { return t("assistant:map.start1", { defaultValue: "Map U.S. corn sales by county" }); }, get prompt() { return t("assistant:map.ask1", { defaultValue: "Map U.S. corn sales by county from https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Corn/FeatureServer/0 on a gray basemap, keeping undisclosed counties out of the colours." }); } },
+  { get label() { return t("assistant:map.start2", { defaultValue: "Show current U.S. wildfires and brief me" }); }, get prompt() { return t("assistant:map.ask2", { defaultValue: "Show current U.S. wildfire incidents and draft a short briefing about them." }); } },
+  { get label() { return t("assistant:map.start3", { defaultValue: "A guided tour of five ballparks" }); }, get prompt() { return t("assistant:map.ask3", { defaultValue: "Add the Major League Baseball Stadiums layer (https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/Major_League_Baseball_Stadiums/FeatureServer/0) and make a guided tour of its five largest ballparks by capacity, tilted for a 3D look, with a short caption at each from the layer's data." }); } },
+  { get label() { return t("assistant:map.start4", { defaultValue: "Draft a field task for features on the map" }); }, get prompt() { return t("assistant:map.ask4", { defaultValue: "Draft a field task to check three features of the main layer on the map, with a short checklist." }); } },
 ];
 
 /** What a tool call did, in a few words, for the conversation. */
 export function describeToolCall(call, result, ok) {
   const args = call.arguments || {};
-  if (!ok) return `${call.name.replaceAll("_", " ")} failed: ${result?.error || "error"}`;
+  if (!ok) return t("assistant:did.failed", { defaultValue: "{{action}} failed: {{error}}", action: call.name.replaceAll("_", " "), error: result?.error || "error" });
+  const found = Array.isArray(result) ? result.length : 0;
+  const layer = () => t("assistant:aLayer", { defaultValue: "a layer" });
   switch (call.name) {
-    case "get_map_state": return "Read the map";
-    case "inspect_source": return `Read ${result?.title || "the source"}'s fields${result?.fields ? ` (${result.fields.length})` : ""}`;
-    case "search_datasets": return `Searched datasets for “${args.query}” (${Array.isArray(result) ? result.length : 0} found)`;
-    case "add_layer": return `Added ${result?.title || "a layer"}`;
-    case "update_layer": return `Updated ${result?.title || args.layer}`;
-    case "remove_layer": return `Removed ${args.layer}`;
-    case "query_features": return `Read ${Array.isArray(result) ? result.length : 0} features${args.orderBy ? ` by ${args.orderBy}` : ""}`;
-    case "suggest_styles": return `Compared styles for ${result?.field || args.field || "a field"}`;
-    case "set_view": return "Moved the map";
-    case "set_basemap": return `Changed the basemap to ${args.basemap}`;
-    case "load_map": return `Opened a map with ${result?.layers?.length ?? 0} layer${result?.layers?.length === 1 ? "" : "s"}${result?.issues?.length ? ` (${result.issues.length} issue${result.issues.length === 1 ? "" : "s"})` : ""}`;
-    case "create_briefing": return `Made a briefing of ${result?.slides?.length ?? 0} slides`;
-    case "generate_briefing": return `Drafted a briefing of ${result?.slides?.length ?? 0} slides`;
-    case "present_briefing": return "Started presenting the briefing";
-    case "create_tour": return `Made a tour of ${result?.chapters?.length ?? 0} places`;
-    case "draft_field_task": return `Drafted the field task “${args.title}”`;
-    case "get_share_link": return "Made a share link";
-    case "si_find_datasets": return `Searched GISMap SI for “${args.search || ""}” (${Array.isArray(result) ? result.length : 0} found)`;
-    case "si_dataset_context": return `Read the GISMap SI context (${result?.datasets?.length ?? 0} dataset${result?.datasets?.length === 1 ? "" : "s"})`;
-    case "si_add_dataset": return `Added ${result?.title || "a GISMap SI dataset"}`;
-    case "si_publish_preview": return "Opened the Publish panel";
-    case "si_verify": return `Verified the publication: ${result?.status || "done"}`;
+    case "get_map_state": return t("assistant:did.readMap", { defaultValue: "Read the map" });
+    case "inspect_source": return t("assistant:did.readFields", { defaultValue: "Read the fields of {{name}}", name: result?.title || layer() });
+    case "search_datasets": return t("assistant:did.searched", { defaultValue: "Searched datasets for “{{query}}” ({{found}} found)", query: args.query, found });
+    case "add_layer": return t("assistant:did.added", { defaultValue: "Added {{name}}", name: result?.title || layer() });
+    case "update_layer": return t("assistant:did.updated", { defaultValue: "Updated {{name}}", name: result?.title || args.layer });
+    case "remove_layer": return t("assistant:did.removed", { defaultValue: "Removed {{name}}", name: args.layer });
+    case "query_features": return t("assistant:did.readFeatures", { defaultValue: "Read features: {{found}}", found });
+    case "suggest_styles": return t("assistant:did.comparedStyles", { defaultValue: "Compared styles for {{name}}", name: result?.field || args.field || layer() });
+    case "set_view": return t("assistant:did.moved", { defaultValue: "Moved the map" });
+    case "set_basemap": return t("assistant:did.basemap", { defaultValue: "Changed the basemap to {{name}}", name: args.basemap });
+    case "load_map": return result?.issues?.length
+      ? t("assistant:did.openedMapIssues", { defaultValue: "Opened a map (layers: {{layers}}, issues: {{issues}})", layers: result.layers?.length ?? 0, issues: result.issues.length })
+      : t("assistant:did.openedMap", { defaultValue: "Opened a map (layers: {{layers}})", layers: result?.layers?.length ?? 0 });
+    case "create_briefing": return t("assistant:did.madeBriefing", { defaultValue: "Made a briefing (slides: {{slides}})", slides: result?.slides?.length ?? 0 });
+    case "generate_briefing": return t("assistant:did.draftedBriefing", { defaultValue: "Drafted a briefing (slides: {{slides}})", slides: result?.slides?.length ?? 0 });
+    case "present_briefing": return t("assistant:did.presenting", { defaultValue: "Started presenting the briefing" });
+    case "create_tour": return t("assistant:did.madeTour", { defaultValue: "Made a tour (places: {{places}})", places: result?.chapters?.length ?? 0 });
+    case "draft_field_task": return t("assistant:did.draftedTask", { defaultValue: "Drafted the field task “{{name}}”", name: args.title });
+    case "get_share_link": return t("assistant:did.shareLink", { defaultValue: "Made a share link" });
+    case "si_find_datasets": return t("assistant:did.siSearched", { defaultValue: "Searched GISMap SI for “{{query}}” ({{found}} found)", query: args.search || "", found });
+    case "si_dataset_context": return t("assistant:did.siContext", { defaultValue: "Read the GISMap SI context (datasets: {{found}})", found: result?.datasets?.length ?? 0 });
+    case "si_add_dataset": return t("assistant:did.added", { defaultValue: "Added {{name}}", name: result?.title || layer() });
+    case "si_publish_preview": return t("assistant:did.siPublish", { defaultValue: "Opened the Publish panel" });
+    case "si_verify": return t("assistant:did.siVerified", { defaultValue: "Verified the publication: {{status}}", status: result?.status || "✓" });
     default: return call.name;
   }
 }
@@ -58,13 +63,13 @@ export function describeToolCall(call, result, ok) {
  */
 export const MAP_ASSISTANT_PROFILE = Object.freeze({
   id: "assistant",
-  name: "Map assistant",
-  heading: "Chat with your map",
-  intro: "Ask for a map, a briefing, a guided tour or a field task, and the assistant builds it with your data. It uses the AI model you connect: Ollama on your computer, or OpenAI, Anthropic or another provider with your own key.",
-  empty: "Ask for a map, a briefing, a guided tour or a field task. The assistant reads your data first, then builds it on the map, and you can keep refining it.",
-  placeholder: "Ask for a map, a briefing, a tour or a field task…",
+  get name() { return t("assistant:map.name", { defaultValue: "Map assistant" }); },
+  get heading() { return t("assistant:map.heading", { defaultValue: "Chat with your map" }); },
+  get intro() { return t("assistant:map.intro", { defaultValue: "Ask for a map, a briefing, a guided tour or a field task, and the assistant builds it with your data. It uses the AI model you connect: Ollama on your computer, or OpenAI, Anthropic or another provider with your own key." }); },
+  get empty() { return t("assistant:map.empty", { defaultValue: "Ask for a map, a briefing, a guided tour or a field task. The assistant reads your data first, then builds it on the map, and you can keep refining it." }); },
+  get placeholder() { return t("assistant:map.placeholder", { defaultValue: "Ask for a map, a briefing, a tour or a field task…" }); },
   starters: STARTERS,
-  note: (provider) => `Your messages, the map's layers and the results of map actions go to ${provider}.`,
+  note: (provider) => t("assistant:map.note", { defaultValue: "Your messages, the map's layers and the results of map actions go to {{provider}}.", provider }),
   actions: "map actions",
   tools: ({ si }) => (si ? [...ASSISTANT_TOOLS, ...SI_ASSISTANT_TOOLS] : ASSISTANT_TOOLS),
   instructions: ({ state, textTools, si }) => buildAssistantInstructions({ state, textTools, si }),
@@ -86,6 +91,13 @@ export class AssistantPanel {
     this.busy = false;
     this.controller = null;
     this.host = null;
+    // The panel stays open while the language changes, so it is drawn again, keeping what was typed.
+    globalThis.addEventListener?.("gismap:interface-language", () => {
+      const draft = this.host?.querySelector("[data-assistant-input]")?.value;
+      this.render();
+      const input = this.host?.querySelector("[data-assistant-input]");
+      if (draft && input) input.value = draft;
+    });
   }
 
   mount(host) {
@@ -99,21 +111,21 @@ export class AssistantPanel {
     const { profile } = this;
     const config = this.ai.config;
     if (!this.ai.isConfigured()) {
-      host.innerHTML = `<section class="assistant"><div class="assistant__setup"><span class="eyebrow">${escapeHtml(profile.name)}</span><h3>${escapeHtml(profile.heading)}</h3><p>${escapeHtml(profile.intro)}</p><button type="button" class="button--primary" data-assistant-configure>Connect an AI model</button></div></section>`;
+      host.innerHTML = `<section class="assistant"><div class="assistant__setup"><span class="eyebrow">${escapeHtml(profile.name)}</span><h3>${escapeHtml(profile.heading)}</h3><p>${escapeHtml(profile.intro)}</p><button type="button" class="button--primary" data-assistant-configure data-i18n="assistant:connect">Connect an AI model</button></div></section>`;
       host.querySelector("[data-assistant-configure]").addEventListener("click", () => this.configure());
       return;
     }
     const provider = PROVIDER_NAMES[config.provider] || config.provider;
     const inputId = `${profile.id}-input`;
     host.innerHTML = `<section class="assistant" data-assistant="${escapeHtml(profile.id)}">
-      <header class="assistant__head"><div><span class="eyebrow">${escapeHtml(profile.name)}</span><small>${escapeHtml(provider)} · ${escapeHtml(config.model)}</small></div><button type="button" class="link-button" data-assistant-new${this.entries.length ? "" : " hidden"}>New chat</button></header>
+      <header class="assistant__head"><div><span class="eyebrow">${escapeHtml(profile.name)}</span><small>${escapeHtml(provider)} · ${escapeHtml(config.model)}</small></div><button type="button" class="link-button" data-assistant-new${this.entries.length ? "" : " hidden"} data-i18n="assistant:newChat">New chat</button></header>
       <div class="assistant__log" data-assistant-log aria-live="polite"></div>
       <form class="assistant__form" data-assistant-form>
-        <label class="sr-only" for="${escapeHtml(inputId)}">Message the ${escapeHtml(profile.name)}</label>
+        <label class="sr-only" for="${escapeHtml(inputId)}">${escapeHtml(t("assistant:message", { defaultValue: "Message the {{name}}", name: profile.name }))}</label>
         <textarea id="${escapeHtml(inputId)}" rows="3" data-assistant-input placeholder="${escapeHtml(profile.placeholder)}"></textarea>
-        <div class="assistant__actions"><button type="submit" class="button--primary" data-assistant-send>Send</button><button type="button" data-assistant-stop hidden>Stop</button></div>
+        <div class="assistant__actions"><button type="submit" class="button--primary" data-assistant-send data-i18n="assistant:send">Send</button><button type="button" data-assistant-stop hidden data-i18n="assistant:stop">Stop</button></div>
       </form>
-      <p class="assistant__note">${escapeHtml(profile.note(provider))} <button type="button" class="link-button" data-assistant-configure>AI settings</button></p>
+      <p class="assistant__note">${escapeHtml(profile.note(provider))} <button type="button" class="link-button" data-assistant-configure data-i18n="assistant:settings">AI settings</button></p>
     </section>`;
     this.#renderLog();
     const form = host.querySelector("[data-assistant-form]");
@@ -180,7 +192,7 @@ export class AssistantPanel {
         },
       });
     } catch (error) {
-      this.entries.push(error?.name === "AbortError" ? { kind: "note", text: "Stopped." } : { kind: "error", text: error.message });
+      this.entries.push(error?.name === "AbortError" ? { kind: "note", text: t("assistant:stopped", { defaultValue: "Stopped." }) } : { kind: "error", text: error.message });
       // A turn cut short is dropped from what the model sees (no half-answered tool calls);
       // whatever it changed on the map reaches the model with the next turn's map state.
       this.history.length = start;
@@ -249,7 +261,7 @@ export class AssistantPanel {
         return `<details class="assistant__tool${entry.pending ? " is-pending" : entry.ok ? " is-done" : " is-failed"}"><summary><span aria-hidden="true">${entry.pending ? "◌" : entry.ok ? "✓" : "!"}</span> ${escapeHtml(label)}</summary>${detail}</details>`;
       }
       return `<div class="assistant__message assistant__message--${entry.kind === "error" ? "error" : "note"}">${escapeHtml(entry.text)}</div>`;
-    }).join("") + (this.busy && !this.entries.at(-1)?.pending ? `<div class="assistant__thinking" role="status">Thinking…</div>` : "");
+    }).join("") + (this.busy && !this.entries.at(-1)?.pending ? `<div class="assistant__thinking" role="status" data-i18n="assistant:thinking">Thinking…</div>` : "");
     log.scrollTop = log.scrollHeight;
   }
 }

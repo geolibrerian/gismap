@@ -84,7 +84,7 @@ test("the app opens shared links, shares from one Share & export place, and conn
   assert.match(app, /openSharedState\(sharedState/);
   assert.match(app, /launchQueue\?\.setConsumer/);
   assert.match(ui, /this\.briefingSlides\.openPlayer\(/, "a briefing link starts presenting");
-  assert.match(ui, /title: "Share & export"/);
+  assert.match(ui, /title: t\("projects:share\.title", \{ defaultValue: "Share & export" \}\)/);
   assert.match(ui, /data-share-export/);
   assert.match(ui, /createBriefingFromLayer\(/);
   assert.match(ui, /createTourFromPlaces\(/);
@@ -109,7 +109,7 @@ test("one reader opens both briefing link forms: full app links and the API's sl
   assert.equal((await readShareLocation(new URL(full.url))).kind, "briefing");
   const ui = await readFile(new URL("../js/ui.js", import.meta.url), "utf8");
   const api = await readFile(new URL("../js/briefing-api.js", import.meta.url), "utf8");
-  assert.match(ui, /card\("smart-image", "Smart map image"/);
+  assert.match(ui, /card\("smart-image", t\("projects:smartImage", \{ defaultValue: "Smart map image" \}\)/);
   assert.match(api, /documentOnly/);
   assert.match(api, /createShareLink\(/, "the API shares the same full link as the app");
 });

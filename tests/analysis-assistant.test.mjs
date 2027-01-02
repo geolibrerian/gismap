@@ -99,7 +99,7 @@ test("spatial analysis results leave out the GeoJSON and are described in a few 
   const tools = createAnalysisTools({ api: { ...api, analysis: { run: async () => ({ operation: "buffer", featureCount: 2, truncated: false, collection: { features: [] }, summary: "ok" }) } } });
   const result = await tools.run_spatial_analysis({ operation: "buffer", input: "l1", options: { distanceKm: 1 } });
   assert.equal(result.collection, undefined);
-  assert.equal(describeAnalysisToolCall({ name: "run_spatial_analysis", arguments: { operation: "buffer" } }, result, true), "Ran buffer: 2 features");
+  assert.equal(describeAnalysisToolCall({ name: "run_spatial_analysis", arguments: { operation: "buffer" } }, result, true), "Ran buffer (features: 2)");
 });
 
 test("a turn stops with the assistant's own words after too many steps", async () => {
