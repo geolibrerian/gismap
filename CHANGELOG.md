@@ -6,6 +6,10 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **Choose what an embedded app offers.** A page that frames the whole of GISMap Online can now set this in the address. Nothing is saved in the browser.
+  - `?news=0` removes “What’s new” from the side panel, along with its setting.
+  - `?modes=briefing,tours` offers only those modes, in the menus, the side rail, the phone bar and **Share & export**. The names are `briefing`, `tours`, `cinematic`, `notes`, `field` and `classic`; `?modes=none` leaves only the map.
+  - A link that carries a briefing, tour or field task still opens it. See [Embed a map](https://gismap.online/discover/embed/).
 - **Brazilian Portuguese.** Choose **Português (Brasil)** under **Modes → Layout & display… → Language**, or add `?lang=pt-BR` to a link. It covers everything the Spanish interface does.
 - **Guides in Portuguese.** The 12 guides that were in Spanish are now in Brazilian Portuguese too, at `/pt-br/`. Their links open the map in Portuguese, and each English guide links to both. They are machine drafts; no native speaker has reviewed them yet.
 - **Spanish and Portuguese now cover saved maps, News and the Briefing tools.** These stayed in English whatever language you chose.

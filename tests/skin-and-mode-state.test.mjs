@@ -164,7 +164,7 @@ test("Classic mode sits under Modes next to Standard map and restores the pre-Fi
   const css = read("../css/fieldwork.css");
   assert.match(html, /data-mobile-workflow="map">Standard map<\/button>\s*<button(?: data-i18n="[^"]+")? type="button" data-action="classic-mode-toggle" data-classic-mode aria-pressed="false"[^>]*>Classic mode<\/button>/);
   assert.match(ui, /classicLayout: saved\.classicLayout === true/);
-  assert.match(ui, /document\.documentElement\.dataset\.layout = settings\.classicLayout \? "classic" : "studio";/);
+  assert.match(ui, /document\.documentElement\.dataset\.layout = settings\.classicLayout && modeOffered\("classic"\) \? "classic" : "studio";/);
   assert.match(ui, /case "classic-mode-toggle":[\s\S]*?settings\.classicLayout = !settings\.classicLayout;[\s\S]*?this\.fieldworkWorkspace\?\.refresh\(\);/);
   assert.match(workspace, /const active = !ui\.mobileMedia\.matches && app\.dataset\.applicationLayout !== 'globe' && !classic\(\);/);
   // The original house palette, and house-skin Fieldwork rules step aside without changing specificity.

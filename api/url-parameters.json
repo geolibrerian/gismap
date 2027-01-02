@@ -255,6 +255,39 @@
       "description": "HTTPS URL of a briefing file (briefing-v1 document, project or the app's briefing file).",
       "example": "https://example.org/corn.briefing.json"
     },
+    "workflow": {
+      "type": "string",
+      "values": [
+        "briefing",
+        "tours",
+        "tasks"
+      ],
+      "description": "Open in this mode instead of on the plain map. With modes, it must be one of those (tasks belongs to notes).",
+      "example": "briefing"
+    },
+    "modes": {
+      "type": "string",
+      "list": "comma-separated",
+      "values": [
+        "briefing",
+        "tours",
+        "cinematic",
+        "notes",
+        "field",
+        "classic",
+        "none"
+      ],
+      "description": "For a page that embeds the whole app: offer only these modes, comma-separated. notes covers field tasks, field notes and map notes; field is the separate Field collection page; none leaves only the map. Without it, all are offered. It hides controls and is not access control; a link that carries a briefing, tour or task still opens it.",
+      "example": "briefing,tours"
+    },
+    "news": {
+      "type": "string",
+      "values": [
+        "0"
+      ],
+      "description": "0 removes What's new from the side panel, and its setting. Nothing is saved in the browser.",
+      "example": "0"
+    },
     "via": {
       "type": "string",
       "pattern": "^[a-z0-9-]{1,32}$",

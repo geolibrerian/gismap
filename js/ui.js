@@ -1,7 +1,7 @@
 import { openWorkingDialog, saveWorkingFile } from "./data/working-panel.js?v=0.114.0-analysis-units";
 import { GisMapError } from "./gismap-errors.js?v=0.54.0-print";
 import { MAX_PANEL_TRANSPARENCY, createPanelGlass, normalizePanelTransparency } from "./panel-glass.js?v=0.119.0-still-map";
-import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.124.0-main-screen";
+import { initializeFieldworkWorkspace } from "./fieldwork-workspace.js?v=0.125.0-embed-options";
 import { timelinePdfFrames, expandTimelinePdfSlides, parseTimelineFrameSelection } from "./briefing-timeline-pdf.js?v=0.1.0";
 import { DOCKABLE_PANELS, panelName, panelToggleText } from "./panel-names.js?v=0.124.0-main-screen";
 import { optionName } from "./map-option-names.js?v=0.124.0-main-screen";
@@ -16,7 +16,8 @@ import { refreshNoteRelationships } from "./note-relationships-ui.js?v=0.1.0";
 import { googleMapsLinkForChapter } from "./google-maps-link.js?v=0.53.0";
 import { POPULAR_SERVICES } from "./catalog.js?v=0.122.0-movement";
 import { EXAMPLE_PROJECTS } from "./example-projects.js?v=0.103.7-christmas";
-import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.124.0-main-screen";
+import { modeOffered } from "./embed-options.js?v=0.125.0-embed-options";
+import { createSidePanelNews, newsAvailable, opensFromLink } from "./side-panel-news.js?v=0.125.0-embed-options";
 import { plainText } from "./layer-insight.js?v=0.50.1";
 import { detectCoordinateColumns, googleSheetCsvUrl, isSpreadsheetName, readSpreadsheet, rowsToGeoJson } from "./spreadsheet-import.js?v=0.65.8-made-with";
 import { actionMenuMarkup, bindActionMenus, moveItem } from "./action-menu.js?v=0.106.4-insight";
@@ -29,7 +30,7 @@ import { createShareUrl, parseShareParameters } from "./share.js?v=0.121.0-skin-
 import { mapSpecFromShareParameters } from "./map-spec.js?v=0.124.0-main-screen";
 import { createShareLink, hasDataFilter, readBriefingFile } from "./map-share.js?v=0.124.0-main-screen";
 import { createEmbedIframe, createEmbedUrl } from "./embed-share.js?v=0.65.0-paths";
-import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.124.0-main-screen";
+import { briefingLayerRef, findBriefingLayer } from "./briefing-api.js?v=0.125.0-embed-options";
 import { createEmbeddedTourUrl } from "./tour-share.js?v=0.54.0-unified4";
 import { bindTourGuide, tourGuideMarkup } from "./tour-guide.js?v=0.124.0-main-screen";
 import { renderMarkdown } from "./markdown.js?v=0.18.2";
@@ -53,7 +54,7 @@ import { dockIcon } from "./dock-icons.js?v=0.24.0";
 import { serviceNameFromUrl } from "./service-name.js?v=0.26.0";
 import { layerScaleNote } from "./layer-scale-note.js?v=0.124.0-main-screen";
 import { decodeQrFromImage, describeGisMapLink, gisMapLinkFrom, openGisMapLink } from "./qr-import.js?v=0.98.10-readout-position";
-import { BriefingSlides, addIncludedText } from "./briefing-slides.js?v=0.124.0-main-screen";
+import { BriefingSlides, addIncludedText } from "./briefing-slides.js?v=0.125.0-embed-options";
 import { briefingLabel } from "./briefing-text.js?v=0.124.0-main-screen";
 import { addSlide, createSlide, isRoutineField, matchesFilter, normalizeBriefing, normalizeFilter } from "./briefing-document.js?v=0.124.0-main-screen";
 import { conditionComplete, conditionLabel, conditionToFilter } from "./briefing-conditions.js?v=0.124.0-main-screen";
@@ -388,7 +389,7 @@ export class UIController {
       action: action => this.#handleAction(action),
       showSidebar: open => this.#setSidebarCollapsed(!open),
       setPanelVisibility: (id, visible, save = true) => this.#setOptionalPanelVisibility(id, visible, save),
-      classic: () => this.#readDisplaySettings().classicLayout,
+      classic: () => this.#readDisplaySettings().classicLayout && modeOffered("classic"),
       // Light/dark flips the current skin; it never swaps the skin for the house look.
       theme: () => {
         const current = this.#readDisplaySettings();
@@ -470,7 +471,8 @@ export class UIController {
       const key = suggestionKey(this.projectManager.current.id, context.rule, config);
       const suppressed = featureSelected || workflow !== "explore";
       const dismissed = preferences.has(key);
-      host.hidden = suppressed || !context.layer || !document.querySelector("#welcome-panel")?.hidden || !context.actions.length;
+      const actionIds = context.actions.filter((id) => { const mode = { "create-briefing": "briefing", "create-tour": "tours" }[id]; return !mode || modeOffered(mode); });
+      host.hidden = suppressed || !context.layer || !document.querySelector("#welcome-panel")?.hidden || !actionIds.length;
       if (new URLSearchParams(location.search).has("contextDebug")) {
         globalThis.gisMapContextDebug = { rule: context.rule, workflow, viewport: this.mobileMedia.matches ? "mobile" : "desktop", engine: this.mapController.getEngineId(), activeLayerId: layer?.uid || null, layerCount: layers.length, selection: state.selection, layout: this.fieldworkWorkspace?.layout() || null, profile: context.profile, actions: context.actions, suppressedActions: context.suppressed, dismissed, surfaceSuppressed: suppressed };
       }
@@ -517,12 +519,12 @@ export class UIController {
         });
         return button;
       };
-      context.actions.slice(0, 3).forEach((id) => actions.append(makeButton(id)));
-      if (context.actions.length > 3) {
+      actionIds.slice(0, 3).forEach((id) => actions.append(makeButton(id)));
+      if (actionIds.length > 3) {
         const more = document.createElement("details");
         more.className = "context-workspace__more";
         const summary = document.createElement("summary"); summary.textContent = "More";
-        more.append(summary, ...context.actions.slice(3).map(makeButton));
+        more.append(summary, ...actionIds.slice(3).map(makeButton));
         actions.append(more);
       }
       host.append(header, actions);
@@ -3642,7 +3644,10 @@ export class UIController {
         localStorage.setItem(DISPLAY_SETTINGS_KEY, JSON.stringify(settings));
         this.#applyDisplaySettings(settings);
       },
-      setMode: (mode) => document.querySelector(`[data-mobile-workflow="${mode}"]`)?.click(),
+      setMode: (mode) => {
+        if (mode !== "map" && !modeOffered(mode)) throw Object.assign(new Error(`The mode “${mode}” is turned off on this page.`), { hint: "Stay on the map, or use another mode." });
+        document.querySelector(`[data-mobile-workflow="${mode}"]`)?.click();
+      },
       setSkin: (skin) => this.applySkinChoice(skin),
       createInstantDashboard: async ({ layer: layerInfo, title, skin, basemap, chartTheme = "auto" }) => {
         const layer = this.mapController.getLayer(layerInfo.id);
@@ -4470,7 +4475,7 @@ export class UIController {
     const resolvedTheme = settings.appearance === "system" ? (prefersDark ? "dark" : "light") : settings.appearance;
     document.documentElement.dataset.theme = resolvedTheme;
     // Classic mode restores the pre-Fieldwork layout and house palette (css/fieldwork.css keys off data-layout).
-    document.documentElement.dataset.layout = settings.classicLayout ? "classic" : "studio";
+    document.documentElement.dataset.layout = settings.classicLayout && modeOffered("classic") ? "classic" : "studio";
     document.querySelectorAll("[data-classic-mode]").forEach((button) => button.setAttribute("aria-pressed", String(Boolean(settings.classicLayout))));
     // Appearance is the house skin's light/dark; applyInterfaceSkin resolves the active skin's own rendering.
     const skin = document.documentElement.dataset.skin || this.projectManager?.current?.presentation?.skin;

@@ -16,7 +16,8 @@ import { IdentifyController } from "./identify.js?v=0.55.0-intel-zoom";
 import { AttributeTableController } from "./attribute-table.js?v=0.124.0-main-screen";
 import { AIController } from "./ai.js?v=0.121.0-skin-name";
 import { ToolManager } from "./tool-manager.js?v=0.37.0";
-import { UIController } from "./ui.js?v=0.124.0-main-screen";
+import { applyEmbedOptions, modeOffered } from "./embed-options.js?v=0.125.0-embed-options";
+import { UIController } from "./ui.js?v=0.125.0-embed-options";
 import { ExportController } from "./export/export-controller.js?v=0.105.0-select";
 import { SHARE_BASEMAPS, parseShareParameters } from "./share.js?v=0.121.0-skin-name";
 import { readShareLocation } from "./map-share.js?v=0.124.0-main-screen";
@@ -28,7 +29,7 @@ import { ApplicationRuntime } from "./application-runtime.js?v=0.122.0-movement"
 import { PanelManager } from "./panel-manager.js?v=0.18.2";
 import { MobilePanelManager } from "./mobile-panel-manager.js?v=0.18.2";
 import { MobileWorkflowRouter } from "./mobile-workflow-router.js?v=0.121.0-skin-name";
-import { createClientApi } from "./briefing-api.js?v=0.124.0-main-screen";
+import { createClientApi } from "./briefing-api.js?v=0.125.0-embed-options";
 import { createPrintApi, hasWebgl, registerPrintTools, webglIssue } from "./print-api.js?v=0.104.0-memory";
 import { MAP_TEMPLATES } from "./map-templates.js?v=0.103.7-christmas";
 import { readProjectFromPng } from "./smart-image.js?v=0.121.0-skin-name";
@@ -90,6 +91,8 @@ function validPrivatePreview(data) {
 async function start() {
   const allowHttp = location.hostname === "localhost" || location.hostname === "127.0.0.1";
   const launchParams = new URLSearchParams(location.search);
+  // ?news= and ?modes=: what the page around this one wants offered. They work with or without embed=1.
+  applyEmbedOptions();
   const sharedEmbed = launchParams.get("embed") === "1";
   const siPreviewEmbed = sharedEmbed && launchParams.get("embedKind") === "si-preview";
   const siConsoleEmbed = sharedEmbed && launchParams.get("embedKind") === "si-console";
@@ -571,7 +574,7 @@ async function start() {
     uiController.openingLink = false;
   }
 
-  const requestedWorkflow = sharedState || returned ? null : launchParams.get("workflow");
+  const requestedWorkflow = sharedState || returned || !modeOffered(launchParams.get("workflow")) ? null : launchParams.get("workflow");
   const sharedBriefingIds = launchParams.get("briefing");
   if (requestedWorkflow === "briefing" && sharedBriefingIds && !/^https?:/i.test(sharedBriefingIds)) {
     const layer = mapController.getLayers().find((item) => item.queryable);

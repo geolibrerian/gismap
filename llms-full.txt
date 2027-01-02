@@ -480,6 +480,9 @@ Query (after ?):
 - `tutorial`: With briefingExample=historical-quakes, begin its step-by-step walkthrough after the finished briefing loads. Values: 1. Example: `1`.
 - `spec`: HTTPS URL of a CORS-enabled map-v1 JSON file. Example: `https://example.org/corn.map.json`.
 - `briefing`: HTTPS URL of a briefing file (briefing-v1 document, project or the app's briefing file). Example: `https://example.org/corn.briefing.json`.
+- `workflow`: Open in this mode instead of on the plain map. With modes, it must be one of those (tasks belongs to notes). Values: briefing, tours, tasks. Example: `briefing`.
+- `modes`: For a page that embeds the whole app: offer only these modes, comma-separated. notes covers field tasks, field notes and map notes; field is the separate Field collection page; none leaves only the map. Without it, all are offered. It hides controls and is not access control; a link that carries a briefing, tour or task still opens it. Values: briefing, tours, cinematic, notes, field, classic, none. Example: `briefing,tours`.
+- `news`: 0 removes What's new from the side panel, and its setting. Nothing is saved in the browser. Values: 0. Example: `0`.
 - `via`: Optional name of the agent or tool that wrote the link, for aggregate counts only. Never personal data. Example: `claude`.
 
 Fragment (after #):
