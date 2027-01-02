@@ -179,7 +179,7 @@ GISMap Online stores nothing on a server: a map lives in its link. GISMap SI (ht
 - The one agent workflow today is the experimental [si-publishing](https://gismap.online/agent-recipes/si-publishing/) recipe.
 
 ## Who makes it
-GISMap Online was created by Silas Toms, published author of Python for ArcGIS Pro and experienced GIS software developer. More: [Silas Toms](https://gismap.online/discover/about/silas-toms/)
+GISMap Online was created by Silas Toms, published author of Python for ArcGIS Pro and experienced GIS software developer. More: [About GISMap Online](https://gismap.online/discover/about/) (what it is, cost, license, where data is kept, common questions) · [Silas Toms](https://gismap.online/discover/about/silas-toms/)
 
 ## Optional
 - [Full documentation in one file](https://gismap.online/llms-full.txt)

@@ -44,7 +44,7 @@
     "lastmod": "2027-01-02"
   },
   "/discover/about/": {
-    "hash": "1bbf34bf1685a206",
+    "hash": "d867c092e7536334",
     "lastmod": "2027-01-02"
   },
   "/discover/about/silas-toms/": {
@@ -396,7 +396,7 @@
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/acerca-de/": {
-    "hash": "eeefc9fcf2018d74",
+    "hash": "cf3cd1efa490fc11",
     "lastmod": "2027-01-02"
   },
   "/es/descubrir/acerca-de/silas-toms/": {
@@ -500,7 +500,7 @@
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/sobre/": {
-    "hash": "1d345c3bb57049e3",
+    "hash": "4435882deee90e84",
     "lastmod": "2027-01-02"
   },
   "/pt-br/descobrir/sobre/silas-toms/": {
@@ -604,7 +604,7 @@
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/a-propos/": {
-    "hash": "5ffdbc610c1a5c47",
+    "hash": "26b410cf521407d2",
     "lastmod": "2027-01-02"
   },
   "/fr/decouvrir/a-propos/silas-toms/": {
@@ -748,11 +748,11 @@
     "lastmod": "2026-12-21"
   },
   "/llms.txt": {
-    "hash": "66f3438d6fc12927",
-    "lastmod": "2026-12-30"
+    "hash": "a06bf490d9f97316",
+    "lastmod": "2027-01-02"
   },
   "/llms-full.txt": {
-    "hash": "108feaf64fb16ab8",
+    "hash": "ca703ef6992dcc68",
     "lastmod": "2027-01-02"
   },
   "/api/catalog.json": {

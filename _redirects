@@ -6,6 +6,10 @@
 # The address the "Made with" credit on embeds links to.
 /ai /discover/ai/ 302
 /ai/ /discover/ai/ 302
+# The address people and AI assistants guess for the About page.
+/about /discover/about/ 301
+/about/ /discover/about/ 301
+/about.html /discover/about/ 301
 # The Discover examples merged into /examples/ (3D strata keeps its address).
 /discover/examples /examples/ 301
 /discover/examples/ /examples/ 301

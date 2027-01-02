@@ -2,11 +2,12 @@ import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { discoverAlternates, discoverVersions } from "./discover-pages.mjs";
-import { relativizeHtml } from "./relative-links.mjs";
+import { relativizeHtml, rootLinksHtml } from "./relative-links.mjs";
 import { siteFooter, siteHeader, stylesheetLink } from "./site-chrome.mjs";
 
 // Stamps the shared header, footer and stylesheet (scripts/site-chrome.mjs,
-// css/content.css) into the hand-written pages, so they match the generated ones.
+// css/content.css) into the hand-written pages, and writes their links as
+// scripts/relative-links.mjs does, so they match the generated ones.
 // Discover pages also get their language switch and hreflang links.
 // Run it after changing either, and before scripts/build-examples.mjs, which
 // makes the translated Discover pages from these. With --check, fails instead when a page is out of date.
@@ -44,7 +45,8 @@ export function applySiteChrome(file, html, css) {
   }
   // The skip link lands on the main content.
   if (!/<main[^>]*\bid="content"/.test(page)) page = page.replace(/<main(?=[\s>])/, '<main id="content"');
-  return page;
+  // The page's own links are written the way generated pages write theirs.
+  return relativizeHtml(file, rootLinksHtml(file, page));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -59,6 +61,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (check) stale.push(file);
     else await writeFile(target, updated, "utf8");
   }
-  if (stale.length) throw new Error(`Site header or footer out of date (run node scripts/apply-site-chrome.mjs): ${stale.join(", ")}`);
+  if (stale.length) throw new Error(`Site header, footer or link style out of date (run node scripts/apply-site-chrome.mjs): ${stale.join(", ")}`);
   console.log(`${check ? "Verified" : "Updated"} ${HAND_WRITTEN_PAGES.length} hand-written pages.`);
 }

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { relativeLink, relativizeHtml, rootLinksHtml } from "../scripts/relative-links.mjs";
 
@@ -43,7 +44,30 @@ test("root links convert to page-relative links and back", () => {
   assert.equal(relativeLink("index.html", "/examples/"), "./examples/");
   assert.equal(relativeLink("discover/examples/index.html", "/"), "../../");
   assert.equal(relativeLink("discover/examples/index.html", "/?example=a&amp;b=1#x"), "../../?example=a&amp;b=1#x");
-  assert.equal(relativeLink("discover/index.html", "/discover/discovery.css"), "./discovery.css");
+  assert.equal(relativeLink("discover/index.html", "/discover/discovery.css"), "../discover/discovery.css");
+  assert.equal(relativeLink("discover/about/index.html", "/discover/get-involved/"), "../../discover/get-involved/");
   const html = '<a href="/">h</a><a href="/examples/ai/">a</a><img src="/assets/x.png"><a href="https://gismap.online/x">abs</a><a href="//cdn.example/x">cdn</a>';
   for (const page of ["index.html", "examples/index.html", "discover/examples/index.html"]) assert.equal(rootLinksHtml(page, relativizeHtml(page, html)), html, page);
+});
+
+// The site's AI search index (/.well-known/search) reads a page's links as if the page
+// were at the top of the site, so "./learn/" on /discover/ came out as /learn/, a 404.
+// scripts/relative-links.mjs writes links that lead to the same place from both.
+test("every public page's links lead to the same place from the top of the site", async () => {
+  const site = "https://gismap.online/";
+  const pages = [...(await read("sitemap.xml")).matchAll(/<loc>([^<]+\/)<\/loc>/g)].map(([, url]) => url);
+  assert.ok(pages.length > 100);
+  const problems = [];
+  let checked = 0;
+  for (const url of pages) {
+    const body = (await read(`${new URL(url).pathname.slice(1)}index.html`)).split(/<body[^>]*>/)[1].replace(/<script[\s\S]*?<\/script>/g, "");
+    for (const [, , link] of body.matchAll(/\s(?:href|src|action|poster)\s*=\s*(["'])((?![a-z][\w+.-]*:|\/\/|#)(?:(?!\1)[^\n])*)\1/gi)) {
+      checked += 1;
+      const { pathname } = new URL(link, url);
+      if (pathname !== new URL(link, site).pathname) problems.push(`${url}: ${link}`);
+      if (!existsSync(new URL(`.${pathname}${pathname.endsWith("/") ? "index.html" : ""}`, root))) problems.push(`${url}: ${link} does not exist`);
+    }
+  }
+  assert.ok(checked > 2000, `only ${checked} links were checked`);
+  assert.deepEqual(problems, []);
 });
