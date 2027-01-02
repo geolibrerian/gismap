@@ -102,7 +102,8 @@ for (const lang of TRANSLATIONS) {
       assert.deepEqual(ids(html), ids(await page(paths.en)), paths[lang]);
       for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(json);
     }
-    assert.match(header(await page(DISCOVER_PATHS[0][lang])), new RegExp(`href="${DISCOVER_PATHS[0][lang]}" aria-current="page"`));
+    const news = DISCOVER_PATHS.find(({ en }) => en === "/discover/news/")[lang];
+    assert.match(header(await page(news)), new RegExp(`href="${news}" aria-current="page">${ui.news}<`));
     assert.ok(header(await page(ui.hubPath)).includes(`href="${DISCOVER_PATHS[0][lang]}"`), "the translated guides lead to these pages");
   });
 

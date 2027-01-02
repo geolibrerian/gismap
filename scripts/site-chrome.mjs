@@ -46,17 +46,24 @@ function languageSwitch(versions, ui) {
   return `<details class="site-language"><summary aria-label="${label}: ${esc(name)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>${esc(name)}</summary><nav aria-label="${label}">${links}</nav></details>${OPEN_IN_LANGUAGE}`;
 }
 
+const NEWS = "/discover/news/";
+const newsLink = (ui) => (ui ? [DISCOVER_PATHS.find(({ en }) => en === NEWS)[ui.lang], ui.news] : [NEWS, "News"]);
+
 /**
  * The skip link and header. `ui` (translated pages) supplies translated nav,
  * labels and the home link; `path` is then still the English page's for Discover.
  * `versions` adds the language switch.
  */
 export function siteHeader(path, ui = null, versions = []) {
-  const nav = ui ? ui.nav : SITE_NAV;
+  const everywhere = ui ? ui.nav : SITE_NAV;
   const home = ui ? ui.nav[0][0] : "/";
   const section = currentSection(path);
   const current = ui && section === "/guides/" ? ui.hubPath : ui ? DISCOVER_PATHS.find(({ en }) => en === section)?.[ui.lang] ?? section : section;
-  const links = nav.map(([href, label]) => `<a href="${href}"${href === current ? ' aria-current="page"' : ""}>${esc(label)}</a>`).join("");
+  // Inside Discover, the link to Discover gives its place to News.
+  const discover = section === "/discover/";
+  const nav = discover ? everywhere.map((link) => (link[0] === current ? newsLink(ui) : link)) : everywhere;
+  const here = discover ? path === NEWS && newsLink(ui)[0] : current;
+  const links = nav.map(([href, label]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ""}>${esc(label)}</a>`).join("");
   return `<a class="skip" href="#content">${ui ? ui.skip : "Skip to content"}</a><header class="site-header"><div class="site-header__inner"><a class="brand" href="${home}"><img src="/assets/gis-map-online-mark-v2.png" alt="" width="34" height="34"><span>GISMap<small>ONLINE</small></span></a><nav class="site-nav" aria-label="${ui ? ui.navLabel : "Main navigation"}">${links}</nav>${languageSwitch(versions, ui)}</div></header>`;
 }
 

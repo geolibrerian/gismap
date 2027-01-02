@@ -15,6 +15,7 @@ export const FR_UI = Object.freeze({
   lang: "fr",
   hubPath: "/fr/",
   nav: [["/?lang=fr", "Ouvrir la carte"], ["/examples/", "Exemples"], ["/fr/decouvrir/apprendre/", "Tutoriels"], ["/fr/decouvrir/ia/", "IA"], ["/fr/", "Guides"], ["/fr/decouvrir/", "Découvrir"], ["/fr/decouvrir/a-propos/", "À propos"]],
+  news: "Nouveautés",
   navLabel: "Navigation principale",
   languageLabel: "Langue",
   skip: "Aller au contenu",
