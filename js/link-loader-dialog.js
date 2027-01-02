@@ -3,6 +3,7 @@
 // it looks like and why, and the add button hands it to the loader GISMap
 // already has for that type. "Open as" overrides the guess.
 
+import { t } from "./i18n/index.js?v=0.124.0-main-screen";
 import { LINK_TYPES, detectLink, linkTypeOptions } from "./data-link-detect.js?v=0.116.0-autosave";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
@@ -173,7 +174,7 @@ export function openLinkLoader(ui, loaders, { prefill = "", fetchImpl = globalTh
           sourceLayer: info.sourceLayer ? $("#link-loader-source").value.trim() || undefined : undefined,
         });
         // null means another dialog took over (such as choosing a FeatureServer's layers).
-        if (layer) { if (alive()) ui.dialog.close(); ui.toast(`${layer.title} added.`); await loaders.afterAdd?.(layer); }
+        if (layer) { if (alive()) ui.dialog.close(); ui.toast(t("shell:layer.added", { defaultValue: "{{name}} added.", name: layer.title })); await loaders.afterAdd?.(layer); }
         return;
       }
       if (info.loader === "geoparquet") { await loaders.addGeoParquet(url, title); return; }

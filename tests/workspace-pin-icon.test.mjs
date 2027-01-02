@@ -9,7 +9,7 @@ test('workspace pins use an accessible icon with a distinct pressed state', asyn
   ]);
   assert.match(workspace, /workspace-pin__head/);
   assert.match(workspace, /aria-pressed', String\(pinned\)/);
-  assert.match(workspace, /aria-label', `\$\{pinned \? 'Unpin' : 'Pin'\} \$\{label\}`/);
+  assert.match(workspace, /button\.title = button\.ariaLabel = pinned\s+\? t\("shell:panel\.unpin"[^\n]+\s+: t\("shell:panel\.pin"/);
   assert.doesNotMatch(workspace, /button\.textContent = pinned/);
   assert.match(css, /workspace-pin\[aria-pressed="true"\] \.workspace-pin__head\s*\{\s*fill:currentColor/);
 });

@@ -26,6 +26,7 @@ import { applyBasemapTheme, withBuildings3d } from "./basemap-theme.js?v=0.52.0"
 import { compileWhere } from "./where.js?v=0.40.0-timeline";
 import { arcgisMetadata } from "../../source-inspector.js?v=0.121.0-skin-name";
 import { OpenGeocoder } from "./geocoder.js?v=0.47.0";
+import { setLabel } from "../../i18n/index.js?v=0.124.0-main-screen";
 import { MARKER_SYMBOLS, chooseStyleField, compileRenderer, markerSymbolName, resolveRendererSpec, suggestRenderers, validateRendererSpec } from "../../renderer-spec.js?v=0.122.0-movement";
 import { rendererToPaint, rendererValue } from "./arcgis-renderer.js?v=0.122.0-movement";
 import { legendForLayer } from "./legend.js?v=0.122.0-movement";
@@ -194,6 +195,14 @@ function layerHandle(record) {
 const NO_PADDING = Object.freeze({ top: 0, right: 0, bottom: 0, left: 0 });
 const allSides = (padding) => (typeof padding === "number" ? { top: padding, right: padding, bottom: padding, left: padding } : Object.fromEntries(Object.keys(NO_PADDING).map((side) => [side, padding?.[side] || 0])));
 
+// MapLibre names its own controls in English; tagged, they follow the interface language.
+function nameControls(container) {
+  const canvas = container?.querySelector?.(".maplibregl-canvas");
+  const credits = container?.querySelector?.(".maplibregl-ctrl-attrib-button");
+  if (canvas) setLabel("shell:nav.mapCanvas", { defaultValue: "Map" }, canvas, "aria-label");
+  if (credits) setLabel("shell:nav.credits", { defaultValue: "Toggle attribution" }, credits, "aria-label", "title");
+}
+
 export class MaplibreEngine {
   #records = new Map();
   // Each asynchronous effect build receives a revision. Clearing or replacing
@@ -286,6 +295,7 @@ export class MaplibreEngine {
     await this.#loaded;
     await this.#applyGround();
     this.#bindEvents();
+    nameControls(this.map.getContainer?.());
     this.events.publish("map:ready", { engine: this.id, zoom: this.#gisZoom() });
     // The credits open in full. A phone has no room to keep them so: like MapLibre does when the map is
     // dragged, they fold into their "i" button, which opens them again.

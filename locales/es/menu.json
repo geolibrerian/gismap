@@ -12,8 +12,8 @@
     "shareExport": "Compartir y exportar…",
     "shareMapLinkQr": "Compartir enlace y QR del mapa…",
     "mapPdf": "PDF del mapa…",
-    "exportTour": "Exportar visita guiada (.gisatlas)",
-    "importProject": "Importar proyecto, visita o Smart Image",
+    "exportTour": "Exportar recorrido guiado (.gisatlas)",
+    "importProject": "Importar proyecto, recorrido o Smart Image",
     "openImage": "Abrir desde una foto o un código QR…",
     "about": "Acerca de"
   },
@@ -48,7 +48,7 @@
   "modes": {
     "interfaceSkin": "Apariencia de la interfaz…",
     "briefingMode": "Modo informe",
-    "toursMode": "Modo visitas",
+    "toursMode": "Modo recorridos",
     "cinematicMode": "Modo cinemático",
     "cinematicGuide": "Guía cinemática: crea una animación",
     "fieldTasks": "Tareas de campo",

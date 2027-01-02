@@ -8,6 +8,11 @@ import { flatten } from "../js/i18n/trust.js";
 import { availableLocales, browserLocale, chooseLocale, formatLocale, parseKey, saveLocale, setInterfaceLanguage, t, INTERFACE_LANGUAGE_KEY } from "../js/i18n/index.js";
 import { BRIEFING_LABELS } from "../js/briefing-text.js";
 import { STORIES, UPDATES } from "../js/side-panel-news.js";
+import { BASEMAPS } from "../js/basemap-catalog.js";
+import { MAPLIBRE_GROUNDS } from "../js/engines/maplibre/terrain.js";
+import { optionName } from "../js/map-option-names.js";
+import { panelToggleText } from "../js/panel-names.js";
+import { TOUR_STEPS } from "../js/tour-guide.js";
 import { checkLocale, checkString, extractTaggedStrings, loadGlossary, localeDirs, namespacesOf, placeholders, protectedTermsIn } from "../scripts/locale-tools.mjs";
 
 const catalog = (ns) => flatten(JSON.parse(readFileSync(`locales/en/${ns}.json`, "utf8")));
@@ -18,6 +23,7 @@ const tagged = sources.map((file) => ({ file, ...extractTaggedStrings(readFileSy
 // Text kept in lists of data instead of beside its key: [spec, English].
 const listed = [
   ...BRIEFING_LABELS.map(([key, english]) => [`briefing:${key}`, english]),
+  ...TOUR_STEPS.map((step, index) => [`shell:guide.step${index + 1}`, step]),
   ...STORIES.flatMap((story) => ["kicker", "title", "text", "label"].map((field) => [`news:stories.${story.id}.${field}`, story[field]])),
   ...UPDATES.flatMap((update) => ["title", "text"].map((field) => [`news:updates.${update.id}.${field}`, update[field]])),
 ];
@@ -37,7 +43,7 @@ test("every English string paired with a key, in index.html and js/, is its cata
   const mismatches = pairs.filter((pair) => englishFor(pair.spec, pair.options) !== pair.english)
     .map((pair) => `${pair.file} ${pair.spec}: page has ${JSON.stringify(pair.english)}, catalog has ${JSON.stringify(englishFor(pair.spec, pair.options))}`);
   assert.deepEqual(mismatches, []);
-  assert.deepEqual(listed.filter(([spec, english]) => englishFor(spec) !== english), [], "Briefing labels and News entries match their catalogs");
+  assert.deepEqual(listed.filter(([spec, english]) => englishFor(spec) !== english), [], "Briefing labels, tour steps and News entries match their catalogs");
 });
 
 test("every key the interface uses is in the English catalog, and every catalog entry is used", () => {
@@ -191,4 +197,42 @@ test("saved maps and Briefing text built in code follow the language", async () 
     assert.match(conditionLabel({ field: "depth", op: "between", value: 1, value2: 5 }, "number", "Depth", operatorText), between);
   }
   await shared.setInterfaceLanguage("en", { root: null });
+});
+
+// Text on the main screen that needs no translation, or is filled in by code before it is seen.
+const SAME_IN_EVERY_LANGUAGE = new Set(["GISMap Online", "Google Maps ↗", "ArcGIS", "3D"]);
+const FILLED_IN_BY_CODE = ["data-sidebar-panel-toggle", "data-panel-top-nav", "data-brand-", "data-camera-dimension", 'id="atlas-chapter-position"', 'id="atlas-chapter-title"', 'id="table-title"', 'id="table-page"', 'id="dialog-', "<option"];
+
+test("no label on the main screen is left without a translation key", () => {
+  const page = readFileSync("index.html", "utf8");
+  const shell = page.slice(page.indexOf('<div id="app"'), page.indexOf('id="agent-docs-title"')).replace(/<!--[\s\S]*?-->/g, "");
+  const byCode = (tag) => FILLED_IN_BY_CODE.some((mark) => tag.includes(mark));
+  const missing = [];
+  for (const [tag] of shell.matchAll(/<\w+\b[^<>]*>/g)) {
+    if (byCode(tag)) continue;
+    for (const [, name, text] of tag.matchAll(/\s(aria-label|title|placeholder)="([^"]*[A-Za-z]{2}[^"]*)"/g)) {
+      if (!tag.includes(`data-i18n-${name}=`) && !SAME_IN_EVERY_LANGUAGE.has(text)) missing.push(`${name}: ${text}`);
+    }
+  }
+  for (const [, name, attributes, text] of shell.matchAll(/<(\w+)\b([^<>]*)>\s*([^<>]*[A-Za-z]{2}[^<>]*?)\s*(?=<)/g)) {
+    const tag = `<${name}${attributes}>`;
+    if (!tag.includes("data-i18n=") && !byCode(tag) && !SAME_IN_EVERY_LANGUAGE.has(text)) missing.push(`text: ${text}`);
+  }
+  assert.deepEqual(missing, []);
+});
+
+test("the side panels, map names and tour steps have their names in every language", async () => {
+  await setInterfaceLanguage("en");
+  const labels = ["Hide Layers panel", "Add Notes & Tasks panel"];
+  assert.deepEqual([panelToggleText("layers-panel", true), panelToggleText("observations-panel", false)], labels);
+  for (const locale of availableLocales().filter((code) => code !== "en")) {
+    const shell = JSON.parse(readFileSync(`locales/${locale}/shell.json`, "utf8"));
+    const chapter = Object.values({ ...shell.tour, ...shell.chapter });
+    // The steps name buttons, so each name must be what the button says.
+    for (let step = 1; step <= TOUR_STEPS.length; step += 1) {
+      for (const [, name] of shell.guide[`step${step}`].matchAll(/\*\*(.+?)\*\*/g)) assert.ok(chapter.includes(name), `${locale} step ${step}: ${name}`);
+    }
+  }
+  for (const { label, group } of BASEMAPS) for (const name of [label, group]) assert.equal(optionName(name), name, "English is unchanged");
+  for (const { label } of MAPLIBRE_GROUNDS) assert.ok(readFileSync("js/map-option-names.js", "utf8").includes(`'${label}'`), label);
 });

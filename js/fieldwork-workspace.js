@@ -1,3 +1,6 @@
+import { setLabel, t } from './i18n/index.js?v=0.124.0-main-screen';
+import { optionName } from './map-option-names.js?v=0.124.0-main-screen';
+import { panelName, panelToggleText } from './panel-names.js?v=0.124.0-main-screen';
 import { basemapsForEngine, basemapEntry } from './basemap-catalog.js?v=0.121.0-skin-name';
 import { createWorkspacePreferences } from './workspace-preferences.js?v=2';
 
@@ -38,7 +41,7 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
   const homes = [brand, menu, search].map(node => { const marker = document.createComment('fieldwork control home'); node.before(marker); return { node, marker }; });
   const header = document.createElement('header');
   header.className = 'studio-header';
-  header.setAttribute('aria-label', 'GISMap Online workspace');
+  setLabel("shell:panel.workspace", { defaultValue: "GISMap Online workspace" }, header, "aria-label");
   header.innerHTML = '<div class="studio-header__search"></div><button type="button" class="studio-header__project" title="Project details and export" data-i18n-title="workspace:project.details"></button><button type="button" class="studio-theme" title="Switch to Observatory" aria-label="Switch to Observatory">' + workspaceIcon('moon') + '</button><button type="button" class="studio-share button--primary" data-i18n="workspace:header.share">Share</button>';
   const rail = document.createElement('nav');
   rail.className = 'workspace-rail';
@@ -67,7 +70,7 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
   basemapSelect.addEventListener('change', () => Promise.resolve(ui.mapController.setBasemap(basemapSelect.value)).catch(error => ui.error(error.message)));
   // The engine can change under the open page; the list is always the drawing engine's own.
   let basemapEngine = null;
-  const syncBasemap = () => { const engine = ui.mapController.getEngineId(); if (engine !== basemapEngine) { basemapEngine = engine; basemapSelect.replaceChildren(...basemapsForEngine(engine).map(item => { const option = new Option(item.label, item.id); if (item.id === 'skin') option.dataset.i18n = 'menu:map.matchSkin'; return option; })); } const id = ui.mapController.getBasemapId(); const entry = basemapEntry(id); basemapSelect.value = [...basemapSelect.options].some(option => option.value === id) ? id : entry?.[ui.mapController.getEngineId()] || ''; };
+  const syncBasemap = () => { const engine = ui.mapController.getEngineId(); if (engine !== basemapEngine) { basemapEngine = engine; basemapSelect.replaceChildren(...basemapsForEngine(engine).map(item => { const option = new Option(optionName(item.label), item.id); if (item.id === 'skin') option.dataset.i18n = 'menu:map.matchSkin'; return option; })); } const id = ui.mapController.getBasemapId(); const entry = basemapEntry(id); basemapSelect.value = [...basemapSelect.options].some(option => option.value === id) ? id : entry?.[ui.mapController.getEngineId()] || ''; };
   syncBasemap();
   ['map:ready','map:basemap-changed'].forEach(event => ui.events.subscribe(event, syncBasemap));
   header.querySelector('.studio-share').addEventListener('click', () => action('share-export'));
@@ -187,10 +190,10 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
     if (active) syncPanelMenu();
     pinButtons.forEach((button, id) => {
       const pinned = layout.pinned.includes(id);
-      const label = sidebar.querySelector(`#${id} > summary > span`)?.textContent || 'panel';
       button.setAttribute('aria-pressed', String(pinned));
-      button.setAttribute('aria-label', `${pinned ? 'Unpin' : 'Pin'} ${label}`);
-      button.title = `${pinned ? 'Unpin' : 'Pin'} ${label}`;
+      button.title = button.ariaLabel = pinned
+        ? t("shell:panel.unpin", { defaultValue: "Unpin {{panel}}", panel: panelName(id) })
+        : t("shell:panel.pin", { defaultValue: "Pin {{panel}}", panel: panelName(id) });
     });
     layoutControls.querySelector('[data-layout-restore]').disabled = !layout.previous;
     ui.events.publish('context:workspace-changed', { workspace: selected, pinnedPanels: layout.pinned });
@@ -222,7 +225,8 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
     const dark = document.documentElement.dataset.theme === 'dark';
     const button = header.querySelector('.studio-theme');
     const house = (document.documentElement.dataset.skin || 'gismap') === 'gismap';
-    button.title = button.ariaLabel = house ? `Switch to ${dark ? 'Fieldwork' : 'Observatory'}` : `Switch to ${dark ? 'light' : 'dark'} mode`;
+    button.title = button.ariaLabel = house ? t("shell:theme.house", { defaultValue: "Switch to {{theme}}", theme: dark ? 'Fieldwork' : 'Observatory' })
+      : dark ? t("shell:theme.light", { defaultValue: "Switch to light mode" }) : t("shell:theme.dark", { defaultValue: "Switch to dark mode" });
     button.setAttribute('aria-pressed', String(dark));
   };
   new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme','data-skin'] });
@@ -247,10 +251,12 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
     if (event.key === 'Escape') document.querySelectorAll('.map-camera-menu[open]').forEach(menu => { menu.open = false; menu.querySelector('summary').focus(); });
   });
   const dimension = document.querySelector('[data-camera-dimension]');
-  const syncDimension = () => { const is3d = (ui.mapController.getViewState()?.tilt || 0) > 5; dimension.textContent = is3d ? '2D' : '3D'; dimension.title = dimension.ariaLabel = `Switch to ${is3d ? '2D' : '3D'} view`; dimension.setAttribute('aria-pressed', String(is3d)); };
+  const syncDimension = () => { const is3d = (ui.mapController.getViewState()?.tilt || 0) > 5; dimension.textContent = is3d ? '2D' : '3D'; dimension.title = dimension.ariaLabel = is3d ? t("shell:nav.to2d", { defaultValue: "Switch to 2D view" }) : t("shell:nav.to3d", { defaultValue: "Switch to 3D view" }); dimension.setAttribute('aria-pressed', String(is3d)); };
   dimension.addEventListener('click', () => ui.mapController.setView({ tilt: (ui.mapController.getViewState()?.tilt || 0) > 5 ? 0 : 55 }, { animate: !matchMedia('(prefers-reduced-motion: reduce)').matches }).catch(error => ui.error(error.message)));
   ['view:stationary','map:ready'].forEach(event => ui.events.subscribe(event, syncDimension));
   syncProject(); syncTheme(); syncWelcome(); sync();
+  // These names are built from the panel, the skin or the view, so they are written again in a new language.
+  globalThis.addEventListener('gismap:interface-language', () => { basemapEngine = null; syncBasemap(); syncTheme(); syncDimension(); syncPanels(); if (!document.body.classList.contains('fieldwork-desktop')) syncPanelMenu(false); });
   // The Modes → Panels controls act on what the side panel shows: a panel from
   // another workspace is pinned here; one from this workspace is hidden in place.
   function panelShown(id) {
@@ -261,14 +267,14 @@ export function initializeFieldworkWorkspace({ ui, action, showSidebar, theme, s
   function syncPanelMenu(active = true) {
     document.querySelectorAll('[data-sidebar-panel-toggle]').forEach(button => {
       const id = button.dataset.sidebarPanelToggle;
-      if (id === 'places-panel') {
-        if (active) { button.dataset.mobileLabel ||= button.textContent; button.textContent = 'Search places'; button.removeAttribute('aria-pressed'); }
-        else if (button.dataset.mobileLabel) { button.textContent = button.dataset.mobileLabel; delete button.dataset.mobileLabel; }
+      if (id === 'places-panel' && active) {
+        button.textContent = t("shell:panel.searchPlaces", { defaultValue: "Search places" });
+        button.removeAttribute('aria-pressed');
         return;
       }
       // Phones use the optional-panel model, so labels follow that flag there.
       const shown = active ? panelShown(id) && !document.body.classList.contains('sidebar-collapsed') : !document.getElementById(id)?.classList.contains('is-sidebar-optional-hidden');
-      button.textContent = button.textContent.replace(/^(Add|Hide|Show) /, shown ? 'Hide ' : 'Add ');
+      button.textContent = panelToggleText(id, shown);
       button.setAttribute('aria-pressed', String(shown));
     });
   }

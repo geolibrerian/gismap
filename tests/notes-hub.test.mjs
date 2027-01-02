@@ -19,6 +19,6 @@ test('hub is hidden by default and participates in the dockable panel system', (
   const ui = readFileSync(new URL('../js/ui.js', import.meta.url), 'utf8');
   assert.match(index, /id="observations-panel" class="panel is-sidebar-optional-hidden"/);
   assert.match(index, /data-sidebar-panel-toggle="observations-panel"/);
-  assert.match(ui, /observations: "Notes & Tasks"/);
+  assert.match(readFileSync(new URL('../js/panel-names.js', import.meta.url), 'utf8'), /observations: "Notes & Tasks"/);
   assert.match(ui, /observationsPanelVisible: saved.observationsPanelVisible === true/);
 });

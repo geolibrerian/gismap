@@ -1,4 +1,5 @@
 import { captureSource, openSource, DATA_LIMITS } from "./data/source-provider.js?v=0.105.0-select";
+import { formatLocale, setLabel, t } from "./i18n/index.js?v=0.124.0-main-screen";
 import { formatAttributeValue } from "./attribute-format.js?v=0.18.2";
 
 const DISPLAY_SETTINGS_KEY = "gismap-online:display:v1";
@@ -29,13 +30,13 @@ export class AttributeTableController {
     const toolbar = document.createElement("div");
     toolbar.className = "table-selection";
     toolbar.setAttribute("role", "group");
-    toolbar.setAttribute("aria-label", "Selected records");
+    setLabel("shell:table.selected", { defaultValue: "Selected records" }, toolbar, "aria-label");
     toolbar.innerHTML = `<span data-selection-count role="status"></span>
-      <button type="button" data-table-select-all title="Select every record this table lists, on all pages">Select all matching</button>
-      <button type="button" data-table-clear-selection data-needs-selection>Clear selection</button>
-      <button type="button" data-table-create-selected data-needs-selection title="Copy the selected records to a new temporary layer">Create layer from selection</button>
-      <button type="button" data-table-save-selected data-needs-selection title="Download the selected records as GeoJSON">Save selected as GeoJSON</button>
-      <button type="button" data-table-create-filtered title="Copy every record this table lists to a new temporary layer">Create layer from all matching</button>`;
+      <button type="button" data-table-select-all title="Select every record this table lists, on all pages" data-i18n-title="shell:table.selectAllHelp" data-i18n="shell:table.selectAll">Select all matching</button>
+      <button type="button" data-table-clear-selection data-needs-selection data-i18n="shell:table.clearSelection">Clear selection</button>
+      <button type="button" data-table-create-selected data-needs-selection title="Copy the selected records to a new temporary layer" data-i18n-title="shell:table.fromSelectionHelp" data-i18n="shell:table.fromSelection">Create layer from selection</button>
+      <button type="button" data-table-save-selected data-needs-selection title="Download the selected records as GeoJSON" data-i18n-title="shell:table.saveSelectionHelp" data-i18n="shell:table.saveSelection">Save selected as GeoJSON</button>
+      <button type="button" data-table-create-filtered title="Copy every record this table lists to a new temporary layer" data-i18n-title="shell:table.fromMatchingHelp" data-i18n="shell:table.fromMatching">Create layer from all matching</button>`;
     document.querySelector("#table-content").before(toolbar);
     this.selectionToolbar = toolbar;
     const selection = this.mapController.selection;
@@ -62,6 +63,11 @@ export class AttributeTableController {
     }
     toolbar.querySelector("[data-table-save-selected]").addEventListener("click", () => this.events.publish("working:save-selection", { uid: this.state.layer?.uid }));
     this.events.subscribe("selection:changed", () => this.#syncSelection());
+    globalThis.addEventListener("gismap:interface-language", () => {
+      if (!this.state.layer) return;
+      this.#showCounts();
+      this.#syncSelection();
+    });
     document.querySelector("#table-close").addEventListener("click", () => this.#cancelAndReset());
     this.dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
@@ -222,12 +228,19 @@ export class AttributeTableController {
     }
     if (operationId !== this.operationId) return;
     this.#render(features, this.state.layer.fields ?? []);
-    const suffix = this.state.search ? ` matching “${this.state.search}”` : "";
-    document.querySelector("#table-summary").textContent =
-      `${total.toLocaleString()} record${total === 1 ? "" : "s"}${suffix} · ${pageSize} per page`;
-    document.querySelector("#table-page").textContent = `Page ${page + 1} of ${totalPages}`;
+    this.#showCounts();
     document.querySelector("#table-prev").disabled = page === 0;
     document.querySelector("#table-next").disabled = page >= totalPages - 1;
+  }
+
+  /** The record count and the page number, in the interface language. */
+  #showCounts() {
+    const { total, page, pageSize, search } = this.state;
+    const records = total.toLocaleString(formatLocale());
+    document.querySelector("#table-summary").textContent = search
+      ? t("shell:table.summaryMatching", { defaultValue: "{{records}} records matching “{{search}}” · {{size}} per page", defaultValue_one: "{{records}} record matching “{{search}}” · {{size}} per page", count: total, records, search, size: pageSize })
+      : t("shell:table.summary", { defaultValue: "{{records}} records · {{size}} per page", defaultValue_one: "{{records}} record · {{size}} per page", count: total, records, size: pageSize });
+    document.querySelector("#table-page").textContent = t("shell:table.page", { defaultValue: "Page {{page}} of {{pages}}", page: page + 1, pages: Math.max(1, Math.ceil(total / pageSize)) });
   }
 
   #render(features, fields) {
@@ -237,15 +250,15 @@ export class AttributeTableController {
     const fieldsByName = new Map(fields.map((field) => [field.name, field]));
     const keys = [...new Set(features.flatMap((feature) => Object.keys(feature.attributes ?? {})))];
     if (!features.length) {
-      container.innerHTML = '<div class="empty-state">No matching records returned.</div>';
+      container.innerHTML = '<div class="empty-state" data-i18n="shell:table.none">No matching records returned.</div>';
       this.#syncSelection();
       return;
     }
     const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
     })[char]);
-    container.innerHTML = `<table><thead><tr><th class="table-check"><input type="checkbox" data-select-page aria-label="Select the records on this page" title="Select the records on this page" /></th>${keys.map((key) => `<th>${escape(aliases.get(key) || key)}</th>`).join("")}</tr></thead><tbody>${features
-      .map((feature, index) => `<tr data-feature-index="${index}" tabindex="0" title="Zoom to this feature"><td class="table-check"><input type="checkbox" data-select-row="${index}" aria-label="Select record ${escape(feature.attributes[this.state.layer.objectIdField])}" title="Select this record" /></td>${keys.map((key) => `<td>${escape(formatAttributeValue(feature.attributes?.[key], fieldsByName.get(key), key))}</td>`).join("")}</tr>`)
+    container.innerHTML = `<table><thead><tr><th class="table-check"><input type="checkbox" data-select-page aria-label="Select the records on this page" title="Select the records on this page" data-i18n-aria-label="shell:table.selectPage" data-i18n-title="shell:table.selectPage" /></th>${keys.map((key) => `<th>${escape(aliases.get(key) || key)}</th>`).join("")}</tr></thead><tbody>${features
+      .map((feature, index) => `<tr data-feature-index="${index}" tabindex="0" title="Zoom to this feature" data-i18n-title="shell:table.zoomRow"><td class="table-check"><input type="checkbox" data-select-row="${index}" aria-label="${escape(t("shell:table.selectRowNamed", { defaultValue: "Select record {{id}}", id: feature.attributes[this.state.layer.objectIdField] }))}" title="Select this record" data-i18n-title="shell:table.selectRow" /></td>${keys.map((key) => `<td>${escape(formatAttributeValue(feature.attributes?.[key], fieldsByName.get(key), key))}</td>`).join("")}</tr>`)
       .join("")}</tbody></table>`;
     this.#syncSelection();
   }
@@ -257,8 +270,8 @@ export class AttributeTableController {
     const total = this.mapController.selection.count(layer.uid);
     if (this.selectionToolbar) {
       const label = this.selectionToolbar.querySelector("[data-selection-count]");
-      label.textContent = `${total.toLocaleString()} selected`;
-      label.title = "Counts every page, and records a later filter or search hides";
+      label.textContent = t("shell:table.selectedCount", { defaultValue: "{{total}} selected", defaultValue_one: "{{total}} selected", count: total, total: total.toLocaleString(formatLocale()) });
+      setLabel("shell:table.selectedHelp", { defaultValue: "Counts every page, and records a later filter or search hides" }, label, "title");
       for (const button of this.selectionToolbar.querySelectorAll("[data-needs-selection]")) button.disabled = !total;
     }
     const checkboxes = [...document.querySelectorAll("#table-content [data-select-row]")];
@@ -277,7 +290,7 @@ export class AttributeTableController {
 
   #showTitle() {
     const { layer } = this.state;
-    document.querySelector("#table-title").textContent = layer?.title || layer?.parentTitle || "Layer";
+    document.querySelector("#table-title").textContent = layer?.title || layer?.parentTitle || t("shell:tools.layer", { defaultValue: "Layer" });
   }
 
   async #zoomToFeature(index) {
@@ -299,9 +312,9 @@ export class AttributeTableController {
     this.visibleFeatures = [];
     document.querySelector("#table-prev").disabled = true;
     document.querySelector("#table-next").disabled = true;
-    document.querySelector("#table-title").textContent = "Attribute table";
+    document.querySelector("#table-title").textContent = t("shell:table.title", { defaultValue: "Attribute table" });
     document.querySelector("#table-summary").textContent = "";
-    document.querySelector("#table-page").textContent = "Page 1";
+    document.querySelector("#table-page").textContent = t("shell:table.firstPage", { defaultValue: "Page 1" });
     document.querySelector("#table-content").innerHTML = message
       ? `<div class="loading-row"><span></span>${message}</div>`
       : "";

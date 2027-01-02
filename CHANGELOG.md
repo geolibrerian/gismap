@@ -15,6 +15,11 @@ All notable changes to GIS Map Online are documented here. This project follows
   - The dashboard items in the Tools menu, “Untitled project” and the “Match Interface Skin” basemap are translated too.
   - Still in English: error messages, PDF contents and the step-by-step Briefing tutorial.
   - The translations are machine drafts that passed the automated checks; no native speaker has reviewed them yet.
+- **The whole main screen now follows the language.** In Spanish and Portuguese, these were still in English:
+  - **Modes → Panels**, and the buttons and tooltips on every side panel.
+  - The Notes & Tasks and Tour panels, with the guide to making a tour and the chapter editor.
+  - Layer cards and their “More” menus, the basemap, terrain and map engine lists, the map controls, and the attribute table.
+  - Still in English: the content of most tool windows, such as the Print Editor, Charts, Spatial Analysis, Style and Dashboard Studio, and the prompt you copy for an AI chat.
 - **News about the new language.** “What’s new” in the empty side panel has a story and a release note on Brazilian Portuguese. Both open **Display settings**, where you choose the language.
 - Fixed: Notes & Tasks said “1 items” in English when there was one.
 - **Fixed: a blank page while a new version was being published.** A page opened in that minute could get old and new files that do not fit together. It now reloads itself once, and if that is not enough it says what happened and offers a **Reload** button. The address, with any shared map in it, stays the same.

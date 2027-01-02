@@ -15,7 +15,7 @@
 // From code: t("ns:key", { defaultValue: "English" }).
 // tests/i18n-locales.test.mjs keeps every English string in index.html and
 // js/ identical to locales/en.
-import { LOCALE_MANIFEST } from "./locale-manifest.js?v=3d9a65359c06";
+import { LOCALE_MANIFEST } from "./locale-manifest.js?v=87d46456b9bd";
 
 export const SOURCE_LOCALE = "en";
 export const INTERFACE_LANGUAGE_KEY = "gismap-online:interface-language:v1";
@@ -232,6 +232,21 @@ export function t(spec, options = {}) {
   if (translated != null) return translated;
   const fallback = (options.count === 1 && options.defaultValue_one) || options.defaultValue;
   return english(spec, options) ?? interpolate(fallback ?? parseKey(spec).key, options);
+}
+
+/**
+ * Names an element from code: sets its text, or the attributes listed, and tags
+ * it, so the name follows a later change of language.
+ *   setLabel("ns:key", { defaultValue: "Hide map tools" }, button, "aria-label", "title")
+ */
+export function setLabel(spec, options, element, ...names) {
+  const text = t(spec, options);
+  const { defaultValue, defaultValue_one, ...values } = options;
+  if (Object.keys(values).length) element.dataset.i18nOptions = JSON.stringify(values);
+  for (const name of names.length ? names : ["text"]) {
+    if (name === "text") { element.dataset.i18n = spec; element.textContent = text; }
+    else { element.setAttribute(`data-i18n-${name}`, spec); element.setAttribute(name, text); }
+  }
 }
 
 /** Applies the language chosen for this visit (?lang=, then saved). English needs no work. */

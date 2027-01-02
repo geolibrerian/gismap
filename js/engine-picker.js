@@ -1,7 +1,11 @@
+import { t } from "./i18n/index.js?v=0.124.0-main-screen";
 import { DEFAULT_SKIN } from "./skin-catalog.js?v=0.110.0-skins";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
-const LABELS = { arcgis: "ArcGIS 3D scenes", maplibre: "MapLibre open 3D maps" };
+const engineName = (engine) => ({
+  arcgis: t("shell:engine.arcgis", { defaultValue: "ArcGIS 3D scenes" }),
+  maplibre: t("shell:engine.maplibre", { defaultValue: "MapLibre open 3D maps" }),
+})[engine.id] || engine.label;
 
 /**
  * World draws terrain, buildings and LiDAR in a page of its own (world-prototype/), so it
@@ -13,8 +17,8 @@ export const WORLD = "world";
 /** <option>s for the engines, the active one selected. */
 export function engineOptionsMarkup(mapController, { world = false } = {}) {
   const current = mapController.getEngineId();
-  const worldOption = world ? `<option value="${WORLD}">World prototype ↗</option>` : "";
-  return mapController.availableEngines().map((engine) => `<option value="${escapeHtml(engine.id)}"${engine.id === current ? " selected" : ""}>${escapeHtml(LABELS[engine.id] || engine.label)}</option>`).join("") + worldOption;
+  const worldOption = world ? `<option value="${WORLD}">${t("shell:engine.world", { defaultValue: "World prototype ↗" })}</option>` : "";
+  return mapController.availableEngines().map((engine) => `<option value="${escapeHtml(engine.id)}"${engine.id === current ? " selected" : ""}>${escapeHtml(engineName(engine))}</option>`).join("") + worldOption;
 }
 
 /**
