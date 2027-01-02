@@ -6,6 +6,7 @@ All notable changes to GIS Map Online are documented here. This project follows
 
 ## Unreleased
 
+- **News in the header of the Discover pages.** Inside Discover, the top links now have **News** in place of **Discover**, which only led to the section you were already in. Other pages still link to Discover.
 - **A News page in Discover, with RSS.** [News](https://gismap.online/discover/news/) lists every story and release from “What’s new” in the app, newest first, and has an RSS file you can follow in a feed reader. The Discover home page shows the three newest, and “Just released” in the side panel has an **All news** link. It is in Spanish, Portuguese and French too, each with its own RSS file; those are machine drafts, and no native speaker has reviewed them yet.
 - **The About page answers more questions.** It now says what GISMap Online does, what data it opens, what it costs, where maps are kept and who makes it, with answers to common questions, for people and for AI assistants. It says the same in Spanish, Portuguese and French; those are machine drafts, and no native speaker has reviewed them yet. `/about` now leads there too.
 - Fixed: the site’s AI search could give out broken links, because it reads each page’s links as if the page were at the top of the site. Links on the public pages now work either way.
